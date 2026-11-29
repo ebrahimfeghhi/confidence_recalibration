@@ -66,6 +66,15 @@ def main():
                          "forward per unit against a 200-step diffusion -- a few percent -- "
                          "whereas a second pass would reload and re-read everything.")
     ap.add_argument("--no-score", dest="score", action="store_false")
+    ap.add_argument("--rescore-only", action="store_true",
+                    help="SCORE POSES THAT ARE ALREADY ON DISK, diffusing nothing. Reads each "
+                         "pose npz out of --out-dir, runs the confidence head on those exact "
+                         "coordinates and appends the ipTM rows. The poses are saved before the "
+                         "scoring call, so a scoring crash leaves them complete and unscored, "
+                         "and the fix is this pass rather than regenerating -- a regenerated "
+                         "pose from a different --seed-base is a DIFFERENT pose and its DockQ "
+                         "label would no longer match the one already in dockq_extra.csv. "
+                         "Deterministic: no seeding, no sampling, nothing written to --out-dir.")
     ap.add_argument("--pool-csv", default=f"{ROOT}/training/combined/pool.csv")
     ap.add_argument("--roles", default=f"{ROOT}/training/fold/chain_roles_all.csv")
     ap.add_argument("--scores-out", default=f"{ROOT}/training/fold/poses_extra/results_extra.csv",
@@ -144,9 +153,12 @@ def main():
         pdbs = pdbs[_si::_sn]
     if a.limit_structures:
         pdbs = pdbs[:int(a.limit_structures)]
-    todo = sum(1 for p in pdbs for u in units[p]
-               if not os.path.exists(os.path.join(a.out_dir, p,
-                                                  os.path.basename(u))))
+    # A RESCORE WANTS THE UNITS THAT EXIST, a generation run the ones that do not.
+    def _wanted(p, u):
+        there = os.path.exists(os.path.join(a.out_dir, p, os.path.basename(u)))
+        return there if a.rescore_only else (not there)
+
+    todo = sum(1 for p in pdbs for u in units[p] if _wanted(p, u))
     print(f"{len(pdbs)} structure(s), {sum(len(units[p]) for p in pdbs)} unit(s), "
           f"{todo} still to do", flush=True)
     if not todo:
@@ -200,9 +212,20 @@ def main():
 
         # WHAT IS ALREADY SCORED, so a resume does not duplicate rows.
         scored = set()
-        with open(a.scores_out) as fh:
-            for r in _csv.DictReader(fh):
-                scored.add((r["pdb"], int(r["seed"])))
+        # ON A RESCORE, EVERY results_extra*.csv BESIDE IT COUNTS. --shard renamed the
+        # generation run's output, so the units it did score live in results_extra_shard0of2.csv
+        # and results_extra_shard1of2.csv; reading only --scores-out would rescore all of them.
+        _score_srcs = [a.scores_out]
+        if a.rescore_only:
+            _score_srcs = sorted(set(_score_srcs) | set(glob.glob(os.path.join(
+                os.path.dirname(os.path.abspath(a.scores_out)), "results_extra*.csv"))))
+        for _sf in _score_srcs:
+            with open(_sf) as fh:
+                for r in _csv.DictReader(fh):
+                    try:
+                        scored.add((r["pdb"], int(r["seed"])))
+                    except (KeyError, TypeError, ValueError):
+                        continue
         print(f"  {len(scored)} unit(s) already scored", flush=True)
     else:
         scored = set()
@@ -210,8 +233,10 @@ def main():
     done = fail = nscore = 0
     t_start = time.perf_counter()
     for pi, pdb in enumerate(pdbs, 1):
-        mine = [u for u in units[pdb]
-                if not os.path.exists(os.path.join(a.out_dir, pdb, os.path.basename(u)))]
+        mine = [u for u in units[pdb] if _wanted(pdb, u)]
+        if a.rescore_only:
+            mine = [u for u in mine
+                    if (pdb, int(os.path.basename(u)[:-4].split("_")[-1])) not in scored]
         if not mine:
             continue
         if pdb not in byp:
@@ -238,36 +263,54 @@ def main():
                                    {k: (v.detach().cpu() if torch.is_tensor(v) else v)
                                     for k, v in feat.items()}, pdb)
                 sd = int(unit.split("_")[-1]) if unit.split("_")[-1].isdigit() else 0
-                torch.manual_seed(int(a.seed_base) + sd)
-                torch.cuda.manual_seed_all(int(a.seed_base) + sd)
-                with torch.no_grad(), torch.autocast(device_type="cuda",
-                                                     dtype=torch.bfloat16):
-                    xyz = model.sample_diffusion(
-                        denoise_net=model.diffusion_module, input_feature_dict=feat,
-                        s_inputs=s_inputs, s_trunk=s_trunk, z_trunk=zt,
-                        pair_z=None, p_lm=None, c_l=None, N_sample=int(a.nsample),
-                        noise_schedule=model.inference_noise_scheduler(
-                            N_step=n_step, device=dev, dtype=s_inputs.dtype),
-                        enable_efficient_fusion=model.enable_efficient_fusion)
-                new = xyz.detach().float().cpu().numpy().astype(np.float32)
-                os.makedirs(os.path.join(a.out_dir, pdb), exist_ok=True)
-                tmp = os.path.join(a.out_dir, pdb, os.path.basename(up) + ".part")
-                with open(tmp, "wb") as f:
-                    np.savez_compressed(
-                        f, coords=new,
-                        atom_to_token_idx=feat["atom_to_token_idx"].cpu().numpy().astype(np.int32),
-                        asym_id=feat["asym_id"].cpu().numpy().astype(np.int32),
-                        pdb=np.str_(pdb), unit=np.str_(unit),
-                        diffusion_seed=np.int32(int(a.seed_base) + sd),
-                        n_step=np.int32(n_step))
-                # ATOMIC. A kill mid-write would otherwise leave a short npz that the
-                # skip-existing check would accept as finished.
-                os.replace(tmp, os.path.join(a.out_dir, pdb, os.path.basename(up)))
+                if a.rescore_only:
+                    # THE POSES AS THEY WERE WRITTEN, not poses regenerated to match. The npz
+                    # holds the coordinates the DockQ labels were computed from, so scoring
+                    # these is the only thing that produces an ipTM those labels can be joined
+                    # to. N_sample comes from the file rather than --nsample, so sample ids stay
+                    # --sample-base + i over however many poses the file actually holds.
+                    _pz = np.load(os.path.join(a.out_dir, pdb, os.path.basename(up)))
+                    xyz = torch.as_tensor(_pz["coords"]).to(dev).float()
+                    n_s = int(xyz.shape[0])
+                    # THE SEED THE POSE WAS ACTUALLY MADE WITH, read back from the file. This
+                    # invocation's --seed-base says nothing about a pose it did not generate,
+                    # and writing 777000 + sd beside a pose diffused at 888000 + sd would put a
+                    # false provenance in the scores table.
+                    dseed = int(_pz["diffusion_seed"]) if "diffusion_seed" in _pz else -1
+                    del _pz
+                else:
+                    n_s = int(a.nsample)
+                    dseed = int(a.seed_base) + sd
+                    torch.manual_seed(int(a.seed_base) + sd)
+                    torch.cuda.manual_seed_all(int(a.seed_base) + sd)
+                    with torch.no_grad(), torch.autocast(device_type="cuda",
+                                                         dtype=torch.bfloat16):
+                        xyz = model.sample_diffusion(
+                            denoise_net=model.diffusion_module, input_feature_dict=feat,
+                            s_inputs=s_inputs, s_trunk=s_trunk, z_trunk=zt,
+                            pair_z=None, p_lm=None, c_l=None, N_sample=n_s,
+                            noise_schedule=model.inference_noise_scheduler(
+                                N_step=n_step, device=dev, dtype=s_inputs.dtype),
+                            enable_efficient_fusion=model.enable_efficient_fusion)
+                    new = xyz.detach().float().cpu().numpy().astype(np.float32)
+                    os.makedirs(os.path.join(a.out_dir, pdb), exist_ok=True)
+                    tmp = os.path.join(a.out_dir, pdb, os.path.basename(up) + ".part")
+                    with open(tmp, "wb") as f:
+                        np.savez_compressed(
+                            f, coords=new,
+                            atom_to_token_idx=feat["atom_to_token_idx"].cpu().numpy().astype(np.int32),
+                            asym_id=feat["asym_id"].cpu().numpy().astype(np.int32),
+                            pdb=np.str_(pdb), unit=np.str_(unit),
+                            diffusion_seed=np.int32(int(a.seed_base) + sd),
+                            n_step=np.int32(n_step))
+                    # ATOMIC. A kill mid-write would otherwise leave a short npz that the
+                    # skip-existing check would accept as finished.
+                    os.replace(tmp, os.path.join(a.out_dir, pdb, os.path.basename(up)))
                 done += 1
                 # ipTM FOR THE NEW POSES, in this loop, while the trunk and the model are
                 # resident. Sample ids are --sample-base + i so a new pose can never be confused with one
                 # of the original five, in any table that later joins the two.
-                if a.score and (pdb, sd) not in scored and pairs.get(pdb):
+                if (a.score or a.rescore_only) and (pdb, sd) not in scored and pairs.get(pdb):
                     with torch.no_grad(), torch.autocast(device_type="cuda",
                                                          dtype=torch.bfloat16):
                         _pl, pae_n, _pd, _rs = model.run_confidence_head(
@@ -278,8 +321,19 @@ def main():
                             inplace_safe=False, chunk_size=None)
                         lg = pae_n.detach().float()
                         rowsout = []
-                        for i_s in range(int(a.nsample)):
+                        for i_s in range(n_s):
                             one = lg[i_s:i_s + 1] if lg.dim() == 4 else lg[0][i_s:i_s + 1]
+                            # BACK ONTO THE GPU, ONE SAMPLE AT A TIME. The confidence head
+                            # offloads pae_pred to CPU above PROTENIX_CONF_OFFLOAD_TOKENS
+                            # (confidence.py:233, default 2000 tokens), so on a big structure
+                            # `one` is a CPU tensor while feat's masks are CUDA, and
+                            # sample_confidence.calculate_iptm's pae_prob[..., token_mask, :, :]
+                            # raises "indices should be either on cpu or on the same device as
+                            # the indexed tensor". That cost 9q5m, 9dzf, 9dzg and 7m7i their
+                            # ipTM on every regen batch -- 500 poses with DockQ and no score.
+                            # Per sample, not the whole stack: 1.4 GB for a 2,354-token
+                            # structure against the 7.1 GB the offload exists to avoid.
+                            one = one.to(dev)
                             for ifc, pr_ in pairs[pdb]:
                                 # BOTH POOLINGS. `iptm` is the shipped MAX over anchor rows, which
                                 # rests a pose's whole score on one row; `iptm_mean` is the same
@@ -294,15 +348,24 @@ def main():
                                                 round(float(sc_), 6),
                                                 (round(float(sm_), 6) if sm_ is not None
                                                  else ""),
-                                                int(a.seed_base) + sd, "rediffuse"])
+                                                dseed,
+                                                "rescore" if a.rescore_only else "rediffuse"])
                     if rowsout:
                         with open(a.scores_out, "a", newline="") as fh:
                             _csv.writer(fh).writerows(rowsout)
                         nscore += len(rowsout)
                     del pae_n, lg
-                del fh_, s_inputs, s_trunk, zt, poses, xyz, new
+                del fh_, s_inputs, s_trunk, zt, poses, xyz
+                if not a.rescore_only:
+                    del new
             except Exception as e:                            # noqa: BLE001
-                print(f"  {pdb}/{unit}: {type(e).__name__}: {e}", flush=True)
+                # THE STACK, NOT JUST THE MESSAGE. "RuntimeError: indices should be either on
+                # cpu or on the same device as the indexed tensor (cpu)" cost 500 poses their
+                # ipTM on the four largest structures and the one-line form said nothing about
+                # where, so the next occurrence is diagnosable from the log alone.
+                import traceback as _tb
+                print(f"  {pdb}/{unit}: {type(e).__name__}: {e}\n"
+                      + _tb.format_exc(), flush=True)
                 fail += 1
             torch.cuda.empty_cache()
         del feat, feat0
