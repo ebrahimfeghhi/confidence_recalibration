@@ -109,8 +109,17 @@ TRUNK_ROOTS = [
     f"{HERE}/validation/fold_deferred/trunks",
 ]
 
+# (split, scores csv, roles csv) for DeepRank-Ab. Built by run_logging/collect_deeprank_scores.py
+# out of the per-pair predictions csvs the feature runs leave in deeprank_features/.
+DEEPRANK_SOURCES = [
+    ("train", f"{HERE}/training/fold/deeprank_scores.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv"),
+    ("val83", f"{HERE}/validation/fold/deeprank_scores.csv",
+     f"{HERE}/validation/fold/chain_roles_all83.csv"),
+]
+
 COLS = ["dataset", "split", "structure", "interface", "seed", "pose", "pose_set",
-        "dockq", "iptm", "iptm_mean", "has_trunk", "role_source", "source"]
+        "dockq", "iptm", "iptm_mean", "deeprank_dockq", "has_trunk", "role_source", "source"]
 
 # The regenerated poses: SAME trunks, same seeds, fresh diffusion noise. DockQ and ipTM live in
 # two separate files that have to be joined on (interface, seed, sample), and the DockQ scorer
@@ -241,6 +250,57 @@ def _is_abag(ra, rb):
     return (ra in AB_ROLES and ag(rb)) or (ag(ra) and rb in AB_ROLES)
 
 
+def load_antigen_chains(path):
+    """{pdb: {naming: {chain_letter: model_chain}}} for the ANTIGEN chains only.
+
+    DeepRank keys a score by the antigen's MODEL chain, because it scores one whole
+    antibody-antigen complex. An interface in this table is named in whichever system its source
+    used, so the letter has to be resolved the way classify_hlag resolves roles -- by trying each
+    naming -- and then translated to the model chain the scorer used.
+    """
+    out = collections.defaultdict(lambda: {s: {} for s in NAMING})
+    if not os.path.exists(path):
+        return out
+    with open(path) as fh:
+        for r in csv.DictReader(fh):
+            pdb = (r.get("pdb") or "").strip()
+            role = (r.get("role") or "").strip()
+            model = (r.get("model_chain") or "").strip()
+            if not (pdb and model and role.startswith("ag")):
+                continue
+            for naming in NAMING:
+                v = (r.get(naming) or "").strip()
+                if v:
+                    out[pdb][naming][v] = model
+    return out
+
+
+def antigen_model_chain(ag_chains, pdb, iface):
+    """The antigen's model chain for this interface, or None.
+
+    ONE SCORE COVERS BOTH OF AN ANTIGEN'S INTERFACES. A paired antibody gives a heavy-antigen and
+    a light-antigen interface over the SAME complex, and DeepRank scored the complex, so both rows
+    resolve to the same antigen chain and receive the same number. That is the quantity, not a
+    defect of the join -- but it does mean deeprank_dockq on an interface row is not an
+    interface-specific score and must not be read as one.
+    """
+    if "_" not in iface:
+        return None
+    letters = iface.split("_", 1)[1]
+    per = ag_chains.get(pdb)
+    if not per:
+        return None
+    for naming in NAMING:
+        known = per[naming]
+        if not known:
+            continue
+        for i in range(1, len(letters)):
+            for part in (letters[:i], letters[i:]):
+                if part in known:
+                    return known[part]
+    return None
+
+
 def classify_hlag(maps, model_chains, pdb, iface):
     """-> (keep, role_source|reason). Prefers the recorded model chains; else unanimity."""
     mc = model_chains.get(iface)
@@ -348,7 +408,7 @@ def main():
                     "interface": iface, "seed": seed, "pose": pose,
                     "pose_set": "orig",
                     "dockq": f"{dockq:.6f}", "iptm": f"{iptm:.6f}",
-                    "iptm_mean": "",
+                    "iptm_mean": "", "deeprank_dockq": "",
                     "has_trunk": 1 if (pdb, seed) in have else 0,
                     "role_source": tag,
                     "source": os.path.relpath(path, REPO),
@@ -415,7 +475,7 @@ def main():
                         "interface": iface, "seed": seed, "pose": pose,
                         "pose_set": "regen",
                         "dockq": f"{dockq:.6f}", "iptm": f"{iptm:.6f}",
-                        "iptm_mean": f"{iptm_mean:.6f}",
+                        "iptm_mean": f"{iptm_mean:.6f}", "deeprank_dockq": "",
                         "has_trunk": 1 if (pdb, seed) in have else 0,
                         "role_source": tag,
                         "source": os.path.relpath(REGEN_DOCKQ, REPO),
@@ -423,6 +483,44 @@ def main():
                     kept += 1
             report.append(("sabdab", _rsplit + "+", os.path.relpath(REGEN_DOCKQ, REPO),
                            kept, why))
+
+    # ---- DeepRank-Ab, joined onto the rows that are already here ------------------------
+    # A POST-PASS, not a branch inside each loop. The orig and regen rows are assembled in two
+    # places and the join is identical for both, so doing it once here keeps a single definition
+    # of how an interface maps to an antigen.
+    dr_hit = collections.Counter()
+    for _dsplit, DR_SCORES, DR_ROLES in DEEPRANK_SOURCES:
+        if not os.path.exists(DR_SCORES):
+            continue
+        ag_chains = load_antigen_chains(DR_ROLES)
+        score = {}
+        with open(DR_SCORES) as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    score[(r["pdb"], r["antigen"], int(r["seed"]), int(r["sample"]))] = \
+                        r["predicted_dockq"]
+                except (KeyError, TypeError, ValueError):
+                    continue
+        for d in rows:
+            if d["dataset"] != "sabdab" or d["split"] != _dsplit or d.get("deeprank_dockq"):
+                continue
+            ag = antigen_model_chain(ag_chains, d["structure"], d["interface"])
+            if ag is None:
+                dr_hit[(_dsplit, "no_antigen_chain")] += 1
+                continue
+            v = score.get((d["structure"], ag, int(d["seed"]), int(d["pose"])))
+            # A MISS IS USUALLY A POSE WITH NO CONTACT, NOT A FAILURE. DeepRank never builds a
+            # graph when pdb2sql finds no antibody-antigen contact atoms, so those poses have no
+            # score and the cell stays empty. They are DockQ ~ 0 poses.
+            if v is None:
+                dr_hit[(_dsplit, "no_score")] += 1
+                continue
+            d["deeprank_dockq"] = v
+            dr_hit[(_dsplit, "joined")] += 1
+    if dr_hit:
+        print("\nDEEPRANK-Ab JOINED ONTO POSE ROWS")
+        for k in sorted(dr_hit):
+            print(f"  {k[0]:<8}{k[1]:<20}{dr_hit[k]}")
 
     rows.sort(key=lambda d: (d["dataset"], d["split"], d["pose_set"],
                              d["interface"], d["seed"], d["pose"]))
