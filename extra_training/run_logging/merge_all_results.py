@@ -63,6 +63,7 @@ SOURCES ARE READ-ONLY. Nothing here writes to a result store.
 import argparse
 import collections
 import csv
+import glob
 import os
 import sys
 
@@ -121,16 +122,22 @@ COLS = ["dataset", "split", "structure", "interface", "seed", "pose", "pose_set"
 # here before it finishes generating.
 REGEN_SOURCES = [
     ("train", f"{HERE}/training/fold/poses_extra/dockq_extra.csv",
-     f"{HERE}/training/fold/poses_extra/results_extra.csv",
+     f"{HERE}/training/fold/poses_extra/results_extra*.csv",
      f"{HERE}/training/fold/chain_roles_all.csv"),
     ("val83", f"{HERE}/validation/fold/poses_extra/dockq_extra.csv",
-     f"{HERE}/validation/fold/poses_extra/results_extra.csv",
+     f"{HERE}/validation/fold/poses_extra/results_extra*.csv",
      f"{HERE}/validation/fold/chain_roles_all83.csv"),
     ("train", f"{HERE}/training/fold/poses_extra2/dockq_extra.csv",
-     f"{HERE}/training/fold/poses_extra2/results_extra.csv",
+     f"{HERE}/training/fold/poses_extra2/results_extra*.csv",
      f"{HERE}/training/fold/chain_roles_all.csv"),
     ("val83", f"{HERE}/validation/fold/poses_extra2/dockq_extra.csv",
-     f"{HERE}/validation/fold/poses_extra2/results_extra.csv",
+     f"{HERE}/validation/fold/poses_extra2/results_extra*.csv",
+     f"{HERE}/validation/fold/chain_roles_all83.csv"),
+    ("train", f"{HERE}/training/fold/poses_extra3/dockq_extra.csv",
+     f"{HERE}/training/fold/poses_extra3/results_extra*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv"),
+    ("val83", f"{HERE}/validation/fold/poses_extra3/dockq_extra.csv",
+     f"{HERE}/validation/fold/poses_extra3/results_extra*.csv",
      f"{HERE}/validation/fold/chain_roles_all83.csv"),
 ]
 
@@ -351,15 +358,25 @@ def main():
 
     # ---- the regenerated poses, joined across their two files ----------------------------
     for _rsplit, REGEN_DOCKQ, REGEN_IPTM, _rroles in REGEN_SOURCES:
-        if os.path.exists(REGEN_DOCKQ) and os.path.exists(REGEN_IPTM):
+        if os.path.exists(REGEN_DOCKQ):
+            # GLOB, NOT ONE PATH. --shard appends its tag to --scores-out, so a sharded
+            # generation run leaves results_extra_shard0of2.csv and results_extra_shard1of2.csv
+            # and no results_extra.csv at all. Guarding on a single filename skipped the whole
+            # batch without a word and the master stayed 95,805 poses short.
+            _iptm_files = sorted(glob.glob(REGEN_IPTM))
             maps = load_hlag(_rroles)
             ipr = {}
-            with open(REGEN_IPTM) as fh:
-                for r in csv.DictReader(fh):
-                    try:
-                        ipr[(r["iface"], int(r["seed"]), int(r["sample"]))] = r
-                    except (KeyError, TypeError, ValueError):
-                        continue
+            for _f in _iptm_files:
+                with open(_f) as fh:
+                    for r in csv.DictReader(fh):
+                        try:
+                            ipr[(r["iface"], int(r["seed"]), int(r["sample"]))] = r
+                        except (KeyError, TypeError, ValueError):
+                            continue
+            if not ipr:
+                print(f"  NO SCORES for {os.path.relpath(REGEN_DOCKQ, REPO)}: "
+                      f"{len(_iptm_files)} file(s) matched {os.path.relpath(REGEN_IPTM, REPO)}; "
+                      f"its poses are NOT in this master.")
             kept, why = 0, collections.Counter()
             with open(REGEN_DOCKQ) as fh:
                 for r in csv.DictReader(fh):
