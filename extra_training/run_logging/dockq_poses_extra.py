@@ -58,9 +58,15 @@ def main():
     ap.add_argument("--results", default=f"{ROOT}/training/fold/results_with_trunks.csv")
     ap.add_argument("--scratch", default="/tmp/dockq_extra")
     ap.add_argument("--out", default=f"{ROOT}/training/fold/poses_extra/dockq_extra.csv")
-    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--workers", type=int, default=16,
+                    help="OST worker processes. CEILING 48 at the owner's instruction; a larger "
+                         "value is clamped rather than honoured, because the box is shared.")
     ap.add_argument("--min-ident", type=float, default=0.90)
     ap.add_argument("--nsample", type=int, default=5)
+    ap.add_argument("--sample-base", type=int, default=100,
+                    help="sample id of pose 0 in each npz, matching rediffuse_batch "
+                         "--sample-base. 100 for poses_extra, 105 for poses_extra2. Getting this "
+                         "wrong silently labels the new poses as the old batch's samples.")
     ap.add_argument("--limit-units", type=int, default=0)
     ap.add_argument("--verify", type=int, default=0,
                     help="N units: score the CACHED poses through this same path and compare "
@@ -70,6 +76,13 @@ def main():
     import numpy as np
     import phase_j_build_cache as BC
     import phase_j_fill_scores as FS
+
+    # THE CEILING IS ENFORCED, NOT DOCUMENTED. A flag typed larger on a later run would
+    # otherwise quietly take the whole box from the other people on it.
+    MAX_WORKERS = 48
+    if a.workers > MAX_WORKERS:
+        print(f"  --workers {a.workers} clamped to {MAX_WORKERS}")
+        a.workers = MAX_WORKERS
 
     os.makedirs(a.scratch, exist_ok=True)
     pool = collections.defaultdict(set)
@@ -141,7 +154,7 @@ def main():
         tmpl = cifs[0]
         rs = FS.seqs(ref, True)
         for i in range(min(int(a.nsample), coords.shape[0])):
-            samp = int(si[i]) if a.verify else 100 + i
+            samp = int(si[i]) if a.verify else int(a.sample_base) + i
             mcif = os.path.join(a.scratch, f"{pdb}_{seed}_{samp}.cif")
             try:
                 # IN VERIFY MODE the pose's OWN cif is used rather than a substituted copy of
