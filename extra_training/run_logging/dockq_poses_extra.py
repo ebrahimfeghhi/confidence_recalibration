@@ -67,6 +67,10 @@ def main():
                     help="sample id of pose 0 in each npz, matching rediffuse_batch "
                          "--sample-base. 100 for poses_extra, 105 for poses_extra2. Getting this "
                          "wrong silently labels the new poses as the old batch's samples.")
+    ap.add_argument("--only", default="",
+                    help="comma-separated pdb ids. Every pose is substituted into its template "
+                         "before the interface loop can skip it, so a rescore of one structure "
+                         "costs a full pass over all 36,545 poses without this.")
     ap.add_argument("--limit-units", type=int, default=0)
     ap.add_argument("--verify", type=int, default=0,
                     help="N units: score the CACHED poses through this same path and compare "
@@ -121,8 +125,11 @@ def main():
           f"{len(have)} (iface, seed, sample) already scored", flush=True)
 
     jobs, meta = [], {}
+    keep_pdbs = {x.strip() for x in a.only.split(",") if x.strip()}
     for up in units:
         pdb = os.path.basename(os.path.dirname(up))
+        if keep_pdbs and pdb not in keep_pdbs:
+            continue
         unit = os.path.basename(up)[:-4]
         seed = int(unit.split("_")[-1]) if unit.split("_")[-1].isdigit() else 0
         if not pool.get(pdb):
