@@ -9,11 +9,15 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import PercentFormatter
 
 
-def plot(data, sites, structures, selected_label="ipTM-selected", stem="figure2"):
+def plot(data, sites, structures, selected_label="ipTM-selected", stem="figure2", axes=None):
+    """Draw the three curves panels. Standalone unless `axes` hands in three axes to draw on,
+    in which case the caller owns the figure, its legend and its caption, and gets the handles."""
     plt.rcParams.update({"font.sans-serif":["Arial","DejaVu Sans"],"font.size":8,
                          "pdf.fonttype":42,"axes.linewidth":.6})
-    fig, axes = plt.subplots(1,3,figsize=(9.4,3.05))
-    fig.subplots_adjust(left=.06,right=.932,top=.73,bottom=.24,wspace=.48)
+    embedded = axes is not None
+    if not embedded:
+        fig, axes = plt.subplots(1,3,figsize=(9.4,3.05))
+        fig.subplots_adjust(left=.06,right=.932,top=.73,bottom=.24,wspace=.48)
     titles = ["Mean DockQ","Acceptable or better (DockQ ≥ 0.23)","Medium or better (DockQ ≥ 0.49)"]
     colors = {"Oracle":"#62656A", selected_label:"#155B89"}
     dashed=(0,(3.1,2.1))
@@ -41,6 +45,8 @@ def plot(data, sites, structures, selected_label="ipTM-selected", stem="figure2"
         ax.tick_params(width=.6,length=2.5,pad=3)
     handles=[Line2D([],[],lw=1.8,color=colors[s],ls=style,label=f"{s}, {n} {'pose' if n==1 else 'poses'}")
              for s in ["Oracle",selected_label] for n,style in [(1,dashed),(15,"-")]]
+    if embedded:
+        return handles
     fig.legend(handles=handles,loc="upper right",bbox_to_anchor=(.99,1.0),ncol=4,frameon=False,
                handlelength=2.6,columnspacing=1.2,fontsize=8)
     fig.text(.06,.94,"Seed scaling",weight="bold",fontsize=11)
@@ -49,6 +55,7 @@ def plot(data, sites, structures, selected_label="ipTM-selected", stem="figure2"
     for ext in ["png","pdf"]:
         fig.savefig(HERE/f"{stem}.{ext}",dpi=300,facecolor="white")
     plt.close(fig)
+    return handles
 
 
 if __name__=="__main__":

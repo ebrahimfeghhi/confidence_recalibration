@@ -63,12 +63,16 @@ def compute(master):
     return df, sites, len(structures)
 
 
-def plot(df, sites, structures):
+def plot(df, sites, structures, axes=None):
+    """Draw the three gain panels. Standalone unless `axes` hands in three axes to draw on, in
+    which case the caller owns the figure, its heading, legend and caption, and gets the handles."""
     plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
                          "pdf.fonttype": 42, "axes.linewidth": .6})
-    fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.25))
-    fig.subplots_adjust(left=.077, right=.984, top=.71, bottom=.26, wspace=.36)
-    fig.text(.077, .925, "ipTM selection as poses are added", fontsize=13, weight="bold")
+    embedded = axes is not None
+    if not embedded:
+        fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.25))
+        fig.subplots_adjust(left=.077, right=.984, top=.71, bottom=.26, wspace=.36)
+        fig.text(.077, .925, "ipTM selection as poses are added", fontsize=13, weight="bold")
     colors = ["#235b94", "#228267", "#ac6417", "#784e84"]
     styles = ["-", "--", "-.", ":"]
     for i, (metric, ax) in enumerate(zip(METRICS, axes)):
@@ -88,6 +92,8 @@ def plot(df, sites, structures):
     high = max(axes[1].get_ylim()[1], axes[2].get_ylim()[1])
     for ax in axes[1:]:
         ax.set_ylim(low, high)
+    if embedded:
+        return axes[0].get_legend_handles_labels()
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper right",
                bbox_to_anchor=(.99, .991), frameon=False, ncol=4, columnspacing=1.1, fontsize=8)
     fig.text(.077, .053, f"Gain is relative to one pose on the same seeds. Lines are means over "
@@ -96,6 +102,7 @@ def plot(df, sites, structures):
     for ext in ["png", "pdf"]:
         fig.savefig(HERE / f"{STEM}.{ext}", dpi=300, facecolor="white")
     plt.close(fig)
+    return axes[0].get_legend_handles_labels()
 
 
 if __name__ == "__main__":
