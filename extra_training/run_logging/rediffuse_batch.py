@@ -48,6 +48,9 @@ def main():
                          "overlap. Each shard locks and writes its own scores csv; the pose "
                          "npz paths are disjoint because the structures are.")
     ap.add_argument("--seed-base", type=int, default=777000)
+    ap.add_argument("--pin-noise", action="store_true",
+                    help="seed every unit with --seed-base itself instead of --seed-base + the "
+                         "unit's seed index, so all units of a structure share one noise draw")
     ap.add_argument("--only", default="", help="comma-separated pdb ids")
     ap.add_argument("--limit-structures", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=0, help="0 = no cap")
@@ -280,9 +283,29 @@ def main():
                     del _pz
                 else:
                     n_s = int(a.nsample)
-                    dseed = int(a.seed_base) + sd
-                    torch.manual_seed(int(a.seed_base) + sd)
-                    torch.cuda.manual_seed_all(int(a.seed_base) + sd)
+                    # --pin-noise HOLDS THE DIFFUSION DRAW FIXED ACROSS UNITS. Normally every
+                    # (structure, seed) gets its own noise, so a seed-scaling curve moves for two
+                    # reasons at once: a different trunk AND a different noise draw. Seeding every
+                    # unit identically removes the second, and whatever is left between two seeds
+                    # of one structure is attributable to z_trunk alone.
+                    #
+                    # IT ONLY MEANS SOMETHING WITHIN A STRUCTURE. The noise tensor is shaped by
+                    # the atom count, so two structures get the same generator stream cut to
+                    # different lengths -- their atoms do not correspond and neither does their
+                    # "same" noise. Pinning across structures is free and harmless, not a second
+                    # control, and nothing downstream should be read as if it were one.
+                    dseed = int(a.seed_base) if a.pin_noise else int(a.seed_base) + sd
+                    torch.manual_seed(dseed)
+                    torch.cuda.manual_seed_all(dseed)
+                    # NUMPY TOO, AND IT IS NOT OPTIONAL. The sampler has three random inputs, not
+                    # two: the initial noise and the per-step churn are torch.randn on cuda, the
+                    # per-step random TRANSLATION is torch.randn, but the per-step random ROTATION
+                    # is scipy's Rotation.random (utils.py:uniform_random_rotation), which draws
+                    # from numpy's global generator. torch.manual_seed does not touch it --
+                    # verified -- so without this line every denoising step of every unit gets a
+                    # different rotation and --pin-noise pins two thirds of the randomness while
+                    # claiming to pin all of it. generator.py:201 applies it at EVERY step.
+                    np.random.seed(dseed % (2 ** 32))
                     with torch.no_grad(), torch.autocast(device_type="cuda",
                                                          dtype=torch.bfloat16):
                         xyz = model.sample_diffusion(
@@ -301,7 +324,7 @@ def main():
                             atom_to_token_idx=feat["atom_to_token_idx"].cpu().numpy().astype(np.int32),
                             asym_id=feat["asym_id"].cpu().numpy().astype(np.int32),
                             pdb=np.str_(pdb), unit=np.str_(unit),
-                            diffusion_seed=np.int32(int(a.seed_base) + sd),
+                            diffusion_seed=np.int32(dseed),
                             n_step=np.int32(n_step))
                     # ATOMIC. A kill mid-write would otherwise leave a short npz that the
                     # skip-existing check would accept as finished.
@@ -349,7 +372,9 @@ def main():
                                                 (round(float(sm_), 6) if sm_ is not None
                                                  else ""),
                                                 dseed,
-                                                "rescore" if a.rescore_only else "rediffuse"])
+                                                "rescore" if a.rescore_only else
+                                                "rediffuse_pinned" if a.pin_noise else
+                                                "rediffuse"])
                     if rowsout:
                         with open(a.scores_out, "a", newline="") as fh:
                             _csv.writer(fh).writerows(rowsout)
