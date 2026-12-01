@@ -53,7 +53,12 @@ def rho(a, b):
 PRETTY = {"sc_value": "Shape fit", "Ab_fa_rep": "Ab clash", "Ag_fa_rep": "Ag clash",
           "dG_separated": "Binding dG", "total_score": "Total energy",
           "dockq": "DockQ"}
-ARM_COLOR = {"Trunk only": "#4B2E83", "Noise only": "#5FA8DC"}
+# SAME NAMES AS FIGURES 5 AND 8. "Trunk only"/"Noise only" described the mechanism but read as
+# jargon and matched nothing else in the paper.
+ARM_COLOR = {"Trunk diversity": "#4B2E83", "Diffusion diversity": "#5FA8DC"}
+
+
+ARM_KEY = {"Trunk diversity": "Trunk only", "Diffusion diversity": "Noise only"}
 
 
 def plot(r, n_iface, stem):
@@ -75,8 +80,8 @@ def plot(r, n_iface, stem):
     mid.subplots_adjust(left=.075, right=.988, top=.90, bottom=.30, wspace=.09)
 
     for ax, (scorer, label) in zip(axes, (("iptm", "ipTM"), ("deeprank_dockq", "DeepRank-Ab"))):
-        for off, arm in ((-.19, "Trunk only"), (.19, "Noise only")):
-            g = r[r.scorer.eq(scorer) & r.arm.eq(arm)]
+        for off, arm in ((-.19, "Trunk diversity"), (.19, "Diffusion diversity")):
+            g = r[r.scorer.eq(scorer) & r.arm.eq(ARM_KEY[arm])]
             m = [g[g.target.eq(c)].rho.mean() for c in order]
             se = [g[g.target.eq(c)].rho.std(ddof=1) / np.sqrt(max(len(g[g.target.eq(c)]), 1))
                   for c in order]
@@ -90,14 +95,18 @@ def plot(r, n_iface, stem):
         ax.set_title(label, loc="left", fontsize=11)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Spearman with the scorer,\ninside a pool of 15")
-    axes[0].legend(frameon=False, fontsize=9, loc="upper right")
+    # LEGEND IN THE TITLE BAND, not in an axes. Inside the panel it sat on the DockQ bars, and
+    # the layout check compares text with text, so nothing caught it.
+    handles, labels = axes[0].get_legend_handles_labels()
+    top.legend(handles, labels, frameon=False, fontsize=9, ncol=2,
+               loc="center right", bbox_to_anchor=(.995, .45))
 
     bot.text(.008, .99, "\n".join([
         f"SAbDab2, {n_iface} interfaces. Each bar is the mean over that interface's pools -- five pinned pose indices for the trunk arm, 15 seeds for the noise arm -- then over",
-        "interfaces with equal weight; whiskers are 95% intervals. Shape fit is Lawrence-Colman shape complementarity; Ab and Ag clash are the Lennard-Jones repulsive terms on",
+        "interfaces with equal weight; whiskers are 95% intervals. Trunk diversity varies the seed at one pinned pose index, so the diffusion noise is identical and only the trunk moves;",
+        "diffusion diversity varies the pose within one seed, so the trunk is shared and only the noise moves. Shape fit is Lawrence-Colman shape complementarity; Ab and Ag clash are the Lennard-Jones repulsive terms on",
         "each side; binding dG is dG_separated and total energy the full REF2015 score. All are oriented so that HIGHER means more physically plausible. DockQ is on the same",
-        "axis, set apart: a scorer whose bar is higher on a descriptor than on DockQ is tracking that descriptor more closely than it tracks pose quality. Trunk diversity varies seeds",
-        "at one pinned pose index, so the diffusion noise is identical; diffusion diversity varies poses within one seed, so the trunk is shared.",
+        "axis, set apart: a scorer whose bar is higher on a descriptor than on DockQ is tracking that descriptor more closely than it tracks pose quality.",
     ]), fontsize=7.0, ha="left", va="top")
 
     assert_clean(fig)
