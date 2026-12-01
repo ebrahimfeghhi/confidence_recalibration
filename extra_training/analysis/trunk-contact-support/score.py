@@ -48,10 +48,7 @@ def original_index(original, model, pair, tokens):
     return idx
 
 
-def score_unit(group, fold, weight, bias, cutoff=CUTOFF):
-    n_bins = int(np.searchsorted(BOUNDS, cutoff, side="right"))
-    if cutoff not in BOUNDS:
-        raise ValueError("Use an exact distogram bin boundary.")
+def load_unit(group, fold, weight):
     from phase_j_build_cache import sample_cifs, seed_dir
     from phase_j_rescore_cache import npy_memmap
     first = group.iloc[0]
@@ -85,6 +82,16 @@ def score_unit(group, fold, weight, bias, cutoff=CUTOFF):
             xyz = f["coords"][:, rep]
             assert xyz.shape == original.shape
             coords.update({i+offset: x for i, x in enumerate(xyz)})
+    return z, tokens, coords
+
+
+def score_unit(group, fold, weight, bias, cutoff=CUTOFF):
+    n_bins = int(np.searchsorted(BOUNDS, cutoff, side="right"))
+    if cutoff not in BOUNDS:
+        raise ValueError("Use an exact distogram bin boundary.")
+    first = group.iloc[0]
+    pdb, seed = first.structure, int(first.seed)
+    z, tokens, coords = load_unit(group, fold, weight)
     result = []
     for pair, poses in group.groupby("model_pair", sort=False):
         a, b = [tokens[c] for c in pair.split("+")]
