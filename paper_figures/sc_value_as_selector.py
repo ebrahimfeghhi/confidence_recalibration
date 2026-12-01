@@ -63,12 +63,21 @@ def main():
     ap.add_argument("--roles", required=True)
     ap.add_argument("--dockq", nargs="+", required=True)
     ap.add_argument("--feature", default="sc_value")
+    ap.add_argument("--negate", action="store_true",
+                    help="the selector always takes the HIGHEST score, so a feature where LOWER "
+                         "is better -- clash terms, binding energy, total energy -- has to be "
+                         "negated or the selector deliberately picks the worst pose. Four of the "
+                         "five strongest features are of that kind; running them without this "
+                         "returns large negative gains, which is the flag missing and not a "
+                         "finding.")
     ap.add_argument("--stem", default="sc_value_as_selector")
     a = ap.parse_args()
 
     link = antigen_per_pose(a.dockq, a.roles)
     af = pd.read_csv(a.afilter, usecols=["pdb", "antigen", "seed", "sample", a.feature])
     af = af.rename(columns={"sample": "pose", a.feature: "score"}).dropna(subset=["score"])
+    if a.negate:
+        af["score"] = -af["score"]
     d = link.merge(af, on=["pdb", "antigen", "seed", "pose"], how="inner")
 
     pin = d[d.pose.isin(PINNED_IDS)][["interface", "seed", "pose", "dockq", "score"]]
