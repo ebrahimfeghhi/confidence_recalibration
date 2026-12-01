@@ -96,6 +96,28 @@ def extra_sources(extra_dirs, pdb):
     return out
 
 
+def _covers(graph_out, seeds):
+    """Does an existing graph already hold every seed that is available NOW?
+
+    THE BUG THIS CLOSES. The cache check used to be `graph_out.is_file()`, so a case first
+    reached while its poses were still being generated got a graph built from whatever existed
+    at that moment -- often a single seed -- and was then marked "cached" on every later pass
+    and never revisited. 354 of 764 pinned cases were frozen at one seed that way, which is not
+    a small rounding of the cohort: it halved it, and silently, because a one-seed graph is a
+    perfectly valid file.
+
+    Returning False rebuilds, and the rebuild writes through os.replace, so nothing is deleted
+    and a failed rebuild leaves the old graph in place.
+    """
+    try:
+        import h5py
+        with h5py.File(graph_out, "r") as f:
+            have = {int(k[len("pose"):].split("s")[0]) for k in f.keys() if k.startswith("pose")}
+    except Exception:                                            # noqa: BLE001
+        return False                                             # unreadable -> rebuild
+    return seeds <= have
+
+
 def build_case(job):
     """One (pdb, antigen) ensemble: materialise poses, run driver.py, keep the graph."""
     (case, fold, extra_dirs, samples, base, out_dir, work_root, graph_cores, tag) = job
@@ -107,10 +129,10 @@ def build_case(job):
     pdb, ag, h, l, nag, rows = case
     prefix = f"{pdb}_{ag}__{tag}"
     graph_out = Path(out_dir) / f"{prefix}_graph.hdf5"
-    if graph_out.is_file():
+    seeds = {int(r["seed"]) for r in rows}
+    if graph_out.is_file() and _covers(graph_out, seeds):
         return prefix, 0, 0, 0.0, "cached"
     started = time.monotonic()
-    seeds = {int(r["seed"]) for r in rows}
     want = set(samples)
     os.makedirs(work_root, exist_ok=True)
     log = Path(out_dir) / "logs" / f"{prefix}.log"
