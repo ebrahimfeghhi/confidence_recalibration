@@ -48,8 +48,36 @@ def overlaps(fig, pad=1.0):
     return bad
 
 
-def assert_clean(fig, pad=1.0):
+def outside(fig, pad=1.0):
+    """Text artists whose extent leaves the figure canvas.
+
+    OVERLAP IS NOT THE ONLY WAY TEXT GOES WRONG. A caption line longer than the figure is wide
+    collides with nothing -- there is nothing out there to collide with -- so the pair check
+    passes while the line runs off the edge. Saving with bbox_inches="tight" then quietly
+    widens the canvas to fit it, which hides the fault and leaves the panels occupying a
+    fraction of the image. This catches it at the point it happens.
+    """
+    fig.canvas.draw()
+    w, h = fig.canvas.get_width_height()
+    out = []
+    for t_ in _texts(fig):
+        bb = t_.get_window_extent(renderer=fig.canvas.get_renderer())
+        if bb.width <= 0 or bb.height <= 0:
+            continue
+        if bb.x0 < -pad or bb.y0 < -pad or bb.x1 > w + pad or bb.y1 > h + pad:
+            out.append((t_.get_text(), (bb.x0, bb.y0, bb.x1, bb.y1), (w, h)))
+    return out
+
+
+def assert_clean(fig, pad=1.0, check_bounds=True):
     bad = overlaps(fig, pad)
     if bad:
         lines = "\n".join(f"  {a!r}  x  {b!r}   ({area:.0f} px^2)" for a, b, area in bad)
         raise AssertionError(f"{len(bad)} overlapping text pair(s):\n{lines}")
+    if check_bounds:
+        off = outside(fig, pad)
+        if off:
+            lines = "\n".join(
+                f"  {txt[:70]!r} at [{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}] "
+                f"outside canvas {w:.0f}x{h:.0f}" for txt, (x0, y0, x1, y1), (w, h) in off)
+            raise AssertionError(f"{len(off)} text artist(s) off the canvas:\n{lines}")

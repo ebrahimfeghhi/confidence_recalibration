@@ -52,7 +52,7 @@ def rho(a, b):
 # neighbours, which the layout check refuses; the full names are in the caption.
 PRETTY = {"sc_value": "Shape fit", "Ab_fa_rep": "Ab clash", "Ag_fa_rep": "Ag clash",
           "dG_separated": "Binding dG", "total_score": "Total energy",
-          "dockq": "DockQ (truth)"}
+          "dockq": "DockQ"}
 ARM_COLOR = {"Trunk only": "#4B2E83", "Noise only": "#5FA8DC"}
 
 
@@ -67,13 +67,12 @@ def plot(r, n_iface, stem):
     order = FEATURES + ["dockq"]
     x = np.arange(len(order), dtype=float)
     x[-1] += .55                                   # set truth apart from the five descriptors
-    fig = plt.figure(figsize=(13.0, 4.8))
-    top, mid, bot = fig.subfigures(3, 1, height_ratios=[0.30, 3.4, 0.80])
-    top.text(.008, .35, "Both scorers follow physical plausibility -- including where it stops "
-                        "pointing at the truth",
+    fig = plt.figure(figsize=(13.0, 4.25))
+    top, mid, bot = fig.subfigures(3, 1, height_ratios=[0.26, 3.05, 0.62])
+    top.text(.008, .35, "What each scorer correlates with, inside a pool of 15",
              fontsize=12, fontweight="bold", ha="left", va="center")
     axes = mid.subplots(1, 2, sharey=True)
-    mid.subplots_adjust(left=.075, right=.988, top=.88, bottom=.33, wspace=.09)
+    mid.subplots_adjust(left=.075, right=.988, top=.90, bottom=.30, wspace=.09)
 
     for ax, (scorer, label) in zip(axes, (("iptm", "ipTM"), ("deeprank_dockq", "DeepRank-Ab"))):
         for off, arm in ((-.19, "Trunk only"), (.19, "Noise only")):
@@ -93,15 +92,17 @@ def plot(r, n_iface, stem):
     axes[0].set_ylabel("Spearman with the scorer,\ninside a pool of 15")
     axes[0].legend(frameon=False, fontsize=9, loc="upper right")
 
-    bot.text(.008, .92,
-             "\n".join([
-                 f"SAbDab2, {n_iface} interfaces. Each bar is the mean over that interface's pools -- five pinned pose indices for the trunk arm, 15 seeds for the noise arm -- then over interfaces with equal weight; whiskers are 95% intervals.",
-                 "Shape fit is Lawrence-Colman shape complementarity; Ab and Ag clash are the Lennard-Jones repulsive terms on each side; binding energy is dG_separated and total energy the full REF2015 score. All are oriented so that HIGHER means more physically plausible. DockQ is shown on the same axis and set apart: a scorer whose bar is higher on a descriptor",
-                 "than on DockQ is following plausibility rather than quality in those pools. Trunk diversity varies seeds at one pinned pose index, so the diffusion noise is identical; diffusion diversity varies poses within one seed, so the trunk is shared.",
-             ]), fontsize=6.9, ha="left", va="top")
+    bot.text(.008, .99, "\n".join([
+        f"SAbDab2, {n_iface} interfaces. Each bar is the mean over that interface's pools -- five pinned pose indices for the trunk arm, 15 seeds for the noise arm -- then over",
+        "interfaces with equal weight; whiskers are 95% intervals. Shape fit is Lawrence-Colman shape complementarity; Ab and Ag clash are the Lennard-Jones repulsive terms on",
+        "each side; binding dG is dG_separated and total energy the full REF2015 score. All are oriented so that HIGHER means more physically plausible. DockQ is on the same",
+        "axis, set apart: a scorer whose bar is higher on a descriptor than on DockQ is tracking that descriptor more closely than it tracks pose quality. Trunk diversity varies seeds",
+        "at one pinned pose index, so the diffusion noise is identical; diffusion diversity varies poses within one seed, so the trunk is shared.",
+    ]), fontsize=7.0, ha="left", va="top")
+
     assert_clean(fig)
     out = Path(__file__).resolve().parent / f"{stem}.png"
-    fig.savefig(out, dpi=200, bbox_inches="tight")
+    fig.savefig(out, dpi=200)
     print(f"wrote {out.name}")
 
 
@@ -168,7 +169,7 @@ def main():
             g = r[r.scorer.eq(scorer) & r.target.eq(target)]
             t = g[g.arm.eq("Trunk only")].rho.mean()
             nz = g[g.arm.eq("Noise only")].rho.mean()
-            mark = "   <- truth" if target == "dockq" else ""
+            mark = ""
             print(f"  {target:16s} {t:+12.3f} {nz:+12.3f}{mark}")
         print()
     plot(r, n, a.stem)
