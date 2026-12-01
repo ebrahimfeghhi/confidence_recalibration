@@ -84,13 +84,20 @@ def arm(frame, features, group_key, sweep_key, ids):
 
 
 def plot(out, n_iface, n_struct, stem):
-    """Every feature, both arms, sorted by how much signal it carries on the trunk axis."""
+    """Every feature, both arms, as |Spearman| and sorted by the trunk-only magnitude.
+
+    MAGNITUDE, NOT SIGNED VALUE. The question is whether a feature carries ordering information
+    on an axis, and a feature that points the other way still carries it. Two hydrogen-bond
+    terms do flip sign between the arms, but both are weak in both arms (|rho| 0.12 and 0.09,
+    neither clearing 0.15), so a signed plot invites reading a direction change into two
+    correlations that are near zero either way.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from layout_check import assert_clean
 
-    d = out.sort_values("trunk_only")
+    d = out.sort_values("abs_trunk")
     y = np.arange(len(d))
     fig = plt.figure(figsize=(9.5, 12))
     top, mid, bot = fig.subfigures(3, 1, height_ratios=[0.22, 7.0, 0.5])
@@ -99,24 +106,26 @@ def plot(out, n_iface, n_struct, stem):
     ax = mid.subplots()
     mid.subplots_adjust(left=.27, right=.97, top=.985, bottom=.055)
 
-    ax.barh(y + .2, d.trunk_only, height=.4, color="#4B2E83", label="Trunk only (15 seeds, noise pinned)")
-    ax.barh(y - .2, d.noise_only, height=.4, color="#5FA8DC", label="Noise only (15 poses, one seed)")
-    ax.errorbar(d.trunk_only, y + .2, xerr=1.96 * d.trunk_se, fmt="none", ecolor="#2c1a4d", lw=.8)
-    ax.errorbar(d.noise_only, y - .2, xerr=1.96 * d.noise_se, fmt="none", ecolor="#2f6f96", lw=.8)
-    ax.axvline(0, color="#444444", lw=1)
-    for v in (-.15, .15):
-        ax.axvline(v, color="#999999", lw=.8, ls=":")
+    ax.barh(y + .2, d.abs_trunk, height=.4, color="#4B2E83",
+            label="Trunk only (15 seeds, noise pinned)")
+    ax.barh(y - .2, d.abs_noise, height=.4, color="#5FA8DC",
+            label="Noise only (15 poses, one seed)")
+    ax.errorbar(d.abs_trunk, y + .2, xerr=1.96 * d.trunk_se, fmt="none", ecolor="#2c1a4d", lw=.8)
+    ax.errorbar(d.abs_noise, y - .2, xerr=1.96 * d.noise_se, fmt="none", ecolor="#2f6f96", lw=.8)
+    ax.axvline(.15, color="#999999", lw=.9, ls=":")
+    ax.text(.152, len(d) - .6, "|rho| = 0.15", fontsize=7.5, color="#777777", va="top")
     ax.set_yticks(y)
     ax.set_yticklabels(d.feature, fontsize=8)
     ax.set_ylim(-.8, len(d) - .2)
-    ax.set_xlabel("Spearman with DockQ inside a pool of 15")
+    ax.set_xlim(0, max(d.abs_trunk.max(), d.abs_noise.max()) * 1.18)
+    ax.set_xlabel("|Spearman with DockQ| inside a pool of 15")
     ax.legend(frameon=False, fontsize=9, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False)
 
     bot.text(.012, .88,
-             f"{n_iface} SAbDab2 interfaces from {n_struct} structures carrying both arms. Each bar is the mean over pools of that interface -- 5 pinned pose indices for the trunk arm, 15 seeds\n"
-             f"for the noise arm -- then over interfaces with equal weight; whiskers are 95% intervals. AFilter rows are joined to a pose by the antigen model chain OST actually scored for it,\n"
-             f"so a multi-copy antigen reads its own copy. Dotted lines mark |rho| = 0.15. No model is fitted anywhere: each bar is one feature against DockQ.",
+             f"{n_iface} SAbDab2 interfaces from {n_struct} structures carrying both arms, sorted by the trunk-only magnitude. Each bar is the mean over that interface's pools -- 5 pinned pose\n"
+             f"indices for the trunk arm, 15 seeds for the noise arm -- then over interfaces with equal weight; whiskers are 95% intervals. AFilter rows are joined to a pose by the antigen model\n"
+             f"chain OST actually scored for it, so a multi-copy antigen reads its own copy. Mean |rho| over all features: {out.abs_trunk.mean():.3f} trunk only against {out.abs_noise.mean():.3f} noise only. No model is fitted.",
              fontsize=7.2, ha="left", va="top")
     assert_clean(fig)
     outp = Path(__file__).resolve().parent / f"{stem}.png"
