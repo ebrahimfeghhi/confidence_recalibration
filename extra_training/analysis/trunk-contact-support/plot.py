@@ -32,19 +32,30 @@ def spread(xs, ys, ax, diameter):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--deeprank-contacts", action="store_true", help="Plot archived graph contacts.")
-    graph = parser.parse_args().deeprank_contacts
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--cb-10", action="store_true", help="Plot matched 10.125 Å Cβ contacts.")
+    mode.add_argument("--deeprank-contacts", action="store_true", help="Plot archived graph contacts.")
+    args = parser.parse_args()
+    graph = args.deeprank_contacts
     directory = HERE / "deeprank-contacts" if graph else HERE
+    if args.cb_10:
+        directory = HERE / "cb-10.125"
     df = pd.read_csv(directory / "scores.csv")
+    if args.cb_10:
+        assert df.cutoff_angstrom.eq(10.125).all()
     assert len(df) == 300 and df.trunk_contact_support.isna().equals(df.contacts.eq(0))
     fig, axes = plt.subplots(2, 1, figsize=(13.8, 8.1), dpi=140, sharey=True)
     fig.subplots_adjust(left=.080, right=.984, top=.817, bottom=.093, hspace=.49)
     heading = ("How strongly does the trunk support DeepRank’s contacts?" if graph else
                "How strongly does the trunk support the contacts each pose makes?")
+    if args.cb_10:
+        heading = "Did the trunk expect the residue pairs that came within 10 Å?"
     fig.text(.08,.96,heading,
              size=18, weight="semibold", color="#203342")
     subtitle = ("Each dot is one pose. Each touching residue pair gets one vote. Counts show poses with a contact on the named interface."
                 if graph else "One dot per scorable pose. Counts below each interface show how many of its 15 poses have a contact within 5.125 Å.")
+    if args.cb_10:
+        subtitle = "One dot per pose. Pose contacts and trunk probabilities both use Cβ distances ≤ 10.125 Å (Cα for glycine)."
     fig.text(.08,.92,subtitle,
              size=10.5, color="#374b59")
     handles=[Line2D([], [], marker="o", ls="", color=c, label=l, markersize=6) for c,l in

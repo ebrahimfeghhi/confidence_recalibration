@@ -1,5 +1,7 @@
 # Trunk support for the contacts in a predicted pose
 
+The [matched 10.125 Å Cβ analysis](cb-10.125/README.md) uses the same representative-atom distance cutoff for the predicted pose and the trunk.
+
 The [DeepRank graph contact analysis](deeprank-contacts/README.md) uses the pose contacts requested for both cohorts. The earlier representative-atom analysis is preserved below.
 
 For each pose, we identify all residue pairs on the scored antibody chain and antigen chain whose representative atoms are at most 5.125 Å apart. For each such pair we sum the trunk distogram probabilities of all distance bins ending at or below 5.125 Å. The pose score is the arithmetic mean of those probabilities. For protein residues the representative atom is Cβ, or Cα for glycine. A pose with no qualifying contacts has an undefined score and a contact count of zero.

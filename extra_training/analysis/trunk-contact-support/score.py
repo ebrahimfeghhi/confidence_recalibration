@@ -1,4 +1,4 @@
-"""Mean trunk P(distance <= 5.125 Å) on observed model-chain contacts, one row per pose."""
+"""Mean trunk probability within a specified distance cutoff on observed model-chain contacts, one row per pose."""
 import argparse
 from pathlib import Path
 import sys
@@ -48,7 +48,10 @@ def original_index(original, model, pair, tokens):
     return idx
 
 
-def score_unit(group, fold, weight, bias):
+def score_unit(group, fold, weight, bias, cutoff=CUTOFF):
+    n_bins = int(np.searchsorted(BOUNDS, cutoff, side="right"))
+    if cutoff not in BOUNDS:
+        raise ValueError("Use an exact distogram bin boundary.")
     from phase_j_build_cache import sample_cifs, seed_dir
     from phase_j_rescore_cache import npy_memmap
     first = group.iloc[0]
@@ -95,15 +98,15 @@ def score_unit(group, fold, weight, bias):
             reverse = float_block(z[b[:, None], ar[None, :]]) @ weight.T + bias
             logits = forward + reverse.transpose(1, 0, 2)
             logp = logits - logsumexp(logits, axis=-1, keepdims=True)
-            prob = np.exp(logp[:, :, :N_BINS]).sum(axis=-1, dtype=np.float64)
+            prob = np.exp(logp[:, :, :n_bins]).sum(axis=-1, dtype=np.float64)
             i, j = np.indices(prob.shape)
             for t, sample in enumerate(pose_ids):
                 xyz = coords[sample]
                 distances = cdist(xyz[ar], xyz[b])
                 assert np.isfinite(distances).all()
-                mask = distances <= CUTOFF
+                mask = distances <= cutoff
                 bins = np.searchsorted(BOUNDS, distances, side="left")
-                assert np.array_equal(mask, bins < N_BINS)
+                assert np.array_equal(mask, bins < n_bins)
                 counts[t] += np.count_nonzero(mask)
                 sums[t] += prob[mask].sum(dtype=np.float64)
                 nll[t] -= logp[i, j, bins].sum(dtype=np.float64)
@@ -121,7 +124,8 @@ def main():
     p.add_argument("--checkpoint", required=True, type=Path)
     p.add_argument("--data-root", type=Path, required=True, help="extra_training directory containing training and validation")
     p.add_argument("--poses", type=Path, default=HERE / "poses.csv")
-    p.add_argument("--output", type=Path, default=HERE / "scores.csv")
+    p.add_argument("--cutoff", type=float, choices=[5.125, 10.125], default=CUTOFF)
+    p.add_argument("--output", type=Path)
     args = p.parse_args()
     sys.path.insert(0, str(HERE.parents[1] / "phases"))
     roster = pd.read_csv(args.poses)
@@ -132,10 +136,15 @@ def main():
     folders = {"train": "training", "val83": "validation"}
     for (split, _, _, _), g in roster.groupby(["split", *key[:3]], sort=False):
         assert len(g) == 15 and set(g.pose) == SAMPLES
-        scored.extend(score_unit(g, args.data_root / folders[split] / "fold", weight, bias))
+        scored.extend(score_unit(g, args.data_root / folders[split] / "fold", weight, bias, args.cutoff))
     rows = roster.merge(pd.DataFrame(scored), on=key, validate="one_to_one")
     assert len(rows) == len(roster)
-    rows.to_csv(args.output, index=False)
+    if args.cutoff != CUTOFF:
+        rows["cutoff_angstrom"] = args.cutoff
+    directory = HERE if args.cutoff == CUTOFF else HERE / f"cb-{args.cutoff}"
+    output = args.output or directory / "scores.csv"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(output, index=False)
 
 if __name__ == "__main__":
     main()
