@@ -77,30 +77,52 @@ def accumulate(q, s, order, out, r):
             out[r, m, j] += (v if thr is None else v >= thr).mean(axis=0)
 
 
-def deeprank_by_interface(pinned_deeprank, roles_csv, interfaces):
-    """DeepRank scores a whole antibody-antigen complex, so its key is (pdb, antigen), not an
-    interface. The master already duplicates one score across both interfaces of an antigen;
-    this does the same for the pinned batch rather than inventing a different convention."""
+def deeprank_by_interface(pinned_deeprank, roles_csv, dockq_rows):
+    """DeepRank's key is (pdb, antigen MODEL chain); an interface's name carries REFERENCE
+    chains. Resolving one to the other is per POSE, not per interface.
+
+    WHY PER POSE. An interface name like 2vyr_BG names reference chains B and G. Its antigen
+    is reference B, whose role row gives model chain B -- but 2vyr has a second, identical
+    antigen copy at model chain C, and DockQ's chain mapping lays the model over whichever
+    copy fits that pose best. 2vyr_BG's pinned poses come back as model pair "B+A" at samples
+    200, 202 and 203 and "C+A" at 201. One antigen per interface therefore reads the WRONG
+    copy's DeepRank score on some poses of every multi-copy antigen.
+
+    WHAT THE PREVIOUS VERSION DID, and why it looked fine. It matched the interface's
+    reference letters directly against `model_chain`, which is only correct where the two
+    namings happen to coincide. That silently dropped every interface where they differ --
+    340 of 703 pinned interfaces survived -- so the cohort was selected on a chain-naming
+    coincidence rather than on the data, and within it a multi-copy antigen could still be
+    read off the wrong copy.
+
+    `dockq_rows` is the pinned DockQ frame, which carries `model_chains` per (interface, seed,
+    sample): the model pair OST actually scored. The antigen is whichever of that pair has an
+    "ag" role, so the join key is this pose's own copy.
+    """
     r = pd.read_csv(roles_csv, usecols=["pdb", "model_chain", "role"])
-    ag = r[r.role.str.startswith("ag")].set_index(["pdb", "model_chain"]).index
-    pairs = []
-    for interface in interfaces:
-        pdb, chains = interface.split("_")
-        for c in chains:
-            if (pdb, c) in ag:
-                pairs.append((pdb, c, interface))
-    link = pd.DataFrame(pairs, columns=["pdb", "antigen", "interface"]).drop_duplicates()
+    ag = set(map(tuple, r[r.role.str.startswith("ag")][["pdb", "model_chain"]].to_numpy()))
+
+    rows = dockq_rows.dropna(subset=["model_chains"])
+    pdbs = rows.interface.str.split("_").str[0]
+    anti = [next((c for c in str(mc).split("+") if (p, c) in ag), None)
+            for p, mc in zip(pdbs, rows.model_chains)]
+    link = pd.DataFrame({"pdb": pdbs.to_numpy(), "antigen": anti,
+                         "interface": rows.interface.to_numpy(),
+                         "seed": rows.seed.to_numpy(),
+                         "sample": rows["sample"].to_numpy()}).dropna(subset=["antigen"])
+
     d = pd.read_csv(pinned_deeprank, usecols=["pdb", "antigen", "seed", "sample",
                                               "predicted_dockq"])
     d = d[d["sample"].isin(PINNED_IDS)]
-    return d.merge(link, on=["pdb", "antigen"], how="inner")[
+    return link.merge(d, on=["pdb", "antigen", "seed", "sample"], how="inner")[
         ["interface", "seed", "sample", "predicted_dockq"]].rename(
         columns={"predicted_dockq": "score"})
 
 
 def load(pinned_dockq, pinned_iptm, master, pinned_deeprank, roles_csv):
     """{selector key: (pinned frame, master frame)}, both scored by that selector."""
-    dq = pd.read_csv(pinned_dockq, usecols=["iface", "seed", "sample", "dockq"])
+    dq = pd.read_csv(pinned_dockq,
+                     usecols=["iface", "seed", "sample", "dockq", "model_chains"])
     dq = dq[dq["sample"].isin(PINNED_IDS)].rename(columns={"iface": "interface"})
 
     score_cols = [c for _, c, _, _ in SELECTORS]
@@ -113,13 +135,14 @@ def load(pinned_dockq, pinned_iptm, master, pinned_deeprank, roles_csv):
 
     it = pd.read_csv(pinned_iptm, usecols=["iface", "seed", "sample", "iptm"])
     it = it.rename(columns={"iface": "interface", "iptm": "score"})
-    dr = deeprank_by_interface(pinned_deeprank, roles_csv, set(dq.interface.unique()))
+    dr = deeprank_by_interface(pinned_deeprank, roles_csv, dq)
 
     out = {}
     for (key, score_col, _, _), pinned_score in zip(SELECTORS, [it, dr]):
         f = fre.rename(columns={score_col: "score"})[
             ["interface", "seed", "pose", "dockq", "score"]].dropna(subset=["dockq", "score"])
-        p = dq.merge(pinned_score, on=["interface", "seed", "sample"], how="inner")
+        p = dq.drop(columns=["model_chains"]).merge(
+            pinned_score, on=["interface", "seed", "sample"], how="inner")
         p = p.rename(columns={"sample": "pose"}).dropna(subset=["dockq", "score"])
         out[key] = (p, f)
     return out
@@ -287,6 +310,12 @@ if __name__ == "__main__":
     ap.add_argument("--roles", type=Path,
                     default=Path("../extra_training/training/fold/chain_roles_all.csv"))
     ap.add_argument("--stem", default="trunk_vs_diffusion_selectability")
+    ap.add_argument("--cohort-file", type=Path,
+                    help="one interface per line: restrict to these and refuse any that are "
+                         "no longer eligible. Exists so a mapping fix can be reported twice -- "
+                         "on the cohort the old mapping produced, where only the SCORES change, "
+                         "and on the cohort the new one produces, where the INTERFACES change "
+                         "too -- instead of confounding the two in a single number.")
     a = ap.parse_args()
 
     frames = load(a.pinned_dockq, a.pinned_iptm, a.master, a.pinned_deeprank, a.roles)
@@ -295,6 +324,14 @@ if __name__ == "__main__":
         print(f"{label:12s} own cohort: {len(cohorts[key])} interfaces, "
               f"{len({i.split('_')[0] for i in cohorts[key]})} structures")
     cohort = sorted(set.intersection(*cohorts.values()))
+    if a.cohort_file:
+        want = {ln.strip() for ln in a.cohort_file.read_text().split("\n") if ln.strip()}
+        missing = sorted(want - set(cohort))
+        if missing:
+            print(f"  {len(missing)} of {len(want)} requested interfaces are not eligible now; "
+                  f"first few: {', '.join(missing[:5])}")
+        cohort = sorted(want & set(cohort))
+        print(f"  restricted to --cohort-file: {len(cohort)} interfaces")
     if not cohort:
         raise SystemExit("no interface satisfies both arms for both selectors")
 
