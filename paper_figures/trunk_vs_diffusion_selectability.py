@@ -30,6 +30,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+import matplotlib.patheffects as pe
 import numpy as np
 import pandas as pd
 
@@ -137,19 +138,21 @@ def plot(df, cohort, stem="trunk_vs_diffusion_selectability"):
     fig.subplots_adjust(left=.062, right=.995, top=.845, bottom=.225, wspace=.265)
     titles = ["Mean DockQ", "Acceptable or better (DockQ ≥ 0.23)",
               "Medium or better (DockQ ≥ 0.49)"]
-    colors = {"Trunk diversity": "#B4493C", "Diffusion diversity": "#155B89"}
+    # Neither colour should read as a verdict: trunk diversity is not "good" and diffusion
+    # diversity is not "bad", they are two places the same quality comes from.
+    colors = {"Trunk diversity": "#4B2E83", "Diffusion diversity": "#5FA8DC"}
     for col, (ax, metric) in enumerate(zip(axes, METRICS)):
         ax.set_title(titles[col], loc="left", fontsize=9, pad=7)
         top = df[df.metric.eq(metric)].oracle_gain.max() * 1.06
         ax.plot([0, top], [0, top], lw=.7, color="#9A9A9A", ls=(0, (1.6, 1.8)), zorder=1)
-        ax.text(top * .985, top * .60, "perfect\nselection", fontsize=6.4,
-                color="#8A8A8A", ha="right", va="center", rotation=45,
-                rotation_mode="anchor")
+        # Sits ABOVE the diagonal, the one region no curve can enter.
+        ax.text(top * .50, top * .54, "perfect selection", fontsize=6.6, color="#8A8A8A",
+                ha="center", va="bottom", rotation=45, rotation_mode="anchor")
         ends = {}
         for name, color in colors.items():
             d = df.query("metric == @metric and arm == @name").sort_values("pool")
             x, y = d.oracle_gain.to_numpy(), d.selected_gain.to_numpy()
-            ax.fill_between(x, d.selected_lo, d.selected_hi, color=color, alpha=.13, lw=0,
+            ax.fill_between(x, d.selected_lo, d.selected_hi, color=color, alpha=.20, lw=0,
                             zorder=2)
             ax.plot(x, y, color=color, lw=1.7, zorder=4)
             ax.plot(x[-1], y[-1], "o", ms=3.4, color=color, zorder=5)
@@ -164,8 +167,10 @@ def plot(df, cohort, stem="trunk_vs_diffusion_selectability"):
             ax.plot([xm - top * .012, xm + top * .012], [yy, yy], lw=.9, color="#3A3A3A",
                     zorder=6)
         lab = f"{ym - yd[-1]:+.3f}" if col == 0 else f"{100 * (ym - yd[-1]):+.1f} pp"
-        ax.annotate(lab, xy=(xm, (ym + yd[-1]) / 2), xytext=(-5, 0), textcoords="offset points",
-                    ha="right", va="center", fontsize=7.6, color="#3A3A3A", zorder=7)
+        txt = ax.annotate(lab, xy=(xm, (ym + yd[-1]) / 2), xytext=(-7, 0),
+                          textcoords="offset points", ha="right", va="center",
+                          fontsize=7.8, color="#2A2A2A", zorder=8)
+        txt.set_path_effects([pe.Stroke(linewidth=2.3, foreground="white"), pe.Normal()])
         ax.set_xlabel("Oracle gain over one candidate")
         if col == 0:
             ax.set_ylabel("ipTM-selected gain")
