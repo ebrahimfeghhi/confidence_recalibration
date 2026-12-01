@@ -70,6 +70,16 @@ def main():
     panels = [(trunk, "trunk", f"Trunk diversity\n15 seeds at pinned pose {a.pinned_pose}"),
               (diff, "diffusion", f"Diffusion diversity\n15 poses within seed {seed}")]
     for ax, (frame, key, title) in zip(axes, panels):
+        # WHERE THE RIGHT PANEL'S SEED SITS AMONG THE LEFT PANEL'S. The two pools are not
+        # independent: the seed whose poses fill the right panel is one of the 15 points in the
+        # left one, and which point it is changes how the pair reads.
+        if key == "trunk" and (frame.seed == seed).any():
+            row = frame[frame.seed.eq(seed)].iloc[0]
+            ax.scatter(row.dockq, row[a.score], s=210, marker="s", facecolor="none",
+                       edgecolor="#C1440E", lw=1.6, zorder=6)
+            ax.annotate(f"seed {seed}\n(the right panel)", (row.dockq, row[a.score]),
+                        textcoords="offset points", xytext=(12, -4), fontsize=8.2,
+                        color="#C1440E", va="center")
         q, s = frame.dockq.to_numpy(), frame[a.score].to_numpy()
         ax.scatter(q, s, s=46, color=COLORS[key], alpha=.75, lw=0, zorder=3)
         pick, best = int(np.argmax(s)), int(np.argmax(q))
@@ -92,7 +102,8 @@ def main():
     bot.text(.008, .92, "\n".join([
         f"Both panels share both axes, so the vertical spread of each pool is directly comparable: that compression is the finding, and separate axes would rescale it away. The ring marks",
         f"the pose with the highest {a.score}, which is what a selector would return; the star marks the pose with the highest true DockQ, which is what an oracle would return. Trunk diversity",
-        f"holds the diffusion noise fixed and varies the seed, so only the trunk differs between these 15; diffusion diversity holds the seed fixed, so all 15 share a trunk.",
+        f"holds the diffusion noise fixed and varies the seed, so only the trunk differs between these 15; diffusion diversity holds the seed fixed, so all 15 share a trunk. The square on the left",
+        f"marks the seed whose poses make up the right panel, so the two pools can be read against each other rather than as separate cases.",
     ]), fontsize=7.0, ha="left", va="top")
     assert_clean(fig)
     out = Path(__file__).resolve().parent / f"{a.stem}.png"
