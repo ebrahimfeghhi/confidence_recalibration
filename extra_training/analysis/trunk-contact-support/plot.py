@@ -1,4 +1,5 @@
 """Plot individual scores, show the number of defined poses, and summarize by seed."""
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -30,13 +31,21 @@ def spread(xs, ys, ax, diameter):
 
 
 def main():
-    df = pd.read_csv(HERE / "scores.csv")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--deeprank-contacts", action="store_true", help="Plot archived graph contacts.")
+    graph = parser.parse_args().deeprank_contacts
+    directory = HERE / "deeprank-contacts" if graph else HERE
+    df = pd.read_csv(directory / "scores.csv")
     assert len(df) == 300 and df.trunk_contact_support.isna().equals(df.contacts.eq(0))
     fig, axes = plt.subplots(2, 1, figsize=(13.8, 8.1), dpi=140, sharey=True)
     fig.subplots_adjust(left=.080, right=.984, top=.817, bottom=.093, hspace=.49)
-    fig.text(.08,.96,"How strongly does the trunk support the contacts each pose makes?",
+    heading = ("How strongly does the trunk support DeepRank’s contacts?" if graph else
+               "How strongly does the trunk support the contacts each pose makes?")
+    fig.text(.08,.96,heading,
              size=18, weight="semibold", color="#203342")
-    fig.text(.08,.92,"One dot per scorable pose. Counts below each interface show how many of its 15 poses have a contact within 5.125 Å.",
+    subtitle = ("Each dot is one pose. Each touching residue pair gets one vote. Counts show poses with a contact on the named interface."
+                if graph else "One dot per scorable pose. Counts below each interface show how many of its 15 poses have a contact within 5.125 Å.")
+    fig.text(.08,.92,subtitle,
              size=10.5, color="#374b59")
     handles=[Line2D([], [], marker="o", ls="", color=c, label=l, markersize=6) for c,l in
              [(RED,"DockQ < 0.23"),(GRAY,"DockQ 0.23 to < 0.80"),(BLUE,"DockQ ≥ 0.80")]]
@@ -48,7 +57,11 @@ def main():
         title="Diverse DockQ" if cohort=="Diverse DockQ" else "All 15 poses have high DockQ"
         ax.set_title(title,loc="left",weight="semibold",fontsize=12,color="#203342")
         ax.set(xlim=(-.57,9.57),ylim=(-.04,1.045),ylabel="Mean trunk contact probability")
-        ax.set_yticks([0,.25,.50,.75,1.00])
+        if graph:
+            ax.set(ylim=(-.006,.205), ylabel="Mean trunk probability\nof distance ≤ 5.125 Å")
+            ax.set_yticks([0,.05,.10,.15,.20])
+        else:
+            ax.set_yticks([0,.25,.50,.75,1.00])
         ax.grid(axis="y", color="#e5eaec",linewidth=.8); ax.set_axisbelow(True)
         ax.spines[["top","right"]].set_visible(False)
         for side in ["bottom","left"]: ax.spines[side].set_color("#b3bdc5")
@@ -74,9 +87,9 @@ def main():
             winner=v.pose.eq(pick.pose).to_numpy()
             ax.scatter(x[winner],y[winner],s=62,edgecolor="#182631",facecolor="none",linewidth=1.05,zorder=4)
         ax.set_xticks(range(10),labels,fontsize=9.4)
-    fig.savefig(HERE/"contact-support.png",dpi=180,facecolor="white")
+    fig.savefig(directory/"contact-support.png",dpi=180,facecolor="white")
     plt.close(fig)
-    pd.DataFrame(summary).to_csv(HERE/"seed-summary.csv",index=False)
+    pd.DataFrame(summary).to_csv(directory/"seed-summary.csv",index=False)
 
 
 if __name__=="__main__":
