@@ -72,6 +72,12 @@ def main():
                          "before the interface loop can skip it, so a rescore of one structure "
                          "costs a full pass over all 36,545 poses without this.")
     ap.add_argument("--limit-units", type=int, default=0)
+    ap.add_argument("--originals", action="store_true",
+                    help="score the fold's ORIGINAL samples instead of a regenerated npz. Their "
+                         "real cifs are on disk, so nothing is substituted: sample_cifs returns "
+                         "them in k order and k IS the fold's sample id, which is why this needs "
+                         "no sample_index permutation the way --verify does. Units come from "
+                         "--fold/trunks rather than --poses-dir, and --sample-base is ignored.")
     ap.add_argument("--with-components", action="store_true",
                     help="also write fnat, irmsd and lrmsd. OFF BY DEFAULT ON PURPOSE: the "
                          "hourly pass appends to a csv whose header was written without them, "
@@ -122,8 +128,10 @@ def main():
                     pass
 
     units = sorted(glob.glob(f"{a.poses_dir}/*/*.npz"))
+    if a.verify or a.originals:
+        units = sorted(glob.glob(f"{a.fold}/trunks/*/*.npz"))
     if a.verify:
-        units = sorted(glob.glob(f"{a.fold}/trunks/*/*.npz"))[:int(a.verify)]
+        units = units[:int(a.verify)]
     elif a.limit_units:
         units = units[:int(a.limit_units)]
     print(f"{len(units)} unit(s){' -- VERIFY MODE, cached poses' if a.verify else ''}; "
@@ -149,8 +157,11 @@ def main():
             continue
         if not cifs:
             continue
-        z = np.load(up, allow_pickle=True)
-        coords = z["ci_coordinate"] if a.verify else z["coords"]
+        if a.originals:
+            coords = None
+        else:
+            z = np.load(up, allow_pickle=True)
+            coords = z["ci_coordinate"] if a.verify else z["coords"]
         # THE POSE INDEX IS NOT THE SAMPLE INDEX, for the THIRD time in this project. The npz is
         # in POSE order, results_with_trunks.csv is keyed by the fold's SAMPLE id, and the
         # permutation lives in the label's `sample_index` -- non-identity on every unit checked.
@@ -165,9 +176,12 @@ def main():
             si = np.asarray(np.load(lp_, allow_pickle=True)["sample_index"]).reshape(-1)
         tmpl = cifs[0]
         rs = FS.seqs(ref, True)
-        for i in range(min(int(a.nsample), coords.shape[0])):
-            samp = int(si[i]) if a.verify else int(a.sample_base) + i
-            mcif = os.path.join(a.scratch, f"{pdb}_{seed}_{samp}.cif")
+        n_i = len(cifs) if a.originals else coords.shape[0]
+        for i in range(min(int(a.nsample), n_i)):
+            samp = int(si[i]) if a.verify else (i if a.originals
+                                                else int(a.sample_base) + i)
+            mcif = cifs[i] if a.originals else os.path.join(
+                a.scratch, f"{pdb}_{seed}_{samp}.cif")
             try:
                 # IN VERIFY MODE the pose's OWN cif is used rather than a substituted copy of
                 # sample 0, so the comparison tests the chain mapping and the OST call. The
@@ -175,7 +189,8 @@ def main():
                 # The template supplies topology only -- every coordinate is overwritten -- so
                 # which sample's cif is used does not matter; what matters is that the ROW is
                 # labelled with the sample those coordinates belong to.
-                substitute(tmpl, coords[i], mcif)
+                if not a.originals:
+                    substitute(tmpl, coords[i], mcif)
             except Exception as e:                            # noqa: BLE001
                 print(f"  {pdb}/{unit} sample {samp}: {type(e).__name__}: {e}", flush=True)
                 continue
@@ -253,7 +268,8 @@ def main():
         for k, r in sorted(best.items()):
             vals = [None if r.get(c) is None else round(float(r[c]), 4) for c in extra]
             w.writerow([r["iface"].split("_")[0], r["iface"], r["seed"], r["sample"],
-                        round(r["dockq"], 4), *vals, r.get("model_chains", ""), "rediffuse"])
+                        round(r["dockq"], 4), *vals, r.get("model_chains", ""),
+                        "original" if a.originals else "rediffuse"])
     print(f"rows -> {a.out}")
 
 

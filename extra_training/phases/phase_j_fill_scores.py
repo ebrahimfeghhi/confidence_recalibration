@@ -188,6 +188,7 @@ def main():
     out = sorted(best.values(), key=lambda r: (r["iface"], r["seed"], r["sample"]))
     with open(a.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["iface", "seed", "arm", "sample", "dockq",
+                                           "fnat", "irmsd", "lrmsd",
                                            "pair_iptm", "model_chains"])
         w.writeheader()
         for r in out:
