@@ -54,7 +54,17 @@ def antigen_per_pose(dockq_csvs, roles_csv):
         out.append(pd.DataFrame({"pdb": pdb.to_numpy(), "interface": d.interface.to_numpy(),
                                  "seed": d.seed.to_numpy(), "sample": d["sample"].to_numpy(),
                                  "dockq": d.dockq.to_numpy(), "antigen": anti}))
-    return pd.concat(out, ignore_index=True).dropna(subset=["antigen"])
+    d = pd.concat(out, ignore_index=True).dropna(subset=["antigen"])
+    # DEDUPE ON THE POSE "sample". The DockQ tables overlap: dockq_components.csv carries samples
+    # 0-4 AND 100-104 once its pass reaches them, and poses_extra/dockq_extra.csv carries
+    # 100-104 too. Concatenating both silently doubles those rows, and a "pool of 15" sorted by
+    # sample then reads 0-104 twice over and never sees 105-109 at all. Keeping the first row
+    # per key makes the result independent of which files are passed.
+    n = len(d)
+    d = d.drop_duplicates(subset=["interface", "seed", "sample"])
+    if len(d) < n:
+        print(f"  dropped {n - len(d):,} duplicate pose row(s) from overlapping DockQ tables")
+    return d
 
 
 def spearman_rows(a, b):
