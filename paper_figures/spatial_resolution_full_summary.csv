@@ -1,0 +1,13 @@
+selector,within_seed,across_seed,interfaces,within_se,across_se,ratio,label
+iptm,0.0706332,0.246886,751,0.00947926,0.0135675,3.49532,ipTM
+deeprank_dockq,0.0521585,0.184016,751,0.00578137,0.0116127,3.52802,DeepRank-Ab
+Ensemble centrality (Fv frame),0.0941111,0.222507,751,0.00704226,0.0136039,2.3643,Ensemble centrality (Fv frame)
+Ensemble centrality (own Ab chain),0.0962888,0.224547,751,0.00706058,0.0136495,2.33201,Ensemble centrality (own Ab chain)
+per-residue 49 ridge[within],0.122233,0.265847,751,0.00668431,0.0120108,2.17492,"Per-residue 49: ridge, within-std"
+per-residue 49 ridge[raw],0.0762644,0.234793,751,0.00620033,0.0118297,3.07867,"Per-residue 49: ridge, raw"
+per-residue 49 gbm[within],0.136693,0.287852,751,0.00686566,0.0123466,2.10582,"Per-residue 49: boosting, within-std"
+per-residue 49 gbm[raw],0.12451,0.277197,751,0.00704259,0.0122665,2.2263,"Per-residue 49: boosting, raw"
+SUMMARY-4 ridge[within],0.137307,0.259708,751,0.00711507,0.0120218,1.89144,"SUMMARY-4: ridge, within-std"
+SUMMARY-4 ridge[raw],0.0854749,0.246167,751,0.00613675,0.0117483,2.87999,"SUMMARY-4: ridge, raw"
+SUMMARY-4 gbm[within],0.119212,0.262057,751,0.00659078,0.0117065,2.19825,"SUMMARY-4: boosting, within-std"
+SUMMARY-4 gbm[raw],0.0761133,0.233477,751,0.00607218,0.0114799,3.06749,"SUMMARY-4: boosting, raw"

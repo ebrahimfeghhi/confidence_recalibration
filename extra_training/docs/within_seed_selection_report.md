@@ -52,18 +52,18 @@ explain.
 ### The split is in the argmax, not the ranking
 
 Now compare the same two selectors on **rank correlation** against true DockQ instead of on their
-pick. On the matched cohort and matched contrast — the pinned-noise trunk arm, 203 interfaces / 141
-structures as of the latest refresh:
+pick. On the matched cohort and matched contrast — the pinned-noise trunk arm, 244 interfaces / 169
+structures:
 
 | selector | across trunks | within a trunk | retained |
 |---|---|---|---|
-| ipTM | rho +0.297 | rho +0.091 | 0.30 |
-| DeepRank-Ab | rho +0.230 | rho +0.111 | 0.48 |
+| ipTM | rho +0.286 | rho +0.094 | 0.33 |
+| DeepRank-Ab | rho +0.215 | rho +0.099 | 0.46 |
 
-ipTM does degrade somewhat more here, by a factor of 1.6. On the much larger free grid the two are
+ipTM does degrade somewhat more here, by a factor of 1.4. On the much larger free grid the two are
 indistinguishable (ipTM retains 0.286, DeepRank-Ab 0.284 — a factor of 1.0), and on the 350
 interfaces of the physics cohort ipTM is 1.2x worse. Across cohorts, then, ipTM's *ordering*
-degrades between 1.0x and 1.6x more than a trunk-free scorer's. Its *pick* degrades 3.0x more
+degrades between 1.0x and 1.4x more than a trunk-free scorer's. Its *pick* degrades 3.0x more
 (retention 8.8% vs 26.7%; give-back rise 4.5x vs 1.5x).
 
 That difference between 1.0-1.6x and 3.0x is the ipTM-specific component, and it tells us where it
@@ -81,14 +81,15 @@ model 0.38 — the same band as the two neural scorers.
 ## 2. Four explanations that are ruled out
 
 **Less headroom inside a seed.** No. With diffusion noise pinned so the two arms can be compared
-at equal pool size, the within-seed oracle gain is +0.124 against the trunk axis's +0.176 — 71% as
+at equal pool size, the within-seed oracle gain is +0.124 against the trunk axis's +0.182 — 68% as
 much room. Figure 5 compares the arms *at matched oracle gain* precisely so this cannot be the
-story: at equal headroom ipTM takes +0.081 from the trunk axis and +0.010 from the pose axis, a
-gap of +0.072 mean DockQ, +6.6 points acceptable, +8.7 points medium.
+story: at equal headroom ipTM takes +0.081 from the trunk axis and +0.010 from the pose axis, a gap
+of +0.071 mean DockQ, +7.2 points acceptable, +8.3 points medium. DeepRank-Ab's gap at matched
+headroom is +0.044, +4.3 points and +4.8 points — smaller on all three, but in the same direction.
 
-**A harder pool shape.** No, if anything the opposite. Over 425 interfaces the within-trunk pool's
-best-minus-second margin is slightly *wider* (0.0444 vs 0.0434 across seeds), so the top pose is no
-harder to separate from the runner-up, and 7.3 of its 15 poses sit within 0.05 of the best against
+**A harder pool shape.** No, if anything the opposite. Over 528 interfaces the within-trunk pool's
+best-minus-second margin is slightly *wider* (0.0445 vs 0.0420 across seeds), so the top pose is no
+harder to separate from the runner-up, and 7.4 of its 15 poses sit within 0.05 of the best against
 7.0 across — a flatter top, which makes a mistake cost less rather than more.
 
 **Interface heterogeneity** — the two kinds of headroom living on different interfaces, so that
@@ -99,18 +100,18 @@ Measured on that same cohort and that same contrast the correlation is **+0.522 
 the one-candidate baseline partialled out, and 906 of 946 interfaces gain more than 0.01 on both
 axes**, positive inside all four baseline quartiles. Restricting that free-grid measurement to the
 interfaces pinned generation has reached gives +0.496, and running it on the pinned arms themselves
-gives +0.530 raw and +0.433 partialled, again positive in all four quartiles. The cohort is
+gives +0.516 raw and +0.418 partialled, again positive in all four quartiles. The cohort is
 therefore not the explanation; the earlier number was simply wrong.
 
 The quartile test is the decisive one. Split interfaces by their own diffusion headroom and look at
-the top quartile, where there is by construction plenty to capture: those 51 interfaces carry trunk
-oracle gain 0.284 and diffusion oracle gain 0.251 — the same interfaces, near-identical headroom on
+the top quartile, where there is by construction plenty to capture: those 61 interfaces carry trunk
+oracle gain 0.289 and diffusion oracle gain 0.249 — the same interfaces, near-identical headroom on
 the two arms — and the selectors still split the way the aggregate does.
 
 | top-quartile capture | trunk arm | diffusion arm |
 |---|---|---|
-| ipTM | 68.4% | 7.8% |
-| DeepRank-Ab | 56.2% | 20.4% |
+| ipTM | 65.8% | 7.5% |
+| DeepRank-Ab | 53.5% | 17.4% |
 
 There is no well-selected subset hiding inside the average. The failure is per interface.
 
@@ -176,11 +177,12 @@ not a learned per-residue map.
 
 ## 5. Caveats
 
-Generation of the pinned-noise set is still running (about 3,900 of 7,309 train units at the time of
-writing), and units are processed in size order, so the pinned cohort is currently the smaller end
-of the set. Every pinned-cohort number above — Figure 5, the rank correlations, the pinned
-seed-scaling curve — will shift as larger structures land; the refreshes run so far have left the
-signs and the ordering unchanged while the cohort grew from 157 to 203 interfaces. The 892- and
+Generation of the pinned-noise set is still running (4,881 of 7,309 train units as of 7:02 AM), and
+units are processed in size order, so the pinned cohort is currently the smaller end of the set.
+Every pinned-cohort number above — Figure 5, the rank correlations, the pinned seed-scaling curve —
+will shift as larger structures land. The four refreshes run so far have left every sign and every
+ordering unchanged while the cohort grew from 157 to 244 interfaces: over that growth ipTM's
+matched-oracle gap moved 0.0707 -> 0.0711 and its rank-correlation retention 0.30 -> 0.33. The 892- and
 946-interface numbers — the decisive table in section 1, the heterogeneity retraction, the spread
 and displacement measurements — come from the completed free grid and will not move.
 
