@@ -72,6 +72,11 @@ def main():
                          "before the interface loop can skip it, so a rescore of one structure "
                          "costs a full pass over all 36,545 poses without this.")
     ap.add_argument("--limit-units", type=int, default=0)
+    ap.add_argument("--with-components", action="store_true",
+                    help="also write fnat, irmsd and lrmsd. OFF BY DEFAULT ON PURPOSE: the "
+                         "hourly pass appends to a csv whose header was written without them, "
+                         "and widening its rows mid-file would corrupt it. A run that wants the "
+                         "components passes this AND its own --out.")
     ap.add_argument("--verify", type=int, default=0,
                     help="N units: score the CACHED poses through this same path and compare "
                          "with results_with_trunks.csv. Nothing new is scored.")
@@ -241,11 +246,14 @@ def main():
     new = not os.path.exists(a.out)
     with open(a.out, "a", newline="") as fh:
         w = csv.writer(fh)
+        extra = ["fnat", "irmsd", "lrmsd"] if a.with_components else []
         if new:
-            w.writerow(["pdb", "iface", "seed", "sample", "dockq", "model_chains", "source"])
+            w.writerow(["pdb", "iface", "seed", "sample", "dockq", *extra,
+                        "model_chains", "source"])
         for k, r in sorted(best.items()):
+            vals = [None if r.get(c) is None else round(float(r[c]), 4) for c in extra]
             w.writerow([r["iface"].split("_")[0], r["iface"], r["seed"], r["sample"],
-                        round(r["dockq"], 4), r.get("model_chains", ""), "rediffuse"])
+                        round(r["dockq"], 4), *vals, r.get("model_chains", ""), "rediffuse"])
     print(f"rows -> {a.out}")
 
 

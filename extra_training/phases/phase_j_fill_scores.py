@@ -109,7 +109,8 @@ def score_one(job):
             return None
         return dict(iface=f"{pdb}_{ifc}", seed=seed, arm="free", sample=sample,
                     dockq=float(v["dockq"]), pair_iptm=v.get("pair_iptm"),
-                    model_chains="+".join(got))
+                    model_chains="+".join(got),
+                    fnat=v.get("fnat"), irmsd=v.get("irmsd"), lrmsd=v.get("lrmsd"))
     except Exception:
         return None
     finally:
