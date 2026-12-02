@@ -97,6 +97,14 @@ MODEL_CHAIN_STORES = [
     f"{HERE}/training/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/validation/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/training/refill/refill_rows.csv",
+    # The pinned stores record model_chains too, so their interfaces resolve through
+    # role_source=model_chains rather than falling back to unanimous_roles guessing.
+    f"{HERE}/training/fold/poses_pinned/dockq_pinned.csv",
+    f"{HERE}/training/fold/poses_pinned2/dockq_pinned.csv",
+    f"{HERE}/training/fold/poses_pinned_b/dockq_pinned.csv",
+    f"{HERE}/training/fold/poses_pinned_c1/dockq_pinned.csv",
+    f"{HERE}/training/fold/poses_pinned_c2/dockq_pinned.csv",
+    f"{HERE}/validation/fold/poses_pinned/dockq_pinned.csv",
 ]
 
 TRUNK_ROOTS = [
@@ -118,8 +126,17 @@ DEEPRANK_SOURCES = [
      f"{HERE}/validation/fold/chain_roles_all83.csv"),
 ]
 
+# (split, pose-blind scores csv) from run_logging/poseblind_iptm.py. ONE VALUE PER (interface,
+# seed), not per pose: it is the confidence head with its only pose pathway zeroed, so the pose
+# cannot change it and every pose of a unit carries the same number by construction.
+POSEBLIND_SOURCES = [
+    ("train", f"{HERE}/training/fold/poseblind_iptm.csv"),
+    ("val83", f"{HERE}/validation/fold/poseblind_iptm.csv"),
+]
+
 COLS = ["dataset", "split", "structure", "interface", "seed", "pose", "pose_set",
-        "dockq", "iptm", "iptm_mean", "deeprank_dockq", "has_trunk", "role_source", "source"]
+        "dockq", "iptm", "iptm_mean", "deeprank_dockq",
+        "iptm_blind", "iptm_mean_blind", "has_trunk", "role_source", "source"]
 
 # The regenerated poses: SAME trunks, same seeds, fresh diffusion noise. DockQ and ipTM live in
 # two separate files that have to be joined on (interface, seed, sample), and the DockQ scorer
@@ -149,6 +166,56 @@ REGEN_SOURCES = [
      f"{HERE}/validation/fold/poses_extra3/results_extra*.csv",
      f"{HERE}/validation/fold/chain_roles_all83.csv"),
 ]
+
+# THE PINNED-NOISE POSES, same two-file shape as the regenerated ones above and merged through the
+# same code path, with ONE addition: a scope filter.
+#
+# WHY A FILTER HERE AT ALL. Every figure that scales the seed axis takes the 15 numerically lowest
+# seed ids a structure has and drops a structure that cannot supply 15 (see
+# paper_figures/trunk_vs_diffusion_selectability.py:168 and
+# paper_figures/within_seed_variance_shares.py:31). The pinned stores do not already satisfy that:
+# arm 1 ran over the whole train trunk store before it was stopped, so results_pinned.csv carries
+# 200-204 rows for the 394 single-seed and 3 ten-seed train structures; and every val83 structure
+# holds THIRTY seeds on disk, so an unfiltered merge would put 15 out-of-scope seeds per val
+# structure into the master. The filter is (structure, seed) membership derived from the trunk
+# inventory by run_logging/pinned_partitions.py, applied at merge time.
+#
+# IT IS OPT-IN PER SOURCE, NOT GLOBAL. Applying the same window to poses_extra/extra2 would
+# retroactively drop rows the master already carries, which is a different decision from adding
+# these, and not one this change makes.
+#
+# (split, dockq csv, iptm glob, roles csv, fold root for the scope inventory)
+PINNED_SOURCES = [
+    ("train", f"{HERE}/training/fold/poses_pinned/dockq_pinned.csv",
+     f"{HERE}/training/fold/poses_pinned/results_pinned*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv", f"{HERE}/training/fold"),
+    ("train", f"{HERE}/training/fold/poses_pinned2/dockq_pinned.csv",
+     f"{HERE}/training/fold/poses_pinned2/results_pinned*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv", f"{HERE}/training/fold"),
+    ("train", f"{HERE}/training/fold/poses_pinned_b/dockq_pinned.csv",
+     f"{HERE}/training/fold/poses_pinned_b/results_pinned*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv", f"{HERE}/training/fold"),
+    ("train", f"{HERE}/training/fold/poses_pinned_c1/dockq_pinned.csv",
+     f"{HERE}/training/fold/poses_pinned_c1/results_pinned*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv", f"{HERE}/training/fold"),
+    ("train", f"{HERE}/training/fold/poses_pinned_c2/dockq_pinned.csv",
+     f"{HERE}/training/fold/poses_pinned_c2/results_pinned*.csv",
+     f"{HERE}/training/fold/chain_roles_all.csv", f"{HERE}/training/fold"),
+    ("val83", f"{HERE}/validation/fold/poses_pinned/dockq_pinned.csv",
+     f"{HERE}/validation/fold/poses_pinned/results_pinned*.csv",
+     f"{HERE}/validation/fold/chain_roles_all83.csv", f"{HERE}/validation/fold"),
+]
+
+
+def pinned_scope(fold, min_seeds=15, max_seeds=15, _cache={}):
+    """The in-scope (pdb, seed) pairs for one fold, from the trunk inventory."""
+    if fold not in _cache:
+        sys.path.insert(0, os.path.join(HERE, "run_logging"))
+        import pinned_partitions as PP
+        rows, _dropped = PP.survey(fold, os.path.join(fold, "poses_pinned"),
+                                   min_seeds, max_seeds)
+        _cache[fold] = {(r["pdb"], s) for r in rows for s in r["seeds"]}
+    return _cache[fold]
 
 
 def trunk_index():
@@ -409,6 +476,7 @@ def main():
                     "pose_set": "orig",
                     "dockq": f"{dockq:.6f}", "iptm": f"{iptm:.6f}",
                     "iptm_mean": "", "deeprank_dockq": "",
+                    "iptm_blind": "", "iptm_mean_blind": "",
                     "has_trunk": 1 if (pdb, seed) in have else 0,
                     "role_source": tag,
                     "source": os.path.relpath(path, REPO),
@@ -417,7 +485,11 @@ def main():
         report.append((dataset, split, os.path.relpath(path, REPO), kept, why))
 
     # ---- the regenerated poses, joined across their two files ----------------------------
-    for _rsplit, REGEN_DOCKQ, REGEN_IPTM, _rroles in REGEN_SOURCES:
+    # PINNED SETS RIDE THE SAME LOOP, carrying a fold root whose trunk inventory is their scope
+    # filter; the regen sets carry None and are unfiltered, exactly as before.
+    for _rsplit, REGEN_DOCKQ, REGEN_IPTM, _rroles, _scope_fold in (
+            [(s[0], s[1], s[2], s[3], None) for s in REGEN_SOURCES] + PINNED_SOURCES):
+        _scope = pinned_scope(_scope_fold) if _scope_fold else None
         if os.path.exists(REGEN_DOCKQ):
             # GLOB, NOT ONE PATH. --shard appends its tag to --scores-out, so a sharded
             # generation run leaves results_extra_shard0of2.csv and results_extra_shard1of2.csv
@@ -461,6 +533,12 @@ def main():
                         why["bad_row"] += 1
                         continue
                     pdb = (r.get("pdb") or iface.split("_")[0]).strip()
+                    # THE SCOPE FILTER, for the pinned sets only -- see PINNED_SOURCES. Dropped
+                    # under its own reason so the count is visible in the report rather than
+                    # hiding inside no_iptm_yet or not_abag.
+                    if _scope is not None and (pdb, seed) not in _scope:
+                        why["out_of_pinned_scope"] += 1
+                        continue
                     ok, tag = classify_hlag(maps, model_chains, pdb, iface)
                     if not ok and not a.keep_non_abag:
                         why[tag] += 1
@@ -476,6 +554,7 @@ def main():
                         "pose_set": "regen",
                         "dockq": f"{dockq:.6f}", "iptm": f"{iptm:.6f}",
                         "iptm_mean": f"{iptm_mean:.6f}", "deeprank_dockq": "",
+                        "iptm_blind": "", "iptm_mean_blind": "",
                         "has_trunk": 1 if (pdb, seed) in have else 0,
                         "role_source": tag,
                         "source": os.path.relpath(REGEN_DOCKQ, REPO),
@@ -521,6 +600,37 @@ def main():
         print("\nDEEPRANK-Ab JOINED ONTO POSE ROWS")
         for k in sorted(dr_hit):
             print(f"  {k[0]:<8}{k[1]:<20}{dr_hit[k]}")
+
+    # ---- pose-blind ipTM, repeated across each unit's poses --------------------------------
+    # NOT A PER-POSE QUANTITY, and the column names say blind so it cannot be mistaken for one.
+    # A consumer ranking poses WITHIN a seed on this column is ranking a constant: the pose
+    # pathway is zeroed, proven by poseblind_iptm.py's --verify-blind (two random poses, max
+    # |dPAE| 0.000e+00). It ranks SEEDS, which is where ipTM's within-interface variance lives.
+    pb_hit = collections.Counter()
+    for _psplit, PB_SCORES in POSEBLIND_SOURCES:
+        if not os.path.exists(PB_SCORES):
+            continue
+        blind = {}
+        with open(PB_SCORES) as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    blind[(r["iface"], int(r["seed"]))] = (r["iptm_blind"],
+                                                           r["iptm_mean_blind"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+        for d in rows:
+            if d["dataset"] != "sabdab" or d["split"] != _psplit or d.get("iptm_blind"):
+                continue
+            v = blind.get((d["interface"], int(d["seed"])))
+            if v is None:
+                pb_hit[(_psplit, "no_blind_score")] += 1
+                continue
+            d["iptm_blind"], d["iptm_mean_blind"] = v
+            pb_hit[(_psplit, "joined")] += 1
+    if pb_hit:
+        print("\nPOSE-BLIND ipTM JOINED ONTO POSE ROWS (one value per unit, repeated)")
+        for k in sorted(pb_hit):
+            print(f"  {k[0]:<8}{k[1]:<20}{pb_hit[k]}")
 
     rows.sort(key=lambda d: (d["dataset"], d["split"], d["pose_set"],
                              d["interface"], d["seed"], d["pose"]))

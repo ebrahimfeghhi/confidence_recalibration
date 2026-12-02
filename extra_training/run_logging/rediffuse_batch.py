@@ -53,6 +53,33 @@ def main():
                          "unit's seed index, so all units of a structure share one noise draw")
     ap.add_argument("--only", default="", help="comma-separated pdb ids")
     ap.add_argument("--limit-structures", type=int, default=0)
+    # THE SEED AXIS IS 15 LONG, AND THE STORE IS NOT.
+    #
+    # Every figure that scales the seed axis scales it to 15 and no further: both
+    # paper_figures/trunk_vs_diffusion_selectability.py (np.sort(p.seed.unique())[:N], N=15) and
+    # paper_figures/within_seed_variance_shares.py (np.sort(eligible[:15])) take the 15 NUMERICALLY
+    # LOWEST seed ids a structure has, and a structure with fewer than 15 is dropped rather than
+    # padded. The trunk store does not match that: train holds 459 structures at 15 seeds, 3 at 10
+    # and 394 at 1, and val83 holds all 83 at THIRTY seeds with gaps in the ids (free_400000 ..
+    # free_400095). So generating "the whole store" generates two kinds of waste at once -- poses
+    # for single-seed structures no seed-scaling curve can use, and seeds 16-30 of every val
+    # structure that every figure then discards.
+    #
+    # --max-seeds 15 --min-seeds 15 makes the generated set equal the analysed set. Applied right
+    # after --only and before the token filter and the size sort, so --limit-structures, the
+    # cheapest-first ordering and the "N still to do" count all describe the capped set rather
+    # than a set the run will not finish.
+    #
+    # LOWEST-N, NOT FIRST-N OFF THE GLOB. sorted(glob(...)) is lexicographic, which happens to
+    # agree with numeric order for the zero-padded six-digit ids on disk today and would stop
+    # agreeing the moment a seed id of a different width appeared. The id is parsed and sorted as
+    # an integer so the rule is the figures' rule rather than a coincidence of filename widths.
+    ap.add_argument("--max-seeds", type=int, default=0,
+                    help="keep only the N numerically lowest seed ids per structure (0 = all)")
+    ap.add_argument("--min-seeds", type=int, default=0,
+                    help="drop any structure holding fewer than N seeds (0 = keep all). Separate "
+                         "from --max-seeds on purpose: capping at 15 and requiring 15 are "
+                         "different claims, and a structure with 10 seeds passes the cap.")
     ap.add_argument("--max-tokens", type=int, default=0, help="0 = no cap")
     ap.add_argument("--ckpt-dir", default="/home/ebrahim/checkpoint")
     ap.add_argument("--model-name", default="protenix-v2")
@@ -132,6 +159,23 @@ def main():
     if a.only:
         keep = {x.strip() for x in a.only.split(",") if x.strip()}
         units = {k: v for k, v in units.items() if k in keep}
+
+    # ---- THE SEED CAP, see --max-seeds / --min-seeds above. ----
+    def _seed_id(p):
+        tail = os.path.basename(p)[:-4].split("_")[-1]
+        return int(tail) if tail.lstrip("-").isdigit() else -1
+
+    if a.min_seeds:
+        _drop = {k: len(v) for k, v in units.items() if len(v) < a.min_seeds}
+        units = {k: v for k, v in units.items() if len(v) >= a.min_seeds}
+        print(f"--min-seeds {a.min_seeds}: dropped {len(_drop)} structure(s) holding fewer "
+              f"({sum(_drop.values())} unit(s)), {len(units)} structure(s) left", flush=True)
+    if a.max_seeds:
+        _before = sum(len(v) for v in units.values())
+        units = {k: sorted(v, key=_seed_id)[:a.max_seeds] for k, v in units.items()}
+        _after = sum(len(v) for v in units.values())
+        print(f"--max-seeds {a.max_seeds}: {_before} -> {_after} unit(s) over "
+              f"{len(units)} structure(s) (the {a.max_seeds} lowest seed ids each)", flush=True)
 
     tok = {}
     import csv as _csv
