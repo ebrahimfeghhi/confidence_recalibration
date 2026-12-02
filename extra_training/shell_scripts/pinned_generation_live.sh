@@ -27,10 +27,17 @@
 # twice matched the shell running it and killed the session; nothing in this file matches a process
 # by its command line.
 #
-# Usage:  bash shell_scripts/pinned_generation_live.sh && echo live
+# THREE EXIT CODES, NOT TWO, AND CALLERS MUST SPLIT THEM. 0 = live, 1 = definitively not live,
+# anything else = COULD NOT TELL. The callers stop themselves on "not live", so collapsing
+# "could not tell" into it would make any failure here -- a bad cd, a missing file, 127 from a
+# renamed script -- read as "generation finished" and shut the scoring loops down mid-fill. That is
+# the same fail-dangerous shape as the hard-coded pid this file replaced, so the ambiguous case
+# gets its own code (2) and the callers treat it as live.
+#
+# Usage:  bash shell_scripts/pinned_generation_live.sh; case $? in 0) live;; 1) done;; *) unknown;; esac
 #         VERBOSE=1 bash shell_scripts/pinned_generation_live.sh      # say which signal fired
 set -u
-cd "$(dirname "$0")/.." || exit 1
+cd "$(dirname "$0")/.." || exit 2
 VERBOSE="${VERBOSE:-0}"
 say(){ [ "$VERBOSE" = 1 ] && echo "$*"; return 0; }
 

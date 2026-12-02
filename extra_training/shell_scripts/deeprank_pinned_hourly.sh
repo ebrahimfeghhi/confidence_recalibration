@@ -50,10 +50,15 @@ while true; do
 
   N=$(ls training/fold/deeprank_features/*pinned_graph.hdf5 2>/dev/null | wc -l)
   echo "=== PASS DONE $(TZ=America/New_York date '+%-I:%M %p %Z') | $N pinned case(s) scored ==="
-  if ! bash shell_scripts/pinned_generation_live.sh && [ "$N" = "${PREV:-}" ]; then
+  # ONLY EXIT CODE 1 MEANS "FINISHED" -- see the same guard in dockq_pinned_hourly.sh. Code 2 is
+  # "could not tell" and must not stop the loop.
+  bash shell_scripts/pinned_generation_live.sh
+  LIVE=$?
+  if [ "$LIVE" = 1 ] && [ "$N" = "${PREV:-}" ]; then
     echo "generation done and nothing new scored -- exiting"
     break
   fi
+  [ "$LIVE" -gt 1 ] && echo "WARNING: liveness check returned $LIVE (could not tell) -- continuing"
   PREV=$N
   sleep 3600
 done

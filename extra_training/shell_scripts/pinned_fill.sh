@@ -38,7 +38,7 @@
 # (1783, 1879] gives this same split; 1,800 is as good as any of them.
 #
 # A SEPARATE --out-dir PER PARTITION IS NOT COSMETIC. rediffuse_batch's _wanted()
-# (rediffuse_batch.py:160) treats a unit as done when $OUT/<pdb>/<unit>.npz exists, so pointing
+# (rediffuse_batch.py:204) treats a unit as done when $OUT/<pdb>/<unit>.npz exists, so pointing
 # partition A at poses_pinned would skip every unit, print "nothing to do" and exit 0 having
 # generated nothing -- and pointing C2 at C1's directory would skip all 30 of C1's units for the
 # same reason. Each partition gets its own directory and its own scores csv.
@@ -51,7 +51,7 @@
 # documented: "reusing 888000 would reproduce 105-109 exactly".
 #
 # WHAT --pin-noise BUYS. With it the diffusion seed is --seed-base itself rather than --seed-base
-# plus the unit's seed index (rediffuse_batch.py:296), and torch, cuda and numpy are all seeded
+# plus the unit's seed index (rediffuse_batch.py:341), and torch, cuda and numpy are all seeded
 # from it. Every unit of one structure therefore draws the SAME noise and the only thing differing
 # between two seeds of that structure is z_trunk. Across structures the same stream is cut to a
 # different N_atom, so pinning there is free and means nothing -- not a second control.
@@ -272,10 +272,20 @@ say "$ON_DISK unit(s) already have an npz in $OUT (0 = a fresh partition, more =
 # ---- THE ARGV RECORD, written before the launch and beside the poses, the way poses_extra2 and
 # poses_extra3 recorded theirs. This is what a later reader joins the sample ids back to. ----
 {
-  echo "# pinned fill, partition $PART -- samples $LO-$HI, seed-base $SEED, --nsample $NS, card 4, TRAIN only."
+  echo "# pinned fill, partition $PART -- samples $LO-$HI, seed-base $SEED, --nsample $NS, card 4,"
+  echo "# fold $FOLD."
   echo "# In scope: structures with all 15 seeds, capped to the 15 lowest seed ids (--min/--max-seeds 15)."
-  echo "# $GOT structure(s) in this partition. Arm 1 is samples 200-204 at seed-base 555000 in"
-  echo "# training/fold/poses_pinned; a 10-draw at 555000 would reproduce its first five poses."
+  echo "# $GOT structure(s) in this partition."
+  # THE PROVENANCE NOTE IS PER FOLD. The first version printed train's arm-1 note into val83's
+  # record too, so validation/fold/poses_pinned/argv_card4.txt asserted the wrong fold -- and that
+  # file is exactly what a later reader joins sample ids back to.
+  if [ "$FOLD" = training/fold ]; then
+    echo "# Arm 1 is samples 200-204 at seed-base 555000 in training/fold/poses_pinned; a 10-draw"
+    echo "# at 555000 would reproduce its first five poses, which is why partition A uses 555001."
+  else
+    echo "# val83 has no earlier pinned arm: its pose store was empty when this was written, so"
+    echo "# seed-base 555000 is a first draw here and samples 200-214 come from one --nsample 15."
+  fi
   echo "# written $(TZ=America/New_York date '+%Y-%m-%d %-I:%M:%S %p %Z')"
   echo "CUDA_VISIBLE_DEVICES=$CARD LAYERNORM_TYPE=openfold ${ARGS[*]}"
 } > "$OUT/argv_card4.txt"

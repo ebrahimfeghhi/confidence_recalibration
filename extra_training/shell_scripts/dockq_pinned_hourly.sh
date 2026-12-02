@@ -28,9 +28,22 @@
 #     training/fold/poses_pinned_c2          210       partition C2,--nsample 5
 #     validation/fold/poses_pinned           200       partition V, --nsample 15
 #
-# The pose COUNT is not configured here: dockq_poses_extra.py reads it from the npz
-# (coords.shape[0], line 179) and labels pose i as --sample-base + i, so one setting per directory
-# is the whole contract.
+# --nsample 15 IS LOAD-BEARING AND WAS THE BUG IN THE FIRST VERSION OF THIS FILE. The pose count
+# is NOT read from the npz alone: dockq_poses_extra.py:179-180 is
+#
+#     n_i = len(cifs) if a.originals else coords.shape[0]
+#     for i in range(min(int(a.nsample), n_i)):
+#
+# -- a min(), not n_i -- and --nsample defaults to 5. Omitting it, as the first version of this
+# loop did, scores only the first five poses of every npz: 210-214 of partition A, 205-214 of B
+# and of val83, 205-209 of C1. About 48,000 of the fill's ~122,000 pinned poses would have had an
+# ipTM and no DockQ, and because merge_all_results.py takes the INNER join they would have been
+# absent from the master while the fill reported itself complete. 15 is safe for every store
+# because the min() clamps down to each npz's real count (5, 10 or 15).
+#
+# BACKFILLING IS FREE. Nothing already written is wrong, only truncated, and the idempotence key
+# is (iface, seed, sample) read back from --out (dockq_poses_extra.py:205), so the next pass scores
+# the missing ids and duplicates nothing.
 #
 # A DIRECTORY THAT DOES NOT EXIST YET IS SKIPPED, not an error. The partitions run sequentially, so
 # for most of the fill most of these directories are empty or absent; listing them all now means
@@ -47,7 +60,10 @@
 # pass's continuous 32 -- 80 of 90 combined, which still fits, which is why the stores are scored
 # sequentially rather than in parallel.
 set -u
-cd "$(dirname "$0")/.."
+# || exit, NOT a bare cd. Without it a failed cd leaves the loop in the wrong directory, every
+# store skips as "no poses yet", TOTAL_ROWS sticks at 0 and the liveness call fails -- which,
+# before the exit-code split below, read as "generation finished" and stopped the loop.
+cd "$(dirname "$0")/.." || exit 1
 PY=/home/ebrahim/Protenix/.venv/bin/python
 SCRATCH=${SCRATCH:-/tmp/dockq_pinned}
 
@@ -81,7 +97,7 @@ while true; do
     $PY -I run_logging/dockq_poses_extra.py \
       --poses-dir "$DIR" --fold "$FOLD" --refs "$REFS" \
       --pool-csv "$POOL" --results "$RES" \
-      --sample-base "$SB" --workers 48 --scratch "$SCRATCH/$TAG" \
+      --sample-base "$SB" --nsample 15 --workers 48 --scratch "$SCRATCH/$TAG" \
       --out "$DIR/dockq_pinned.csv" 2>&1 | tail -4
     N=$(ls "$DIR"/*/*.npz 2>/dev/null | wc -l)
     R=$(( $(wc -l < "$DIR/dockq_pinned.csv" 2>/dev/null || echo 1) - 1 ))
@@ -92,10 +108,18 @@ while true; do
   # Stop on its own once generation has finished AND a whole pass added nothing new. Both
   # conditions, because a pass can legitimately add nothing while the next partition is still
   # loading its model.
-  if ! bash shell_scripts/pinned_generation_live.sh && [ "$TOTAL_ROWS" = "${PREV:-}" ]; then
+  #
+  # ONLY EXIT CODE 1 MEANS "FINISHED". `! cmd` would treat every non-zero the same, so a missing
+  # or broken pinned_generation_live.sh (127, 2, a bad cd) would stop this loop mid-fill. Code 2
+  # is "could not tell" and keeps scoring, which is the safe direction: a loop that runs too long
+  # costs a no-op scan an hour, one that stops too early costs the master its DockQ rows.
+  bash shell_scripts/pinned_generation_live.sh
+  LIVE=$?
+  if [ "$LIVE" = 1 ] && [ "$TOTAL_ROWS" = "${PREV:-}" ]; then
     echo "generation done and nothing new scored -- exiting"
     break
   fi
+  [ "$LIVE" -gt 1 ] && echo "WARNING: liveness check returned $LIVE (could not tell) -- continuing"
   PREV=$TOTAL_ROWS
   sleep 3600
 done

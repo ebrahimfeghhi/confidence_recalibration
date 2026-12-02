@@ -121,8 +121,17 @@ AWANT=$(expected "$WAIT_FOR")
 ALOCK="$(dirname "$(outdir "$WAIT_FOR")")/.$(basename "$(outdir "$WAIT_FOR")").lock"
 while :; do
   [ -f "$STOP" ] && { say "STOPPING: $STOP exists"; exit 0; }
-  RCLINE=$(grep '^exit' "$AREC" | tail -1)
-  [ -n "$RCLINE" ] && break
+  # THE EXIT LINE MUST COME AFTER THE LAST attempt LINE. .launch_attempts is append-only across
+  # attempts (pinned_fill.sh writes `attempt` on launch and `exit` on return), so a bare
+  # `grep '^exit' | tail -1` reads a PREVIOUS attempt's rc. If A had exited once and were being
+  # resumed by hand, a chain launched during that resume would see the old rc 0 and start B while
+  # A's resume still held card 4. B's idle gate would refuse and the chain would stop -- but it
+  # would be reported as "partition B exited 1" rather than "A is still running". So the record is
+  # read as a whole and the last line must be the exit, not merely contain one.
+  LAST=$(grep -E '^(attempt|exit)' "$AREC" | tail -1)
+  case "$LAST" in
+    exit*) RCLINE="$LAST"; break;;
+  esac
   LPID=$(head -1 "$ALOCK" 2>/dev/null | tr -dc '0-9')
   if [ -n "$LPID" ] && [ ! -d "/proc/$LPID" ]; then
     LON=$(onpdisk "$WAIT_FOR")

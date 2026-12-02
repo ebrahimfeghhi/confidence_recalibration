@@ -82,7 +82,7 @@ def in_scope(fold, min_seeds, max_seeds):
             {r["pdb"] for r in rows}, dropped)
 
 
-def read_keyed(pattern, key_cols, want):
+def read_keyed(pattern, want):
     """Rows of every csv matching `pattern`, keyed, with duplicate and disagreement counts."""
     out, dup, disagree = {}, 0, []
     for path in sorted(glob.glob(os.path.join(HERE, pattern))):
@@ -116,6 +116,14 @@ def main():
 
     scope_cache = {}
     rows, tally = [], []
+    # ACROSS stores, not just inside one. read_keyed dedupes within a pose directory; this catches
+    # the same (split, structure, interface, seed, sample) arriving from TWO directories. It cannot
+    # fire today because the partitions' sample-id ranges are disjoint by construction -- but
+    # merge_all_results.py has had a global `seen` set all along, so without this the master would
+    # dedupe a collision and this csv would duplicate it, and the two files would disagree with no
+    # error anywhere. The whole point of the fill is that the ranges tile to 15, so the one thing
+    # worth checking is that they really do.
+    seen = {}
     for tag, fold, split, posedir in POSE_SETS:
         if not os.path.isdir(os.path.join(HERE, posedir)):
             print(f"{tag:<5} {posedir:<34} not generated yet, skipped")
@@ -124,10 +132,8 @@ def main():
             scope_cache[fold] = in_scope(fold, a.min_seeds, a.max_seeds)
         scope, scope_pdbs, dropped = scope_cache[fold]
 
-        ip, ipdup, ipdis = read_keyed(f"{posedir}/results_pinned*.csv",
-                                      ("iface", "seed", "sample"), ("iptm", "iptm_mean"))
-        dq, dqdup, dqdis = read_keyed(f"{posedir}/dockq_pinned*.csv",
-                                      ("iface", "seed", "sample"), ("dockq",))
+        ip, ipdup, ipdis = read_keyed(f"{posedir}/results_pinned*.csv", ("iptm", "iptm_mean"))
+        dq, dqdup, dqdis = read_keyed(f"{posedir}/dockq_pinned*.csv", ("dockq",))
         if ipdis or dqdis:
             print(f"  !! {tag}: {len(ipdis) + len(dqdis)} duplicate row(s) DISAGREE -- "
                   f"two processes may have shared an --out-dir: {(ipdis + dqdis)[:3]}")
@@ -141,6 +147,11 @@ def main():
             if (pdb, seed) not in scope:
                 why["seed_out_of_scope"] += 1
                 continue
+            gkey = (split, pdb, iface, seed, sample)
+            if gkey in seen:
+                why[f"collides_with_{seen[gkey]}"] += 1
+                continue
+            seen[gkey] = tag
             d = dq.get((iface, seed, sample))
             if d is None:
                 why["no_dockq_yet"] += 1          # counted, but the row is KEPT

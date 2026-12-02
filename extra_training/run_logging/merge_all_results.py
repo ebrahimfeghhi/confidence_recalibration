@@ -97,8 +97,12 @@ MODEL_CHAIN_STORES = [
     f"{HERE}/training/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/validation/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/training/refill/refill_rows.csv",
-    # The pinned stores record model_chains too, so their interfaces resolve through
-    # role_source=model_chains rather than falling back to unanimous_roles guessing.
+    # The pinned stores record model_chains too. MEASURED INERT TODAY -- 1,829 interfaces covered
+    # with or without these six entries, 0 newly covered, 0 classifications changed -- because
+    # poses_extra/dockq_extra.csv already covers all 1,687 train and all 141 val pairs and
+    # load_model_chains uses setdefault, so the first store to name an interface wins. They are
+    # listed anyway so the pinned stores stop being the only pose sets whose role resolution
+    # depends on a different batch's file still being there.
     f"{HERE}/training/fold/poses_pinned/dockq_pinned.csv",
     f"{HERE}/training/fold/poses_pinned2/dockq_pinned.csv",
     f"{HERE}/training/fold/poses_pinned_b/dockq_pinned.csv",
@@ -208,14 +212,19 @@ PINNED_SOURCES = [
 
 
 def pinned_scope(fold, min_seeds=15, max_seeds=15, _cache={}):
-    """The in-scope (pdb, seed) pairs for one fold, from the trunk inventory."""
-    if fold not in _cache:
+    """The in-scope (pdb, seed) pairs for one fold, from the trunk inventory.
+
+    THE CACHE KEY CARRIES THE WINDOW, not just the fold. Nothing passes a non-default window
+    today, so keying on `fold` alone looked equivalent -- and would have silently served the
+    15-seed set to a caller that asked for 30."""
+    key = (fold, min_seeds, max_seeds)
+    if key not in _cache:
         sys.path.insert(0, os.path.join(HERE, "run_logging"))
         import pinned_partitions as PP
         rows, _dropped = PP.survey(fold, os.path.join(fold, "poses_pinned"),
                                    min_seeds, max_seeds)
-        _cache[fold] = {(r["pdb"], s) for r in rows for s in r["seeds"]}
-    return _cache[fold]
+        _cache[key] = {(r["pdb"], s) for r in rows for s in r["seeds"]}
+    return _cache[key]
 
 
 def trunk_index():
