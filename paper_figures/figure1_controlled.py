@@ -92,9 +92,12 @@ def grids(path, with_deeprank=False):
     first = d.groupby([key, "seed", "pose"]).ngroup()      # noqa: F841  (ordering guard)
     struct = d.structure.to_numpy().reshape(shape)[:, 0, 0]
     codes = pd.Categorical(struct).codes
-    scores = {SELECTED: d.iptm.to_numpy().reshape(shape)}
-    if with_deeprank:
-        scores[DEEPRANK] = d.deeprank_dockq.to_numpy().reshape(shape)
+    # ONE SELECTOR PER FIGURE. The two are not drawn together: they run on different cohorts --
+    # ipTM on all 1,088 interfaces, DeepRank on the 927 where its join is complete -- so a shared
+    # panel would put two curves with different oracles and different baselines on one axis and
+    # invite a comparison the data does not support.
+    scores = ({DEEPRANK: d.deeprank_dockq.to_numpy().reshape(shape)} if with_deeprank
+              else {SELECTED: d.iptm.to_numpy().reshape(shape)})
     return d.dockq.to_numpy().reshape(shape), scores, codes, n_if, d.structure.nunique()
 
 
@@ -236,13 +239,14 @@ def main():
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=20261202)
     ap.add_argument("--axis", choices=sorted(AXES), default="seeds")
-    ap.add_argument("--deeprank", action="store_true",
-                    help="add the DeepRank-Ab curve, on the interfaces with a complete 15x15 of it")
+    ap.add_argument("--selector", choices=["iptm", "deeprank"], default="iptm",
+                    help="which selector to draw against the oracle; deeprank restricts the "
+                         "cohort to the interfaces with a complete 15x15 of its scores")
     ap.add_argument("--stem", default="")
     a = ap.parse_args()
-    stem = a.stem or f"figure1_controlled_{a.axis}" + ("_deeprank" if a.deeprank else "")
+    stem = a.stem or f"figure1_controlled_{a.axis}_{a.selector}"
 
-    dq, scores, struct, n_if, n_struct = grids(a.grid, a.deeprank)
+    dq, scores, struct, n_if, n_struct = grids(a.grid, a.selector == "deeprank")
     print(f"grid {dq.shape}  ->  {n_if:,} interfaces, {n_struct} structures")
     ora, sel = draws(dq, scores, struct, a.draws, np.random.default_rng(a.seed), a.axis)
     data = summarise(ora, sel)
