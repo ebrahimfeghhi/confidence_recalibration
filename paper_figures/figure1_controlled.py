@@ -54,7 +54,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from layout_check import assert_clean  # noqa: E402
 ORACLE, SELECTED, DEEPRANK = "Oracle", "ipTM-selected", "DeepRank-Ab-selected"
-COLORS = {ORACLE: "#3F2A6E", SELECTED: "#6FA8DC", DEEPRANK: "#9A8CC0"}  # purple, blue, mid purple
+# Oracle dark purple, ipTM light blue, DeepRank orange. The orange is the owner's choice and is
+# the one warm colour in the set; it reads as a different family rather than a worse version of
+# the blue, which is right because the two selectors are on different cohorts and are never drawn
+# on the same axis.
+COLORS = {ORACLE: "#3F2A6E", SELECTED: "#6FA8DC", DEEPRANK: "#E08214"}
 TITLES = ["Mean DockQ", "Acceptable or better (DockQ ≥ 0.23)", "Medium or better (DockQ ≥ 0.49)"]
 
 
