@@ -96,6 +96,28 @@ def extra_sources(extra_dirs, pdb):
     return out
 
 
+def _seeds_from_predictions(graph_out):
+    """Seeds recorded in the per-case predictions csv beside `graph_out`, or None if unreadable.
+
+    None means "cannot tell", which _covers turns into a rebuild -- the safe direction, since a
+    rebuild costs cpu and a false "cached" costs the cohort.
+    """
+    pred = str(graph_out)[: -len("_graph.hdf5")] + "_predictions.csv" \
+        if str(graph_out).endswith("_graph.hdf5") else None
+    if not pred or not os.path.exists(pred):
+        return None
+    out = set()
+    try:
+        with open(pred) as fh:
+            for r in csv.DictReader(fh):
+                ident = (r.get("pdb_id") or "").strip()
+                if ident.startswith("pose"):
+                    out.add(int(ident[len("pose"):].split("s")[0]))
+    except (OSError, ValueError):
+        return None
+    return out
+
+
 def _covers(graph_out, seeds):
     """Does an existing graph already hold every seed that is available NOW?
 
@@ -109,13 +131,32 @@ def _covers(graph_out, seeds):
     Returning False rebuilds, and the rebuild writes through os.replace, so nothing is deleted
     and a failed rebuild leaves the old graph in place.
     """
+    have = None
     try:
         import h5py
         with h5py.File(graph_out, "r") as f:
             have = {int(k[len("pose"):].split("s")[0]) for k in f.keys() if k.startswith("pose")}
+    except ImportError:
+        # h5py IS NOT IN THE INTERPRETER THAT RUNS THIS FILE, and that silently disabled the whole
+        # cache. Every launcher -- shell_scripts/deeprank_pinned_hourly.sh,
+        # training/fold/deeprank_features_argv.txt, shell_scripts/deeprank_missing_copies.sh --
+        # uses /home/ebrahim/Protenix/.venv/bin/python, which has no h5py; only the DeepRank venv
+        # at training/runs/deeprank_ab_cpu/.venv does, and that interpreter is reached by shelling
+        # out for the graph build, never for this check. So the import raised, the bare `except`
+        # below caught it, _covers returned False for EVERY case, and every pass rebuilt every
+        # graph from scratch. Visible in the hourly log: the one pass predating this function
+        # reported {'cached': 764, ...} and every pass after it reports no 'cached' key at all,
+        # 853 then 915 then 921 cases of real work at 3-4 hours each, while the graph count sat
+        # flat at 921 and the file mtimes kept moving.
+        #
+        # THE PREDICTIONS CSV CARRIES THE SAME SEED SET. It is written beside the graph with one
+        # row per scored pose, identified as pose<seed>s<sample> -- the same key the hdf5 uses and
+        # the same key collect_deeprank_scores parses back out. A pose that produced no graph is
+        # absent from both files equally, so the two paths agree on what is covered.
+        have = _seeds_from_predictions(graph_out)
     except Exception:                                            # noqa: BLE001
         return False                                             # unreadable -> rebuild
-    return seeds <= have
+    return have is not None and seeds <= have
 
 
 def build_case(job):
@@ -215,6 +256,7 @@ def enumerate_cases(roles_csv, results_csv):
         for r in csv.DictReader(fh):
             roles[r["pdb"]][r["ref_chain"]] = (r["role"].strip(), r["model_chain"])
     cases = collections.defaultdict(list)
+    by_pdb = collections.defaultdict(list)
     with open(results_csv) as fh:
         for r in csv.DictReader(fh):
             if r.get("arm") not in (None, "", "free"):
@@ -230,6 +272,28 @@ def enumerate_cases(roles_csv, results_csv):
             if len(ags) != 1 or len(abs_) != 1:
                 continue
             cases[(pdb, ags[0])].append(r)
+            by_pdb[pdb].extend(r for _ in (0,))
+
+    # A CASE FOR EVERY ANTIGEN COPY, not only the copies a surviving interface names. The key
+    # above is the canonical antigen of an interface, so a structure whose reference names one
+    # copy gets one case -- and DockQ then lays the model over whichever copy fits each pose,
+    # which is routinely the OTHER one. 9md4 names ref J (model D) and built only 9md4_D, while
+    # DockQ assigns 155 of 225 9md4_JK poses and 182 of 225 9md4_JL poses to model C; the C chain
+    # is not even present in the D ensemble, so 55 of 150 graphs came out empty and those poses
+    # have no score under any key. Verified geometrically on 8zyx seed 500002 sample 0, DockQ
+    # 0.870: the antibody has 549 atom pairs under 5 A to copy D and ZERO to copy C, and only the
+    # C case existed. 992 rows across 4 structures, median DockQ 0.437, 49% at DockQ >= 0.49 --
+    # the best poses in the cohort, missing because nobody asked for them.
+    #
+    # EXISTING CASES ARE UNTOUCHED: same keys, same rows, so a re-run reports them cached. Only
+    # copies with no case at all are added, and they take the union of that structure's rows
+    # because the rows supply the seed and pose list, not the chain identity. In this cohort that
+    # is 7 of 644 antigen model chains.
+    for pdb, rows in by_pdb.items():
+        for role, m in roles.get(pdb, {}).values():
+            if role.startswith("ag") and (pdb, m) not in cases:
+                cases[(pdb, m)] = list(rows)
+
     for (pdb, ag), rows in sorted(cases.items()):
         ab = {role: chain for role, chain in roles[pdb].values() if role in ("H", "L")}
         nag = sum(role.startswith("ag") for role, _ in roles[pdb].values())

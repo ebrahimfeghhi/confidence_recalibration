@@ -105,24 +105,80 @@ def model_chains(split, ids):
     return out
 
 
+def canonical_antigen(roles, pdb, iface):
+    """The antigen MODEL chain the interface NAME points at, via its reference letters.
+
+    The interface name carries reference chains, so `9md4_JK` is ref J against ref K. Trying every
+    split and accepting only one where both sides are known reference chains of this pdb is what
+    handles multi-character chain names; an ambiguous name resolves to nothing rather than to a
+    guess. This is the fallback, never the primary key -- measured against DockQ on the 50,706
+    rows where both are available, the pose's own model_chains beats this at Spearman 0.305 to
+    0.231, because DockQ lays the model over whichever antigen copy fits that pose and the
+    canonical map cannot know which one that was.
+    """
+    by_ref = roles.get(pdb, {})
+    if "_" not in iface:
+        return None
+    ch = iface.split("_", 1)[1]
+    hits = [(a, b) for i in range(1, len(ch))
+            for a, b in [(ch[:i], ch[i:])] if a in by_ref and b in by_ref]
+    if len(hits) != 1:
+        return None
+    return next((m for role, m in (by_ref[c] for c in hits[0]) if role.startswith("ag")), None)
+
+
 def resolve_antigen(split, frame, ids):
-    """Per-pose antigen model chain, plus how each one was obtained."""
-    r = pd.read_csv(os.path.join(EXTRA, ROLES[split]), usecols=["pdb", "model_chain", "role"])
+    """Per-pose antigen model chain, plus how each one was obtained.
+
+    FOUR TIERS, in decreasing strength of evidence. The first is the only one that reads this
+    pose; the rest exist because 448 rows resolved to nothing and 47% of them were DockQ >= 0.49,
+    which is the worst way for a join to fail.
+    """
+    r = pd.read_csv(os.path.join(EXTRA, ROLES[split]),
+                    usecols=["pdb", "model_chain", "ref_chain", "role"])
     ag = set(map(tuple, r[r.role.astype(str).str.startswith("ag")][
         ["pdb", "model_chain"]].to_numpy()))
+    roles = collections.defaultdict(dict)
+    for pdb, m, ref, role in r.itertuples(index=False):
+        roles[pdb][ref] = (str(role).strip(), m)
     mc = model_chains(split, ids)
-    # Interfaces whose pair never varies anywhere on this axis can lend it to a pose with no row.
+
+    # THE BORROW DEDUPES ON THE RESOLVED ANTIGEN, NOT THE PAIR STRING. 9ena has exactly one
+    # antigen chain and stores both "A+B" (295 rows) and "B+A" (5), which are the same two chains
+    # written in either order. Comparing the raw strings made the set size 2, blocked the borrow
+    # and cost 75 rows of 9ena_AB for nothing. Resolving first and then deduping is both a
+    # recovery and strictly safer, because it compares the quantity actually used.
     per_iface = collections.defaultdict(set)
     for (iface, _s, _sa), v in mc.items():
-        per_iface[iface].add(v)
+        pdb = iface.split("_", 1)[0]
+        a = next((c for c in str(v).split("+") if (pdb, c) in ag), None)
+        if a:
+            per_iface[iface].add(a)
     lone = {k: next(iter(v)) for k, v in per_iface.items() if len(v) == 1}
 
     anti, how = [], []
     for iface, seed, pose, pdb in zip(frame.interface, frame.seed, frame.pose, frame.structure):
-        pair, src = mc.get((iface, int(seed), int(pose))), "own_row"
-        if pair is None:
-            pair, src = lone.get(iface), "borrowed"
+        # 1. This pose's own DockQ row: the pair the structural comparison actually scored.
+        pair = mc.get((iface, int(seed), int(pose)))
         a = next((c for c in str(pair).split("+") if (pdb, c) in ag), None) if pair else None
+        src = "own_row"
+        if a is None and pair is not None:
+            # 2. The pair names no antigen at all, because DockQ permuted the reference antigen
+            #    onto an antibody chain -- 4o51_GI records "B+A" on 26 of its poses, heavy against
+            #    light. Always a DockQ ~ 0 pose, so the canonical copy is the best available
+            #    answer and the alternative is a null on a pose nobody will select anyway.
+            a, src = canonical_antigen(roles, pdb, iface), "canonical"
+        if a is None and pair is None:
+            # 3. No DockQ row for this pose at all (val samples 0-4). Borrow the interface's
+            #    single resolved antigen where it has one.
+            a, src = lone.get(iface), "borrowed"
+        if a is None:
+            # 4. Pairs genuinely vary across copies, as for 7zra_AC/7zra_BC where the Fab touches
+            #    both copies and each copy carries its own reference interface. The canonical map
+            #    assigns the two interfaces to different copies by construction, which is right
+            #    for exactly this case and is why refusing here cost 300 rows at median DockQ
+            #    0.879 -- the best poses in the cohort.
+            a, src = canonical_antigen(roles, pdb, iface), "canonical"
         anti.append(a)
         how.append(src if a else "unresolved")
     return anti, how
