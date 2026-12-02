@@ -155,19 +155,30 @@ def main():
     print(f"  {'spline on agreement too':<34} R2 {r2s:.4f} vs {r2n:.4f} linear "
           f"(delta {r2s-r2n:+.5f}) -- linear is adequate if this is ~0")
 
-    # WITHIN TRANSFORMATION, which is algebraically identical to 542 structure dummies for the
-    # slopes and avoids building them. The intercept is absorbed, so it is dropped from X.
-    def demean(v):
-        s = pd.Series(v if v.ndim == 1 else list(v))
-        return v - pd.DataFrame(v).groupby(grp).transform("mean").to_numpy().reshape(v.shape)
-    yw = demean(y)
-    Sw = demean(S)
-    zw = demean(z)
-    Xw = np.column_stack([Sw, zw])
-    bw, sew, r2w = cluster_ols(Xw, yw, grp)
-    report("+ per-structure intercept", bw, sew, r2w, Xw.shape[1] - 1, iqr)
-    print(f"\n  pooled {b[-1]:+.4f}   within-structure {bw[-1]:+.4f}   "
-          f"ratio {bw[-1]/b[-1] if b[-1] else float('nan'):.2f}")
+    # WITHIN TRANSFORMATION, algebraically identical to a dummy per group for the slopes and far
+    # cheaper than building 16,314 of them. The intercept is absorbed, so it is dropped from X.
+    def demean(v, by):
+        return v - pd.DataFrame(v).groupby(by).transform("mean").to_numpy().reshape(v.shape)
+
+    seed_id = (d.split + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
+    for label, by in (("+ per-structure intercept", grp), ("+ per-seed intercept", seed_id)):
+        Xw = np.column_stack([demean(S, by), demean(z, by)])
+        bw, sew, r2w = cluster_ols(Xw, demean(y, by), grp)
+        report(label, bw, sew, r2w, Xw.shape[1] - 1, iqr)
+        if by is grp:
+            b_struct = bw[-1]
+        else:
+            b_seed = bw[-1]
+
+    # THE STAIRCASE IS THE RESULT, not any one rung. Pooled mixes easy targets with hard ones;
+    # the structure intercept removes that; the seed intercept additionally removes everything the
+    # 15 poses of one seed share, which is the trunk's entire state. What survives the last rung
+    # can only come from poses of the SAME seed differing from each other, so it is the pose-level
+    # claim. A collapse toward zero there would mean the opposite: tight seeds score high as a
+    # block, and agreement says little about which pose inside a seed is scored higher.
+    print(f"\n  STAIRCASE   pooled {b[-1]:+.4f}  ->  per-structure {b_struct:+.4f} "
+          f"({b_struct/b[-1]:.0%})  ->  per-seed {b_seed:+.4f} ({b_seed/b[-1]:.0%})")
+    print(f"  within-seed IQR effect: {b_seed*iqr:+.4f} ipTM across the agreement IQR")
 
 
 if __name__ == "__main__":
