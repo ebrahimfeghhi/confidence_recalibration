@@ -72,15 +72,27 @@ def main():
     ap.add_argument("--out", default=f"{ROOT}/training/fold/deeprank_scores.csv")
     ap.add_argument("--report", action="store_true",
                     help="also print per-batch coverage and how many poses have no score")
+    # WHY THIS IS NOT JUST "LAST ONE WINS". The tags are supposed to partition the sample ids and
+    # usually do, so an unexplained repeat is a real --samples/--tag mismatch and must stay a hard
+    # stop. pinned15 vs pinned is the one case where the overlap is deliberate: pinned15 covers
+    # 200-214 and the older pinned graphs cover 200-204, kept on disk so the 5-pose figures keep
+    # working. Naming the precedence explicitly says which overlaps are intended and leaves every
+    # other one fatal. MEASURED on the 39,296 poses the two tags share: max |diff| 1e-06, mean
+    # 7.6e-11, 39,293 bit-identical, and pinned15 is a strict superset (0 poses only in pinned) --
+    # so preferring it loses nothing.
+    ap.add_argument("--prefer-tag", action="append", default=[], metavar="TAG",
+                    help="batch tag that wins when two batches claim the same pose, highest "
+                         "priority first; repeat for a precedence list. Without it, and for any "
+                         "pair where neither tag is listed, a repeat is still a hard stop.")
     a = ap.parse_args()
+    rank = {t: i for i, t in enumerate(a.prefer_tag)}
 
     files = sorted(glob.glob(os.path.join(a.features_dir, "*_predictions.csv")))
     if not files:
         raise SystemExit(f"STOP: no *_predictions.csv under {a.features_dir}")
 
     out, bad = {}, collections.Counter()
-    per_batch = collections.Counter()
-    pairs_per_batch = collections.defaultdict(set)
+    superseded = collections.Counter()
     for f in files:
         for row, err in rows_from(f):
             if row is None:
@@ -88,16 +100,35 @@ def main():
                 continue
             key = (row["pdb"], row["antigen"], row["seed"], row["sample"])
             # A POSE BELONGS TO ONE BATCH. The batches partition the sample ids (0-4, 100-104,
-            # 105-109), so a repeat means two files claim the same pose and the tags are wrong.
+            # 105-109), so a repeat means two files claim the same pose and the tags are wrong --
+            # unless --prefer-tag names the precedence, which is how the deliberate pinned15/pinned
+            # overlap is declared.
             if key in out and out[key]["batch"] != row["batch"]:
-                raise SystemExit(
-                    f"STOP: {key} appears in batch {out[key]['batch']} and {row['batch']}. The "
-                    f"batches are supposed to partition the sample ids; a pose in two of them "
-                    f"means a --samples/--tag mismatch and the table cannot say which score is "
-                    f"which pose.")
+                old_b, new_b = out[key]["batch"], row["batch"]
+                if old_b not in rank and new_b not in rank:
+                    raise SystemExit(
+                        f"STOP: {key} appears in batch {old_b} and {new_b}. The batches are "
+                        f"supposed to partition the sample ids; a pose in two of them means a "
+                        f"--samples/--tag mismatch and the table cannot say which score is which "
+                        f"pose. Pass --prefer-tag if the overlap is intended.")
+                # An unlisted tag ranks below every listed one, so naming only the winner is enough.
+                # KEYED (winner, loser). The branch that continues KEEPS the row already in
+                # `out`, so there the winner is old_b -- getting this pair backwards printed the
+                # precedence inverted while writing the right table, which is the worst kind of
+                # wrong because the data looks fine.
+                if rank.get(new_b, len(rank)) >= rank.get(old_b, len(rank)):
+                    superseded[(old_b, new_b)] += 1
+                    continue
+                superseded[(new_b, old_b)] += 1
             out[key] = row
-            per_batch[row["batch"]] += 1
-            pairs_per_batch[row["batch"]].add((row["pdb"], row["antigen"]))
+
+    # COUNTED FROM `out`, NOT FROM THE ROWS READ. With a precedence in play those differ: a pose
+    # read from pinned and then superseded by pinned15 would otherwise be counted under both, and
+    # the per-batch table would add up to more poses than the file has.
+    per_batch = collections.Counter(r["batch"] for r in out.values())
+    pairs_per_batch = collections.defaultdict(set)
+    for r in out.values():
+        pairs_per_batch[r["batch"]].add((r["pdb"], r["antigen"]))
 
     tmp = a.out + ".part"
     with open(tmp, "w", newline="") as fh:
@@ -109,6 +140,8 @@ def main():
 
     print(f"{len(files)} predictions file(s) -> {len(out)} pose score(s) -> "
           f"{os.path.relpath(a.out, ROOT)}")
+    for (winner, loser), n in sorted(superseded.items()):
+        print(f"  {n} pose(s) taken from {winner} rather than {loser} (--prefer-tag)")
     if a.report:
         print(f"\n{'batch':<14}{'pairs':>7}{'pose scores':>13}{'blank':>8}")
         for b in sorted(per_batch):
