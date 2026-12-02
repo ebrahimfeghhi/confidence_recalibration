@@ -134,7 +134,7 @@ def main():
     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=np.arange(0, 1.01, .2),
            yticks=np.arange(0, 1.01, .2),
            xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)",
-           ylabel="Mean ipTM")
+           ylabel="ipTM")
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(width=.6, length=2.5, pad=3)
     fig.text(.09, .925, "ipTM against pose agreement, within quality bands",
