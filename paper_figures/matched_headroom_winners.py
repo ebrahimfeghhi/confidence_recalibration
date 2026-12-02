@@ -34,7 +34,11 @@ from trunk_vs_diffusion_selectability import MASTER_POSES, N, PINNED_IDS
 PHYSICS = [("sc_value", "Shape fit"), ("Ab_fa_rep", "Ab clash"), ("Ag_fa_rep", "Ag clash"),
            ("dG_separated", "Binding dG"), ("total_score", "Total energy")]
 SCORERS = [("iptm", "ipTM"), ("deeprank_dockq", "DeepRank-Ab")]
-COLORS = {"Trunk diversity": "#4B2E83", "Diffusion diversity": "#5FA8DC"}
+# Dark = the pose an oracle picks, pale = the mean of the 14 it passed over. Same hue per arm,
+# so the comparison the eye makes first is winner against its own pool rather than arm against
+# arm, which is the comparison that says whether the physics marks the winner out at all.
+COLORS = {("Trunk diversity", "best"): "#4B2E83", ("Trunk diversity", "rest"): "#BCAEDB",
+          ("Diffusion diversity", "best"): "#5FA8DC", ("Diffusion diversity", "rest"): "#C5E2F5"}
 
 
 def main():
@@ -82,7 +86,11 @@ def main():
             continue
         for arm, pools in (("Trunk diversity", tp), ("Diffusion diversity", dp)):
             win = pd.DataFrame([s.loc[s.dockq.idxmax(), cols] for s in pools]).mean()
-            rows.append({"interface": interface, "arm": arm, **win.to_dict()})
+            # the 14 the oracle passed over, averaged within each pool then across pools
+            rest = pd.DataFrame([s.drop(index=s.dockq.idxmax())[cols].mean()
+                                 for s in pools]).mean()
+            rows.append({"interface": interface, "arm": arm, "which": "best", **win.to_dict()})
+            rows.append({"interface": interface, "arm": arm, "which": "rest", **rest.to_dict()})
 
     w = pd.DataFrame(rows)
     n = w.interface.nunique()
@@ -90,33 +98,42 @@ def main():
     print(f"{n} interfaces where both arms gain >= {a.min_gain} and agree to within {a.tol}\n")
 
     panels = PHYSICS + SCORERS + [("dockq", "DockQ")]
-    fig = plt.figure(figsize=(14.5, 6.6))
+    fig = plt.figure(figsize=(15.5, 6.8))
     top, mid, bot = fig.subfigures(3, 1, height_ratios=[0.30, 4.9, 0.62])
-    top.text(.006, .4, f"The oracle's pose in each arm, on {n} interfaces where both arms offer "
-                       f"the same headroom", fontsize=12, fontweight="bold", ha="left",
-             va="center")
+    top.text(.006, .4, f"The oracle's pose against the 14 it passed over, on {n} interfaces "
+                       f"where both arms offer the same headroom",
+             fontsize=12, fontweight="bold", ha="left", va="center")
     axes = mid.subplots(2, 4)
-    mid.subplots_adjust(left=.05, right=.99, top=.92, bottom=.09, wspace=.55, hspace=.48)
+    mid.subplots_adjust(left=.048, right=.975, top=.90, bottom=.09, wspace=.55, hspace=.62)
     rng = np.random.default_rng(0)
 
     for ax, (col, label) in zip(axes.ravel(), panels):
-        piv = w.pivot(index="interface", columns="arm", values=col).dropna()
-        arms = ["Trunk diversity", "Diffusion diversity"]
-        x = np.array([0., 1.])
-        ax.bar(x, [piv[k].mean() for k in arms], width=.62,
-               color=[COLORS[k] for k in arms], zorder=1, alpha=.85)
-        jit = rng.uniform(-.1, .1, len(piv))
-        for i, k in enumerate(arms):
-            ax.scatter(x[i] + jit, piv[k], s=5, color="#222222", alpha=.45, zorder=3, lw=0)
-        for j, (_, r_) in enumerate(piv.iterrows()):
-            ax.plot(x + jit[j], [r_[arms[0]], r_[arms[1]]], color="#555555", lw=.3,
-                    alpha=.30, zorder=2)
-        dlt = piv[arms[1]].mean() - piv[arms[0]].mean()
-        sd = (piv[arms[1]] - piv[arms[0]]).std(ddof=1) / np.sqrt(len(piv))
-        sig = "*" if abs(dlt) > 1.96 * sd else ""
-        ax.set_title(f"{label}   {dlt:+.3g}{sig}", loc="left", fontsize=9.5)
+        piv = w.pivot_table(index="interface", columns=["arm", "which"], values=col).dropna()
+        keys = [("Trunk diversity", "best"), ("Trunk diversity", "rest"),
+                ("Diffusion diversity", "best"), ("Diffusion diversity", "rest")]
+        x = np.array([0., .78, 1.9, 2.68])
+        ax.bar(x, [piv[k].mean() for k in keys], width=.62,
+               color=[COLORS[k] for k in keys], zorder=1)
+        jit = rng.uniform(-.08, .08, len(piv))
+        for i, k in enumerate(keys):
+            ax.scatter(x[i] + jit, piv[k], s=4, color="#222222", alpha=.40, zorder=3, lw=0)
+        # join each interface's winner to its own pool mean, within an arm
+        for lo, hi in ((0, 1), (2, 3)):
+            for j in range(len(piv)):
+                ax.plot(x[[lo, hi]] + jit[j], [piv[keys[lo]].iloc[j], piv[keys[hi]].iloc[j]],
+                        color="#555555", lw=.3, alpha=.28, zorder=2)
+        marks = []
+        for arm in ("Trunk diversity", "Diffusion diversity"):
+            dd = piv[(arm, "best")] - piv[(arm, "rest")]
+            se = dd.std(ddof=1) / np.sqrt(len(dd))
+            marks.append(f"{dd.mean():+.3g}{'*' if abs(dd.mean()) > 1.96 * se else ''}")
+        # TWO LINES. On one line these titles are wider than a panel and run into the next
+        # one's, which the layout check refuses.
+        ax.set_title(f"{label}\nbest - rest:  trunk {marks[0]},  diffusion {marks[1]}",
+                     loc="left", fontsize=7.8, linespacing=1.5)
         ax.set_xticks(x)
-        ax.set_xticklabels(["Trunk", "Diffusion"], fontsize=8.5)
+        ax.set_xticklabels(["best", "rest", "best", "rest"], fontsize=7.5)
+        ax.set_xlabel("trunk                 diffusion", fontsize=7.5, labelpad=1)
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(axis="y", labelsize=7.5)
     axes.ravel()[-1].set_visible(True)
@@ -125,20 +142,23 @@ def main():
 
     bot.text(.006, .95, "\n".join([
         f"SAbDab2, {n} interfaces on which both arms reach an oracle DockQ gain of at least {a.min_gain:.2f} and the two gains agree to within {a.tol:.2f}, so neither arm had more to find. Each dot is one",
-        "interface's oracle-selected pose, averaged over that arm's pools -- five pinned pose indices for trunk diversity, 15 seeds for diffusion diversity -- and the faint line joins the same interface",
-        "across the two arms. Bars are means. Clash, binding and total energy are shown as Rosetta reports them, so for those a LOWER value is the better interface. The number beside each title is the",
-        "diffusion mean minus the trunk mean, starred where it clears its own paired 95% interval.",
+        "interface, either its oracle-selected pose (dark) or the mean of the 14 poses that pose beat (pale), averaged over that arm's pools -- five pinned pose indices for trunk diversity, 15 seeds for",
+        "diffusion diversity. The faint line joins an interface's winner to its own pool. Bars are means. Clash, binding and total energy are shown as Rosetta reports them, so for those a LOWER value is",
+        "the better interface. Each title gives best minus rest within each arm, starred where it clears its own paired 95% interval.",
     ]), fontsize=6.9, ha="left", va="top")
     assert_clean(fig)
     out = Path(__file__).resolve().parent / f"{a.stem}.png"
     fig.savefig(out, dpi=200)
     print(f"wrote {out.name}")
+    print(f"\n{'quantity':14s} {'arm':11s} {'best':>11s} {'rest':>11s} {'best-rest':>13s}")
     for col, label in panels:
-        piv = w.pivot(index="interface", columns="arm", values=col).dropna()
-        t_, d_ = piv["Trunk diversity"], piv["Diffusion diversity"]
-        se = (d_ - t_).std(ddof=1) / np.sqrt(len(piv))
-        print(f"  {label:14s} trunk {t_.mean():10.4f}   diffusion {d_.mean():10.4f}   "
-              f"delta {d_.mean() - t_.mean():+9.4f} +- {1.96 * se:.4f}")
+        piv = w.pivot_table(index="interface", columns=["arm", "which"], values=col).dropna()
+        for arm, short in (("Trunk diversity", "trunk"), ("Diffusion diversity", "diffusion")):
+            b, rr = piv[(arm, "best")], piv[(arm, "rest")]
+            se = (b - rr).std(ddof=1) / np.sqrt(len(piv))
+            star = "*" if abs((b - rr).mean()) > 1.96 * se else " "
+            print(f"  {label:14s} {short:11s} {b.mean():11.4f} {rr.mean():11.4f} "
+                  f"{(b - rr).mean():+12.4f}{star}")
 
 
 if __name__ == "__main__":
