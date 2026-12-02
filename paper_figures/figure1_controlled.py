@@ -21,9 +21,18 @@ sigma/sqrt(1000), a hairline that thins as more draws are run, so it would encod
 rather than anything about the data. The percentile band is invariant to the number of draws and
 reads directly: 95% of the time, the seeds you happened to get landed inside it.
 
-IT CLOSES TO ZERO AT N=15 BY CONSTRUCTION, because drawing 15 of 15 seeds is deterministic. Only
-the pose choice still varies there, so the right-hand edge is narrow by design and the shading
-says something about small pools and almost nothing about the full one.
+IT NARROWS BUT DOES NOT CLOSE AT N=15. The seed draw is exhausted there -- 15 of 15 is
+deterministic -- but the pose draw is not: one of 15 poses is still chosen afresh per seed, so an
+interface has 15^15 possible pools at the right-hand edge. Measured on mean DockQ, the band runs
+0.0237 wide at N=1 and 0.0083 at N=15 for the oracle, 0.0237 to 0.0075 for ipTM: about a third of
+its starting width, not zero.
+
+N=15 HERE IS 15 OF THE 225 POSES, not the whole grid, and the gap is large for one curve and not
+the other. Taking the best of all 225 gives a mean oracle DockQ of 0.7313 against this figure's
+0.6467, while ipTM over all 225 gives 0.5451 against 0.5426 -- the extra 210 poses are worth
++0.085 to the oracle and +0.003 to the selector. That is the paper's subject rather than a caveat
+about this figure, but the axis label has to say "1 pose each" or a reader will take the right-hand
+point for the full-grid number.
 """
 import argparse
 import sys
@@ -133,8 +142,9 @@ def plot(data, n_if, n_struct, n_draws, stem):
         f"SAbDab2, {n_if:,} interfaces across {n_struct} structures, every interface weighted "
         f"equally. Each of {n_draws:,} draws fixes one random pose per seed and a random seed "
         "order; the pool at N is that order's first N seeds. Lines are the mean over draws and "
-        "bands span the middle 95% of them, which closes to zero at 15 seeds because drawing 15 "
-        "of 15 is deterministic.", width=132)
+        "bands span the middle 95% of them. At 15 seeds the seed draw is exhausted but the pose "
+        "draw is not, so the band narrows to about a third of its width rather than closing.",
+        width=132)
     fig.text(.065, .022, caption, fontsize=7.1, va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
