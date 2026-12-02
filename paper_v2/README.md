@@ -89,6 +89,34 @@ and these lines are mostly separating tight seeds from scattered ones rather tha
 inside a seed. The pose-level share is the +0.1313 rung, which explains about 12% of the
 within-seed ipTM variation against the pose's own DockQ's 2%.
 
+### What explains ipTM, and at which level
+
+Nine R² values, three predictor sets by three levels, both predictors given the same natural cubic
+spline so neither has more flexibility:
+
+| | DockQ | Agreement | Both |
+|---|---|---|---|
+| All poses | 0.623 | 0.646 | 0.746 |
+| Same target | 0.371 | 0.487 | 0.579 |
+| Same seed | **0.020** | **0.148** | 0.153 |
+
+The three groups are shares of different totals: **78.8%** of ipTM's variance lies between targets,
+**19.7%** between seeds of one target, and only **1.4%** within a seed.
+
+**Across all poses the two predictors are tied** — 0.623 against 0.646 is too small a gap to call.
+Inside one target agreement pulls ahead, 0.371 against 0.487. Inside one seed DockQ collapses to
+0.020 while agreement holds 0.148.
+
+**Within a seed, DockQ adds almost nothing (0.004) once agreement is known — but agreement itself
+explains only 15%, so most within-seed ipTM variation is explained by neither.**
+
+That DockQ figure is not an artefact of quality being constant inside a seed. The median
+within-seed interquartile range is **0.030 for DockQ**, against 0.065 for agreement and **0.0061
+for ipTM** — so a seed's poses differ in true quality by about five times ipTM's own typical
+spread, and ipTM does not respond to it. Agreement does vary more than DockQ within a seed (0.065
+against 0.030, a factor of 2.2), which is worth stating, but the R² gap is a factor of 7.5, so it
+is not simply a difference in available spread.
+
 ## Pose-to-pose matrices
 
 `pose_pair_matrices.py` writes one npz per (split, interface, seed): **15 × 15 matrices of DockQ,

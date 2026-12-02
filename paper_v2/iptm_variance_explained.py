@@ -29,6 +29,7 @@ coefficients these R2 values summarise.
 """
 import argparse
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -49,8 +50,9 @@ SETS = ["DockQ", "Agreement", "Both"]
 # ordered quality, and reusing that palette would imply a relationship between the two figures
 # that does not exist. "Both" is outlined because it is the union of the other two, not a third
 # thing beside them.
-FILL = {"DockQ": "#8A8A8F", "Agreement": "#3F2A6E", "Both": "none"}
-EDGE = {"DockQ": "#8A8A8F", "Agreement": "#3F2A6E", "Both": "#1A1A1A"}
+FILL = {"DockQ": "#AAAAAA", "Agreement": "#6C4CE0", "Both": "none"}
+EDGE = {"DockQ": "#AAAAAA", "Agreement": "#6C4CE0", "Both": "#1A1A1A"}
+GRID, TICK = "#E6E6E6", "#6B6B70"
 
 
 def main():
@@ -100,34 +102,65 @@ def main():
             line += f" | dockq {g['DockQ']:.4f} vs {want_dq:.3f} | agreement {g['Agreement']:.4f} vs {want_ag:.3f}"
         print(line)
 
+    # NESTED SUMS OF SQUARES, not a sum of three variances: the levels partition the total
+    # exactly this way, so the three shares add to 1 by construction and can be read as a split.
+    yv = d.iptm.to_numpy(float)
+    m_str = d.groupby("structure").iptm.transform("mean").to_numpy()
+    m_seed = d.groupby(pd.Series(seed_id)).iptm.transform("mean").to_numpy()
+    ss = ((yv - yv.mean()) ** 2).sum()
+    split = (((m_str - yv.mean()) ** 2).sum() / ss, ((m_seed - m_str) ** 2).sum() / ss,
+             ((yv - m_seed) ** 2).sum() / ss)
+    print(f"\nipTM VARIANCE SPLIT   between targets {split[0]:.1%} | between seeds within a "
+          f"target {split[1]:.1%} | within a seed {split[2]:.1%}")
+    iqr = {c: (lambda g: (g.quantile(.75) - g.quantile(.25)).median())(
+        d.groupby(pd.Series(seed_id))[c]) for c in ("dockq", "agreement", "iptm")}
+    print("WITHIN-SEED SPREAD (median of each seed's IQR)   "
+          + " | ".join(f"{k} {v:.4f}" for k, v in iqr.items()))
+
     plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
                          "pdf.fonttype": 42, "axes.linewidth": .6})
-    fig, ax = plt.subplots(figsize=(5.4, 3.9))
-    fig.subplots_adjust(left=.115, right=.975, top=.835, bottom=.265)
-    w, xs = .26, np.arange(len(LEVELS))
+    fig, ax = plt.subplots(figsize=(7.4, 3.9))
+    fig.subplots_adjust(left=.093, right=.985, top=.835, bottom=.285)
+    # GRIDLINES INSTEAD OF A Y SPINE, and the axis stops at 0.8 because nothing reaches higher.
+    # A 0-to-1 axis would spend a fifth of its height on empty space and flatten the three same-
+    # seed bars, which are the ones the figure exists to show.
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(True, color=GRID, lw=.8)
+    w, xs = .22, np.arange(len(LEVELS))
     for i, name in enumerate(SETS):
         v = [float(r[(r.level == L) & (r.predictors == name)].r2.iloc[0]) for L in LEVELS]
         pos = xs + (i - 1) * w
-        ax.bar(pos, v, w * .92, facecolor=FILL[name], edgecolor=EDGE[name], lw=1.0, zorder=2)
+        ax.bar(pos, v, w * .88, facecolor=FILL[name], edgecolor=EDGE[name],
+               lw=1.6 if name == "Both" else 0, zorder=2)
         for p, val in zip(pos, v):
-            ax.text(p, val + .022, f"{val:.3f}", ha="center", va="bottom", fontsize=7.1,
-                    color=EDGE[name])
-    ax.set(xticks=xs, xticklabels=LEVELS, ylim=(0, 1), yticks=np.arange(0, 1.01, .2),
+            ax.text(p, val + .013, f"{val:.2f}", ha="center", va="bottom", fontsize=8.4,
+                    color="#1A1A1A")
+    ax.set(xticks=xs, xticklabels=LEVELS, ylim=(0, .8), yticks=np.arange(0, .81, .2),
            ylabel="ipTM variance explained (R²)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(width=.6, length=2.5, pad=3)
-    handles = [Patch(facecolor=FILL[n], edgecolor=EDGE[n], lw=1.0, label=n) for n in SETS]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.115, .905), ncol=3,
-               frameon=False, handlelength=1.5, columnspacing=1.3, fontsize=7.6)
-    fig.text(.115, .935, "What explains ipTM, and at which level", weight="bold",
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(width=0, length=0, pad=6, colors=TICK)
+    ax.yaxis.label.set_color("#1A1A1A")
+    handles = [Patch(facecolor=FILL[n], edgecolor=EDGE[n],
+                     lw=1.6 if n == "Both" else 0, label=n) for n in SETS]
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.093, .905), ncol=3,
+               frameon=False, handlelength=1.5, columnspacing=1.3, fontsize=8)
+    fig.text(.093, .935, "What explains ipTM, and at which level", weight="bold",
              fontsize=10.5, va="bottom")
-    fig.text(.115, .028,
-             f"SAbDab2 free axis, {len(d):,} poses across {d.structure.nunique()} structures. "
-             "Both predictors use the same\nnatural cubic spline form, knots at 0.23, 0.49 and "
-             "0.80 with boundaries at 0 and 1, so neither\ngets more flexibility than the other. "
-             "At the target and seed levels R² is computed after\nremoving each group's mean from "
-             "ipTM and from the predictors, so it is the share of the\nvariation that survives "
-             "inside a group.", fontsize=7.1, va="bottom", linespacing=1.5)
+    # THE THREE GROUPS ARE FRACTIONS OF DIFFERENT TOTALS, so the caption says what those totals
+    # are. Without it a reader compares bar heights across groups and concludes that ipTM is
+    # better explained at the target level than the seed level, when the seed-level bars are
+    # shares of 1.4% of ipTM's variance and the all-poses bars are shares of all of it.
+    cap = textwrap.fill(
+        f"SAbDab2 free axis, {len(d):,} poses across {d.structure.nunique()} structures. "
+        "Both predictors use the same natural cubic spline form, knots at 0.23, 0.49 and 0.80 "
+        "with boundaries at 0 and 1, so neither gets more flexibility than the other. At the "
+        "target and seed levels R\u00b2 is computed after removing each group's mean from ipTM "
+        "and from the predictors, so it is the share of the variation that survives inside a "
+        f"group. Those shares are of different totals: {split[0]:.0%} of ipTM's variance lies "
+        f"between targets, {split[1]:.0%} between seeds of one target and {split[2]:.1%} within "
+        "a seed.", width=118)
+    fig.text(.093, .028, cap, fontsize=7.1, va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
         fig.savefig(HERE / f"{a.stem}.{ext}", dpi=300, facecolor="white")
