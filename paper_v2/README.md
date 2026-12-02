@@ -69,6 +69,16 @@ This measures how much the 15 poses of one seed disagree **with each other**, wh
 the reference structure and so is independent of true DockQ by construction — while being on the
 same scale as the target, and needing no choice of which atoms to measure.
 
+**Mixed-antigen units are safe.** 1,407 of the 16,320 units have poses resolving to more than one
+antigen chain (147 interfaces, 50 structures), because DockQ lays the model over whichever copy
+fits each pose. On 1,401 of them the differing chains are exact copies of one molecule — identical
+sequence, residue numbering, composition and atom count, verified atom-wise on one unit per
+structure — so the per-pose chain pair never changes which complex is being compared. The only
+genuine mismatch is `8fja`, where chain C is a 277-residue MHC heavy chain and chain D the
+10-residue bound peptide; those are the 6 units `load_poses` rejects, and 16,314 of 16,320 matrices
+are written. The atom-count guard was not merely necessary here but sufficient: every unit it
+passed is also sequence-clean.
+
 The matrices are **directional and stored that way**: fnat divides by the reference's contact count
 and iRMSD's interface comes from the reference, so `M[i,j] ≠ M[j,i]`. Symmetrising here would
 discard the one diagnostic that separates "these poses genuinely differ" from "the chain mapping is
