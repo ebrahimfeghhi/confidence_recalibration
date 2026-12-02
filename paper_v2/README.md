@@ -1,0 +1,90 @@
+# paper_v2
+
+Everything the rewritten paper is built from, on **one cohort**. The previous manuscript's eight
+figures sat on seven different cohorts — 1,087, 892, 244, 713, 673 — because each was built from
+whatever was scored that week. Nothing here reads anything outside this folder except the pose
+files themselves.
+
+## The cohort
+
+| file | rows | interfaces | structures |
+|---|---|---|---|
+| `controlled_grid_15x15_free15.csv.gz` | 244,800 | 1,088 (947 train, 141 val83) | 542 |
+| `controlled_grid_15x15_pinned.csv.gz` | 63,000 | 280 (train only, still filling) | 160 |
+
+Exactly 15 seeds × 15 poses per interface, no interface over or under. A seed is kept only if all
+15 of its poses carry both a DockQ and an ipTM; an interface only if 15 such seeds survive; and an
+interface with more seeds is cut to its fifteen **lowest seed ids**, because any rule reading a
+score would select on the quantity being measured.
+
+The free axis is samples 0–4 (the original inference run) and 100–109 (two rediffusion batches) —
+fifteen poses per seed sharing that seed's trunk, each with its own diffusion noise. The pinned
+axis is 200–214, where pose *i* carries identical noise across a structure's seeds.
+
+Each row carries DockQ, ipTM, DeepRank-Ab, 47 AFilter/Rosetta descriptors, and where the pose
+actually is on disk (`pose_path` plus `pose_row`, since samples 0–4 are cifs under a per-run
+hashed directory while 100+ are rows inside a `free_<seed>.npz` coords array).
+
+**Coverage**: DeepRank 97.8% train / 99.9% val83, AFilter 99.5% / 100%. The gaps are poses where
+the antibody forms no interface with that antigen copy — 3,803 rows whose **maximum** DockQ is
+0.475, none at 0.49 or better — so they can safely be ranked last.
+
+`build_controlled_grid.py` rebuilds either grid. Its hard part is that AFilter and DeepRank key on
+the antigen's **model** chain while interface names carry **reference** chains, and DockQ remaps to
+whichever antigen copy fits each pose; the antigen is therefore resolved per pose in four tiers,
+recorded in `antigen_source`.
+
+## Figures
+
+`figure1_controlled.py` draws both diversity axes against both selectors, one selector per figure:
+
+```
+python -I figure1_controlled.py --axis {seeds,poses} --selector {iptm,deeprank}
+```
+
+| mean DockQ, 1 → 15 | interfaces | oracle | selector | converted |
+|---|---|---|---|---|
+| seeds × ipTM | 1,088 | +0.2217 | +0.1174 | 53% |
+| seeds × DeepRank | 927 | +0.2154 | +0.0703 | 33% |
+| poses × ipTM | 1,088 | +0.1173 | +0.0070 | **6%** |
+| poses × DeepRank | 927 | +0.1153 | +0.0107 | **9%** |
+
+Each of 1,000 draws makes **every random choice once per structure**, so a complex's two interfaces
+come from the same prediction; drawing them independently let one interface use seed 3 while the
+other used seed 11 and reported a band about 30% too narrow. Draws are nested — the pool at N
+contains the pool at N−1 — and the band is the middle 95% of the draws, not their standard error,
+which would be σ/√1000 and would thin as more draws were run.
+
+## Pose-to-pose matrices
+
+`pose_pair_matrices.py` writes one npz per (split, interface, seed): **15 × 15 matrices of DockQ,
+fnat, iRMSD and LRMSD** between every pair of that seed's poses, plus the pose ids, the chain pair
+each pose was compared at, and the poses' true DockQ.
+
+```
+python -I pose_pair_matrices.py --jobs 40 --device cpu
+```
+
+This measures how much the 15 poses of one seed disagree **with each other**, which never touches
+the reference structure and so is independent of true DockQ by construction — while being on the
+same scale as the target, and needing no choice of which atoms to measure.
+
+The matrices are **directional and stored that way**: fnat divides by the reference's contact count
+and iRMSD's interface comes from the reference, so `M[i,j] ≠ M[j,i]`. Symmetrising here would
+discard the one diagnostic that separates "these poses genuinely differ" from "the chain mapping is
+wrong".
+
+**It does not need the GPU.** `dockq_torch.py` was written for N ≈ 5,000 poses, where batching onto
+a card turns ~100 core-hours into minutes. At N = 15 the matmuls are trivial and the cost is gemmi
+parsing: measured 0.272 s materialising the cifs and 0.371 s for load plus the whole matrix, per
+unit, on CPU. That is 2.9 h single-threaded and about four minutes at `--jobs 40` for all 16,320
+units of the free axis. `--device cuda` still works and remains right for a large pool.
+
+## Provenance
+
+`dockq_torch.py` came from `archive/diffusion_commit_clean_v2/`, extended here to return fnat,
+iRMSD and LRMSD alongside DockQ — they are each already computed as a full N × N tensor on the way
+to DockQ, so returning them is a copy off the device, not a second pass. It is an exact
+reproduction of DockQ 2.1.3, not an approximation, and was validated against OST's DockQ when
+written. `pose_to_pose_dockq_ORIGINAL.py` is the untouched archive driver, kept for reference;
+`pose_pair_matrices.py` replaces it for this cohort. The archive copies are left in place.
