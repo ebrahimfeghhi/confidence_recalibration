@@ -58,7 +58,10 @@ ORACLE, SELECTED, DEEPRANK = "Oracle", "ipTM-selected", "DeepRank-Ab-selected"
 # the one warm colour in the set; it reads as a different family rather than a worse version of
 # the blue, which is right because the two selectors are on different cohorts and are never drawn
 # on the same axis.
-COLORS = {ORACLE: "#3F2A6E", SELECTED: "#6FA8DC", DEEPRANK: "#E08214"}
+# ORACLE IS NEAR-BLACK, NOT PURPLE. Purple means "agreement" in Figure 2, and agreement is the
+# paper's main character, so it cannot also mean "oracle" here. Black suits the oracle anyway: it
+# is a ceiling, a reference line rather than a method being compared.
+COLORS = {ORACLE: "#2B2B2B", SELECTED: "#6FA8DC", DEEPRANK: "#E08214"}
 TITLES = ["Mean DockQ", "Acceptable or better (DockQ ≥ 0.23)", "Medium or better (DockQ ≥ 0.49)"]
 
 

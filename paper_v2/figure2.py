@@ -11,7 +11,12 @@ most of the agreement range, and inside one seed that response is what little re
 
 PANEL A'S LEGEND SITS INSIDE ITS AXES, bottom right, rather than labelling each line at its right
 end as the standalone version does. Beside panel B the right-end labels would run into B's y axis.
-The bottom-right corner of A is empty because every line rises left to right.
+The bottom-right corner of A is empty because every line rises left to right. Its entries are
+reversed so they read High to Incorrect, matching the top-to-bottom order of the lines themselves,
+and each carries its DockQ range because nothing else in the figure defines the bands.
+
+ONE STYLE FOR BOTH PANELS: gridlines instead of a left spine, grey tick labels, no tick marks.
+Two panels of one figure differing in axis furniture reads as two figures pasted together.
 """
 import argparse
 import sys
@@ -54,13 +59,19 @@ def panel_a(ax, d, min_structures):
             x, y, se = r.centre.to_numpy(), r["mean"].to_numpy(), r.se.to_numpy()
             ax.fill_between(x, y - se, y + se, color=colour, alpha=.22, lw=0, zorder=1)
             ax.plot(x, y, color=colour, lw=1.7, marker=mk, ms=3.4, zorder=2)
+    ax.yaxis.grid(True, color=GRID, lw=.8)
     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=np.arange(0, 1.01, .2),
            yticks=np.arange(0, 1.01, .2), ylabel="ipTM",
            xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(width=.6, length=2.5, pad=3)
-    handles = [Line2D([], [], color=c, lw=1.7, marker=m, ms=3.4, label=b[0].split(" (")[0])
-               for b, c, m in zip(BANDS, COLORS, MARKERS)]
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(width=0, length=0, pad=6, colors=TICK)
+    ax.xaxis.label.set_color("#1A1A1A")
+    ax.yaxis.label.set_color("#1A1A1A")
+    # REVERSED, so the legend reads High to Incorrect like the lines do, and WITH the DockQ
+    # ranges, which nothing else in the figure states.
+    handles = [Line2D([], [], color=c, lw=1.7, marker=m, ms=3.4, label=b[0])
+               for b, c, m in zip(BANDS, COLORS, MARKERS)][::-1]
     ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=7.2,
               handlelength=1.6, labelspacing=.35, borderaxespad=.6)
     return len(kept), len(cells)
@@ -127,8 +138,8 @@ def main():
 
     plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
                          "pdf.fonttype": 42, "axes.linewidth": .6})
-    fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.5))
-    fig.subplots_adjust(left=.062, right=.985, top=.855, bottom=.335, wspace=.235)
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.35))
+    fig.subplots_adjust(left=.062, right=.985, top=.875, bottom=.275, wspace=.235)
     kept, total = panel_a(axes[0], d, a.min_structures)
     vals, split = panel_b(axes[1], d)
     print(f"panel A: {kept} of {total} cells kept")
@@ -137,11 +148,10 @@ def main():
     sp = fig.subplotpars
     for tag, x in (("A", .012), ("B", .512)):
         fig.text(x, sp.top + .04, tag, fontsize=12, weight="bold", va="bottom")
-    fig.text(.062, sp.top + .042, "ipTM against pose agreement, within quality bands",
+    fig.text(.062, sp.top + .042, "ipTM rises with agreement at every quality level",
              fontsize=9.6, weight="bold", va="bottom")
-    fig.text(.562, sp.top + .042, "What explains ipTM, and at which level",
+    fig.text(.562, sp.top + .042, "Agreement explains ipTM as well as quality does",
              fontsize=9.6, weight="bold", va="bottom")
-    fig.text(.012, .955, "Figure 2", weight="bold", fontsize=11.5, va="bottom")
 
     cap = textwrap.fill(
         f"SAbDab2 free axis: {len(d):,} poses across {d.structure.nunique()} structures. "
@@ -155,7 +165,7 @@ def main():
         f"so the three groups are shares of different totals: {split[0]:.0%} of ipTM's variance "
         f"lies between targets, {split[1]:.0%} between seeds of one target and {split[2]:.1%} "
         "within a seed.", width=182)
-    fig.text(.062, .022, cap, fontsize=7.1, va="bottom", linespacing=1.5)
+    fig.text(.062, .028, cap, fontsize=7.1, va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
         fig.savefig(HERE / f"{a.stem}.{ext}", dpi=300, facecolor="white")
