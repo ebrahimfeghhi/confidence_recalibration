@@ -27,6 +27,22 @@
 #     training/fold/poses_pinned_c1          200       partition C1,--nsample 10
 #     training/fold/poses_pinned_c2          210       partition C2,--nsample 5
 #     validation/fold/poses_pinned           200       partition V, --nsample 15
+#     training/fold/poses_extra3             110       free-noise batch 110-114, --nsample 5
+#     validation/fold/poses_extra3           110       free-noise batch 110-114, --nsample 5
+#
+# POSES_EXTRA3 IS NOT PINNED, and it is here because of the same inner join this file's header
+# describes, not because it belongs to the pinned fill. It is the free-noise 110-114 batch, 6,721
+# train units with 65,890 ipTM rows in results_extra.csv and NO DockQ store at all -- so
+# merge_all_results.py, whose REGEN_SOURCES already names
+# training/fold/poses_extra3/dockq_extra.csv, found the file missing and every one of those poses
+# was absent from the master while generation reported itself complete. Exactly the failure the
+# header warns about, in a directory nothing was scoring. The val half has produced nothing yet
+# and is skipped by the `ls` guard until it does.
+#
+# HENCE AN OUT-FILE FIELD. The pinned stores write dockq_pinned.csv; the regen stores are read by
+# merge_all_results.py under the name dockq_extra.csv. The name is not cosmetic -- the merge
+# globs for one specific basename per source -- so it is a column in the table rather than
+# hard-coded in the --out line.
 #
 # --nsample 15 IS LOAD-BEARING AND WAS THE BUG IN THE FIRST VERSION OF THIS FILE. The pose count
 # is NOT read from the npz alone: dockq_poses_extra.py:179-180 is
@@ -66,15 +82,27 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 PY=/home/ebrahim/Protenix/.venv/bin/python
 SCRATCH=${SCRATCH:-/tmp/dockq_pinned}
+# ONLY and ONCE exist so a store added to the table can be scored NOW without restarting the
+# hourly loop that is already running. A running bash holds an open fd on this file and keeps
+# executing the body it has already parsed, so editing the table does not reach the live loop --
+# it reaches the next launch. Rather than hand-type the argv below a second time (which is how the
+# --nsample bug got in), run this same file with ONLY=<substring> ONCE=1: same argv, same table,
+# one pass, no sleep. WORKERS exists for the same reason -- a one-shot run beside the live loop
+# has to fit the core budget the loop is already spending, so it can ask for fewer than 48.
+ONLY=${ONLY:-}
+ONCE=${ONCE:-0}
+WORKERS=${WORKERS:-48}
 
-# dir | sample-base | fold | refs | pool-csv | results | scratch tag
+# dir | sample-base | fold | refs | pool-csv | results | scratch tag | out basename
 STORES="
-training/fold/poses_pinned|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train
-training/fold/poses_pinned2|205|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_a
-training/fold/poses_pinned_b|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_b
-training/fold/poses_pinned_c1|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_c1
-training/fold/poses_pinned_c2|210|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_c2
-validation/fold/poses_pinned|200|validation/fold|validation/refs|validation/fold/pool.csv|validation/fold/results.csv|val
+training/fold/poses_pinned|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train|dockq_pinned.csv
+training/fold/poses_pinned2|205|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_a|dockq_pinned.csv
+training/fold/poses_pinned_b|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_b|dockq_pinned.csv
+training/fold/poses_pinned_c1|200|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_c1|dockq_pinned.csv
+training/fold/poses_pinned_c2|210|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_c2|dockq_pinned.csv
+validation/fold/poses_pinned|200|validation/fold|validation/refs|validation/fold/pool.csv|validation/fold/results.csv|val|dockq_pinned.csv
+training/fold/poses_extra3|110|training/fold|training/refs|training/combined/pool.csv|training/fold/results_with_trunks.csv|train_x3|dockq_extra.csv
+validation/fold/poses_extra3|110|validation/fold|validation/refs|validation/fold/pool.csv|validation/fold/results.csv|val_x3|dockq_extra.csv
 "
 # --results IS val's results.csv, NOT results_with_trunks.csv. The val fold has no
 # results_with_trunks.csv -- that name is train's -- and the version of this loop that shipped
@@ -90,17 +118,19 @@ while true; do
     DIR=$(echo "$S" | cut -d'|' -f1); SB=$(echo "$S" | cut -d'|' -f2)
     FOLD=$(echo "$S" | cut -d'|' -f3); REFS=$(echo "$S" | cut -d'|' -f4)
     POOL=$(echo "$S" | cut -d'|' -f5); RES=$(echo "$S" | cut -d'|' -f6)
-    TAG=$(echo "$S" | cut -d'|' -f7)
+    TAG=$(echo "$S" | cut -d'|' -f7); OUT=$(echo "$S" | cut -d'|' -f8)
+    # ONLY filters by substring of the directory, so ONLY=poses_extra3 takes both its halves.
+    case "$DIR" in *"$ONLY"*) ;; *) continue ;; esac
     # No poses yet -> nothing to score. Not an error: the partitions run one at a time.
     ls "$DIR"/*/*.npz >/dev/null 2>&1 || { echo "--- $DIR: no poses yet, skipped"; continue; }
     echo "--- $DIR (--sample-base $SB)"
     $PY -I run_logging/dockq_poses_extra.py \
       --poses-dir "$DIR" --fold "$FOLD" --refs "$REFS" \
       --pool-csv "$POOL" --results "$RES" \
-      --sample-base "$SB" --nsample 15 --workers 48 --scratch "$SCRATCH/$TAG" \
-      --out "$DIR/dockq_pinned.csv" 2>&1 | tail -4
+      --sample-base "$SB" --nsample 15 --workers "$WORKERS" --scratch "$SCRATCH/$TAG" \
+      --out "$DIR/$OUT" 2>&1 | tail -4
     N=$(ls "$DIR"/*/*.npz 2>/dev/null | wc -l)
-    R=$(( $(wc -l < "$DIR/dockq_pinned.csv" 2>/dev/null || echo 1) - 1 ))
+    R=$(( $(wc -l < "$DIR/$OUT" 2>/dev/null || echo 1) - 1 ))
     TOTAL_NPZ=$(( TOTAL_NPZ + N )); TOTAL_ROWS=$(( TOTAL_ROWS + R ))
   done
   echo "=== PASS DONE $(TZ=America/New_York date '+%-I:%M %p %Z') | $TOTAL_NPZ unit(s) on disk, $TOTAL_ROWS DockQ row(s) ==="
@@ -113,6 +143,9 @@ while true; do
   # or broken pinned_generation_live.sh (127, 2, a bad cd) would stop this loop mid-fill. Code 2
   # is "could not tell" and keeps scoring, which is the safe direction: a loop that runs too long
   # costs a no-op scan an hour, one that stops too early costs the master its DockQ rows.
+  # ONCE=1 stops here, BEFORE the liveness call and the sleep: a one-shot pass has no business
+  # deciding whether the fill is finished, and nothing should wait an hour for it.
+  [ "$ONCE" = 1 ] && { echo "ONCE=1 -- single pass done"; break; }
   bash shell_scripts/pinned_generation_live.sh
   LIVE=$?
   if [ "$LIVE" = 1 ] && [ "$TOTAL_ROWS" = "${PREV:-}" ]; then

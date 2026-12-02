@@ -59,6 +59,15 @@ EXCLUSIONS are counted and printed by reason, so nothing disappears silently:
     no_roles     no roles row for the structure at all
 
 SOURCES ARE READ-ONLY. Nothing here writes to a result store.
+
+EXIT CODE 3 MEANS THE MASTER IS WRITTEN BUT INCOMPLETE. Two checks at the end can set it, and
+both exist because the per-reason drop table above only accounts for rows this script SAW:
+
+  unlanded   a pose that had both scores and passed the scope filter and still did not reach the
+             master. Every one of these is a join or classification failure, never a quantity.
+  stale      a source file was bigger when the run finished than when this run read it, i.e. a
+             generator or the hourly DockQ loop appended while the merge was in flight. Those
+             rows are not dropped by any filter -- they were never read, so nothing counts them.
 """
 import argparse
 import collections
@@ -97,12 +106,13 @@ MODEL_CHAIN_STORES = [
     f"{HERE}/training/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/validation/fold/poses_extra2/dockq_extra.csv",
     f"{HERE}/training/refill/refill_rows.csv",
-    # The pinned stores record model_chains too. MEASURED INERT TODAY -- 1,829 interfaces covered
-    # with or without these six entries, 0 newly covered, 0 classifications changed -- because
-    # poses_extra/dockq_extra.csv already covers all 1,687 train and all 141 val pairs and
-    # load_model_chains uses setdefault, so the first store to name an interface wins. They are
-    # listed anyway so the pinned stores stop being the only pose sets whose role resolution
-    # depends on a different batch's file still being there.
+    # The pinned stores record model_chains too. They add no interfaces -- poses_extra already
+    # covers all 1,687 train and all 141 val pairs -- but they are NOT inert any more: since
+    # load_model_chains counts pairs and takes the majority rather than keeping the first one
+    # read, every store listed here is a vote. That is the right direction (more poses, more
+    # evidence for which copy an interface really names), and it is also why they stay listed:
+    # otherwise the pinned sets would be the only pose sets whose role resolution depends on a
+    # different batch's file still being on disk.
     f"{HERE}/training/fold/poses_pinned/dockq_pinned.csv",
     f"{HERE}/training/fold/poses_pinned2/dockq_pinned.csv",
     f"{HERE}/training/fold/poses_pinned_b/dockq_pinned.csv",
@@ -227,6 +237,31 @@ def pinned_scope(fold, min_seeds=15, max_seeds=15, _cache={}):
     return _cache[key]
 
 
+def source_stamp(path):
+    """(bytes, mtime_ns) for a source as this run saw it, or None when it was not there.
+
+    BOTH FIELDS, NOT JUST THE SIZE. Every one of these stores is append-only today
+    (dockq_poses_extra.py opens --out in "a"), so a size is enough to spot an append -- but a
+    store rewritten in place to the same length would read as identical, and the point of the
+    stamp is to be unable to miss a change. None is a real value: a source that does not exist
+    yet is stamped None so that one CREATED mid-merge is a change rather than an absence."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_size, st.st_mtime_ns)
+
+
+def csv_rows(path, start=0):
+    """Rows in a csv from a byte offset, counted without parsing. -1 if it cannot be read."""
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(start)
+            return fh.read().count(b"\n")
+    except OSError:
+        return -1
+
+
 def trunk_index():
     """{(pdb, seed)} for every cached pair rep on disk."""
     have, per_root = set(), {}
@@ -251,8 +286,25 @@ def trunk_index():
 
 
 def load_model_chains():
-    """{iface: "C+A"} -- the model chains a DockQ score was actually computed on."""
-    m = {}
+    """{iface: "C+A"} -- the model chains a DockQ score was actually computed on.
+
+    MAJORITY, NOT FIRST-SEEN. 261 of the 1,829 interfaces record more than one model-chain pair,
+    because DockQ picks the best-fitting antigen copy per pose and a structure with several
+    identical copies answers differently for different poses. For 260 of them which pair wins does
+    not matter: C+A and D+A name the same two ROLES, so classify_hlag returns the same verdict
+    either way. 8s6k_AG is the exception that made first-seen a bug -- 47 of its 375 DockQ rows
+    record the heavy-vs-light pair A+B and 328 record the heavy-vs-antigen pair A+C, the A+B row
+    happens to be read first, and setdefault let it decide. That classified the interface not_abag
+    and dropped all 450 of its rows from every pose store, with the not_abag counter balancing, so
+    no printed number complained.
+
+    MEASURED over all eleven stores: majority changes the chosen pair for 103 interfaces and the
+    CLASSIFICATION for exactly one, 8s6k_AG, which flips from dropped to kept. Ties break on the
+    pair string so the map cannot depend on the order the stores are listed in; four interfaces
+    tie 5-5 (8f6x_AC, 8f6x_BD, 9b7q_GM, 9q5v_EJ) and all four are copy-vs-copy, so the tie-break
+    is choosing between two spellings of one verdict.
+    """
+    counts = collections.defaultdict(collections.Counter)
     for path in MODEL_CHAIN_STORES:
         if not os.path.exists(path):
             continue
@@ -260,8 +312,9 @@ def load_model_chains():
             for r in csv.DictReader(fh):
                 iface, mc = (r.get("iface") or "").strip(), (r.get("model_chains") or "").strip()
                 if iface and mc:
-                    m.setdefault(iface, mc)
-    return m
+                    counts[iface][mc] += 1
+    return {iface: sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+            for iface, c in counts.items()}
 
 
 def load_ab_ag(path):
@@ -424,6 +477,14 @@ def main():
     print(f"interfaces with a recorded model-chain pair: {len(model_chains)}")
 
     rows, seen, report = [], set(), []
+    # WHAT EACH SOURCE LOOKED LIKE AT THE MOMENT IT WAS READ. Re-stamped after the master is
+    # written, because a source that changes mid-merge is the one failure mode no drop counter can
+    # see: the appended rows are not rejected by a filter, they simply are not in the file this
+    # run read. That is what hid 265 pinned rows on 2026-12-01 -- the merge read
+    # poses_pinned/dockq_pinned.csv at 69,100 rows, the hourly DockQ pass appended 275 more at
+    # 10:28 PM EST, the master had been written at 10:14 PM EST, and every printed counter still
+    # balanced (65,585 kept + 3,440 out of scope + 75 not_abag = the 69,100 that were there).
+    read_stamp = {}
     for dataset, split, path, schema, roles_path, kind in SOURCES:
         if not os.path.exists(path):
             report.append((dataset, split, "FILE MISSING", 0, collections.Counter()))
@@ -432,6 +493,7 @@ def main():
                                else ({}, collections.defaultdict(list)))
         maps = load_hlag(roles_path) if kind == "hlag" else {}
         kept, why = 0, collections.Counter()
+        read_stamp[path] = source_stamp(path)
         with open(path) as fh:
             rd = csv.DictReader(fh)
             fields = rd.fieldnames or []
@@ -496,6 +558,12 @@ def main():
     # ---- the regenerated poses, joined across their two files ----------------------------
     # PINNED SETS RIDE THE SAME LOOP, carrying a fold root whose trunk inventory is their scope
     # filter; the regen sets carry None and are unfiltered, exactly as before.
+    # (split, source, [(iface, seed, pose, reason)]) per two-file source, for the landing check.
+    landing = []
+    # SOURCES WHOSE DOCKQ ROWS COULD NOT BE JOINED AT ALL -- see the unjoinable report below.
+    unjoinable = []
+    # TWO-FILE POSE SETS WITH NO DOCKQ STORE YET, named rather than skipped in silence.
+    no_dockq = []
     for _rsplit, REGEN_DOCKQ, REGEN_IPTM, _rroles, _scope_fold in (
             [(s[0], s[1], s[2], s[3], None) for s in REGEN_SOURCES] + PINNED_SOURCES):
         _scope = pinned_scope(_scope_fold) if _scope_fold else None
@@ -508,6 +576,7 @@ def main():
             maps = load_hlag(_rroles)
             ipr = {}
             for _f in _iptm_files:
+                read_stamp[_f] = source_stamp(_f)
                 with open(_f) as fh:
                     for r in csv.DictReader(fh):
                         try:
@@ -515,10 +584,20 @@ def main():
                         except (KeyError, TypeError, ValueError):
                             continue
             if not ipr:
+                # AND IT COUNTS AS A FAILURE, not just a printed line. The ipTM side is written
+                # BEFORE a pose can be DockQ-scored, so dockq rows with no ipTM row anywhere means
+                # the glob missed the file, not that the scores are still coming -- which is the
+                # 95,805-pose sharding bug above. Printed here and re-raised in the verdict,
+                # because a line this far up the output scrolls past.
                 print(f"  NO SCORES for {os.path.relpath(REGEN_DOCKQ, REPO)}: "
                       f"{len(_iptm_files)} file(s) matched {os.path.relpath(REGEN_IPTM, REPO)}; "
                       f"its poses are NOT in this master.")
             kept, why = 0, collections.Counter()
+            # EVERY ROW DROPPED AFTER THE JOIN AND THE SCOPE FILTER, kept as keys rather than a
+            # count: a pose with both scores, inside the window, is available by definition, so
+            # anything that stops it here has to be nameable. See the landing check below.
+            unlanded_keys = []
+            read_stamp[REGEN_DOCKQ] = source_stamp(REGEN_DOCKQ)
             with open(REGEN_DOCKQ) as fh:
                 for r in csv.DictReader(fh):
                     iface = (r.get("iface") or "").strip()
@@ -535,26 +614,37 @@ def main():
                     if hit is None:
                         why["no_iptm_yet"] += 1
                         continue
+                    # pdb IS READ BEFORE THE ipTM PARSE so that the scope test below can also be
+                    # asked about a row the parse rejects. An out-of-scope row is not a loss and
+                    # must not be reported as one.
+                    pdb = (r.get("pdb") or iface.split("_")[0]).strip()
+                    in_scope = _scope is None or (pdb, seed) in _scope
                     try:
                         iptm = float(hit["iptm"])
                         iptm_mean = float(hit["iptm_mean"])
                     except (KeyError, TypeError, ValueError):
+                        # UNLANDED, unlike the bad_row above it. This row exists in BOTH files and
+                        # still does not reach the master, so it belongs in the landing check; the
+                        # earlier bad_row cases never had a parseable ipTM partner at all.
                         why["bad_row"] += 1
+                        if in_scope:
+                            unlanded_keys.append((iface, seed, pose, "bad_iptm"))
                         continue
-                    pdb = (r.get("pdb") or iface.split("_")[0]).strip()
                     # THE SCOPE FILTER, for the pinned sets only -- see PINNED_SOURCES. Dropped
                     # under its own reason so the count is visible in the report rather than
                     # hiding inside no_iptm_yet or not_abag.
-                    if _scope is not None and (pdb, seed) not in _scope:
+                    if not in_scope:
                         why["out_of_pinned_scope"] += 1
                         continue
                     ok, tag = classify_hlag(maps, model_chains, pdb, iface)
                     if not ok and not a.keep_non_abag:
                         why[tag] += 1
+                        unlanded_keys.append((iface, seed, pose, tag))
                         continue
                     key = ("sabdab", _rsplit, iface, seed, pose)
                     if key in seen:
                         why["duplicate"] += 1
+                        unlanded_keys.append((iface, seed, pose, "duplicate"))
                         continue
                     seen.add(key)
                     rows.append({
@@ -571,6 +661,24 @@ def main():
                     kept += 1
             report.append(("sabdab", _rsplit + "+", os.path.relpath(REGEN_DOCKQ, REPO),
                            kept, why))
+            landing.append((_rsplit, os.path.relpath(REGEN_DOCKQ, REPO), unlanded_keys))
+            if not ipr and why["no_iptm_yet"]:
+                unjoinable.append((os.path.relpath(REGEN_DOCKQ, REPO), why["no_iptm_yet"],
+                                   os.path.relpath(REGEN_IPTM, REPO), len(_iptm_files)))
+        else:
+            # A TWO-FILE SOURCE WITH NO DOCKQ FILE IS NOT NOTHING, and saying nothing about it was
+            # how this loop could assert completeness over sources it had never opened. Four of
+            # the pinned stores do not exist until their partition runs, which is expected and is
+            # reported as a row with a zero rather than as silence -- while poses_extra3 is the
+            # other case: 65,890 ipTM rows generated and no DockQ store at all, i.e. a whole pose
+            # set waiting on the hourly scorer. Stamped None so that a store the scorer CREATES
+            # while this merge runs is caught by the staleness check instead of vanishing.
+            read_stamp[REGEN_DOCKQ] = None
+            _waiting = sum(max(csv_rows(_f) - 1, 0) for _f in sorted(glob.glob(REGEN_IPTM)))
+            report.append(("sabdab", _rsplit + "+",
+                           os.path.relpath(REGEN_DOCKQ, REPO), 0,
+                           collections.Counter({"iptm_rows_waiting": _waiting})))
+            no_dockq.append((os.path.relpath(REGEN_DOCKQ, REPO), _waiting))
 
     # ---- DeepRank-Ab, joined onto the rows that are already here ------------------------
     # A POST-PASS, not a branch inside each loop. The orig and regen rows are assembled in two
@@ -657,6 +765,14 @@ def main():
         drop = "  ".join(f"{k}={v}" for k, v in sorted(why.items())) or "none"
         print(f"{dataset:<10} {split:<7} {kept:>8}   {drop}")
 
+    if no_dockq:
+        # NOT IN THIS MASTER AND NOT A DROP EITHER: there is no DockQ store to read. A store whose
+        # partition has not run yet shows 0 waiting; a non-zero count is a pose set that is fully
+        # generated and entirely invisible here until the hourly DockQ loop reaches it.
+        print("\nTWO-FILE POSE SETS WITH NO DOCKQ STORE (ipTM rows waiting on a DockQ pass)")
+        for rel, waiting in no_dockq:
+            print(f"  {waiting:>8}  {rel}")
+
     print("\nANTIBODY-TO-ANTIGEN CHAIN PAIRS KEPT")
     print(f"{'dataset':<10} {'split':<7} {'set':<6} {'poses':>8} {'pairs':>7} "
           f"{'structs':>8} {'folds':>7} {'w/ trunk':>9} {'%':>6}")
@@ -683,7 +799,86 @@ def main():
     rs = collections.Counter(d["role_source"] for d in rows)
     print("\nhow each kept pose was established to be antibody-to-antigen:",
           "  ".join(f"{k}={v}" for k, v in rs.most_common()))
+
+    # ---- DID EVERY AVAILABLE POSE LAND? ---------------------------------------------------
+    # THE TABLE ABOVE CANNOT ANSWER THIS, which is the hole this check closes. It reconciles the
+    # rows this run READ: kept + dropped-by-reason = rows in the file. It is satisfied by a run
+    # that read half the file, and it is satisfied by a run that drops a whole interface for a
+    # reason that happens to have a counter. What nobody was checking is the other direction --
+    # that every pose which HAS both scores and IS in scope is in the master. Both halves of that
+    # failed silently on 2026-12-01: 265 rows had been appended to a pinned store after this merge
+    # read it (stale, below) and 75 more, all of 8s6k_AG, were counted as not_abag because
+    # load_model_chains keeps the FIRST model-chain pair recorded for an interface and 47 of that
+    # interface's 375 DockQ rows record the heavy-vs-light pair A+B instead of the heavy-vs-antigen
+    # pair A+C. 340 rows short, every counter balanced, no complaint printed.
+    unlanded = [(split, src, [u for u in keys
+                              if ("sabdab", split, u[0], u[1], u[2]) not in seen])
+                for split, src, keys in landing]
+    unlanded = [(split, src, keys) for split, src, keys in unlanded if keys]
+    # ROWS, NOT BYTES. Every one of these sources is an append-only CSV, so the tail past the
+    # offset this run read IS exactly the set of rows it could not have seen -- which is the
+    # number the drop table should have shown and structurally cannot.
+    stale = {}
+    for p, was in read_stamp.items():
+        now = source_stamp(p)
+        if now == was:
+            continue
+        added = 0
+        if now and (was is None or now[0] > was[0]):
+            added = csv_rows(p, was[0] if was else 0)
+        stale[p] = (was, now, added)
+
+    if unlanded:
+        print("\n*** UNLANDED POSES: rows with BOTH scores, inside the scope window, that are "
+              "NOT in this master ***")
+        for split, src, keys in unlanded:
+            by_iface = collections.Counter(u[0] for u in keys)
+            why_u = collections.Counter(u[3] for u in keys)
+            print(f"  {split:<8}{src}: {len(keys)} row(s)  "
+                  f"{'  '.join(f'{k}={v}' for k, v in sorted(why_u.items()))}")
+            for iface, n in sorted(by_iface.items()):
+                print(f"      {iface:<14}{n:>5} row(s)")
+    if unjoinable:
+        print("\n*** UNJOINABLE SOURCE: DockQ rows whose ipTM glob matched no usable row. The "
+              "ipTM side is written first, so this is a glob or a filename, not pending work. ***")
+        for dq, n_lost, ipg, n_files in unjoinable:
+            print(f"  {dq}: {n_lost} row(s) have no ipTM partner; "
+                  f"{n_files} file(s) matched {ipg}")
+    if stale:
+        print("\n*** STALE MASTER: a source changed while this merge was running. Rows appended "
+              "after it was read are in NO counter above -- re-run the merge. ***")
+        print("    Expected while a generator or the hourly DockQ loop is live: it says this "
+              "master is already behind its sources, not that anything is broken.")
+        for p in sorted(stale):
+            was, now, added = stale[p]
+            rel = os.path.relpath(p, REPO)
+            if now is None:
+                print(f"  {rel}: GONE since this run read it")
+            elif was is None:
+                print(f"  {rel}: APPEARED after this run looked for it, {added} row(s) -- none of "
+                      f"them are in this master")
+            elif now[0] > was[0]:
+                print(f"  {rel}: +{added} row(s) appended after this run read it "
+                      f"({was[0]} -> {now[0]} bytes)")
+            elif now[0] < was[0]:
+                print(f"  {rel}: {was[0]} -> {now[0]} bytes, SHORTER. Rewritten rather than "
+                      f"appended, so this master cannot be reconciled against it at all")
+            else:
+                print(f"  {rel}: rewritten in place at the same length ({now[0]} bytes)")
+
     print(f"\n-> {a.out}")
+    if unlanded or stale or unjoinable:
+        n_un = sum(len(k) for _s, _p, k in unlanded)
+        print(f"INCOMPLETE: {n_un} unlanded row(s), {len(unjoinable)} unjoinable source(s), "
+              f"{len(stale)} source(s) changed mid-merge. The master above WAS written -- it is "
+              f"just not all of the data. Exit 3.")
+        return 3
+    # NARROWLY TRUE, AND SAYS SO. `landing` is filled by the two-file pose sets only; the single
+    # file sources at the top drop rows for reasons that are a quantity rather than a fault
+    # (foldbench and pxm pairs that are not antibody-to-antigen, sabdab pairs whose naming systems
+    # disagree), so their table is the report and this line does not speak for them.
+    print("landing check: every pose with both scores, in scope, from every two-file pose set, "
+          "is in this master.")
     return 0
 
 
