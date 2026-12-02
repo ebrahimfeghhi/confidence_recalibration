@@ -178,7 +178,24 @@ def main():
     # block, and agreement says little about which pose inside a seed is scored higher.
     print(f"\n  STAIRCASE   pooled {b[-1]:+.4f}  ->  per-structure {b_struct:+.4f} "
           f"({b_struct/b[-1]:.0%})  ->  per-seed {b_seed:+.4f} ({b_seed/b[-1]:.0%})")
-    print(f"  within-seed IQR effect: {b_seed*iqr:+.4f} ipTM across the agreement IQR")
+
+    # HOW MUCH OF THE WITHIN-SEED ipTM VARIATION DOES AGREEMENT ACTUALLY EXPLAIN. Comparing a
+    # predicted shift (coefficient x the agreement IQR) against the observed ipTM IQR does NOT
+    # answer this, and can return a number above 100% -- which is impossible as an explanation and
+    # is how an earlier version of this script overstated the result. The two IQRs are not aligned
+    # pose by pose and the coefficient is partialled on the DockQ spline, so they are not
+    # commensurate. Variance shares are, so these are fitted directly on the seed-demeaned data.
+    print("\nWITHIN-SEED VARIANCE EXPLAINED (all variables demeaned per seed)")
+    yw = demean(y, seed_id)
+    Sw, zw = demean(S, seed_id), demean(z, seed_id)
+    for label, X_ in (("agreement alone", zw.reshape(-1, 1)),
+                      ("dockq spline alone", Sw),
+                      ("dockq spline + agreement", np.column_stack([Sw, zw]))):
+        _, _, r2_ = cluster_ols(X_, yw, grp)
+        print(f"  {label:<28} R2 {r2_:.4f}")
+    _, _, r2_s = cluster_ols(Sw, yw, grp)
+    _, _, r2_sz = cluster_ols(np.column_stack([Sw, zw]), yw, grp)
+    print(f"  {'-> agreement adds':<28} {r2_sz - r2_s:+.4f} over the spline alone")
 
 
 if __name__ == "__main__":
