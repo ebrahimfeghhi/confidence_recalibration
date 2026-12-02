@@ -53,15 +53,30 @@ HERE = Path(__file__).resolve().parent
 # import, rather than dropping -I.
 sys.path.insert(0, str(HERE))
 from layout_check import assert_clean  # noqa: E402
-ORACLE, SELECTED = "Oracle", "ipTM-selected"
-COLORS = {ORACLE: "#3F2A6E", SELECTED: "#6FA8DC"}      # dark purple, light blue
+ORACLE, SELECTED, DEEPRANK = "Oracle", "ipTM-selected", "DeepRank-Ab-selected"
+COLORS = {ORACLE: "#3F2A6E", SELECTED: "#6FA8DC", DEEPRANK: "#9A8CC0"}  # purple, blue, mid purple
 TITLES = ["Mean DockQ", "Acceptable or better (DockQ ≥ 0.23)", "Medium or better (DockQ ≥ 0.49)"]
 
 
-def grids(path):
+def grids(path, with_deeprank=False):
     """(dockq, iptm) as (interface, seed, pose) arrays, plus the cohort counts."""
-    d = pd.read_csv(path, usecols=["structure", "split", "interface", "seed", "pose",
-                                   "dockq", "iptm"])
+    cols = ["structure", "split", "interface", "seed", "pose", "dockq", "iptm"]
+    if with_deeprank:
+        cols.append("deeprank_dockq")
+    d = pd.read_csv(path, usecols=cols)
+    if with_deeprank:
+        # ONLY INTERFACES WITH ALL 225 DeepRank SCORES. 161 of the 1,088 are short by a median of
+        # 13 poses, and those gaps cannot be filled by ranking a missing score last: of the 5,254
+        # null rows, 4,982 are poses DeepRank DID score under a different antigen copy, and the
+        # 272 it truly never scored have a MEDIAN DockQ of 0.845. Placing those last would make
+        # the best pose of its interface unselectable for 9 interfaces. Until the join is fixed,
+        # the comparison runs on the subset where nothing has to be assumed.
+        full = d.groupby(["split", "interface"]).deeprank_dockq.transform(
+            lambda x: x.notna().all())
+        kept = d.loc[full].groupby(["split", "interface"]).ngroups
+        print(f"DeepRank-complete interfaces: {kept:,} of "
+              f"{d.groupby(['split','interface']).ngroups:,}")
+        d = d[full]
     d = d.sort_values(["split", "interface", "seed", "pose"])
     key = d.split + "/" + d.interface
     n_if, n_seed = key.nunique(), d.groupby([key, "seed"]).ngroups // key.nunique()
@@ -77,11 +92,13 @@ def grids(path):
     first = d.groupby([key, "seed", "pose"]).ngroup()      # noqa: F841  (ordering guard)
     struct = d.structure.to_numpy().reshape(shape)[:, 0, 0]
     codes = pd.Categorical(struct).codes
-    return (d.dockq.to_numpy().reshape(shape), d.iptm.to_numpy().reshape(shape),
-            codes, n_if, d.structure.nunique())
+    scores = {SELECTED: d.iptm.to_numpy().reshape(shape)}
+    if with_deeprank:
+        scores[DEEPRANK] = d.deeprank_dockq.to_numpy().reshape(shape)
+    return d.dockq.to_numpy().reshape(shape), scores, codes, n_if, d.structure.nunique()
 
 
-def draws(dq, ip, struct, n_draws, rng, axis="seeds"):
+def draws(dq, scores, struct, n_draws, rng, axis="seeds"):
     """-> (oracle, selected) DockQ per (draw, N, interface), N running 1..15 along `axis`.
 
     THE TWO ARMS ARE ONE FUNCTION so they cannot drift apart through an edit to one of them. They
@@ -101,7 +118,9 @@ def draws(dq, ip, struct, n_draws, rng, axis="seeds"):
     i = np.arange(n_if)[:, None]
     s = np.arange(n_seed)[None, :]
     ora = np.empty((n_draws, n, n_if))
-    sel = np.empty((n_draws, n, n_if))
+    # EVERY SELECTOR SEES THE IDENTICAL POOL in every draw, which is what makes the curves
+    # comparable: they differ only in which pose of that pool they reach for.
+    sel = {k: np.empty((n_draws, n, n_if)) for k in scores}
     for d in range(n_draws):
         # EVERY RANDOM CHOICE IS MADE PER STRUCTURE AND THEN BROADCAST TO ITS INTERFACES, because
         # a seed is one prediction of the whole complex and both of its interfaces are read off
@@ -111,30 +130,36 @@ def draws(dq, ip, struct, n_draws, rng, axis="seeds"):
             # ONE pose per seed, then a random seed order; the pool at N is that order's first N.
             p = rng.integers(0, n_pose, size=(n_struct, n_seed))[struct]
             q = dq[i, s, p][i, order]
-            t = ip[i, s, p][i, order]
+            t = {k: v[i, s, p][i, order] for k, v in scores.items()}
         else:
             # ONE seed per structure, then a random order of ITS 15 poses. The shuffle is what
             # makes this more than 15 outcomes per structure, and it is what stops a store whose
             # poses happen to be written in confidence order from biasing the curve.
             s0 = rng.integers(0, n_seed, size=(n_struct, 1))[struct]
             q = dq[i, s0, order]
-            t = ip[i, s0, order]
+            t = {k: v[i, s0, order] for k, v in scores.items()}
         # Running best, which is the pool's oracle and the pool's ipTM pick at every N at once.
-        best_q, best_t, best_t_q = q[:, 0].copy(), t[:, 0].copy(), q[:, 0].copy()
-        ora[d, 0], sel[d, 0] = best_q, best_t_q
-        for k in range(1, n):
-            best_q = np.maximum(best_q, q[:, k])
-            better = t[:, k] > best_t
-            best_t = np.where(better, t[:, k], best_t)
-            best_t_q = np.where(better, q[:, k], best_t_q)
-            ora[d, k], sel[d, k] = best_q, best_t_q
+        best_q = q[:, 0].copy()
+        best_t = {k: v[:, 0].copy() for k, v in t.items()}
+        best_t_q = {k: q[:, 0].copy() for k in t}
+        ora[d, 0] = best_q
+        for k in t:
+            sel[k][d, 0] = best_t_q[k]
+        for j in range(1, n):
+            best_q = np.maximum(best_q, q[:, j])
+            ora[d, j] = best_q
+            for k, v in t.items():
+                better = v[:, j] > best_t[k]
+                best_t[k] = np.where(better, v[:, j], best_t[k])
+                best_t_q[k] = np.where(better, q[:, j], best_t_q[k])
+                sel[k][d, j] = best_t_q[k]
     return ora, sel
 
 
 def summarise(ora, sel):
     """Long frame: one row per (metric, selector, seeds) with the mean and the 95% draw band."""
     rows = []
-    for name, arr in ((ORACLE, ora), (SELECTED, sel)):
+    for name, arr in [(ORACLE, ora)] + list(sel.items()):
         for metric, per_draw in (
                 ("Mean DockQ", arr.mean(axis=2)),
                 ("Acceptable or better (DockQ ≥ 0.23)", (arr >= 0.23).mean(axis=2)),
@@ -172,7 +197,8 @@ def plot(data, n_if, n_struct, n_draws, stem, axis):
     fig.subplots_adjust(left=.065, right=.985, top=.76, bottom=.325, wspace=.33)
     for col, (ax, metric) in enumerate(zip(axes, TITLES)):
         ax.set_title(metric, loc="left", fontsize=9, pad=8)
-        for selector, color in COLORS.items():
+        for selector in [s for s in COLORS if s in set(data.selector)]:
+            color = COLORS[selector]
             d = data.query("metric == @metric and selector == @selector").sort_values("pool")
             x, y, lo, hi = (d[c].to_numpy() for c in ["pool", "mean", "lo", "hi"])
             ax.fill_between(x, lo, hi, color=color, alpha=.17, lw=0, zorder=0)
@@ -182,8 +208,9 @@ def plot(data, n_if, n_struct, n_draws, stem, axis):
             ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(width=.6, length=2.5, pad=3)
-    handles = [Line2D([], [], lw=1.9, color=COLORS[s], label=s) for s in (ORACLE, SELECTED)]
-    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(.985, 1.0), ncol=2,
+    present = [s for s in COLORS if s in set(data.selector)]
+    handles = [Line2D([], [], lw=1.9, color=COLORS[s], label=s) for s in present]
+    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(.985, 1.0), ncol=len(present),
                frameon=False, handlelength=2.2, columnspacing=1.4, fontsize=8)
     fig.text(.065, .945, AXES[axis]["title"], weight="bold", fontsize=11)
     # WRAPPED BY WIDTH, not by eye. At 7.1 pt the one-line version measured 1,444 px against a
@@ -209,22 +236,27 @@ def main():
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=20261202)
     ap.add_argument("--axis", choices=sorted(AXES), default="seeds")
+    ap.add_argument("--deeprank", action="store_true",
+                    help="add the DeepRank-Ab curve, on the interfaces with a complete 15x15 of it")
     ap.add_argument("--stem", default="")
     a = ap.parse_args()
-    stem = a.stem or f"figure1_controlled_{a.axis}"
+    stem = a.stem or f"figure1_controlled_{a.axis}" + ("_deeprank" if a.deeprank else "")
 
-    dq, ip, struct, n_if, n_struct = grids(a.grid)
+    dq, scores, struct, n_if, n_struct = grids(a.grid, a.deeprank)
     print(f"grid {dq.shape}  ->  {n_if:,} interfaces, {n_struct} structures")
-    ora, sel = draws(dq, ip, struct, a.draws, np.random.default_rng(a.seed), a.axis)
+    ora, sel = draws(dq, scores, struct, a.draws, np.random.default_rng(a.seed), a.axis)
     data = summarise(ora, sel)
     data.to_csv(HERE / f"{stem}.csv", index=False)
     plot(data, n_if, n_struct, a.draws, stem, a.axis)
     for metric in TITLES:
         d = data.query("metric == @metric").set_index(["selector", "pool"])["mean"]
         o1, o15 = d[(ORACLE, 1)], d[(ORACLE, 15)]
-        s1, s15 = d[(SELECTED, 1)], d[(SELECTED, 15)]
-        print(f"{metric:<38} oracle {o1:.4f} -> {o15:.4f} ({o15-o1:+.4f}) | "
-              f"ipTM {s1:.4f} -> {s15:.4f} ({s15-s1:+.4f}) | gap at 15 {o15-s15:+.4f}")
+        line = f"{metric:<38} oracle {o1:.4f} -> {o15:.4f} ({o15-o1:+.4f})"
+        for k in sel:
+            k1, k15 = d[(k, 1)], d[(k, 15)]
+            line += (f" | {k.replace('-selected',''):<10} {k1:.4f} -> {k15:.4f} "
+                     f"({k15-k1:+.4f}, {100*(k15-k1)/(o15-o1):.0f}% of oracle)")
+        print(line)
     print(f"-> {stem}.png")
 
 
