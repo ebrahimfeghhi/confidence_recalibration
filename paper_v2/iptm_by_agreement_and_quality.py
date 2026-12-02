@@ -45,13 +45,14 @@ BANDS = [("Incorrect (DockQ < 0.23)", -np.inf, 0.23),
          ("Acceptable (0.23–0.49)", 0.23, 0.49),
          ("Medium (0.49–0.80)", 0.49, 0.80),
          ("High (DockQ ≥ 0.80)", 0.80, np.inf)]
-# WARM = BAD, COOL = GOOD, which readers get without consulting anything. The literal
-# red/orange/yellow/green version of that intuition fails twice: red and green are nearly
-# indistinguishable for the ~1 in 12 men with red-green colour blindness, and yellow is both faint
-# on white and hard to separate from orange. Teal and blue keep the cool end while staying
-# distinguishable under deuteranopia, and every hue here is dark enough to read on white.
-COLORS = ["#c8372d", "#f28e2b", "#2a9d8f", "#1f5fa8"]
-# A SECOND, NON-COLOUR CHANNEL. Marker shape survives greyscale printing and photocopying, and
+# ONE HUE, LIGHT TO DARK, because the bands are ordered and a sequential ramp says so without a
+# legend. It is also the safest choice for colour vision: a single-hue ramp separates by lightness
+# alone, which survives every form of colour blindness, where even a checked warm-to-cool set only
+# survives most of them. Light to dark runs Incorrect to High, so darker reads as better.
+COLORS = ["#7fb3e0", "#4a8fd0", "#1f67ad", "#0b3a6e"]
+# A SECOND, NON-COLOUR CHANNEL, which matters more with a single-hue ramp than with distinct
+# hues: adjacent shades are close, and the marker is what tells them apart at a glance. Marker
+# shape survives greyscale printing and photocopying, and
 # the direct labels at the right end of each line mean the figure can be read with no legend at
 # all -- nobody has to hold four colours in their head while looking at the curves.
 MARKERS = ["o", "s", "^", "D"]

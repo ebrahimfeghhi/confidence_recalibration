@@ -50,8 +50,11 @@ SETS = ["DockQ", "Agreement", "Both"]
 # ordered quality, and reusing that palette would imply a relationship between the two figures
 # that does not exist. "Both" is outlined because it is the union of the other two, not a third
 # thing beside them.
-FILL = {"DockQ": "#AAAAAA", "Agreement": "#6C4CE0", "Both": "none"}
-EDGE = {"DockQ": "#AAAAAA", "Agreement": "#6C4CE0", "Both": "#1A1A1A"}
+# NEUTRAL, so this panel does not compete with the blue ramp beside it in Figure 2. Light grey
+# against dark charcoal separates the two predictors by lightness alone, and "both" stays an
+# outline because it is the union of the other two rather than a third thing beside them.
+FILL = {"DockQ": "#B0B0B0", "Agreement": "#333333", "Both": "none"}
+EDGE = {"DockQ": "#B0B0B0", "Agreement": "#333333", "Both": "#000000"}
 GRID, TICK = "#E6E6E6", "#6B6B70"
 
 
