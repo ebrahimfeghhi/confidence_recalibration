@@ -32,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from figure1_controlled import COLORS, ORACLE, SELECTED, TITLES, draws, grids, summarise  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
+from paper_style import FS, panel, use  # noqa: E402
 
 ROWS = [("A", "seeds", "Seed scaling, one pose per seed", "Number of seeds (1 pose each)"),
         ("B", "poses", "Pose scaling within one seed", "Number of poses (1 seed)")]
@@ -81,9 +82,8 @@ def main():
             ax.set(xlabel=xlabel, xlim=(1, 15), xticks=[1, 5, 10, 15], ylim=span[col])
             if col:
                 ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-            ax.spines[["top", "right"]].set_visible(False)
-            ax.tick_params(width=.6, length=2.5, pad=3)
-            ax.set_title(metric, loc="left", fontsize=8.6, pad=6)
+            panel(ax)
+            ax.set_title(metric, loc="left", fontsize=FS["col_title"], pad=6)
 
     # ROW HEADERS IN FIGURE COORDINATES, derived from the subplot geometry rather than from a
     # transAxes offset. An offset above the axes moves with the panel titles and the tick labels,
@@ -93,12 +93,12 @@ def main():
     h = (sp.top - sp.bottom) / (2 + sp.hspace)
     for row, (tag, _axis, title, _xl) in enumerate(ROWS):
         y = (sp.top if row == 0 else sp.bottom + h) + .028
-        fig.text(.012, y, tag, fontsize=12, weight="bold", va="bottom", ha="left")
-        fig.text(.078, y, title, fontsize=9.6, weight="bold", va="bottom", ha="left")
+        fig.text(.012, y, tag, fontsize=FS["panel_letter"], weight="bold", va="bottom", ha="left")
+        fig.text(.078, y, title, fontsize=FS["panel_title"], weight="bold", va="bottom", ha="left")
 
     handles = [Line2D([], [], lw=1.9, color=COLORS[s], label=s) for s in (ORACLE, SELECTED)]
     fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(.985, 1.0), ncol=2,
-               frameon=False, handlelength=2.2, columnspacing=1.4, fontsize=8)
+               frameon=False, handlelength=2.2, columnspacing=1.4, fontsize=FS["label"])
 
     sd = {ax: (data[ax].query("metric == 'Mean DockQ'")
                .set_index(["selector", "pool"])["mean"]) for _t, ax, _a, _b in ROWS}
@@ -113,7 +113,7 @@ def main():
         f"{sd['poses'][(SELECTED,15)]-sd['poses'][(SELECTED,1)]:.3f}. The rows are matched on "
         f"number of poses, not on compute: an extra pose from an existing seed is far cheaper "
         f"than an extra seed.", width=162)
-    fig.text(.078, .012, cap, fontsize=7.1, va="bottom", linespacing=1.5)
+    fig.text(.078, .012, cap, fontsize=FS["caption"], va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
         fig.savefig(HERE / f"{a.stem}.{ext}", dpi=300, facecolor="white")

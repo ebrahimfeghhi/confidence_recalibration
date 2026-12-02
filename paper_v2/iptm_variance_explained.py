@@ -43,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from iptm_vs_agreement import KNOTS, cluster_ols, ns_basis  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
+from paper_style import FS, GRID, INK, TICK, panel, use  # noqa: E402
 
 LEVELS = ["All poses", "Same target", "Same seed"]
 SETS = ["DockQ", "Agreement", "Both"]
@@ -55,7 +56,6 @@ SETS = ["DockQ", "Agreement", "Both"]
 # outline because it is the union of the other two rather than a third thing beside them.
 FILL = {"DockQ": "#B0B0B0", "Agreement": "#333333", "Both": "none"}
 EDGE = {"DockQ": "#B0B0B0", "Agreement": "#333333", "Both": "#000000"}
-GRID, TICK = "#E6E6E6", "#6B6B70"
 
 
 def main():
@@ -120,15 +120,13 @@ def main():
     print("WITHIN-SEED SPREAD (median of each seed's IQR)   "
           + " | ".join(f"{k} {v:.4f}" for k, v in iqr.items()))
 
-    plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
-                         "pdf.fonttype": 42, "axes.linewidth": .6})
+    use()
     fig, ax = plt.subplots(figsize=(7.4, 3.9))
     fig.subplots_adjust(left=.093, right=.985, top=.835, bottom=.285)
     # GRIDLINES INSTEAD OF A Y SPINE, and the axis stops at 0.8 because nothing reaches higher.
     # A 0-to-1 axis would spend a fifth of its height on empty space and flatten the three same-
     # seed bars, which are the ones the figure exists to show.
-    ax.set_axisbelow(True)
-    ax.yaxis.grid(True, color=GRID, lw=.8)
+    panel(ax)
     w, xs = .22, np.arange(len(LEVELS))
     for i, name in enumerate(SETS):
         v = [float(r[(r.level == L) & (r.predictors == name)].r2.iloc[0]) for L in LEVELS]
@@ -140,10 +138,6 @@ def main():
                     color="#1A1A1A")
     ax.set(xticks=xs, xticklabels=LEVELS, ylim=(0, .8), yticks=np.arange(0, .81, .2),
            ylabel="ipTM variance explained (R²)")
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(width=0, length=0, pad=6, colors=TICK)
-    ax.yaxis.label.set_color("#1A1A1A")
     handles = [Patch(facecolor=FILL[n], edgecolor=EDGE[n],
                      lw=1.6 if n == "Both" else 0, label=n) for n in SETS]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.093, .905), ncol=3,

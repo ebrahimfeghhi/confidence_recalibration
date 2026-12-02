@@ -34,9 +34,10 @@ from matplotlib.patches import Patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from iptm_by_agreement_and_quality import BANDS, COLORS, MARKERS  # noqa: E402
-from iptm_variance_explained import EDGE, FILL, GRID, LEVELS, SETS, TICK  # noqa: E402
+from iptm_variance_explained import EDGE, FILL, LEVELS, SETS  # noqa: E402
 from iptm_vs_agreement import KNOTS, cluster_ols, ns_basis  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
+from paper_style import FS, INK, panel, use  # noqa: E402
 
 
 def panel_a(ax, d, min_structures):
@@ -50,7 +51,6 @@ def panel_a(ax, d, min_structures):
     cells["se"] = cells.sd / np.sqrt(cells.n)
     cells["centre"] = cells.bin / 10 + .05
     kept = cells[cells.n >= min_structures]
-    ax.set_axisbelow(True)
     for (label, _lo, _hi), colour, mk in zip(BANDS, COLORS, MARKERS):
         g = kept[kept.band == label].sort_values("bin")
         if g.empty:
@@ -59,15 +59,10 @@ def panel_a(ax, d, min_structures):
             x, y, se = r.centre.to_numpy(), r["mean"].to_numpy(), r.se.to_numpy()
             ax.fill_between(x, y - se, y + se, color=colour, alpha=.22, lw=0, zorder=1)
             ax.plot(x, y, color=colour, lw=1.7, marker=mk, ms=3.4, zorder=2)
-    ax.yaxis.grid(True, color=GRID, lw=.8)
     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=np.arange(0, 1.01, .2),
            yticks=np.arange(0, 1.01, .2), ylabel="ipTM",
            xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)")
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(width=0, length=0, pad=6, colors=TICK)
-    ax.xaxis.label.set_color("#1A1A1A")
-    ax.yaxis.label.set_color("#1A1A1A")
+    panel(ax)
     # REVERSED, so the legend reads High to Incorrect like the lines do, and WITH the DockQ
     # ranges, which nothing else in the figure states.
     handles = [Line2D([], [], color=c, lw=1.7, marker=m, ms=3.4, label=b[0])
@@ -99,8 +94,6 @@ def panel_b(ax, d):
     split = (((m_str - y.mean()) ** 2).sum() / ss, ((m_sd - m_str) ** 2).sum() / ss,
              ((y - m_sd) ** 2).sum() / ss)
 
-    ax.set_axisbelow(True)
-    ax.yaxis.grid(True, color=GRID, lw=.8)
     w, xs = .22, np.arange(len(LEVELS))
     for i, name in enumerate(SETS):
         v = [vals[(L, name)] for L in LEVELS]
@@ -112,10 +105,7 @@ def panel_b(ax, d):
                     color="#1A1A1A")
     ax.set(xticks=xs, xticklabels=LEVELS, ylim=(0, .8), yticks=np.arange(0, .81, .2),
            ylabel="ipTM variance explained (R²)")
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(width=0, length=0, pad=6, colors=TICK)
-    ax.yaxis.label.set_color("#1A1A1A")
+    panel(ax)
     ax.legend(handles=[Patch(facecolor=FILL[n], edgecolor=EDGE[n],
                              lw=1.6 if n == "Both" else 0, label=n) for n in SETS],
               loc="upper right", frameon=False, fontsize=7.4, handlelength=1.4,
@@ -136,8 +126,7 @@ def main():
         subset=["dockq", "iptm", "agreement"])
     print(f"{len(d):,} poses | {d.structure.nunique()} structures")
 
-    plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
-                         "pdf.fonttype": 42, "axes.linewidth": .6})
+    use()
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.35))
     fig.subplots_adjust(left=.062, right=.985, top=.875, bottom=.275, wspace=.235)
     kept, total = panel_a(axes[0], d, a.min_structures)

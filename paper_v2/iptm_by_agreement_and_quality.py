@@ -40,6 +40,7 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from layout_check import assert_clean  # noqa: E402
+from paper_style import FS, panel, use  # noqa: E402
 
 BANDS = [("Incorrect (DockQ < 0.23)", -np.inf, 0.23),
          ("Acceptable (0.23–0.49)", 0.23, 0.49),
@@ -99,8 +100,7 @@ def main():
     kept = cells[cells.n >= a.min_structures]
     print(f"\n{len(kept)} of {len(cells)} cells kept")
 
-    plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
-                         "pdf.fonttype": 42, "axes.linewidth": .6})
+    use()
     fig, ax = plt.subplots(figsize=(6.6, 4.2))
     fig.subplots_adjust(left=.09, right=.815, top=.885, bottom=.245)
     ends = []
@@ -136,8 +136,7 @@ def main():
            yticks=np.arange(0, 1.01, .2),
            xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)",
            ylabel="ipTM")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(width=.6, length=2.5, pad=3)
+    panel(ax)
     fig.text(.09, .925, "ipTM against pose agreement, within quality bands",
              weight="bold", fontsize=10.5, va="bottom")
     # THE CAPTION STATES WHETHER THE RULE ACTUALLY BIT. Saying cells "are dropped, leaving gaps"
