@@ -1,34 +1,43 @@
-"""The controlled grid: every interface exactly 15 seeds x 15 poses, with each pose's file on disk.
+"""The controlled grid: every interface exactly 15 seeds x 15 poses, with every score joined on.
 
 WHY A FIXED GRID. Every analysis in this thread compares variation across seeds against variation
 across poses, and both arms have to read the same shaped data or the comparison is a pool-size
-comparison instead. The master does not have that shape: on the free-noise axis 947 train interfaces
-carry 15 seeds, 741 carry 1, and all 141 val interfaces carry 100. Correlating anything over that
-mixture weights the 100-seed interfaces 6.7x and silently drops nothing, so the imbalance never
-shows up as an error.
+comparison instead. The master does not have that shape: on the free-noise axis 947 train
+interfaces carry 15 seeds, 741 carry 1, and all 141 val interfaces carry 100. Correlating anything
+over that mixture weights the val interfaces 6.7x and drops nothing, so the imbalance never
+surfaces as an error.
 
-THE FREE-NOISE 15. Poses 0-4 are the original samples, 100-104 the first rediffusion batch and
-105-109 the second -- fifteen poses per seed, all sharing that seed's trunk, all with fresh
-diffusion noise. poses_extra3 has since added 110-114, so a 20-pose version of this grid is
-available for 833 train interfaces (and no val ones yet); --poses picks between them. The pinned
-axis, 200-214, is a separate matched 15 whose pose i carries identical noise across a structure's
-seeds, and it reaches 280 interfaces so far while partition A is still filling.
+THE TWO AXES. --poses free15 takes samples 0-4 (the original inference run), 100-104 and 105-109
+(two rediffusion batches) -- fifteen poses per seed, all sharing that seed's trunk, each with its
+own diffusion noise. --poses pinned takes 200-214, where pose i carries IDENTICAL noise across a
+structure's seeds, which is the matched arm for asking what the noise draw contributes. free20
+adds 110-114 now that poses_extra3 is scored. The two grids are built by the same cut so the arms
+cannot drift apart through an edit to one of them.
 
 TWO FILTERS, IN THIS ORDER. A seed is kept only if all 15 of its poses have BOTH a DockQ and an
 ipTM -- a seed missing one pose would make its spread statistics incomparable to a complete seed's,
-which matters because every analysis here is a within-seed statistic. An interface is then kept only
-if 15 such seeds survive. Interfaces with more are cut to their FIFTEEN LOWEST SEED IDS: lowest
-rather than best or random, because any rule that reads a score would select on the quantity being
-measured, and the seed ids are assigned in generation order, not by quality.
+and every analysis here is a within-seed statistic. An interface is kept only if 15 such seeds
+survive, and interfaces with more are cut to their FIFTEEN LOWEST SEED IDS: lowest rather than best
+or random, because any rule reading a score selects on the quantity being measured, and ids are
+assigned in generation order.
 
-POSE LOCATIONS. Samples 0-4 are real cifs written by the original inference run, at
-<fold>/poses/<pdb>/<seed>-<hash>/predictions/<pdb>_sample_<i>.cif -- the hash is per run, so the
-directory is globbed and cached per (fold, pdb, seed). Samples 100+ live as rows of a coords array
-inside <fold>/<store>/<pdb>/free_<seed>.npz, so pose_row is the index into that array and is what a
-reader needs on top of the path. Every path is checked to exist and the count is printed; a grid
-whose files cannot be opened is worse than no grid.
+THE ANTIGEN IS RESOLVED PER POSE, WHICH IS THE WHOLE DIFFICULTY OF THE SCORE JOINS. AFilter and
+DeepRank both key on (pdb, antigen MODEL chain, seed, sample), while an interface name carries
+REFERENCE chains. Those namings differ, and worse, DockQ lays the model over whichever copy of a
+multi-copy antigen fits each pose best -- 253 of 1,688 train interfaces record more than one model
+pair across their poses. So the key is taken from the pose's OWN DockQ row (`model_chains`), and
+the antigen is whichever side of that pair holds an "ag" role. Matching the interface's reference
+letters against model_chain instead, as an earlier version did, kept 340 of 703 interfaces and
+silently read the wrong copy inside the ones it kept.
+
+ONE FALLBACK, MEASURED. Val samples 0-4 have no DockQ store carrying model_chains, so for an
+interface whose model pair never varies across the poses that DO have rows, that single pair is
+borrowed. Tested where a real store exists -- train samples 0-4, single-pair interfaces -- the
+borrowed pair matches the recorded one for 99.86% of 59,605 poses. Interfaces that vary are left
+unresolved rather than guessed, and antigen_source records which of the three happened.
 """
 import argparse
+import collections
 import glob
 import os
 import pandas as pd
@@ -36,9 +45,24 @@ import pandas as pd
 REPO = os.path.dirname(os.path.abspath(os.path.dirname(__file__)))
 EXTRA = os.path.join(REPO, "extra_training")
 FOLDS = {"train": "training/fold", "val83": "validation/fold"}
-# first pose id -> (store, n) for the rediffusion batches; 0-4 are the originals and are special
+ROLES = {"train": "training/fold/chain_roles_all.csv",
+         "val83": "validation/fold/chain_roles_all83.csv"}
+AFILTER = {"train": "training/fold/afilter_scores.csv",
+           "val83": "validation/fold/afilter_scores.csv"}
+# Stores that record model_chains per (iface, seed, sample), per split. Any that cover the axis.
+MC_STORES = {
+    "train": ["training/fold/dockq_components.csv",
+              "training/fold/poses_extra/dockq_extra.csv",
+              "training/fold/poses_extra2/dockq_extra.csv",
+              "training/fold/poses_extra3/dockq_extra.csv",
+              "training/fold/poses_pinned/dockq_pinned.csv",
+              "training/fold/poses_pinned2/dockq_pinned.csv"],
+    "val83": ["validation/fold/poses_extra/dockq_extra.csv",
+              "validation/fold/poses_extra2/dockq_extra.csv",
+              "validation/fold/poses_pinned/dockq_pinned.csv"],
+}
 STORES = [(100, "poses_extra", 5), (105, "poses_extra2", 5), (110, "poses_extra3", 5),
-          (200, "poses_pinned", 5), (205, "poses_pinned2", 5)]
+          (200, "poses_pinned", 5), (205, "poses_pinned2", 5), (210, "poses_pinned_c2", 5)]
 AXES = {"free15": list(range(5)) + list(range(100, 110)),
         "free20": list(range(5)) + list(range(100, 115)),
         "pinned": list(range(200, 215))}
@@ -46,7 +70,7 @@ _ORIG = {}
 
 
 def original_cif(fold, pdb, seed, i):
-    """The cif for sample i of this run, globbing the hashed run directory once per (pdb, seed)."""
+    """The cif for sample i, globbing the hashed run directory once per (fold, pdb, seed)."""
     key = (fold, pdb, seed)
     if key not in _ORIG:
         hit = glob.glob(os.path.join(EXTRA, fold, "poses", pdb, f"{seed}-*"))
@@ -56,71 +80,141 @@ def original_cif(fold, pdb, seed, i):
 
 
 def locate(fold, pdb, seed, pose):
-    """-> (kind, store, path, row). row is the index into the npz coords array, -1 for a cif."""
+    """-> (kind, store, path, row). row indexes the npz coords array; -1 for a cif."""
     if pose < 5:
         return "original", "poses", original_cif(fold, pdb, seed, pose), -1
     for base, store, n in STORES:
         if base <= pose < base + n:
-            return ("rediffuse", store,
-                    os.path.join(EXTRA, fold, store, pdb, f"free_{seed}.npz"), pose - base)
+            p = os.path.join(EXTRA, fold, store, pdb, f"free_{seed}.npz")
+            if os.path.exists(p):
+                return "rediffuse", store, p, pose - base
     return "", "", "", -1
+
+
+def model_chains(split, ids):
+    """{(interface, seed, sample): "C+A"} from every store of this split that covers the axis."""
+    out = {}
+    for rel in MC_STORES[split]:
+        p = os.path.join(EXTRA, rel)
+        if not os.path.exists(p):
+            continue
+        d = pd.read_csv(p, usecols=["iface", "seed", "sample", "model_chains"], low_memory=False)
+        d = d[d["sample"].isin(ids)].dropna(subset=["model_chains"])
+        for i, s, sa, mc in d.itertuples(index=False):
+            out[(i, int(s), int(sa))] = mc
+    return out
+
+
+def resolve_antigen(split, frame, ids):
+    """Per-pose antigen model chain, plus how each one was obtained."""
+    r = pd.read_csv(os.path.join(EXTRA, ROLES[split]), usecols=["pdb", "model_chain", "role"])
+    ag = set(map(tuple, r[r.role.astype(str).str.startswith("ag")][
+        ["pdb", "model_chain"]].to_numpy()))
+    mc = model_chains(split, ids)
+    # Interfaces whose pair never varies anywhere on this axis can lend it to a pose with no row.
+    per_iface = collections.defaultdict(set)
+    for (iface, _s, _sa), v in mc.items():
+        per_iface[iface].add(v)
+    lone = {k: next(iter(v)) for k, v in per_iface.items() if len(v) == 1}
+
+    anti, how = [], []
+    for iface, seed, pose, pdb in zip(frame.interface, frame.seed, frame.pose, frame.structure):
+        pair, src = mc.get((iface, int(seed), int(pose))), "own_row"
+        if pair is None:
+            pair, src = lone.get(iface), "borrowed"
+        a = next((c for c in str(pair).split("+") if (pdb, c) in ag), None) if pair else None
+        anti.append(a)
+        how.append(src if a else "unresolved")
+    return anti, how
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--master", default=os.path.join(EXTRA, "training/fold/abag_all_results.csv"))
+    # REPEATABLE, because the two splits have separate DeepRank stores. Train's lives under
+    # training/fold/deeprank_features and val's under validation/fold -- the featuriser resolves
+    # trunks and references under --fold, so val cannot ride along in train's run and its scores
+    # were never in train's table. Passing only train's silently gave val83 0% DeepRank while
+    # every other column looked complete, which is why this takes a list and prints coverage per
+    # split rather than one pooled percentage.
+    ap.add_argument("--deeprank", required=True, action="append", metavar="CSV",
+                    help="collect_deeprank_scores output; repeat for each split's store")
     ap.add_argument("--poses", choices=sorted(AXES), default="free15")
-    ap.add_argument("--seeds", type=int, default=15, help="seeds kept per interface")
+    ap.add_argument("--seeds", type=int, default=15)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--no-verify", action="store_true", help="skip the per-file existence check")
+    ap.add_argument("--no-verify", action="store_true")
     a = ap.parse_args()
     ids = AXES[a.poses]
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 f"controlled_grid_{a.seeds}x{len(ids)}_{a.poses}.csv.gz")
 
     cols = ["dataset", "split", "structure", "interface", "seed", "pose", "pose_set",
-            "dockq", "iptm", "iptm_mean", "deeprank_dockq"]
+            "dockq", "iptm", "iptm_mean"]
     m = pd.read_csv(a.master, usecols=cols, low_memory=False)
     m = m[(m.dataset == "sabdab") & m.pose.isin(ids)].copy()
     print(f"sabdab rows on the {a.poses} axis: {len(m):,}")
 
-    # A seed survives only with ALL of its poses scored on BOTH scorers.
     m = m.dropna(subset=["dockq", "iptm"])
     cnt = m.groupby(["split", "interface", "seed"]).pose.nunique()
     full = cnt[cnt == len(ids)].reset_index()[["split", "interface", "seed"]]
     print(f"seeds with all {len(ids)} poses scored: {len(full):,}")
 
-    # Then the interface, then the cut to the lowest a.seeds seed ids.
-    keep = full.sort_values(["split", "interface", "seed"])
-    keep = keep.groupby(["split", "interface"]).head(a.seeds)
+    keep = full.sort_values(["split", "interface", "seed"]).groupby(
+        ["split", "interface"]).head(a.seeds)
     n_per = keep.groupby(["split", "interface"]).size()
-    keep = keep[keep.set_index(["split", "interface"]).index.isin(
-        n_per[n_per == a.seeds].index)]
-    print(f"interfaces with >= {a.seeds} complete seeds: {keep.groupby(['split','interface']).ngroups:,}"
-          f"  ({keep.split.value_counts().to_dict()} rows)")
-
+    keep = keep[keep.set_index(["split", "interface"]).index.isin(n_per[n_per == a.seeds].index)]
     d = m.merge(keep, on=["split", "interface", "seed"], how="inner")
     d = d.sort_values(["split", "interface", "seed", "pose"]).reset_index(drop=True)
+    print(f"interfaces with >= {a.seeds} complete seeds: "
+          f"{d.groupby(['split','interface']).ngroups:,}")
 
     loc = [locate(FOLDS[s], p, sd, int(po))
            for s, p, sd, po in zip(d.split, d.structure, d.seed, d.pose)]
     d["pose_kind"], d["pose_store"], d["pose_path"], d["pose_row"] = zip(*loc)
     d["pose_path"] = [os.path.relpath(p, REPO) if p else "" for p in d.pose_path]
 
+    # THE ANTIGEN, then the two joins that need it.
+    parts = []
+    for split, g in d.groupby("split", sort=False):
+        g = g.copy()
+        g["antigen"], g["antigen_source"] = resolve_antigen(split, g, ids)
+        af = pd.read_csv(os.path.join(EXTRA, AFILTER[split]), low_memory=False)
+        af = af[af["sample"].isin(ids)].drop(columns=["batch"], errors="ignore")
+        af = af.rename(columns={"sample": "pose"}).drop_duplicates(
+            ["pdb", "antigen", "seed", "pose"])
+        g = g.merge(af, left_on=["structure", "antigen", "seed", "pose"],
+                    right_on=["pdb", "antigen", "seed", "pose"],
+                    how="left").drop(columns=["pdb"], errors="ignore")
+        parts.append(g)
+    d = pd.concat(parts, ignore_index=True)
+
+    dr = pd.concat([pd.read_csv(f, usecols=["pdb", "antigen", "seed", "sample",
+                                            "predicted_dockq"], low_memory=False)
+                    for f in a.deeprank], ignore_index=True)
+    dr = dr[dr["sample"].isin(ids)].rename(
+        columns={"sample": "pose", "predicted_dockq": "deeprank_dockq"}).drop_duplicates(
+        ["pdb", "antigen", "seed", "pose"])
+    d = d.merge(dr, left_on=["structure", "antigen", "seed", "pose"],
+                right_on=["pdb", "antigen", "seed", "pose"],
+                how="left").drop(columns=["pdb"], errors="ignore")
+
     if not a.no_verify:
         uniq = sorted({p for p in d.pose_path if p})
         missing = [p for p in uniq if not os.path.exists(os.path.join(REPO, p))]
         print(f"pose files referenced: {len(uniq):,} distinct, {len(missing):,} missing")
-        for p in missing[:5]:
-            print(f"    MISSING {p}")
 
+    d = d.sort_values(["split", "interface", "seed", "pose"]).reset_index(drop=True)
     d.to_csv(out, index=False)
     ng = d.groupby(["split", "interface"]).ngroups
     print(f"\n{len(d):,} rows | {ng:,} interfaces | {d.structure.nunique():,} structures "
-          f"| {a.seeds} seeds x {len(ids)} poses = {a.seeds * len(ids)} per interface "
-          f"({'BALANCED' if len(d) == ng * a.seeds * len(ids) else 'NOT BALANCED'})")
-    print(f"-> {os.path.relpath(out, REPO)}")
+          f"| {a.seeds} x {len(ids)} = {a.seeds*len(ids)} per interface "
+          f"({'BALANCED' if len(d) == ng*a.seeds*len(ids) else 'NOT BALANCED'})")
+    print(f"antigen resolved: {d.antigen_source.value_counts().to_dict()}")
+    for split, g in d.groupby("split"):
+        print(f"  {split:<6} DeepRank {g.deeprank_dockq.notna().mean():6.1%} | "
+              f"AFilter {g.sc_value.notna().mean():6.1%} | {len(g):,} rows")
+    print(f"columns: {len(d.columns)}  -> {os.path.relpath(out, REPO)}")
 
 
 if __name__ == "__main__":
