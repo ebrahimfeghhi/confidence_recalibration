@@ -55,6 +55,40 @@ other used seed 11 and reported a band about 30% too narrow. Draws are nested �
 contains the pool at N−1 — and the band is the middle 95% of the draws, not their standard error,
 which would be σ/√1000 and would thin as more draws were run.
 
+## Figures in the paper
+
+Three, all ipTM. The DeepRank-Ab variants are kept in this folder and are not used in the
+manuscript for now — DeepRank is a separate model and does not speak to why the confidence head
+fails.
+
+| file | what it shows |
+|---|---|
+| `figure1_controlled_seeds_iptm.png` | seed scaling at one pose per seed |
+| `figure1_controlled_poses_iptm.png` | pose scaling within one seed |
+| `iptm_by_agreement_and_quality.png` | ipTM against pose agreement, within quality bands |
+
+### ipTM against pose agreement, within quality bands
+
+**Quality separates ipTM only when the pose also agrees with its siblings.** At agreement 0.05 all
+four bands sit at ipTM 0.23–0.26 — ipTM is about 0.25 regardless of whether the pose is correct.
+The bands then fan apart: the High-minus-Incorrect gap runs 0.03, 0.05, 0.15, 0.21 and then holds
+near 0.28 from agreement 0.45 through 0.85, narrowing to 0.17 in the thinnest bin. Across the
+plotted range at agreement 0.95 the bands reach 0.71 to 0.88. The ordering is the expected one
+throughout, High on top; what happens at the left edge is convergence, not inversion.
+
+Stated on cells that rest on real numbers of targets: **an incorrect pose at agreement 0.85 scores
+0.574 (90 structures), above a high-quality pose at agreement 0.15, which scores 0.339 (42
+structures).** The more extreme version of that comparison — High at agreement 0.05 against
+Incorrect at 0.95 — uses the two thinnest cells in the figure, 36 and 29 structures, and the
+Incorrect line's last point jumps from 0.574 to 0.713, so it should not carry the claim.
+
+**What "agreement" means here matters for the reading.** The staircase in `iptm_vs_agreement.py`
+shows only 28% of the agreement coefficient surviving a per-seed intercept, so most of what this
+figure displays is seed-level: a pose's agreement largely reflects how tight its whole seed is,
+and these lines are mostly separating tight seeds from scattered ones rather than ranking poses
+inside a seed. The pose-level share is the +0.1313 rung, which explains about 12% of the
+within-seed ipTM variation against the pose's own DockQ's 2%.
+
 ## Pose-to-pose matrices
 
 `pose_pair_matrices.py` writes one npz per (split, interface, seed): **15 × 15 matrices of DockQ,
