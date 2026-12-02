@@ -36,7 +36,6 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -46,8 +45,16 @@ BANDS = [("Incorrect (DockQ < 0.23)", -np.inf, 0.23),
          ("Acceptable (0.23–0.49)", 0.23, 0.49),
          ("Medium (0.49–0.80)", 0.49, 0.80),
          ("High (DockQ ≥ 0.80)", 0.80, np.inf)]
-# Dark purple through to light blue: a sequence, because the bands are ordered.
-COLORS = ["#3F2A6E", "#5C5A9E", "#4E8FC0", "#8FC4E8"]
+# WARM = BAD, COOL = GOOD, which readers get without consulting anything. The literal
+# red/orange/yellow/green version of that intuition fails twice: red and green are nearly
+# indistinguishable for the ~1 in 12 men with red-green colour blindness, and yellow is both faint
+# on white and hard to separate from orange. Teal and blue keep the cool end while staying
+# distinguishable under deuteranopia, and every hue here is dark enough to read on white.
+COLORS = ["#c8372d", "#f28e2b", "#2a9d8f", "#1f5fa8"]
+# A SECOND, NON-COLOUR CHANNEL. Marker shape survives greyscale printing and photocopying, and
+# the direct labels at the right end of each line mean the figure can be read with no legend at
+# all -- nobody has to hold four colours in their head while looking at the curves.
+MARKERS = ["o", "s", "^", "D"]
 
 
 def main():
@@ -55,7 +62,12 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--table", default=HERE / "pose_agreement_free15.csv.gz",
                     help="one row per pose, with iptm, dockq, agreement, structure")
-    ap.add_argument("--min-structures", type=int, default=20)
+    # 15, NOT 20. Acceptable's top agreement cell has 19 structures and missed the old cutoff by
+    # one, leaving a hole in the middle of a line whose shape is the point. Widening the bins
+    # would fix it too, but ten points per line is what makes that shape readable. The thinner
+    # cell shows its thinness in the width of its standard-error band, which is the right place
+    # for that information.
+    ap.add_argument("--min-structures", type=int, default=15)
     ap.add_argument("--stem", default="iptm_by_agreement_and_quality")
     a = ap.parse_args()
 
@@ -88,9 +100,10 @@ def main():
 
     plt.rcParams.update({"font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 8,
                          "pdf.fonttype": 42, "axes.linewidth": .6})
-    fig, ax = plt.subplots(figsize=(5.6, 4.4))
-    fig.subplots_adjust(left=.105, right=.975, top=.785, bottom=.235)
-    for (label, _lo, _hi), colour in zip(BANDS, COLORS):
+    fig, ax = plt.subplots(figsize=(6.6, 4.2))
+    fig.subplots_adjust(left=.09, right=.815, top=.885, bottom=.245)
+    ends = []
+    for (label, _lo, _hi), colour, mk in zip(BANDS, COLORS, MARKERS):
         g = kept[kept.band == label].sort_values("bin")
         if g.empty:
             continue
@@ -100,24 +113,42 @@ def main():
         for r in runs:
             x, y, se = r.centre.to_numpy(), r["mean"].to_numpy(), r.se.to_numpy()
             ax.fill_between(x, y - se, y + se, color=colour, alpha=.22, lw=0, zorder=1)
-            ax.plot(x, y, color=colour, lw=1.7, marker="o", ms=3, zorder=2)
+            ax.plot(x, y, color=colour, lw=1.7, marker=mk, ms=3.4, zorder=2)
+        ends.append((g.centre.iloc[-1], g["mean"].iloc[-1], label.split(" (")[0], colour))
+
+    # DIRECT LABELS, pushed apart to a minimum vertical separation. The four lines finish within
+    # 0.17 of each other, so labels placed at their exact end values would collide; spreading them
+    # from the mean outward preserves the order and keeps each label nearest its own line.
+    ends.sort(key=lambda t: t[1])
+    ys = np.array([e[1] for e in ends], float)
+    for _ in range(200):
+        for i in range(1, len(ys)):
+            short = 0.052 - (ys[i] - ys[i - 1])
+            if short > 0:
+                ys[i - 1] -= short / 2
+                ys[i] += short / 2
+    for (xe, _y, name, colour), yl in zip(ends, ys):
+        ax.plot([xe + .012, 1.035], [_y, yl], color=colour, lw=.7, clip_on=False, zorder=1)
+        ax.text(1.05, yl, name, color=colour, fontsize=7.4, va="center", ha="left",
+                clip_on=False, zorder=3)
     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=np.arange(0, 1.01, .2),
            yticks=np.arange(0, 1.01, .2),
            xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)",
            ylabel="Mean ipTM")
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(width=.6, length=2.5, pad=3)
-    handles = [Line2D([], [], color=c, lw=1.8, marker="o", ms=3, label=b[0])
-               for b, c in zip(BANDS, COLORS)]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.105, .905), ncol=2,
-               frameon=False, handlelength=1.8, columnspacing=1.0, fontsize=7.4)
-    fig.text(.105, .935, "ipTM against pose agreement, within quality bands",
+    fig.text(.09, .925, "ipTM against pose agreement, within quality bands",
              weight="bold", fontsize=10.5, va="bottom")
-    fig.text(.105, .025,
+    # THE CAPTION STATES WHETHER THE RULE ACTUALLY BIT. Saying cells "are dropped, leaving gaps"
+    # when none were dropped invites a reader to hunt for holes that are not there.
+    dropped = len(cells) - len(kept)
+    rule = (f"all {len(cells)} cells clear that, so there are no gaps" if dropped == 0
+            else f"{dropped} cell(s) fall below it and are left as gaps")
+    fig.text(.09, .025,
              f"SAbDab2 free axis, {d.structure.nunique()} structures. Each point is the mean of\n"
              f"per-structure mean ipTM in that cell, so every target counts once; shading is\n"
-             f"± 1 standard error across structures. Cells with fewer than {a.min_structures} "
-             f"structures are dropped, leaving gaps.", fontsize=7.1, va="bottom", linespacing=1.5)
+             f"± 1 standard error across structures. Cells need {a.min_structures} structures; "
+             f"{rule}.", fontsize=7.1, va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
         fig.savefig(HERE / f"{a.stem}.{ext}", dpi=300, facecolor="white")
