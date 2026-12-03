@@ -1424,6 +1424,12 @@ def report(tag, out, base_scale=1.0, base_offset=0.0, skip_spread=0.05):
     a model that learned nothing but a recalibration lands exactly there, so it is the line the
     head has to clear, not the raw one. `head` is the trained model. Reporting only frozen vs head
     would credit the head with the rescale.
+
+    `agreement` IS THE NUMBER TO BEAT, and it is scored here from the SAME dump as the head rather
+    than from a separate table, so no cohort difference can flatter either one. On the 48 examples
+    its selection gain is +0.1521 against the frozen score's +0.0195, so a head that improves on
+    the frozen score has still done nothing useful unless it also clears this line. It is printed
+    on every held-out table for that reason: a result that omits it invites the wrong comparison.
     """
     ag = out.get("agree")
     head = score_metrics(out["score"], out["dockq"], out["gkeys"], ag, skip_spread)
@@ -1438,7 +1444,14 @@ def report(tag, out, base_scale=1.0, base_offset=0.0, skip_spread=0.05):
     bw = float(np.mean([base["within_by_group"][k] for k in common])) if common else float("nan")
     print(f"  {tag:<9} {'':<8} {'gain frac':>10} {'pooled rho':>11} {'within rho':>11} "
           f"{'partial':>9} {'sel DockQ':>10}")
-    for lbl, m, w in (("frozen", base, bw), ("rescaled", resc, None), ("head", head, hw)):
+    rows = [("frozen", base, bw), ("rescaled", resc, None)]
+    if ag is not None and len(np.asarray(ag)) == len(np.asarray(out["dockq"])):
+        rows.append(("agreement",
+                     score_metrics(np.asarray(ag, float), out["dockq"], out["gkeys"], ag,
+                                   skip_spread),
+                     None))
+    rows.append(("head", head, hw))
+    for lbl, m, w in rows:
         wv = w if w is not None else m["spearman_within"]
         print(f"  {'':<9} {lbl:<8} {m['gain_frac']:>10.4f} {m['spearman_pooled']:>11.4f} "
               f"{wv:>11.4f} {m.get('partial_within', float('nan')):>9.4f} "
