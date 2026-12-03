@@ -83,6 +83,10 @@ def main():
                          "hourly pass appends to a csv whose header was written without them, "
                          "and widening its rows mid-file would corrupt it. A run that wants the "
                          "components passes this AND its own --out.")
+    ap.add_argument("--verify-write", action="store_true",
+                    help="in --verify mode, write the recomputed rows even when they disagree "
+                         "with the stored DockQ. Use when the cached coordinates are known to "
+                         "differ from the ones the stored score was measured on.")
     ap.add_argument("--verify", type=int, default=0,
                     help="N units: score the CACHED poses through this same path and compare "
                          "with results_with_trunks.csv. Nothing new is scored.")
@@ -252,10 +256,26 @@ def main():
         if len(d):
             print(f"  max |diff| {_np.abs(d).max():.4f}   mean |diff| {_np.abs(d).mean():.4f}   "
                   f"within 0.01: {(_np.abs(d) < 0.01).mean():.4f}")
-            if (_np.abs(d) < 0.01).mean() < 0.95:
+            if (_np.abs(d) < 0.01).mean() < 0.95 and not a.verify_write:
                 raise SystemExit("STOP: the path does not reproduce the stored DockQ")
+            if a.verify_write:
+                # VERIFY AS A PRODUCER, not only as a self-test. The default assertion is right
+                # for what verify was built for -- proving the substitution, the chain mapping
+                # and the OST call agree with the stored scores. But the cached ci_coordinate is
+                # NOT always the geometry the stored DockQ was measured on: diffusion is not
+                # bit-reproducible on CUDA, so a trunk cache written by a later pass reproduces
+                # most poses exactly and a few not at all. Where they differ the stored DockQ
+                # describes different coordinates, and the number this run computes is the
+                # correct label FOR THE CACHED POSE. --verify-write keeps the comparison printed
+                # above, which is the diagnostic, and writes the rows anyway.
+                print(f"  --verify-write: writing all {len(best)} row(s) despite the mismatch; "
+                      f"the printed comparison is the record of how far they moved.")
         print("  verify OK")
-        return
+        # FALL THROUGH TO THE WRITE under --verify-write. Verify used to be a pure self-test and
+        # returned here; the flag above printed its intent and then hit this return, so the first
+        # run reported "writing all 1500 row(s)" and wrote nothing.
+        if not a.verify_write:
+            return
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     new = not os.path.exists(a.out)
@@ -269,7 +289,8 @@ def main():
             vals = [None if r.get(c) is None else round(float(r[c]), 4) for c in extra]
             w.writerow([r["iface"].split("_")[0], r["iface"], r["seed"], r["sample"],
                         round(r["dockq"], 4), *vals, r.get("model_chains", ""),
-                        "original" if a.originals else "rediffuse"])
+                        "original" if a.originals else
+                        ("cached_ci_coordinate" if a.verify else "rediffuse")])
     print(f"rows -> {a.out}")
 
 

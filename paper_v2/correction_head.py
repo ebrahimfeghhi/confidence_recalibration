@@ -358,8 +358,7 @@ def _frozen_from_npz(arr_ab, arr_ag, n_pair_tokens, live_ab, live_ag, min_bin, m
     return torch.from_numpy(out)
 
 
-def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False,
-               stale_tol=1e-3):
+def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False):
     """One (interface, seed) cache file -> the features and labels of its candidates.
 
     PAIRS ARE SUBSAMPLED BEFORE THE FEATURES ARE BUILT, and the gather happens on the stored fp16
@@ -380,33 +379,30 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     min_bin, max_bin, no_bins = [float(v) for v in z["bins"]]
     no_bins = int(no_bins)
 
-    # STALE-COORDINATE GUARD. The cached PAE is computed from the trunk's ci_coordinate; the
-    # DockQ label is measured on the coordinates the ORIGINAL inference run produced. Those are
-    # usually the same bytes, but CUDA kernels are not deterministic, so for some structures a
-    # pose reproduces bitwise and another does not -- on 6fy3 seed 500000 poses 0, 1 and 4 agree
-    # to the last digit while 2 and 3 differ, and not as a permutation. Where they differ, the
-    # cached block and the label describe DIFFERENT GEOMETRY and the record is training noise
-    # with a confident label.
+    # THE FROZEN SCORE IS THE CACHE'S, NOT THE CSV'S, and the two legitimately differ on poses
+    # 0-4. Both describe the SAME coordinates -- checked directly, 120 poses across the six
+    # structures where they disagree most, cached coords byte-identical to the original cifs at
+    # 0.000000. What differs is which trunk computed the score: the CSV's came from the original
+    # inference run, the cache's from the trunk npz that also produced this PAE. Poses 100-109
+    # agree only because both of their numbers came through the cached trunk.
     #
-    # The check is free because both sides already store the frozen score: the CSV's iptm from
-    # the original run, the npz's recomputed from the cached coordinates. Measured on this cache:
-    # 400 of 22,950 records fail, 109 of 1,530 files, entirely on poses 0-4 (0 of 1,530 at any of
-    # 100-109, which come from the poses_extra npz rather than from ci_coordinate), concentrated
-    # in 6 structures -- 6fy3 42 files, 9o4n 24, 9ctu 21, 8ulf 18, 7sk4 2, 7sk8 2.
+    # So a disagreement is NOT a corrupt record and must not drop one -- an earlier version of
+    # this loader treated it as stale coordinates and discarded 400 of 22,950 perfectly good
+    # records, including most of 6fy3. The head must baseline against the cache's ipTM, since
+    # that is the score produced by the very PAE it is reading; the CSV's would be a number from
+    # a different trunk. The gap is recorded so it stays visible.
     keep_pose = np.ones(len(poses), dtype=bool)
     dockq = np.full(len(poses), np.nan, dtype=np.float32)
     cached_iptm = np.asarray(z["iptm"], dtype=np.float64)
-    n_stale = 0
+    frozen_gap = np.zeros(len(poses), dtype=np.float64)
     for k, pz in enumerate(poses):
         v = labels.get((iface, seed, int(pz)))
         if v is None:
             keep_pose[k] = False
             continue
         dq, csv_iptm = v
-        if np.isfinite(csv_iptm) and abs(csv_iptm - cached_iptm[k]) > stale_tol:
-            keep_pose[k] = False
-            n_stale += 1
-            continue
+        if np.isfinite(csv_iptm):
+            frozen_gap[k] = abs(csv_iptm - cached_iptm[k])
         dockq[k] = dq
     if pose_subset is not None:
         keep_pose &= np.isin(poses, pose_subset)

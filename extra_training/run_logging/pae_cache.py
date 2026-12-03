@@ -34,6 +34,7 @@ exists is skipped, so the run resumes after a crash without a manifest.
 """
 import argparse
 import csv
+import glob
 import json
 import os
 import sys
@@ -43,6 +44,42 @@ sys.path.insert(0, os.path.join(ROOT, "phases"))
 sys.path.insert(0, os.path.join(ROOT, "run_logging"))
 
 from cross_trunk_iptm import pose_bank  # noqa: E402  (same bank, same sample-id convention)
+
+
+def cif_bank(fold, pdb, seed):
+    """{sample id: coords} for poses 0-4, read from the ORIGINAL cifs rather than the trunk.
+
+    WHY THIS EXISTS. pose_bank takes poses 0-4 from the trunk npz's ci_coordinate, which was
+    written by a LATER pass than the inference run that produced the DockQ labels. Diffusion is
+    not bit-reproducible on CUDA, so some of those poses came back identical and some did not --
+    and where they differ, the PAE computed here describes one geometry while the label describes
+    another. Poses 100+ are unaffected: they are read from their own stored npz, which is the
+    artefact itself.
+
+    The cifs under <fold>/poses/<pdb>/<seed>-<hash>/predictions/ ARE the coordinates the labels
+    were measured on, so reading them removes the mismatch at the source instead of recomputing
+    400 labels to match the wrong geometry.
+
+    ATOM ORDER IS THE CIF'S FILE ORDER, which is the same order substitute() in
+    dockq_poses_extra.py writes coordinates back in (chain, then residue, then atom). That
+    equivalence is what makes a cif interchangeable with a coords array here.
+    """
+    import gemmi
+    import numpy as np
+    hit = glob.glob(os.path.join(fold, "poses", pdb, f"{seed}-*"))
+    if len(hit) != 1:
+        return {}
+    out = {}
+    for f in sorted(glob.glob(os.path.join(hit[0], "predictions", f"{pdb}_sample_*.cif"))):
+        try:
+            i = int(os.path.basename(f).rsplit("_", 1)[1][:-4])
+        except ValueError:
+            continue
+        st = gemmi.read_structure(f)
+        st.setup_entities()
+        out[i] = np.asarray([[a.pos.x, a.pos.y, a.pos.z]
+                             for ch in st[0] for res in ch for a in res], dtype=np.float32)
+    return out
 
 
 def main():
@@ -67,6 +104,10 @@ def main():
     ap.add_argument("--crop-size", type=int, default=3400)
     ap.add_argument("--ckpt-dir", default="/home/ebrahim/checkpoint")
     ap.add_argument("--model-name", default="protenix-v2")
+    ap.add_argument("--originals-from-cif", action="store_true",
+                    help="read poses 0-4 from the original prediction cifs instead of the "
+                         "trunk's ci_coordinate, so the PAE describes the same coordinates the "
+                         "DockQ labels were measured on")
     ap.add_argument("--dry", action="store_true",
                     help="resolve everything and print the plan, launch nothing on the card")
     a = ap.parse_args()
@@ -160,6 +201,19 @@ def main():
         BC.check_alignment({k: (v.detach().cpu() if torch.is_tensor(v) else v)
                             for k, v in fh_.items()}, cpu_feat, pdb)
         bank = pose_bank(a.fold, pdb, seed, a.extra)
+        if a.originals_from_cif:
+            cb = cif_bank(a.fold, pdb, seed)
+            miss = [k for k in bank if k < 5 and k not in cb]
+            if miss:
+                raise SystemExit(f"STOP: {pdb} seed {seed} has no cif for pose(s) {miss}. "
+                                 f"--originals-from-cif cannot silently fall back to the trunk "
+                                 f"coordinates, which is the thing it exists to avoid.")
+            for k, v in cb.items():
+                if k in bank:
+                    if v.shape != bank[k].shape:
+                        raise SystemExit(f"STOP: {pdb} seed {seed} pose {k}: cif has "
+                                         f"{v.shape} atoms, trunk has {bank[k].shape}")
+                    bank[k] = v
         pids = sorted(bank)
         asym = feat["asym_id"].reshape(-1).long()
 
@@ -253,7 +307,10 @@ def main():
             # zip that every later pass skips forever. np.load raises BadZipFile on it, which
             # surfaces hours later in the consumer instead of here. Writing to a temp name and
             # renaming is atomic on one filesystem, so a partial file is never named dst.
-            tmp = dst + ".tmp"
+            # THE TEMP NAME MUST END IN .npz: np.savez appends the extension when it is absent,
+            # so dst + ".tmp" was written as dst + ".tmp.npz" and os.replace looked for a file
+            # that never existed. Crashed on the first record of the first run.
+            tmp = dst[:-4] + ".tmp.npz"
             np.savez(tmp, pdb=pdb, iface=ifc, seed=seed, poses=np.asarray(pids),
                      n_token=int(asym.shape[0]), **idx_of[ifc],
                      asym=np.asarray(pr), bins=np.asarray([bp["min_bin"], bp["max_bin"], bp["no_bins"]], dtype=np.float64),
