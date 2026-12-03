@@ -204,14 +204,23 @@ def load_distances(pdb, seed, poses, rows_idx, cols_idx, iface, dist_dir=None):
             f"run_logging/pae_distances.py --cache-dir <pae cache> --out-dir <this dir>, or drop "
             f"'distance' from --inputs (or pass --no-distance).")
     z = np.load(f, allow_pickle=True)
-    # THE POSE ORDER AND THE INDEX ARRAYS MUST MATCH THE PAE FILE, or the distances would be
-    # attached to the wrong pairs of the wrong candidates -- silently, since the shapes agree.
-    if not np.array_equal(np.asarray(z["poses"]), np.asarray(poses)):
-        raise ValueError(f"{f}: pose order differs from the PAE file")
+    # THE INDEX ARRAYS MUST MATCH THE PAE FILE EXACTLY, or the distances would attach to the wrong
+    # pairs -- silently, because the shapes would still agree.
     if not (np.array_equal(np.asarray(z["rows_idx"]), np.asarray(rows_idx))
             and np.array_equal(np.asarray(z["cols_idx"]), np.asarray(cols_idx))):
         raise ValueError(f"{f}: row/column token indices differ from the PAE file")
-    return torch.from_numpy(np.asarray(z["dist"], dtype=np.float32))
+    # CANDIDATES ARE SELECTED BY IDENTITY, NOT BY POSITION. The caller's pose list may be a
+    # SUBSET of the cached one -- --drop-frozen-gap and a missing label both remove candidates
+    # before this point -- so requiring equality would reject a legitimately filtered group,
+    # while indexing positionally would silently pair candidate k's distances with candidate k's
+    # table after different things had been dropped from each.
+    have = {int(p): i for i, p in enumerate(np.asarray(z["poses"]))}
+    want = [int(p) for p in np.asarray(poses)]
+    missing = [p for p in want if p not in have]
+    if missing:
+        raise ValueError(f"{f}: no distances cached for candidate(s) {missing}")
+    sel = np.array([have[p] for p in want], dtype=np.int64)
+    return torch.from_numpy(np.asarray(z["dist"], dtype=np.float32)[sel])
 
 
 class FeatureSpec:
@@ -364,7 +373,7 @@ def parse_cache_name(path):
 
 class SeedGroupDataset(torch.utils.data.Dataset):
     def __init__(self, files, labels, spec, max_pairs=4096, sample_seed=0, pose_subset=None,
-                 check_repro=False):
+                 check_repro=False, drop_frozen_gap=0.01):
         self.files = list(files)
         self.labels = labels            # dict (iface, seed, pose) -> (dockq, frozen iptm)
         self.spec = spec
@@ -372,13 +381,15 @@ class SeedGroupDataset(torch.utils.data.Dataset):
         self.sample_seed = int(sample_seed)
         self.pose_subset = pose_subset
         self.check_repro = bool(check_repro)
+        self.drop_frozen_gap = float(drop_frozen_gap)
 
     def __len__(self):
         return len(self.files)
 
     def __getitem__(self, i):
         return load_group(self.files[i], self.labels, self.spec, self.max_pairs,
-                          self.sample_seed + i, self.pose_subset, self.check_repro)
+                          self.sample_seed + i, self.pose_subset, self.check_repro,
+                          self.drop_frozen_gap)
 
 
 def _expected_error_np(arr, centers_np, out_dtype=np.float32):
@@ -404,7 +415,8 @@ def _frozen_from_npz(arr_ab, arr_ag, n_pair_tokens, live_ab, live_ag, min_bin, m
     return torch.from_numpy(out)
 
 
-def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False):
+def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False,
+               drop_frozen_gap=0.01):
     """One (interface, seed) cache file -> the features and labels of its candidates.
 
     PAIRS ARE SUBSAMPLED BEFORE THE FEATURES ARE BUILT, and the gather happens on the stored fp16
@@ -439,6 +451,7 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     # a different trunk. The gap is recorded so it stays visible.
     keep_pose = np.ones(len(poses), dtype=bool)
     dockq = np.full(len(poses), np.nan, dtype=np.float32)
+    agree = np.full(len(poses), np.nan, dtype=np.float32)
     cached_iptm = np.asarray(z["iptm"], dtype=np.float64)
     frozen_gap = np.zeros(len(poses), dtype=np.float64)
     for k, pz in enumerate(poses):
@@ -446,18 +459,28 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
         if v is None:
             keep_pose[k] = False
             continue
-        dq, csv_iptm = v
+        dq, csv_iptm, ag = v
         if np.isfinite(csv_iptm):
             frozen_gap[k] = abs(csv_iptm - cached_iptm[k])
         dockq[k] = dq
+        agree[k] = ag
     if pose_subset is not None:
         keep_pose &= np.isin(poses, pose_subset)
+    # DROP THE AMBIGUOUS-MERGE RECORDS. Where the csv's score disagrees with the score
+    # recomputed from the cached table, the csv row was matched to the wrong group pair: 309 of
+    # the 397 such records carry the score of a DIFFERENT group pair of the same blueprint. The
+    # training base is the recomputed score, so the base itself is fine -- but the quality label
+    # for those records comes from the same ambiguous merge, and it is swapped at 6.5% against a
+    # 1.3% background rate in the same examples. 397 of 22,950 records is 1.7%, which is cheap
+    # insurance against a corrupted target. --drop-frozen-gap 0 keeps them.
+    if drop_frozen_gap > 0:
+        keep_pose &= ~(frozen_gap > drop_frozen_gap)
     if not keep_pose.any():
         raise RuntimeError(f"{path}: no candidate has a DockQ label")
 
     arr_ab = z["ab_ag"][keep_pose]                       # fp16 [P, n_i, n_j, B]
     arr_ag = z["ag_ab"][keep_pose]                       # fp16 [P, n_j, n_i, B]
-    poses, dockq = poses[keep_pose], dockq[keep_pose]
+    poses, dockq, agree = poses[keep_pose], dockq[keep_pose], agree[keep_pose]
     n_pose = arr_ab.shape[0]
 
     # LIVE ROWS. row_mean/row_keep/argmax_row are in LIVE-ROW order while ab_ag is in token order;
@@ -527,7 +550,7 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
 
     size = torch.tensor([float(n_i), float(n_j)]).expand(n_pose, 2).contiguous()
     return dict(feats=feats, frozen=frozen_stored, frozen_repro=frozen_repro,
-                dockq=torch.from_numpy(dockq), size=size,
+                dockq=torch.from_numpy(dockq), agree=torch.from_numpy(agree), size=size,
                 pdb=pdb, iface=iface, seed=seed, poses=torch.from_numpy(poses),
                 n_pairs_total=total, n_pair_tokens=n_pair_tokens)
 
@@ -550,6 +573,7 @@ def collate_groups(batch):
     return dict(feats=torch.cat(feats), pair_mask=torch.cat(mask), group=torch.cat(gid),
                 frozen=torch.cat([b["frozen"] for b in batch]),
                 dockq=torch.cat([b["dockq"] for b in batch]),
+                agree=torch.cat([b["agree"] for b in batch]),
                 size=torch.cat([b["size"] for b in batch]),
                 meta=[(b["pdb"], b["iface"], b["seed"]) for b in batch],
                 poses=torch.cat([b["poses"] for b in batch]))
@@ -569,6 +593,19 @@ class CorrectionHead(nn.Module):
         if size_feature not in ("log", "raw"):
             raise ValueError("size_feature must be 'log' or 'raw'")
         self.alpha = float(alpha)
+        # THE BASE IS CALIBRATED, NOT RAW. The frozen score is not on the quality scale at all
+        # (root mean squared residual 0.307), so with a raw base the head can lower BOTH losses by
+        # learning nothing but a rescale -- and a rescale with slope < 1 shrinks the score, which
+        # lowers L_within too, because the frozen score's within-group variation is mostly
+        # unrelated to quality. Measured on this cache: a plain scale+offset fitted on train cuts
+        # L_abs 0.0951 -> 0.0654 (31%) while moving L_within only 0.01941 -> 0.01898 (2.2%). So a
+        # rescale looks like a large win on the total and is worth almost nothing for ranking.
+        # Folding the rescale into the BASE means the network starts past it, and every gain it
+        # then shows is a gain over the rescale rather than a repeat of it.
+        # Buffers, not constants: they belong to the checkpoint, or a reloaded model would score
+        # on a different scale than it was trained on.
+        self.register_buffer("base_scale", torch.tensor(1.0))
+        self.register_buffer("base_offset", torch.tensor(0.0))
         self.size_feature = size_feature
         if layers < 1:
             raise ValueError("--layers must be >= 1; there is no 'shared MLP off' ablation")
@@ -633,8 +670,35 @@ class CorrectionHead(nn.Module):
         sz = torch.log1p(size) if self.size_feature == "log" else size
         return self.alpha * self.final(torch.cat([v, sz, frozen.unsqueeze(-1)], dim=-1)).squeeze(-1)
 
+    def base(self, frozen):
+        """The calibrated frozen score: the additive base AND the frozen column the head sees.
+
+        BOTH, deliberately. If the head were shown the raw score while the base was calibrated,
+        it would have to undo the calibration internally before it could use the column.
+        """
+        return frozen * self.base_scale + self.base_offset
+
+    def fit_base(self, frozen, dockq):
+        """Least-squares scale and offset of frozen -> quality. TRAINING RECORDS ONLY.
+
+        Fitting on anything the model is evaluated on would hand the held-out set's level to the
+        model for free, and the level is 78% of the total squared error -- by far the largest
+        number in the report.
+        """
+        f = np.asarray(frozen, dtype=np.float64)
+        d = np.asarray(dockq, dtype=np.float64)
+        ok = np.isfinite(f) & np.isfinite(d)
+        if ok.sum() < 2 or np.ptp(f[ok]) == 0:
+            raise SystemExit("STOP: cannot fit the base calibration; frozen scores are constant")
+        a, b = np.polyfit(f[ok], d[ok], 1)
+        with torch.no_grad():
+            self.base_scale.fill_(float(a))
+            self.base_offset.fill_(float(b))
+        return float(a), float(b)
+
     def forward(self, feats, frozen, size, pair_mask=None, chunk=None):
-        return frozen + self.correction(feats, frozen, size, pair_mask, chunk)
+        base = self.base(frozen)
+        return base + self.correction(feats, base, size, pair_mask, chunk)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -751,27 +815,84 @@ def _spearman(a, b):
     return float(spearmanr(a[ok], b[ok]).statistic)
 
 
-def score_metrics(score, dockq, group_key):
-    """Pooled Spearman, mean within-seed Spearman, and selected DockQ (true DockQ of the top-1)."""
-    score, dockq = np.asarray(score, float), np.asarray(dockq, float)
-    by = {}
-    for k, s, d in zip(group_key, score, dockq):
-        by.setdefault(k, ([], []))
-        by[k][0].append(s)
-        by[k][1].append(d)
-    within, selected = {}, []
-    for k, (s, d) in by.items():
-        s, d = np.asarray(s), np.asarray(d)
-        r = _spearman(s, d)
+def _partial_within(score, dockq, agree, by_idx):
+    """Within-group correlation of score with quality AFTER removing agreement from both.
+
+    WHY A PARTIAL CORRELATION AND NOT A REGRESSION ON THE CORRECTION. The correction contains the
+    rescale, so it correlates with agreement whatever the head has learned -- regressing it on
+    agreement answers nothing. The question that matters is whether the FINAL score still tracks
+    quality once the part of it that agreement can explain is taken out. Residualise both the
+    score and the quality on agreement inside each group, then correlate the residuals: what is
+    left is the part of the score's ranking ability that agreement cannot account for.
+    """
+    rs = []
+    for idx in by_idx.values():
+        s, d, a = score[idx], dockq[idx], agree[idx]
+        ok = np.isfinite(s) & np.isfinite(d) & np.isfinite(a)
+        if ok.sum() < 4 or np.ptp(d[ok]) <= 0.05 or np.ptp(a[ok]) == 0:
+            continue
+        s, d, a = s[ok], d[ok], a[ok]
+        A = np.c_[a, np.ones_like(a)]
+        sr = s - A @ np.linalg.lstsq(A, s, rcond=None)[0]
+        dr = d - A @ np.linalg.lstsq(A, d, rcond=None)[0]
+        r = _spearman(sr, dr)
         if np.isfinite(r):
-            within[k] = r
+            rs.append(r)
+    return (float(np.mean(rs)) if rs else float("nan")), len(rs)
+
+
+def score_metrics(score, dockq, group_key, agree=None, skip_spread=0.05):
+    """The headline number is the SELECTION-GAIN FRACTION; everything else is secondary.
+
+    WHY SELECTION GAIN IS THE HEADLINE. It is what the score is actually for -- pick one candidate
+    per group and keep its quality:
+
+        gain fraction = sum over groups (quality of the top-scored - group mean quality)
+                        / sum over groups (best quality in the group - group mean quality)
+
+    1.0 is a perfect selector, 0.0 is no better than an average pick, negative is worse. It needs
+    NO SKIP THRESHOLD: a group whose candidates all share one quality contributes exactly 0 to
+    both sums and so drops out on its own. The mean within-group rank correlation does need a
+    threshold, and the baseline moves 0.044 across a plausible range of it -- more than any
+    improvement we would call a result -- so it cannot be the number a decision rests on.
+
+    IT IS A RATIO OF SUMS, not a mean of per-group ratios. Per-group ratios divide by a tiny
+    denominator whenever a group has little spread, which makes a handful of flat groups dominate
+    the average; the ratio of sums weights each group by how much quality was actually available
+    to win in it.
+    """
+    score, dockq = np.asarray(score, float), np.asarray(dockq, float)
+    by_idx = {}
+    for i, k in enumerate(group_key):
+        by_idx.setdefault(k, []).append(i)
+    by_idx = {k: np.asarray(v) for k, v in by_idx.items()}
+
+    within, selected, num, den, oracle = {}, [], 0.0, 0.0, []
+    for k, idx in by_idx.items():
+        s, d = score[idx], dockq[idx]
+        mu = float(np.mean(d))
+        num += float(d[int(np.argmax(s))]) - mu
+        den += float(np.max(d)) - mu
+        oracle.append(float(np.max(d)))
         selected.append(float(d[int(np.argmax(s))]))
-    return dict(spearman_pooled=_spearman(score, dockq),
-                spearman_within=float(np.mean(list(within.values()))) if within else float("nan"),
-                within_by_group=within, n_within=len(within),
-                selected_dockq=float(np.mean(selected)) if selected else float("nan"),
-                oracle_dockq=float(np.mean([float(np.max(d)) for _s, d in by.values()])),
-                n_groups=len(by), n_records=len(score))
+        if np.ptp(d) > skip_spread:
+            r = _spearman(s, d)
+            if np.isfinite(r):
+                within[k] = r
+    out = dict(gain_frac=(num / den if den > 0 else float("nan")),
+               gain_abs=num / max(len(by_idx), 1),
+               oracle_gain_abs=den / max(len(by_idx), 1),
+               spearman_pooled=_spearman(score, dockq),
+               spearman_within=float(np.mean(list(within.values()))) if within else float("nan"),
+               within_by_group=within, n_within=len(within), skip_spread=skip_spread,
+               n_skipped=len(by_idx) - len(within),
+               selected_dockq=float(np.mean(selected)) if selected else float("nan"),
+               oracle_dockq=float(np.mean(oracle)),
+               n_groups=len(by_idx), n_records=len(score))
+    if agree is not None:
+        agree = np.asarray(agree, float)
+        out["partial_within"], out["n_partial"] = _partial_within(score, dockq, agree, by_idx)
+    return out
 
 
 # ----------------------------------------------------------------------------------------------
@@ -782,7 +903,7 @@ def score_metrics(score, dockq, group_key):
 def load_labels(path):
     import pandas as pd
     df = pd.read_csv(path)
-    need = {"structure", "split", "interface", "seed", "pose", "dockq", "iptm"}
+    need = {"structure", "split", "interface", "seed", "pose", "dockq", "iptm", "agreement"}
     missing = need - set(df.columns)
     if missing:
         raise SystemExit(f"STOP: {path} is missing column(s) {sorted(missing)}")
@@ -792,7 +913,11 @@ def load_labels(path):
         # (dockq, iptm). The CSV's iptm comes from the ORIGINAL inference run, the cache's from a
         # recomputation over the trunk's cached coordinates. They must agree, or the two describe
         # different geometry -- see the stale-coordinate guard in load_group.
-        lab[k] = (float(r.dockq), float(r.iptm) if hasattr(r, "iptm") else float("nan"))
+        # AGREEMENT IS CARRIED FOR THE DIAGNOSTIC, never as a model input. The whole point is to
+        # find out whether the head's ranking survives once agreement is partialled out; feeding
+        # it in would make that question unanswerable.
+        lab[k] = (float(r.dockq), float(r.iptm) if hasattr(r, "iptm") else float("nan"),
+                  float(r.agreement))
         by_group.setdefault(k[:2], []).append(k)
     struct_of = dict(zip(df.interface, df.structure))
     split_of = dict(zip(df.structure, df.split))
@@ -952,33 +1077,49 @@ def run_epoch(model, loader, opt, args, device, train=True):
         # is meaningless as a prediction even though it is a perfectly good gradient signal.
         reported = score.detach() if train else score.detach().clamp(0.0, 1.0)
         rows.append((reported.cpu().numpy(), batch["frozen"].numpy(),
-                     batch["dockq"].numpy(), gkeys))
+                     batch["dockq"].numpy(), gkeys, batch["agree"].numpy()))
     score = np.concatenate([r[0] for r in rows]) if rows else np.zeros(0)
     frozen = np.concatenate([r[1] for r in rows]) if rows else np.zeros(0)
     dockq = np.concatenate([r[2] for r in rows]) if rows else np.zeros(0)
     gkeys = [k for r in rows for k in r[3]]
+    agree = np.concatenate([r[4] for r in rows]) if rows else np.zeros(0)
     return (dict(loss=tot / max(n_batch, 1), abs=parts["abs"] / max(n_batch, 1),
                  sec=parts["sec"] / max(n_batch, 1), n_sec=parts["npair"],
                  loss_form=args.loss_form),
-            dict(score=score, frozen=frozen, dockq=dockq, gkeys=gkeys))
+            dict(score=score, frozen=frozen, dockq=dockq, gkeys=gkeys, agree=agree))
 
 
-def report(tag, out):
-    head = score_metrics(out["score"], out["dockq"], out["gkeys"])
-    base = score_metrics(out["frozen"], out["dockq"], out["gkeys"])
+def report(tag, out, base_scale=1.0, base_offset=0.0, skip_spread=0.05):
+    """THE HEADLINE IS gain frac. Three rows, because two of them are traps.
+
+    `frozen` is the raw score. `rescaled` is the SAME score through the fitted scale and offset --
+    a model that learned nothing but a recalibration lands exactly there, so it is the line the
+    head has to clear, not the raw one. `head` is the trained model. Reporting only frozen vs head
+    would credit the head with the rescale.
+    """
+    ag = out.get("agree")
+    head = score_metrics(out["score"], out["dockq"], out["gkeys"], ag, skip_spread)
+    base = score_metrics(out["frozen"], out["dockq"], out["gkeys"], ag, skip_spread)
+    resc = score_metrics(np.asarray(out["frozen"], float) * base_scale + base_offset,
+                         out["dockq"], out["gkeys"], ag, skip_spread)
     # COMPARE THE WITHIN-SEED MEANS OVER THE SAME SEEDS. A seed whose scores are all equal has no
     # Spearman, and that can happen for one arm and not the other -- so the two raw means can be
     # averages over different subsets and their difference would not be a difference at all.
     common = sorted(set(head["within_by_group"]) & set(base["within_by_group"]))
     hw = float(np.mean([head["within_by_group"][k] for k in common])) if common else float("nan")
     bw = float(np.mean([base["within_by_group"][k] for k in common])) if common else float("nan")
-    print(f"  {tag:<9} {'':<6} {'pooled rho':>11} {'within rho':>11} {'sel DockQ':>10}")
-    print(f"  {'':<9} {'frozen':<6} {base['spearman_pooled']:>11.4f} {bw:>11.4f} "
-          f"{base['selected_dockq']:>10.4f}")
-    print(f"  {'':<9} {'head':<6} {head['spearman_pooled']:>11.4f} {hw:>11.4f} "
-          f"{head['selected_dockq']:>10.4f}")
-    print(f"  {'':<9} {'delta':<6} {head['spearman_pooled']-base['spearman_pooled']:>+11.4f} "
-          f"{hw-bw:>+11.4f} {head['selected_dockq']-base['selected_dockq']:>+10.4f}"
+    print(f"  {tag:<9} {'':<8} {'gain frac':>10} {'pooled rho':>11} {'within rho':>11} "
+          f"{'partial':>9} {'sel DockQ':>10}")
+    for lbl, m, w in (("frozen", base, bw), ("rescaled", resc, None), ("head", head, hw)):
+        wv = w if w is not None else m["spearman_within"]
+        print(f"  {'':<9} {lbl:<8} {m['gain_frac']:>10.4f} {m['spearman_pooled']:>11.4f} "
+              f"{wv:>11.4f} {m.get('partial_within', float('nan')):>9.4f} "
+              f"{m['selected_dockq']:>10.4f}")
+    print(f"  {'':<9} {'d(resc)':<8} {head['gain_frac']-resc['gain_frac']:>+10.4f} "
+          f"{head['spearman_pooled']-resc['spearman_pooled']:>+11.4f} "
+          f"{hw-bw:>+11.4f} "
+          f"{head.get('partial_within', float('nan'))-resc.get('partial_within', float('nan')):>+9.4f} "
+          f"{head['selected_dockq']-resc['selected_dockq']:>+10.4f}"
           f"   (oracle {head['oracle_dockq']:.4f}, {head['n_groups']} seeds, "
           f"{head['n_records']} records, within rho over {len(common)} of them)")
     # THE CORRECTION'S MAGNITUDE, PRINTED EVERY TIME. --alpha does not bound it: alpha multiplies
@@ -989,6 +1130,31 @@ def report(tag, out):
     # weight decay forced to 0 under --overfit, nothing in the objective keeps the correction
     # small, and a head can post an excellent within-seed rho while wrecking across-target
     # calibration. Pooled rho would eventually show it; this shows it immediately.
+    # THE LOSS BASELINES, because the rank columns above CANNOT show a rescale. A positive-slope
+    # scale and offset is monotone, so it leaves every ordering untouched: gain frac, both rank
+    # correlations and selected quality are bitwise identical for `frozen` and `rescaled`. That is
+    # exactly why the headline is a rank metric -- a head that learned nothing but a recalibration
+    # scores zero improvement on it by construction. The losses are the only place a rescale shows
+    # up, so they are the only place it needs to be subtracted out.
+    import numpy as _np
+    _q = _np.asarray(out["dockq"], dtype=_np.float64)
+    _gk = {}
+    for _i, _k in enumerate(out["gkeys"]):
+        _gk.setdefault(_k, []).append(_i)
+    def _losses(pred):
+        r = _np.asarray(pred, dtype=_np.float64) - _q
+        c = r.copy()
+        for _idx in _gk.values():
+            _idx = _np.asarray(_idx)
+            c[_idx] = r[_idx] - r[_idx].mean()
+        return float((r ** 2).mean()), float((c ** 2).mean())
+    fa, fw = _losses(out["frozen"])
+    ra, rw = _losses(_np.asarray(out["frozen"], float) * base_scale + base_offset)
+    ha, hw2 = _losses(out["score"])
+    print(f"  {'':<9} {'losses':<8} {'L_abs':>10} {'L_within':>11}")
+    for lbl, (xa, xw) in (("frozen", (fa, fw)), ("rescaled", (ra, rw)), ("head", (ha, hw2))):
+        print(f"  {'':<9} {lbl:<8} {xa:>10.6f} {xw:>11.6f}")
+
     corr = np.asarray(out["score"], dtype=np.float64) - np.asarray(out["frozen"], dtype=np.float64)
     # GROUPED WITH A DICT, NOT np.unique. gkeys holds (interface, seed) TUPLES, so np.asarray
     # makes a 2-D array of strings and `gk == g` broadcasts element-wise instead of matching rows.
@@ -1125,7 +1291,24 @@ def main(argv=None):
                    help="first experiment: fit N records with no regularisation and no holdout")
     g.add_argument("--shuffle-within-seed", action="store_true",
                    help="capacity control: permute DockQ inside each seed (training labels only)")
-    g.add_argument("--holdout-frac", type=float, default=0.25)
+    g.add_argument("--holdout-frac", type=float, default=0.20,
+                   help="0.20 gives 10 held-out examples of 50")
+    g.add_argument("--base-calibration", default="affine", choices=["affine", "none"],
+                   help="fold a least-squares scale+offset of frozen->quality, fitted on TRAINING "
+                        "records only, into the additive base. Without it a model that learns "
+                        "nothing but a rescale cuts L_abs by 31%% for a 2.2%% move in L_within.")
+    g.add_argument("--skip-spread", type=float, default=0.05,
+                   help="groups whose quality spread is at most this are left out of the mean "
+                        "within-group rank correlation ONLY. FIXED AT 0.05 BEFORE THE RUN: the "
+                        "frozen baseline moves 0.044 between thresholds 0.00 and 0.10, more than "
+                        "any improvement worth reporting, so choosing it afterwards would let the "
+                        "threshold decide the result. The headline gain fraction needs no "
+                        "threshold at all.")
+    g.add_argument("--drop-frozen-gap", type=float, default=0.01,
+                   help="drop records whose csv score disagrees with the score recomputed from "
+                        "the cached table by more than this. 397 of 22,950 records; 309 of them "
+                        "carry another group pair's score, so the merge was ambiguous and their "
+                        "quality label is swap-prone too. 0 keeps them.")
     g.add_argument("--split-seed", type=int, default=0)
     g.add_argument("--sanity-check", action="store_true",
                    help="reproduce the frozen score from the stored bins and exit")
@@ -1203,8 +1386,18 @@ def main(argv=None):
         comp = {}
         for st_ in hold:
             comp[split_of.get(st_, "?")] = comp.get(split_of.get(st_, "?"), 0) + 1
-        print(f"SPLIT by structure: {len(train_files)} train file(s), {len(hold_files)} held-out "
-              f"file(s) over {len(hold)} held-out structure(s): {' '.join(hold)}")
+        # BOTH COUNTS, ALWAYS. A cache file is one (group pair, blueprint), and a blueprint
+        # carries 2.04 group pairs on average -- its 15 candidates are SHARED across them. So the
+        # file count nearly doubles the apparent number of independent candidate sets, and any
+        # n reported per file overstates the evidence by about 2x. The within-group centring is
+        # still right per file (different group pairs are different groups); it is the EVIDENCE
+        # count that must be quoted per blueprint.
+        def _nbp(fs):
+            return len({(parse_cache_name(f)[0].split("_")[0], parse_cache_name(f)[1])
+                        for f in fs})
+        print(f"SPLIT by structure: {len(train_files)} train file(s) / {_nbp(train_files)} "
+              f"blueprint(s), {len(hold_files)} held-out file(s) / {_nbp(hold_files)} "
+              f"blueprint(s), over {len(hold)} held-out structure(s): {' '.join(hold)}")
         # The project's own train/val83 label, printed so a holdout that is silently all one side
         # of the real split is visible rather than assumed. This is a RANDOM structure split, not
         # the project split; on the probe set every cached structure is 'train'.
@@ -1220,8 +1413,10 @@ def main(argv=None):
     print(f"PAIRS    max {a.max_pairs or 'all'} per record, shared across a seed's candidates")
 
     tr = SeedGroupDataset(train_files, train_labels, spec, a.max_pairs, a.seed,
+                          drop_frozen_gap=a.drop_frozen_gap,
                           check_repro=a.check_repro)
     ho = SeedGroupDataset(hold_files, labels, spec, a.max_pairs, a.seed + 10_000,
+                          drop_frozen_gap=a.drop_frozen_gap,
                           check_repro=a.check_repro)
     mk = lambda ds, sh: torch.utils.data.DataLoader(
         ds, batch_size=a.batch_groups, shuffle=sh, num_workers=a.workers,
@@ -1243,6 +1438,17 @@ def main(argv=None):
     n_par = sum(p.numel() for p in model.parameters())
     print(f"MODEL    in_dim {spec.dim}, hidden {a.hidden}, vec {a.vec_dim}, "
           f"{n_par:,} parameters, correction zero at init")
+    if a.base_calibration == "affine":
+        fr, dq = [], []
+        for b in torch.utils.data.DataLoader(tr, batch_size=a.batch_groups, shuffle=False,
+                                             num_workers=a.workers, collate_fn=collate_groups):
+            fr.append(b["frozen"].numpy())
+            dq.append(b["dockq"].numpy())
+        sc, off = model.fit_base(np.concatenate(fr), np.concatenate(dq))
+        print(f"BASE     calibrated on TRAINING records only: "
+              f"quality ~ {sc:.4f} * frozen + {off:.4f}")
+    else:
+        print("BASE     raw frozen score, no calibration (--base-calibration none)")
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
 
     hist, last = [], None
@@ -1254,16 +1460,19 @@ def main(argv=None):
         if tr_sampler is not None:
             tr_sampler.set_epoch(ep)
         st, tr_out = run_epoch(model, tr_dl, opt, a, dev, train=True)
-        line = (f"epoch {ep:>3}  loss {st['loss']:.5f}  abs {st['abs']:.5f}  "
-                f"rank {st['rank']:.5f}  ({st['n_rank_pairs']} within-seed pairs, "
+        unit = "groups" if a.loss_form == "within" else "pairs"
+        line = (f"epoch {ep:>3}  loss {st['loss']:.5f}  L_abs {st['abs']:.5f}  "
+                f"L_{a.loss_form} {st['sec']:.5f}  ({st['n_sec']} {unit}, "
                 f"{time.time()-t0:.1f}s)")
         print(line, flush=True)
         ep_rec = dict(epoch=ep, **st)
         if a.overfit:
-            ep_rec["train"] = report("train", tr_out)
+            ep_rec["train"] = report("train", tr_out, float(model.base_scale),
+                                     float(model.base_offset), a.skip_spread)
         elif ho_dl is not None and (ep % max(1, a.epochs // 10) == 0 or ep == a.epochs):
             _, ho_out = run_epoch(model, ho_dl, opt, a, dev, train=False)
-            ep_rec["heldout"] = report("held-out", ho_out)
+            ep_rec["heldout"] = report("held-out", ho_out, float(model.base_scale),
+                                       float(model.base_offset), a.skip_spread)
         hist.append(ep_rec)
         last = ep_rec
 

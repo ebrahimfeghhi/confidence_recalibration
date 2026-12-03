@@ -504,9 +504,11 @@ def test_abs_loss_forms():
 def test_collate_pads_and_tags_groups():
     spec = CH.FeatureSpec(("summaries",), "none")
     g0 = dict(feats=torch.randn(3, 10, spec.dim), frozen=torch.rand(3), dockq=torch.rand(3),
+              agree=torch.rand(3),
               size=torch.ones(3, 2), pdb="a", iface="a_AB", seed=1, poses=torch.arange(3),
               frozen_repro=torch.rand(3), n_pairs_total=10, n_pair_tokens=9)
     g1 = dict(g0, feats=torch.randn(2, 4, spec.dim), frozen=torch.rand(2), dockq=torch.rand(2),
+              agree=torch.rand(2),
               size=torch.ones(2, 2), iface="a_AC", poses=torch.arange(2))
     b = CH.collate_groups([g0, g1])
     assert b["feats"].shape == (5, 10, spec.dim)
@@ -535,6 +537,7 @@ def _fake_groups(spec, n_groups=3, n_pose=5, R=4, C=3):
         f, frozen, size = synth_record(spec, n_pose=n_pose, R=R, C=C, seed=100 + 7 * g)
         dockq = (f[..., 0].mean(1) - f[..., 0].mean()).clamp(-0.5, 0.5) + 0.5
         out.append(dict(feats=f, frozen=frozen, frozen_repro=frozen, dockq=dockq, size=size,
+                        agree=torch.rand(n_pose),
                         pdb=f"p{g}", iface=f"p{g}_AB", seed=500000, poses=torch.arange(n_pose),
                         n_pairs_total=f.shape[1], n_pair_tokens=R + C))
     return out
@@ -565,7 +568,9 @@ def test_train_loop_runs_and_moves_the_loss():
     _, ev_chunk = CH.run_epoch(m, loader, opt, a, dev, train=False)
     assert np.allclose(ev_one["score"], ev_chunk["score"], atol=1e-5)
     # and report() must produce finite numbers for both arms
-    r = CH.report("synthetic", ev_one)
+    # skip_spread 0 because the synthetic quality has less than 0.05 of within-group spread; the
+    # real runs use 0.05, fixed before the run.
+    r = CH.report("synthetic", ev_one, skip_spread=0.0)
     for arm in ("head", "frozen"):
         for k in ("spearman_pooled", "spearman_within", "selected_dockq"):
             assert np.isfinite(r[arm][k]), (arm, k, r[arm][k])
@@ -709,7 +714,7 @@ def test_report_compares_the_two_arms_over_the_same_seeds():
     head = dockq.copy()
     m = CH.score_metrics(frozen, dockq, gk)
     assert m["n_within"] == 1, m["n_within"]
-    r = CH.report("t", dict(score=head, frozen=frozen, dockq=dockq, gkeys=gk))
+    r = CH.report("t", dict(score=head, frozen=frozen, dockq=dockq, gkeys=gk), skip_spread=0.0)
     # Both arms' reported within-rho must come from the ONE seed they share (p_AC), where the
     # frozen order is 0.1<0.2<0.3 against DockQ 0.2,0.4,0.3 -> rho 0.5, and the head is perfect.
     # The frozen arm's raw mean is also 0.5 here only because its other seed was dropped; the
@@ -726,7 +731,8 @@ def test_collate_keeps_labels_aligned_with_features():
     spec = CH.FeatureSpec(("summaries",), "none")
     mk = lambda n, tag: dict(
         feats=torch.full((n, 5, spec.dim), float(tag)), frozen=torch.full((n,), float(tag)),
-        dockq=torch.arange(n).float() + tag, size=torch.full((n, 2), float(tag)),
+        dockq=torch.arange(n).float() + tag, agree=torch.arange(n).float() + tag,
+        size=torch.full((n, 2), float(tag)),
         pdb=f"p{tag}", iface=f"p{tag}_AB", seed=tag, poses=torch.arange(n),
         frozen_repro=None, n_pairs_total=5, n_pair_tokens=9)
     b = CH.collate_groups([mk(3, 1), mk(2, 2)])
@@ -841,6 +847,69 @@ def test_batches_hold_one_blueprint_per_structure_and_reshuffle():
     bs = list(small)
     assert sorted(i for b in bs for i in b) == [0, 1, 2, 3]
     assert all(len({["a", "a", "a", "b"][i] for i in b}) == len(b) for b in bs)
+
+
+def test_gain_fraction_is_1_for_a_perfect_selector_and_needs_no_threshold():
+    """The headline metric. A flat group must contribute 0 to BOTH sums, not be skipped by hand."""
+    q = np.array([0.1, 0.5, 0.9, 0.2, 0.8, 0.5])
+    gk = ["a", "a", "a", "b", "b", "b"]
+    assert abs(CH.score_metrics(q, q, gk)["gain_frac"] - 1.0) < 1e-12
+    worst = CH.score_metrics(-q, q, gk)["gain_frac"]
+    assert worst < 0, f"picking the worst must score below zero, got {worst}"
+    # a group with no spread drops out on its own: adding one changes nothing
+    q2 = np.concatenate([q, [0.4, 0.4, 0.4]])
+    gk2 = gk + ["flat", "flat", "flat"]
+    a = CH.score_metrics(q, q, gk)["gain_frac"]
+    b = CH.score_metrics(q2, q2, gk2)["gain_frac"]
+    assert abs(a - b) < 1e-12, f"a flat group changed the gain fraction: {a} vs {b}"
+    # ratio of sums, not mean of ratios: the wide group must carry more weight
+    wide = CH.score_metrics(np.array([0.0, 1.0, 0.5, 0.5]), np.array([0.0, 1.0, 0.5, 0.5]),
+                            ["w", "w", "n", "n"])
+    assert abs(wide["gain_frac"] - 1.0) < 1e-12
+
+
+def test_base_calibration_is_fitted_and_the_init_score_is_the_calibrated_base():
+    """Zero-init must reproduce the CALIBRATED base, not the raw frozen score.
+
+    If it reproduced the raw score the calibration would be silently inert, and the whole point
+    is that the head starts past the rescale rather than having to relearn it.
+    """
+    m = CH.CorrectionHead(in_dim=8, hidden=8, vec_dim=4)
+    frozen = np.linspace(0.1, 0.9, 50)
+    dockq = 0.4753 * frozen + 0.1173
+    sc, off = m.fit_base(frozen, dockq)
+    assert abs(sc - 0.4753) < 1e-6 and abs(off - 0.1173) < 1e-6, (sc, off)
+    f = torch.tensor(frozen, dtype=torch.float32)
+    out = m(torch.randn(50, 6, 8), f, torch.rand(50, 2) * 100)
+    assert torch.allclose(out, f * sc + off, atol=1e-5), "init score is not the calibrated base"
+    assert not torch.allclose(out, f, atol=1e-3), "the calibration did nothing"
+    # and it must survive a round trip, or a reloaded model scores on another scale
+    m2 = CH.CorrectionHead(in_dim=8, hidden=8, vec_dim=4)
+    m2.load_state_dict(m.state_dict())
+    assert abs(float(m2.base_scale) - sc) < 1e-6 and abs(float(m2.base_offset) - off) < 1e-6
+
+
+def test_partial_correlation_removes_an_agreement_only_score():
+    """A score that IS agreement must keep no within-group ranking once agreement is partialled
+    out. This is the diagnostic the whole experiment turns on, so it needs its own check."""
+    rng = np.random.default_rng(0)
+    gk, q, ag = [], [], []
+    for g in range(40):
+        a = rng.normal(size=15)
+        gk += [f"g{g}"] * 15
+        ag += list(a)
+        q += list(0.5 + 0.3 * rng.normal(size=15))      # quality unrelated to agreement
+    q, ag = np.array(q), np.array(ag)
+    by = {}
+    for i, k in enumerate(gk):
+        by.setdefault(k, []).append(i)
+    by = {k: np.asarray(v) for k, v in by.items()}
+    r_ag, n = CH._partial_within(ag.copy(), q, ag, by)
+    assert n > 20, n
+    assert abs(r_ag) < 0.05, f"agreement kept ranking power after being partialled out: {r_ag}"
+    # a score that is quality must survive it
+    r_q, _ = CH._partial_within(q.copy(), q, ag, by)
+    assert r_q > 0.9, f"a perfect score lost its ranking under the partial: {r_q}"
 
 
 def main():
