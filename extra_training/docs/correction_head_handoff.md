@@ -3,8 +3,8 @@
 Written 2026-12-02. **No domain terms anywhere**, by request: everything is in the neutral
 vocabulary of the glossary, so no field knowledge is needed to work on this.
 
-Repo root `/home/ebrahim/confidence_recalibration`; almost everything lives under
-`extra_training/`. The model and its tests are in `paper_v2/`. Branch `perf/pose-inject`.
+Module names below are given relative to the working tree. The model and its tests live together
+in one directory; the caches, logs and shell scripts in another.
 
 ---
 
@@ -54,7 +54,7 @@ So the headroom is large and the existing score reads agreement, not correctness
 
 ## 3. The model
 
-`paper_v2/correction_head.py`. The existing model stays **frozen**; nothing is fine-tuned.
+`correction_head.py`. The existing model stays **frozen**; nothing is fine-tuned.
 
 ```
 per pair, 66 inputs ──► shared MLP ──► 16-vector + 1 importance scalar
@@ -155,8 +155,8 @@ for a real contrast, plus **lam 0** as the no-within-term reference.
 |---|---|---|
 | tables, uncompressed 64 bins, both directions | `training/fold/pae_cache_probe50/` | 1,530 files, 186 GB |
 | distances, one direction (symmetric) | `training/fold/pae_dist_probe50/` | 1,530 files, 1.5 GB |
-| labels: quality, frozen score, agreement | `paper_v2/pose_agreement_free15.csv.gz` | 244,710 rows |
-| builder for the distances | `run_logging/pae_distances.py` | — |
+| labels: quality, frozen score, agreement | `pose_agreement_free15.csv.gz` | 244,710 rows |
+| builder for the distances | `pae_distances.py` | — |
 
 Both caches are verified complete (22,950/22,950 records load, zero failures). The distances are
 the **same ones the frozen model computes internally**, over the same representative point per
@@ -298,7 +298,7 @@ pays ~2.3x at batch 8 because one 277k-pair group pads the whole batch; **a ragg
   `--device cuda:0`, or torch reports "No CUDA GPUs are available".
 - **Never kill by pattern.** `pkill -f` / `pgrep | xargs kill` match the shell running them and
   have self-killed this session. Terminate exact pids only.
-- For foreign processes use `run_logging/cards_busy.py`, never a `/proc` cmdline scan.
+- For foreign processes use `cards_busy.py`, never a `/proc` cmdline scan.
 - **Never launch, relaunch, resume or stop a GPU run without asking. Never delete data without
   explicit per-path approval. Never fix anything by hand** — copy an argv from a reference run.
 - Disk is a **quota**: 3,072 GiB hard, no grace. Flag at 2,765 GiB. `df` is not the measure.
@@ -308,13 +308,11 @@ pays ~2.3x at batch 8 because one 277k-pair group pads the whole batch; **a ragg
 
 ## 13. Current state
 
-- **Running:** the label-shuffle control on card 4. Log at
-  `/tmp/claude-1004/-home-ebrahim-confidence-recalibration/d68d923a-c929-4ce4-bdef-d5300b0cc024/scratchpad/ctrl_shuffle.log`,
-  argv at `.../scratchpad/ctrl_argv.sh`, metrics json to
-  `training/runs/corr_ctrl_shuffle.json`. 1,155 train files / 570 blueprints, 285 held-out files /
-  150 blueprints, 20 epochs.
-- **37/37 tests pass** (`paper_v2/test_correction_head.py`).
-- **Committed and pushed** through `b78da8f5` on `perf/pose-inject`.
+- **Running:** the label-shuffle control. Its log, its exact argv and its metrics json are all
+  kept together in the session scratchpad and under `training/runs/`. 1,155 train files / 570
+  blueprints, 285 held-out files / 150 blueprints, 20 epochs.
+- **37/37 tests pass** (`test_correction_head.py`).
+- All code and documents described here are committed.
 
 ### Open actions
 

@@ -1330,6 +1330,12 @@ def main(argv=None):
                    help="first experiment: fit N records with no regularisation and no holdout")
     g.add_argument("--shuffle-within-seed", action="store_true",
                    help="capacity control: permute DockQ inside each seed (training labels only)")
+    g.add_argument("--hold-examples", default="",
+                   help="comma list of examples to hold out, overriding --holdout-frac. The "
+                        "cross-validation driver uses this so the folds partition the examples.")
+    g.add_argument("--dump-heldout", default="",
+                   help="write the FINAL epoch's held-out per-record predictions here as csv, so "
+                        "folds can be pooled into one per-example table")
     g.add_argument("--holdout-frac", type=float, default=0.20,
                    help="0.20 gives 10 held-out examples of 50")
     g.add_argument("--base-calibration", default="affine", choices=["affine", "none"],
@@ -1426,8 +1432,27 @@ def main(argv=None):
         print(f"OVERFIT: {len(train_files)} group(s), {n_rec} record(s), no holdout, "
               f"weight_decay forced to 0")
     else:
-        train_files, hold_files, hold = split_by_structure(files, struct_of, a.holdout_frac,
-                                                           a.split_seed)
+        if a.hold_examples:
+            # EXPLICIT SPLIT, for cross-validation. The driver owns which examples are held out,
+            # so the folds are a partition rather than 5 independent random draws that would
+            # leave some examples tested twice and others never.
+            want = {x.strip() for x in a.hold_examples.split(",") if x.strip()}
+            def _st(f):
+                i = parse_cache_name(f)[0]
+                return struct_of.get(i, i.split("_")[0])
+            seen = {_st(f) for f in files}
+            unknown = sorted(want - seen)
+            if unknown:
+                raise SystemExit(f"STOP: --hold-examples names example(s) not in the cache: "
+                                 f"{unknown}")
+            train_files = [f for f in files if _st(f) not in want]
+            hold_files = [f for f in files if _st(f) in want]
+            hold = sorted(want)
+            if not train_files:
+                raise SystemExit("STOP: --hold-examples held out every example")
+        else:
+            train_files, hold_files, hold = split_by_structure(files, struct_of, a.holdout_frac,
+                                                               a.split_seed)
         comp = {}
         for st_ in hold:
             comp[split_of.get(st_, "?")] = comp.get(split_of.get(st_, "?"), 0) + 1
@@ -1503,7 +1528,7 @@ def main(argv=None):
               f"{steps_per_epoch*a.epochs} steps; {a.warmup_steps} warmup then cosine "
               f"{a.lr:g} -> {a.min_lr:g}")
 
-    hist, last = [], None
+    hist, last, last_ho = [], None, None
     for ep in range(1, a.epochs + 1):
         t0 = time.time()
         # RESHUFFLE THE BATCH COMPOSITION, not just the order. Without this the sampler builds
@@ -1523,6 +1548,7 @@ def main(argv=None):
                                      float(model.base_offset), a.skip_spread)
         elif ho_dl is not None and (ep % max(1, a.epochs // 10) == 0 or ep == a.epochs):
             _, ho_out = run_epoch(model, ho_dl, opt, a, dev, train=False)
+            last_ho = ho_out
             ep_rec["heldout"] = report("held-out", ho_out, float(model.base_scale),
                                        float(model.base_offset), a.skip_spread)
         hist.append(ep_rec)
@@ -1535,6 +1561,19 @@ def main(argv=None):
               f"({'reached ~0' if fN < 0.01 * max(f0, 1e-9) or fN < 1e-3 else 'did NOT reach 0'})"
               + ("   [SHUFFLED LABELS -- this is the capacity control, not a fit]"
                  if a.shuffle_within_seed else ""))
+    if a.dump_heldout and last_ho is not None:
+        # ONE ROW PER HELD-OUT RECORD at the final epoch. Pooling fold-level SUMMARIES would be
+        # wrong for the gain fraction: it is a ratio of sums, so the folds must be pooled at the
+        # record level and the ratio taken once over everything.
+        import csv as _csv
+        with open(a.dump_heldout, "w", newline="") as fh:
+            w = _csv.writer(fh)
+            w.writerow(["example", "group", "score", "frozen", "quality", "agreement"])
+            for gk, sc, fz, q, agv in zip(last_ho["gkeys"], last_ho["score"], last_ho["frozen"],
+                                          last_ho["dockq"], last_ho["agree"]):
+                w.writerow([gk[0], f"{gk[1]}__{gk[2]}", f"{sc:.6f}", f"{fz:.6f}",
+                            f"{q:.6f}", f"{agv:.6f}"])
+        print(f"wrote {a.dump_heldout} ({len(last_ho['score'])} held-out record(s))")
     if a.out:
         with open(a.out, "w") as fh:
             json.dump(dict(args=vars(a), spec=spec.describe(), history=hist, final=last), fh,
