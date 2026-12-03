@@ -253,7 +253,57 @@ no-distance arm fit comfortably in the night. On the padded path five folds woul
 
 ## 4. Per-fold results
 
-Not started.
+**Path: RAGGED for all five folds** (fold 0 started on it, so the one-path rule fixes the rest).
+Fold seed 20261202, 20 fixed epochs, real labels, default lam 1.0, sequential, one process at a
+time. Any later arm compared against these folds must also use ragged.
+
+### Fold 0 — complete (10 held-out examples: 3ldb 4dkf 7rm0 8h3c 8u4q 8vra 9ctu 9dpc 9nw7 9o3d)
+
+1,125 training files / 570 blueprints, 315 held-out files / 150 blueprints, 4,620 held-out records
+across 315 group-pair x blueprint groups. Base calibrated on training records only:
+`quality ~ 0.4774 * frozen + 0.0878`. Final-epoch `base_w` **−0.01718**.
+
+| selector | gain frac | within rho | **partial** | selected quality |
+|---|---|---|---|---|
+| frozen | +0.0752 | 0.1420 | **+0.1081** | 0.4047 |
+| rescaled | +0.0752 | 0.1420 | +0.1081 | 0.4047 |
+| **agreement** | **+0.2387** | 0.2277 | +0.0214 | **0.4328** |
+| head | **+0.1586** | 0.1150 | **+0.0619** | 0.4190 |
+| oracle | — | — | — | 0.5640 |
+
+**Read the partial column, not the gain column.** The head doubles the frozen score's gain
+fraction (+0.1586 vs +0.0752) and adds +0.0144 of selected quality, which in isolation looks like
+progress. But its partial correlation **falls to +0.0619 from the frozen score's +0.1081**, and
+its within-group rho falls to 0.1150 from 0.1420. Once agreement is removed from both score and
+quality, the head tracks quality *less* well than the frozen score it was built on. The gain is
+agreement being retraced, not a new signal — which is the exact failure mode the partial column
+was added to catch.
+
+And agreement alone still beats the head outright on this fold: **+0.2387 against +0.1586**, with
+selected quality 0.4328 against 0.4190.
+
+Stable from epoch 4 onward, so this is not a single-epoch wobble — gain frac ranged 0.150–0.169
+and the partial 0.060–0.082 across epochs 4–20, never once reaching the frozen baseline.
+
+### Folds 1–4
+
+Running. Fold 0 took 26 minutes (20 epochs at 50–64 s). **No pooled figure is reported until all
+five are in**, per the rule that fewer than five folds is not a result.
+
+### Artefacts, verified on fold 0
+
+Every output the hard gate added is present and checked: `fold0.pt` (checkpoint),
+`fold0_heldout.csv`, `fold0_train.csv`, `fold0.json`, `fold0.log`. Held-out and training dumps
+hold disjoint example sets (10 vs 38), `correction == score − base` exactly, no NaN, and the
+checkpoint's weights load into a fresh model with the calibration intact.
+
+**One wart, not fixed tonight.** Loading a checkpoint needs `FeatureSpec` injected into
+`__main__`, because `args=vars(a)` captured the spec object I had stashed on the args namespace
+and the trainer ran as `__main__` when it saved. The weights are fine and fully recoverable; the
+load is just not a one-liner. The fix is to drop the `_`-prefixed keys before saving, and it is
+deliberately left for the morning: **the fold driver spawns a fresh process per fold, so unlike
+the control, editing `correction_head.py` now WOULD reach folds 1–4** and make them inconsistent
+with fold 0.
 
 ---
 
