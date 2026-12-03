@@ -157,20 +157,28 @@ say "partition $EMIT: $GOT structure(s)"
 # 200-204 is in use across the board by arm 1, and partition B legitimately claims 200-204 because
 # none of ITS structures were reached before arm 1 stopped. A global check would refuse B; an
 # unscoped one would miss a real collision inside the partition. ----
-CLASH=$(ONLY="$ONLY" LO="$LO" HI="$HI" FOLD="$FOLD" MINE="$SCORES" $PY -I - <<'PYX'
+CLASH=$(ONLY="$ONLY" LO="$LO" HI="$HI" FOLD="$FOLD" MINE="$SCORES" MYDIR="$OUT" $PY -I - <<'PYX'
 import csv, glob, os, sys
 R = os.environ["FOLD"]
 only = {x.strip() for x in os.environ["ONLY"].split(",") if x.strip()}
 lo, hi = int(os.environ["LO"]), int(os.environ["HI"])
-# THIS PARTITION'S OWN SCORES CSV IS EXCLUDED, so a resume is not refused by its own earlier rows.
-# Everything else in the fold is in: a collision with ANOTHER batch's sample ids is the bug this
-# gate exists for, and it is invisible once the tables are merged.
+# THIS PARTITION'S OWN OUTPUT DIRECTORY IS EXCLUDED, not merely its scores csv. Everything in
+# that directory describes this partition's own poses by construction: the generator writes
+# results_pinned2.csv there and the hourly DockQ loop writes dockq_pinned.csv there, scoring the
+# very poses this run produced. Excluding only the scores csv was right until the DockQ loop
+# started writing alongside it; after that, resuming partition A was refused by the scores of its
+# own 4,102 completed units -- 2,740 pdb/sample pairs reported as a collision with "another
+# batch". Everything OUTSIDE the directory is still checked, which is the collision this gate
+# exists for and the one that is invisible once the tables are merged.
 mine = os.environ.get("MINE", "")
+mydir = os.path.abspath(os.environ.get("MYDIR", "")) if os.environ.get("MYDIR") else None
 hits = []
 for f in (glob.glob(f"{R}/poses_*/results_*.csv")
           + glob.glob(f"{R}/poses_*/dockq_*.csv")
           + [f"{R}/results_with_trunks.csv"]):
     if not os.path.exists(f) or (mine and os.path.abspath(f) == os.path.abspath(mine)):
+        continue
+    if mydir and os.path.dirname(os.path.abspath(f)) == mydir:
         continue
     try:
         with open(f) as fh:
@@ -194,7 +202,7 @@ PYX
 )
 if [ -n "$CLASH" ]; then
   say "REFUSING: sample ids $LO-$HI are already used by partition $EMIT structures: $CLASH"
-  say "  This partition's own scores csv ($SCORES) is excluded, so a plain resume does not trip"
+  say "  This partition's own output dir ($OUT) is excluded, so a plain resume does not trip"
   say "  this. A hit here means ANOTHER batch already holds these ids for these structures, and"
   say "  generating over them would make two different poses share one id in the merged tables."
   exit 1
