@@ -1,11 +1,16 @@
 # Overnight report — 2026-12-02
 
-**Status: IN PROGRESS.** This file is written as the night goes and is accurate as of its last
-edit. The final message of the session points here.
+**Status: COMPLETE.** Every authorised run finished. Written as the night went; this is the final
+state.
 
 ---
 
 ## 1. What finished and what didn't
+
+**Everything in the queue finished.** Control, ragged timing, five folds of the main arm, five
+folds of the no-distance arm, and pose generation resumed afterwards. Nothing crashed, no run was
+relaunched, no epoch was cut, and no default I flagged last night had to be used except the one
+noted below.
 
 | step | state |
 |---|---|
@@ -15,9 +20,49 @@ edit. The final message of the session points here.
 | Control (label-shuffled, 20 epochs) | **DONE**, 20/20, exit code 0, no traceback, finished 12:30 AM EST |
 | Ragged timing | **DONE** — correct and 5.7x faster, so the folds use it |
 | Folds, main arm | **DONE**, all 5 on ragged, finished 2:52 AM EST. **Head pooled gain −0.0186** vs frozen +0.0195, agreement +0.1521 |
-| No-distance arm | **RUNNING**, launched 2:53 AM EST, same folds/seed/path, in_dim 65 |
+| No-distance arm | **DONE**, all 5, finished 5:27 AM EST. **Bitwise identical to the frozen score on all 48 examples** |
 | Single-stream trainer (lowest priority, on a branch, not launched) | **DONE**, branch `perf/single-stream`, 3 tests pass incl. bitwise zero-gradient |
-| Pose generation | **STOPPED**, not resumed — the GPU queue is not over |
+| Pose generation | **RESUMED 5:28 AM EST**, the queue being over. Partition A, resuming at 4,461 of 6,555 units |
+
+### The answer, in one line
+
+**The correction head does not improve selection, and the free agreement baseline beats it.**
+
+| selector | pooled gain fraction over 48 examples | pooled partial corr |
+|---|---|---|
+| **agreement** (free) | **+0.1521** | — |
+| frozen score | +0.0195 | +0.0237 |
+| head, no distance | +0.0195 (identical to frozen) | +0.0237 |
+| **head, main arm** | **−0.0186** | **−0.0016** |
+
+Three independent readings agree, and none of them is a close call:
+
+1. **The main arm is negative.** −0.0186 pooled, below the score it was built on. Its partial
+   correlation is ~0 against frozen's +0.0237, so with agreement removed it carries no signal.
+   Significantly worse than agreement (p = 0.044).
+2. **It fails where it matters.** −0.0983 pooled on the ten examples with the most oracle headroom,
+   +0.1054 on the ten with the least; `corr(headroom, gain) = −0.197`.
+3. **The ablation localises the damage.** Strip the distance input and the head becomes *exactly*
+   the frozen score on all 48 examples — so `s` and the bins contribute nothing that reorders
+   candidates, and distance, the only input that moves rankings, moves them net harmfully.
+
+The capacity control passed cleanly (no memorisation, no leak), so this is a real negative result
+about the method, not an artefact of the setup. And the pipeline reproduces both independently
+known baselines to four decimals, so the machinery measuring it is sound.
+
+### What I would ask before the next arm
+
+Not acted on, and listed here rather than decided:
+
+- **λ.** At λ=1, `L_abs` is ~3x `L_within` by magnitude (0.0605 vs 0.0201), so most of the gradient
+  pulls toward absolute DockQ — which a monotone rescale satisfies and which the rank headline is
+  provably blind to. A λ sweep now has a five-fold baseline to be read against.
+- **The pooling does nothing.** Effective pairs per record is a median of ~98,000. The softmax is
+  uniform in all but name, so the architecture's one learned pooling choice is inert, and the head
+  is close to "mean of pair features plus a per-group shift". This may be the whole story of the
+  negative result.
+- **The target.** Selection reads only within-group order, and only 1.4% of score variance lives
+  there. Nothing in the current objective concentrates capacity on that 1.4%.
 
 ---
 
@@ -350,19 +395,28 @@ not:
 
 ### Per-fold detail
 
-| fold | held out | files (train/held) | gain: frozen | agreement | head | partial: head vs frozen | base_w |
-|---|---|---|---|---|---|---|---|
-| 0 | 10 ex | 1,125 / 315 | +0.0752 | **+0.2387** | +0.1586 | +0.0619 vs +0.1081 | −0.0172 |
-| 1 | 10 ex | 1,155 / 285 | +0.0028 | **+0.0151** | −0.0111 | −0.0227 vs −0.0160 | — |
-| 2 | 10 ex | 1,185 / 255 | −0.1739 | **+0.0465** | −0.0744 | −0.0445 vs −0.0846 | — |
-| 3 | 9 ex | 1,171 / 270 | +0.0430 | **+0.1868** | −0.1241 | −0.0296 vs +0.0141 | — |
-| 4 | 9 ex | — | — | — | — | — | — |
+All five folds trained for the full 20 epochs; none was cut short, none crashed.
 
-Each fold trained 570 blueprints' worth of files and held out 150. **The fold-to-fold spread is
-enormous** — the frozen score's gain runs from −0.1739 to +0.0752 and agreement's from +0.0151 to
-+0.2387 — which is exactly why a single 40/10 split was never going to settle this, and why the
-pooled record-level ratio is the only defensible headline. Agreement leads on every one of the
-five folds.
+| fold | held out | train files / blueprints | held files | held records | gain: frozen | agreement | head | partial: head | partial: frozen | base_w |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 10 ex | 1,125 / 570 | 315 | 4,620 | +0.0752 | **+0.2387** | +0.1586 | +0.0619 | +0.1081 | −0.0172 |
+| 1 | 10 ex | 1,155 / 570 | 285 | 4,275 | +0.0028 | **+0.0151** | −0.0111 | −0.0227 | −0.0160 | +0.0006 |
+| 2 | 10 ex | 1,185 / 570 | 255 | 3,825 | −0.1739 | **+0.0465** | −0.0744 | −0.0445 | −0.0846 | +0.0001 |
+| 3 | 9 ex | 1,170 / 585 | 270 | 4,049 | +0.0430 | **+0.1868** | −0.1241 | −0.0296 | +0.0141 | −0.0420 |
+| 4 | 9 ex | 1,125 / 585 | 315 | 4,652 | +0.1343 | **+0.2436** | −0.0219 | +0.0084 | +0.0708 | +0.0126 |
+
+**Agreement leads on every one of the five folds**, by margins of +0.018 to +0.265. The head beats
+the frozen score on two folds (0 and 2) and loses on three (1, 3, 4) — and on fold 4, where the
+frozen score does best (+0.1343, selected quality 0.4481), the head is the furthest behind it
+(−0.0219, selected 0.4167, giving up 0.031 of quality).
+
+**The fold-to-fold spread is enormous** — the frozen score's gain runs from −0.1739 to +0.1343 and
+agreement's from +0.0151 to +0.2436, a tenfold range. That is exactly why one 40/10 split was never
+going to settle this, and why the pooled record-level ratio is the only defensible headline.
+
+`base_w`, the final layer's weight on the calibrated base, stays within ±0.042 of zero on every
+fold. The head barely reads its own starting point, which is consistent with a correction that is
+mostly a per-group shift plus within-group noise rather than a reweighting of the base's ordering.
 
 ### Artefacts, verified on fold 0
 
@@ -381,35 +435,151 @@ with fold 0.
 
 ---
 
+## 4b. The no-distance arm — the ablation is the sharpest result of the night
+
+Same five folds, same seed 20261202, same ragged path, `--inputs s,bins` (in_dim 65, 10,565
+parameters). Finished 5:27 AM EST, all five folds, no crashes.
+
+| selector | pooled gain fraction | per-example mean | pooled partial corr |
+|---|---|---|---|
+| frozen score | +0.0195 | +0.0138 ± 0.0423 | +0.0237 |
+| agreement | +0.1521 | +0.1176 ± 0.0295 | — |
+| **head, no distance** | **+0.0195** | **+0.0138 ± 0.0423** | **+0.0237** |
+
+**Every figure is identical to the frozen score, to four decimals, and `head beats frozen in 0 of
+48 examples` with a Wilcoxon p of `nan` — because every per-example difference is exactly zero.**
+Fold by fold:
+
+| fold | frozen | head (no distance) | partial: head / frozen | identical |
+|---|---|---|---|---|
+| 0 | +0.0752 | +0.0752 | +0.1081 / +0.1081 | yes |
+| 1 | +0.0028 | +0.0028 | −0.0160 / −0.0160 | yes |
+| 2 | −0.1739 | −0.1739 | −0.0846 / −0.0846 | yes |
+| 3 | +0.0430 | +0.0430 | +0.0141 / +0.0141 | yes |
+| 4 | +0.1343 | +0.1343 | +0.0708 / +0.0708 | yes |
+
+### What this means
+
+**Without the distance input the head learns a pure per-group shift and nothing else.** A
+per-group shift cannot change any within-group ordering, so every rank metric — gain fraction,
+within rho, partial correlation, selected quality — comes out bitwise identical to the frozen
+score on all 48 examples. Only pooled rho moves, and it moves *down* on some folds (fold 1:
+0.2369 → 0.1413), i.e. the shift makes across-target calibration worse while leaving selection
+untouched.
+
+So `s` and the 64 bins, pooled over pairs, carry **nothing that reorders candidates within a
+blueprint**. The distance input is the only thing that moves rankings at all.
+
+### And distance moves them the wrong way
+
+| arm | pooled gain | pooled partial |
+|---|---|---|
+| frozen score | +0.0195 | +0.0237 |
+| head, no distance (= frozen) | +0.0195 | +0.0237 |
+| **head, with distance** | **−0.0186** | **−0.0016** |
+| agreement | +0.1521 | — |
+
+Adding distance takes the head from "exactly the frozen score" to **worse than the frozen score**,
+and drives the partial correlation from +0.0237 to ~0. Its per-fold effect is large and
+inconsistent in sign — on fold 2 distance *helped* by +0.0995 (−0.1739 → −0.0744), on fold 3 it
+hurt by −0.1671 (+0.0430 → −0.1241). That is the profile of within-group movement roughly
+uncorrelated with quality: it helps where the frozen score happens to be bad and hurts where it
+happens to be good, and nets out slightly negative while destroying the small amount of
+agreement-independent signal the frozen score had.
+
+---
+
 ## 5. Crashes, and things not done
 
-- **`a.prefetch` was referenced before the argument existed.** Caught before any launch; it would
-  have crashed immediately. Fixed.
-- **The ragged branch initially nested the loss inside the padded `else`**, so a ragged run would
-  have computed no loss. Caught by the test suite. Fixed.
-- Nothing has crashed on the GPU.
+**Nothing crashed.** No traceback, CUDA error or kill in the control, the timing run, or any of the
+ten fold processes. No run was relaunched. No epoch was cut. The crash exemption for the ragged
+timing run was never needed.
+
+### Bugs I caught before they ran
+
+- **`a.prefetch` was referenced before the argument existed.** Would have crashed every launch
+  immediately. Caught in a dry argv check.
+- **The loss block was nested inside the padded `else`**, so a ragged run would have trained on no
+  loss at all. Caught by the test suite.
+- **The schedule horizon was tied to `--epochs`**, which would have made the 2-epoch timing run
+  incomparable to the 20-epoch control by construction — epoch 2 at the learning-rate floor versus
+  near peak. Fixed with `--schedule-epochs` *before* the timing run, which is why the broken test
+  came out as a digit-for-digit match rather than a false alarm.
+- **The fold driver reported no partial correlation**, only gain fractions, and no table anywhere
+  reported the agreement baseline the head actually has to beat. Both added before launching.
+
+### Chosen not to do, and why
+
+- **No second timing run with more workers.** Card utilisation hit 100%, so the loader is no longer
+  the ceiling and more workers would buy nothing. The allowance went unused.
+- **No λ change, no extra arms, no concurrent runs.** Outside the authorisation.
+- **No fix to the checkpoint-loading wart** (loading needs `FeatureSpec` injected into `__main__`,
+  because `args=vars(a)` captured the spec object). The weights are fully recoverable — verified by
+  loading fold 0's into a fresh model — but the load is not a one-liner. Deliberately left: **the
+  fold driver spawns a fresh process per fold, so unlike the control, editing the trainer mid-run
+  WOULD have reached the remaining folds** and made them inconsistent with fold 0.
+- **The control's reading (a) is partial and stays partial**, and one conclusion I drew for it was
+  withdrawn — see §2.
+
+### A default I used
+
+Of the three defaults I flagged before you slept, **none was needed**: ragged worked so there was no
+padded fallback, the effective pair count landed well inside its 45-minute budget so no diagnostic
+was dropped, and the shuffle stayed in the timing run as planned.
+
+### A correction I made to my own work
+
+I reported reading (a) as "noise, not flattening" from a loss-based reconstruction, then withdrew
+it when the direct measurement arrived. The reconstruction attributed an entire loss difference to
+one of two unknowns. Both the wrong conclusion and the reason are left in §2 because the trap is
+easy to re-enter.
 
 ---
 
 ## 6. Pose generation
 
-**Stopped and not resumed.** It was stopped earlier to free card 4, at 816 units. The GPU queue is
-not over, so resuming is not yet permitted.
+**Resumed 5:28 AM EST**, immediately after the no-distance arm finished and the GPU queue was over
+for the night — which is the condition in the plan. It had been stopped earlier to free card 4 for
+the correction head.
+
+- Partition A, `bash shell_scripts/pinned_fill.sh A`, argv from the script's own partition table
+  (not hand-assembled), recorded at `training/fold/poses_pinned2/argv_card4.txt`
+- **A resume, not a restart:** 4,461 of partition A's 6,555 units already had an npz and are
+  skipped; 2,094 remain
+- pid **3903042** on card 4, log `training/fold/poses_pinned2/run_card4.log`
+- Its own gates passed before launch: card held 1,196 MiB of 97,887, quota headroom 520 GiB
+- Checked the disk projection first: 0.4 MiB per unit, so the remaining 2,094 units add **0.8 GiB**
+  and come nowhere near the flag
+
+Per the plan it now runs until you wake. **No further correction-head runs were launched after it.**
 
 ---
 
 ## 7. Disk and RAM
 
-Checked 11:22 PM EST, mid-control:
-
-| | value | limit | note |
+| | start of night | end of night | limit |
 |---|---|---|---|
-| disk | **2,553 GB** | 3,072 GB hard **quota**, no grace | 212 GB below the 2,765 GB flag; read as a quota, not as `df` on /home |
-| RAM used | 184 GB | 250 GB cap for this work | |
-| MemAvailable | 823 GB | must stay above 500 GB | |
+| disk | 2,553 GB | **2,554 GB** | 3,072 GB hard **quota**, no grace — flag at 2,765 |
+| RAM used | 169 GB | **~140 GB** | 250 GB cap for this work |
+| MemAvailable | 837 GB | **>850 GB** | must stay above 500 GB |
 
-The folds themselves are not a disk risk: a checkpoint holds 10,629 parameters and the per-record
-dumps are a few MB each. Pose generation is the consumer that moves this number, which is one more
-reason it stays stopped while the GPU queue is live.
+Disk barely moved: the night's outputs are ten ~50 KB checkpoints, ten dumps of a few MB, and 0.8
+GiB of poses still to come. Read as a quota, not as `df` on /home. Neither the RAM cap nor the
+MemAvailable floor was approached at any point; peak card memory was 73,211 MiB of 97,887 on the
+ragged path.
 
-Final values recorded at the end of the night.
+---
+
+## 8. Where everything is
+
+| | path |
+|---|---|
+| this report | `extra_training/docs/overnight_report_2026-12-02.md` |
+| main arm, 5 folds | `extra_training/training/runs/folds_main/` — `fold{0..4}.{log,json,pt}`, `fold{0..4}_heldout.csv`, `fold{0..4}_train.csv`, `pooled_per_example.csv`, `pooled_records.csv.gz` |
+| no-distance arm | `extra_training/training/runs/folds_nodist/` — same layout |
+| control | `…/scratchpad/ctrl_shuffle.log`, `training/runs/corr_ctrl_shuffle.json` |
+| ragged timing | `…/scratchpad/ragged_timing/run.log`, `card.csv` |
+| pose generation | `training/fold/poses_pinned2/run_card4.log` |
+| single-stream design | branch `perf/single-stream`, `paper_v2/single_stream.py` |
+
+Commits are on `perf/pose-inject`, pushed. 40/40 tests pass.
