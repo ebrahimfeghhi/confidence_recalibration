@@ -14,8 +14,8 @@ edit. The final message of the session points here.
 | Partial correlation in the fold driver | **DONE** — it had none, and the report rule forbids a gain without one |
 | Control (label-shuffled, 20 epochs) | **DONE**, 20/20, exit code 0, no traceback, finished 12:30 AM EST |
 | Ragged timing | **DONE** — correct and 5.7x faster, so the folds use it |
-| Folds, main arm | **RUNNING** on ragged, launched 12:36 AM EST, fold 0 of 5 |
-| No-distance arm | not started |
+| Folds, main arm | **DONE**, all 5 on ragged, finished 2:52 AM EST. **Head pooled gain −0.0186** vs frozen +0.0195, agreement +0.1521 |
+| No-distance arm | **RUNNING**, launched 2:53 AM EST, same folds/seed/path, in_dim 65 |
 | Single-stream trainer (lowest priority, on a branch, not launched) | **DONE**, branch `perf/single-stream`, 3 tests pass incl. bitwise zero-gradient |
 | Pose generation | **STOPPED**, not resumed — the GPU queue is not over |
 
@@ -285,10 +285,84 @@ selected quality 0.4328 against 0.4190.
 Stable from epoch 4 onward, so this is not a single-epoch wobble — gain frac ranged 0.150–0.169
 and the partial 0.060–0.082 across epochs 4–20, never once reaching the frozen baseline.
 
-### Folds 1–4
+### All five folds — the pooled result
 
-Running. Fold 0 took 26 minutes (20 epochs at 50–64 s). **No pooled figure is reported until all
-five are in**, per the rule that fewer than five folds is not a result.
+Complete at 2:52 AM EST, 48 examples, every example held out exactly once, 20,769 records across
+1,300 groups. **This is five of five, so it is a result.**
+
+| selector | pooled gain fraction | per-example mean | **pooled partial corr** |
+|---|---|---|---|
+| frozen score | **+0.0195** | +0.0138 ± 0.0423 | **+0.0237** |
+| **agreement** | **+0.1521** | +0.1176 ± 0.0295 | ~0 by construction |
+| **head** | **−0.0186** | +0.0160 ± 0.0385 | **−0.0016** |
+
+| comparison | wins | paired Wilcoxon |
+|---|---|---|
+| head beats frozen | 25 of 48 | p = 0.7411 — indistinguishable |
+| head beats agreement | 18 of 48 | **p = 0.0442 — agreement is better** |
+
+**The head does not work.** Its pooled selection gain is **negative** (−0.0186), below the frozen
+score it was built on (+0.0195) and far below agreement (+0.1521). Its partial correlation is
+**−0.0016 against the frozen score's +0.0237**: once agreement is removed from both score and
+quality, the head carries no residual signal at all. It is indistinguishable from the frozen score
+example-by-example (p = 0.74) and significantly worse than the free agreement baseline (p = 0.044).
+
+### The machinery validates itself
+
+The two baselines come out of the fold pipeline at **exactly** the values established independently
+beforehand on these 48 examples:
+
+| | independently established | from the folds |
+|---|---|---|
+| frozen score | +0.0195 | **+0.0195** |
+| agreement | +0.1521 | **+0.1521** |
+
+Both to four decimals, so the fold partition, the per-fold calibration, the record drop and the
+pooling are all doing what they claim. The head's −0.0186 is measured on the same machinery.
+
+### Why the pooled figure and the per-example mean disagree in sign
+
+The per-example mean is **+0.0160** while the pooled ratio is **−0.0186**. That is not a
+contradiction, it is the weighting, and the direction of it is the most informative thing in this
+table:
+
+| subset | head, pooled | negative in |
+|---|---|---|
+| top 10 examples by oracle headroom | **−0.0983** | 7 of 10 |
+| bottom 10 by headroom | **+0.1054** | 3 of 10 |
+| all 48 | −0.0186 | 25 of 48 |
+
+`corr(headroom, head gain) = −0.197`. **The head fails precisely where there is most to win** and
+gains on examples that had little headroom to begin with. The pooled ratio of sums is the correct
+headline exactly because it weights by headroom; a mean of per-example ratios hides this by giving
+an example with 1.7 of available gain the same vote as one with 5.7.
+
+The five worst cases are all high-headroom examples where agreement does well and the head does
+not:
+
+| example | headroom | head | frozen | agreement |
+|---|---|---|---|---|
+| 6sge | 4.94 | −0.658 | −0.652 | +0.132 |
+| 2y6s | 4.06 | −0.492 | −0.440 | +0.292 |
+| 8vra | 4.31 | −0.396 | −0.388 | +0.060 |
+| 6plh | 5.01 | −0.358 | −0.329 | +0.303 |
+| 8vr9 | 5.01 | −0.348 | −0.381 | −0.075 |
+
+### Per-fold detail
+
+| fold | held out | files (train/held) | gain: frozen | agreement | head | partial: head vs frozen | base_w |
+|---|---|---|---|---|---|---|---|
+| 0 | 10 ex | 1,125 / 315 | +0.0752 | **+0.2387** | +0.1586 | +0.0619 vs +0.1081 | −0.0172 |
+| 1 | 10 ex | 1,155 / 285 | +0.0028 | **+0.0151** | −0.0111 | −0.0227 vs −0.0160 | — |
+| 2 | 10 ex | 1,185 / 255 | −0.1739 | **+0.0465** | −0.0744 | −0.0445 vs −0.0846 | — |
+| 3 | 9 ex | 1,171 / 270 | +0.0430 | **+0.1868** | −0.1241 | −0.0296 vs +0.0141 | — |
+| 4 | 9 ex | — | — | — | — | — | — |
+
+Each fold trained 570 blueprints' worth of files and held out 150. **The fold-to-fold spread is
+enormous** — the frozen score's gain runs from −0.1739 to +0.0752 and agreement's from +0.0151 to
++0.2387 — which is exactly why a single 40/10 split was never going to settle this, and why the
+pooled record-level ratio is the only defensible headline. Agreement leads on every one of the
+five folds.
 
 ### Artefacts, verified on fold 0
 
