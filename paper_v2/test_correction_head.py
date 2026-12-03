@@ -1,0 +1,734 @@
+#!/usr/bin/env python
+"""Unit tests for the correction head. RUNNABLE WITHOUT THE CACHE -- synthetic tensors throughout.
+
+Run:  /home/ebrahim/Protenix/.venv/bin/python -I paper_v2/test_correction_head.py
+
+The five properties the brief asks to be pinned down:
+  1. zero-init gives EXACTLY the frozen score,
+  2. the head is permutation-invariant over pairs,
+  3. the pairwise loss sign is right -- ranking the worse candidate higher costs more,
+  4. bin merging preserves total probability,
+  5. the frozen score reproduced from the stored bins matches the stored ipTM to tolerance.
+
+Plus the regressions that would otherwise be found by a wasted training run: that each --inputs
+ablation CHANGES the input width and still runs end to end, that --near-only actually zeroes
+something, that the gap weighting does not degenerate into a threshold, and that the structure
+split never puts one structure on both sides. A test that only asserts "it runs" is not a test.
+
+A sixth test runs the real-cache round trip when the cache is present and SKIPS when it is not, so
+the file is honest on a machine without 199 GB of npz and still checks the real thing on this one.
+"""
+import os
+import sys
+import traceback
+
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import correction_head as CH  # noqa: E402
+
+CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "extra_training", "training", "fold", "pae_cache_probe50")
+
+
+# ---------------------------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------------------------
+
+def synth_block(n_pose, R, C, B=64, seed=0):
+    """Plausible PAE distributions: a peak at a random bin, softmaxed, so rows differ."""
+    g = torch.Generator().manual_seed(seed)
+    c = torch.arange(B, dtype=torch.float32)
+    peak = torch.rand(n_pose, R, C, 1, generator=g) * 40.0
+    width = 1.0 + torch.rand(n_pose, R, C, 1, generator=g) * 6.0
+    logits = -((c - peak) ** 2) / (2 * width ** 2)
+    return torch.softmax(logits, dim=-1)
+
+
+def make_model(spec, **kw):
+    torch.manual_seed(0)
+    return CH.CorrectionHead(spec.dim, hidden=kw.pop("hidden", 16), vec_dim=kw.pop("vec_dim", 8),
+                             **kw)
+
+
+def synth_record(spec, n_pose=4, R=5, C=3, seed=0):
+    ab = synth_block(n_pose, R, C, seed=seed)
+    ag = synth_block(n_pose, C, R, seed=seed + 1)
+    npt = R + C
+    w = CH.tm_weights(npt)
+    ctr = CH.bin_centers()
+    merge = CH.merge_matrix(spec.bin_scheme) if "bins" in spec.inputs else None
+    f = torch.cat([CH.build_pair_features(ab, w, ctr, merge, spec, 0),
+                   CH.build_pair_features(ag, w, ctr, merge, spec, 1)], dim=1)
+    frozen = CH.frozen_iptm_from_bins(ab, ag, npt)
+    size = torch.tensor([float(R), float(C)]).expand(n_pose, 2).contiguous()
+    return f, frozen, size
+
+
+# ---------------------------------------------------------------------------------------------
+# 1. zero-init reproduces the frozen score EXACTLY
+# ---------------------------------------------------------------------------------------------
+
+def test_zero_init_is_exactly_frozen():
+    for final_hidden in (0, 8):
+        for size_feature in ("log", "raw"):
+            spec = CH.FeatureSpec(("summaries", "bins"), "none")
+            f, frozen, size = synth_record(spec)
+            m = make_model(spec, final_hidden=final_hidden, size_feature=size_feature)
+            with torch.no_grad():
+                corr = m.correction(f, frozen, size)
+                out = m(f, frozen, size)
+            assert torch.all(corr == 0), f"correction not exactly zero: {corr}"
+            # bitwise identity, not allclose: frozen + 0.0 must be the same float.
+            assert torch.equal(out, frozen), f"{out} != {frozen}"
+    # and the zeroing must not have killed learning: the first step has to move the correction.
+    spec = CH.FeatureSpec(("summaries", "bins"), "none")
+    f, frozen, size = synth_record(spec)
+    m = make_model(spec)
+    opt = torch.optim.Adam(m.parameters(), lr=1e-2)
+    target = torch.tensor([0.9, 0.1, 0.5, 0.3])
+    for _ in range(5):
+        opt.zero_grad()
+        CH.abs_loss(m(f, frozen, size), target, "mse").backward()
+        opt.step()
+    with torch.no_grad():
+        moved = m.correction(f, frozen, size)
+    assert torch.any(moved != 0), "zero-init froze the head permanently; nothing learns"
+
+
+# ---------------------------------------------------------------------------------------------
+# 2. permutation invariance over the pair axis
+# ---------------------------------------------------------------------------------------------
+
+def test_permutation_invariant_over_pairs():
+    spec = CH.FeatureSpec(("summaries", "bins"), "optimal32")
+    f, frozen, size = synth_record(spec, n_pose=3, R=6, C=4)
+    m = make_model(spec)
+    # a non-trivial head: with the final layer zeroed every output is 0 and the test is vacuous.
+    with torch.no_grad():
+        last = m.final if isinstance(m.final, torch.nn.Linear) else m.final[-1]
+        last.weight.normal_(0, 0.5)
+        last.bias.normal_(0, 0.5)
+        a = m(f, frozen, size)
+        assert torch.any(a != frozen), "test is vacuous: the head is still the identity"
+        perm = torch.randperm(f.shape[1])
+        b = m(f[:, perm], frozen, size)
+    assert torch.allclose(a, b, atol=1e-6), f"not permutation invariant: {(a - b).abs().max()}"
+    # the streaming eval pool must agree with the one-shot pool, and also be order independent.
+    with torch.no_grad():
+        c = m(f, frozen, size, chunk=3)
+        d = m(f[:, perm], frozen, size, chunk=3)
+    assert torch.allclose(a, c, atol=1e-5), f"chunked pool differs: {(a - c).abs().max()}"
+    assert torch.allclose(c, d, atol=1e-5), "chunked pool is order dependent"
+
+
+def test_pair_mask_excludes_padding():
+    """Padding a group to a longer pair axis must not change its score."""
+    spec = CH.FeatureSpec(("summaries",), "none")
+    f, frozen, size = synth_record(spec, n_pose=2, R=4, C=3)
+    m = make_model(spec)
+    with torch.no_grad():
+        last = m.final if isinstance(m.final, torch.nn.Linear) else m.final[-1]
+        last.weight.normal_(0, 0.5)
+        p = f.shape[1]
+        pad = torch.cat([f, torch.randn(f.shape[0], 7, f.shape[2])], dim=1)
+        mask = torch.zeros(f.shape[0], p + 7, dtype=torch.bool)
+        mask[:, :p] = True
+        a = m(f, frozen, size)
+        b = m(pad, frozen, size, mask)
+        c = m(pad, frozen, size, mask, chunk=4)
+    assert torch.allclose(a, b, atol=1e-6), f"padding leaked: {(a - b).abs().max()}"
+    assert torch.allclose(a, c, atol=1e-5), f"padding leaked in chunked pool: {(a-c).abs().max()}"
+
+
+# ---------------------------------------------------------------------------------------------
+# 3. the pairwise loss has the right sign
+# ---------------------------------------------------------------------------------------------
+
+def test_rank_loss_sign():
+    dockq = torch.tensor([0.80, 0.20])
+    group = torch.tensor([0, 0])
+    right = torch.tensor([0.9, 0.1])     # better candidate scored higher
+    wrong = torch.tensor([0.1, 0.9])     # worse candidate scored higher
+    tie = torch.tensor([0.5, 0.5])
+    for form in ("logistic", "margin"):
+        lr, n = CH.rank_loss(right, dockq, group, form)
+        lw, _ = CH.rank_loss(wrong, dockq, group, form)
+        lt, _ = CH.rank_loss(tie, dockq, group, form)
+        assert n == 1, f"{form}: expected 1 within-seed pair, got {n}"
+        assert lw > lt > lr, f"{form}: wrong {lw} should exceed tie {lt} should exceed right {lr}"
+        assert lr >= 0 and lw >= 0
+    # the label order must not matter: swapping both rows is the same comparison.
+    a, _ = CH.rank_loss(wrong, dockq, group, "logistic")
+    b, _ = CH.rank_loss(wrong.flip(0), dockq.flip(0), group, "logistic")
+    assert torch.allclose(a, b), "rank loss depends on candidate order within the seed"
+    # the gradient must push the better candidate's score UP.
+    s = torch.tensor([0.1, 0.9], requires_grad=True)
+    CH.rank_loss(s, dockq, group, "logistic")[0].backward()
+    assert s.grad[0] < 0 < s.grad[1], f"gradient points the wrong way: {s.grad}"
+
+
+def test_rank_loss_only_within_seed():
+    dockq = torch.tensor([0.9, 0.1, 0.9, 0.1])
+    same = torch.tensor([0, 0, 0, 0])
+    apart = torch.tensor([0, 1, 2, 3])
+    _, n_same = CH.rank_loss(torch.rand(4), dockq, same)
+    loss, n_apart = CH.rank_loss(torch.rand(4), dockq, apart)
+    # 6 ordered-unique pairs, minus the two EXACT ties (0,2) and (1,3). An exact tie has no worse
+    # candidate to rank lower, so it carries weight 0 and is dropped -- that is the only thing the
+    # gap filter removes at --rank-min-gap 0, and it is not a quality threshold.
+    assert n_same == 4 and n_apart == 0, (n_same, n_apart)
+    assert float(loss) == 0.0, "cross-seed pairs leaked into the rank term"
+    # a 1e-6 gap is NOT a tie and must survive
+    _, n_tiny = CH.rank_loss(torch.rand(2), torch.tensor([0.500001, 0.500000]),
+                             torch.tensor([0, 0]))
+    assert n_tiny == 1, "a near-tie was dropped"
+
+
+def test_rank_weight_is_the_gap_not_a_threshold():
+    """Every within-seed pair must contribute, in proportion to |dDockQ|.
+
+    A hard 0.1 threshold would drop 83.6% of within-seed pairs and 43% of seeds entirely; this
+    asserts the near-ties are still in the objective, and that a bigger gap costs more.
+    """
+    group = torch.tensor([0, 0])
+    wrong = torch.tensor([0.1, 0.9])
+    small, _ = CH.rank_loss(wrong, torch.tensor([0.520, 0.500]), group)   # gap 0.02, below 0.1
+    big, _ = CH.rank_loss(wrong, torch.tensor([0.900, 0.100]), group)     # gap 0.80
+    assert float(small) > 0, "a 0.02 gap was silently discarded -- that is a threshold"
+    # The loss is gap-weighted and then gap-normalised, so a lone pair's VALUE is scale free; what
+    # must scale with the gap is its weight in a batch, i.e. the gradient it contributes.
+    assert torch.allclose(small, big, atol=1e-6), "a single pair's loss should be scale free"
+    # THE WEIGHT IS THE GAP. Two seeds, one pair each, every score at the same value: at that
+    # point d(per-pair loss)/d(diff) is the same constant for both pairs, so the gradient each
+    # candidate receives is exactly proportional to its pair's |dDockQ|. 0.40 vs 0.01 is a 40x
+    # ratio -- a threshold would make it either 1x or infinite.
+    s = torch.tensor([0.5, 0.5, 0.5, 0.5], requires_grad=True)
+    CH.rank_loss(s, torch.tensor([0.90, 0.50, 0.51, 0.50]),
+                 torch.tensor([0, 0, 1, 1]))[0].backward()
+    big_g, small_g = abs(float(s.grad[0])), abs(float(s.grad[2]))
+    assert small_g > 0, "the 0.01-gap seed got no gradient at all -- that is a threshold"
+    assert abs(big_g / small_g - 40.0) < 1e-3, \
+        f"gradient ratio {big_g / small_g:.3f} is not the DockQ-gap ratio 40: {s.grad}"
+
+
+# ---------------------------------------------------------------------------------------------
+# 4. bin merging preserves total probability
+# ---------------------------------------------------------------------------------------------
+
+def test_bin_merge_preserves_probability():
+    p = synth_block(2, 5, 4)
+    expect = {"none": 64, "optimal32": 32, "uniform32": 32, "uniform16": 16, "optimal16": 16}
+    for name, n_groups in expect.items():
+        m = CH.merge_matrix(name)
+        assert m.shape == (64, n_groups), f"{name}: {tuple(m.shape)} != (64, {n_groups})"
+        # every input bin lands in exactly one group, and no group is empty
+        assert torch.all(m.sum(1) == 1), f"{name}: a bin is in zero or several groups"
+        assert torch.all(m.sum(0) > 0), f"{name}: an output group is empty"
+        merged = p @ m
+        assert torch.allclose(merged.sum(-1), p.sum(-1), atol=1e-6), \
+            f"{name}: total probability changed by {(merged.sum(-1) - p.sum(-1)).abs().max()}"
+        assert torch.all(merged >= 0)
+    # optimal32 is the table the brief named: 0-19 singly, 20-35 in twos, 36-63 in sevens.
+    g = CH.BIN_SCHEMES["optimal32"]
+    assert g[:20] == [(i, i + 1) for i in range(20)], g[:20]
+    assert g[20:28] == [(20, 22), (22, 24), (24, 26), (26, 28), (28, 30), (30, 32), (32, 34),
+                        (34, 36)], g[20:28]
+    assert g[28:] == [(36, 43), (43, 50), (50, 57), (57, 64)], g[28:]
+    # merging is lossless where it does not merge: identity scheme returns the input untouched.
+    assert torch.allclose(p @ CH.merge_matrix("none"), p)
+
+
+# ---------------------------------------------------------------------------------------------
+# 5. the frozen score reproduced from the bins
+# ---------------------------------------------------------------------------------------------
+
+def _reference_iptm(ab, ag, npt):
+    """An INDEPENDENT numpy spelling of the frozen score, to catch a shared-bug reproduction."""
+    d0 = 1.24 * (max(npt, 19) - 15) ** (1 / 3) - 1.8
+    c = np.arange(64) * 0.5 + 0.25
+    w = 1.0 / (1.0 + (c / d0) ** 2)
+    rows = []
+    for blk in (np.asarray(ab, np.float64), np.asarray(ag, np.float64)):
+        s = (blk * w).sum(-1)                       # [..., R, C]
+        rows.append(s.mean(-1).max(-1))             # mean over partners, max over rows
+    return np.maximum(rows[0], rows[1])
+
+
+def test_frozen_score_from_bins_matches_reference():
+    for npt in (12, 19, 40, 238, 801):
+        R, C = 7, 5
+        ab, ag = synth_block(3, R, C, seed=npt), synth_block(3, C, R, seed=npt + 1)
+        got = CH.frozen_iptm_from_bins(ab, ag, npt).numpy()
+        want = _reference_iptm(ab, ag, npt)
+        assert np.abs(got - want).max() < 1e-6, f"npt={npt}: {np.abs(got - want).max()}"
+    # the max(N, 19) guard: below 19 tokens d0 must be clamped, not allowed to go negative.
+    assert CH.d0_of(10) == CH.d0_of(19) > 0
+    assert CH.bin_centers().numpy().tolist()[:3] == [0.25, 0.75, 1.25]
+    # live-row masking: a dead row must be unable to win the max even when it is the largest.
+    ab = synth_block(1, 4, 3, seed=5)
+    ag = synth_block(1, 3, 4, seed=6)
+    ab[0, 0] = torch.nn.functional.one_hot(torch.zeros(3, dtype=torch.long), 64).float()  # e~0
+    live_ab = torch.tensor([False, True, True, True])
+    hot = CH.frozen_iptm_from_bins(ab, ag, 7)
+    cold = CH.frozen_iptm_from_bins(ab, ag, 7, live_ab, torch.ones(3, dtype=torch.bool))
+    assert float(cold) < float(hot), "a dead row still won the max; live_idx is being ignored"
+
+
+def test_real_cache_round_trip():
+    """The same reproduction against real cached files, if the cache is on this box."""
+    import glob
+    files = CH.cache_files(CACHE)[:3]
+    if not files:
+        print("    SKIP (no cache at %s)" % CACHE)
+        return
+    worst = 0.0
+    for f in files:
+        z = np.load(f, allow_pickle=False)
+        live = np.zeros(int(z["n_token"]), dtype=bool)
+        live[z["live_idx"]] = True
+        mn, mx, _nb = [float(v) for v in z["bins"]]
+        rep = CH.frozen_iptm_from_bins(
+            torch.from_numpy(z["ab_ag"].astype(np.float32)),
+            torch.from_numpy(z["ag_ab"].astype(np.float32)),
+            len(z["rows_idx"]) + len(z["cols_idx"]),
+            torch.from_numpy(live[z["rows_idx"]].copy()),
+            torch.from_numpy(live[z["cols_idx"]].copy()), mn, mx).numpy()
+        worst = max(worst, float(np.abs(rep - z["iptm"]).max()))
+    # fp16 storage alone costs ~1e-5; 1e-3 would mean the arithmetic, not the dtype, is wrong.
+    assert worst < 1e-3, f"reproduction off the stored ipTM by {worst:.2e}"
+    print(f"    (real cache: {len(files)} file(s), worst |repro-stored| {worst:.2e})")
+
+
+# ---------------------------------------------------------------------------------------------
+# the ablation surface -- each switch must CHANGE something
+# ---------------------------------------------------------------------------------------------
+
+def test_input_ablations_change_the_width_and_still_run():
+    widths = {}
+    for inputs in (("summaries",), ("bins",), ("summaries", "bins")):
+        for scheme in ("none", "optimal32", "optimal16"):
+            spec = CH.FeatureSpec(inputs, scheme)
+            f, frozen, size = synth_record(spec, n_pose=2, R=4, C=3)
+            assert f.shape[-1] == spec.dim, f"{inputs}/{scheme}: {f.shape[-1]} != {spec.dim}"
+            m = make_model(spec)
+            assert m(f, frozen, size).shape == (2,)
+            widths[(inputs, scheme)] = spec.dim
+    assert widths[(("summaries",), "none")] == 4          # s, mean, sd, direction
+    assert widths[(("bins",), "none")] == 64
+    assert widths[(("summaries", "bins"), "none")] == 68
+    assert widths[(("summaries", "bins"), "optimal32")] == 36
+    assert widths[(("summaries", "bins"), "optimal16")] == 20
+    assert CH.FeatureSpec(("summaries",), "none", direction_flag=False).dim == 3
+    # an empty input set is a configuration error, not a silent zero-width tensor
+    for bad in ((), ("nonsense",)):
+        try:
+            CH.FeatureSpec(bad, "none")
+        except ValueError:
+            continue
+        raise AssertionError(f"FeatureSpec accepted {bad}")
+
+
+def test_near_only_zeroes_the_far_bins_and_keeps_the_summaries():
+    spec = CH.FeatureSpec(("summaries", "bins"), "none", near_only=2)
+    R, C = 3, 6
+    ab = synth_block(1, R, C, seed=11)
+    f = CH.build_pair_features(ab, CH.tm_weights(R + C), CH.bin_centers(),
+                               CH.merge_matrix("none"), spec, 0)
+    assert f.shape == (1, R * C, spec.dim) and spec.dim == 4 + 64 + 1
+    bins = f[..., 4:68].reshape(1, R, C, 64)
+    kept = f[..., 68].reshape(1, R, C).bool()
+    assert torch.all(kept.sum(-1) == 2), f"near-only K=2 kept {kept.sum(-1)} per row"
+    assert torch.all(bins[~kept] == 0), "a dropped pair still carries its distribution"
+    assert torch.all(bins[kept].sum(-1) > 0.99), "a kept pair lost its distribution"
+    # the kept ones must be the NEAREST, i.e. lowest expected error
+    e = f[..., 1].reshape(1, R, C)
+    for r in range(R):
+        assert e[0, r][kept[0, r]].max() <= e[0, r][~kept[0, r]].min() + 1e-6, \
+            "near-only kept the wrong pairs"
+    # summaries survive for the dropped pairs -- that is the point of the ablation
+    assert torch.all(f[..., 0].reshape(1, R, C)[~kept] != 0)
+    spec_all = CH.FeatureSpec(("summaries", "bins"), "none")
+    f_all = CH.build_pair_features(ab, CH.tm_weights(R + C), CH.bin_centers(),
+                                   CH.merge_matrix("none"), spec_all, 0)
+    assert not torch.equal(f[..., 4:68], f_all[..., 4:]), "--near-only was a silent no-op"
+
+
+def test_distance_block_raises_clearly():
+    spec = CH.FeatureSpec(("summaries", "distance"), "none")
+    assert spec.dim == 6
+    try:
+        CH.load_distances("1abc", 500000, 0, np.arange(3), np.arange(2))
+    except NotImplementedError as e:
+        assert "poses_extra" in str(e) and "--no-distance" in str(e), str(e)
+    else:
+        raise AssertionError("the distance stub did not raise")
+    try:
+        CH.build_pair_features(synth_block(1, 2, 2), CH.tm_weights(4), CH.bin_centers(),
+                               None, spec, 0, dist=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing distances went through silently")
+
+
+def test_direction_flag_separates_the_two_blocks():
+    spec = CH.FeatureSpec(("summaries",), "none")
+    ab = synth_block(1, 3, 2, seed=21)
+    a = CH.build_pair_features(ab, CH.tm_weights(5), CH.bin_centers(), None, spec, 0)
+    b = CH.build_pair_features(ab, CH.tm_weights(5), CH.bin_centers(), None, spec, 1)
+    assert torch.all(a[..., 3] == 0) and torch.all(b[..., 3] == 1)
+    assert torch.allclose(a[..., :3], b[..., :3])
+
+
+# ---------------------------------------------------------------------------------------------
+# evaluation plumbing
+# ---------------------------------------------------------------------------------------------
+
+def test_metrics_and_selected_dockq():
+    # two seeds of three candidates; a perfect ranker picks the best of each.
+    gk = [("p", "p_AB", 1)] * 3 + [("p", "p_AC", 1)] * 3
+    dockq = [0.1, 0.5, 0.9, 0.2, 0.4, 0.3]
+    perfect = CH.score_metrics(dockq, dockq, gk)
+    assert abs(perfect["spearman_pooled"] - 1.0) < 1e-9
+    assert abs(perfect["spearman_within"] - 1.0) < 1e-9
+    assert abs(perfect["selected_dockq"] - (0.9 + 0.4) / 2) < 1e-9
+    assert abs(perfect["oracle_dockq"] - perfect["selected_dockq"]) < 1e-9
+    inverted = CH.score_metrics([-d for d in dockq], dockq, gk)
+    assert abs(inverted["spearman_within"] + 1.0) < 1e-9
+    assert abs(inverted["selected_dockq"] - (0.1 + 0.2) / 2) < 1e-9
+    assert inverted["oracle_dockq"] > inverted["selected_dockq"]
+    assert perfect["n_groups"] == 2 and perfect["n_records"] == 6
+    # SELECTED DOCKQ MOVES DIFFERENTLY FROM CORRELATION -- the reason it is reported separately.
+    # Here the within-seed rho drops while the top-1 pick is unchanged.
+    muddled = CH.score_metrics([0.1, 0.0, 0.9, 0.0, 0.1, 0.05], dockq, gk)
+    assert muddled["spearman_within"] < perfect["spearman_within"]
+    assert abs(muddled["selected_dockq"] - perfect["selected_dockq"]) < 1e-9
+
+
+def test_structure_holdout_is_disjoint():
+    # 2igf has two interfaces: they must land on the same side of the split.
+    files = [f"/x/{i}__{s}.npz" for i in ("2igf_AC", "2igf_BC", "3b9k_AD", "3b9k_BD", "4o51_GI")
+             for s in (500000, 500001)]
+    struct_of = {"2igf_AC": "2igf", "2igf_BC": "2igf", "3b9k_AD": "3b9k", "3b9k_BD": "3b9k",
+                 "4o51_GI": "4o51"}
+    for seed in range(8):
+        tr, ho, hold = CH.split_by_structure(files, struct_of, 0.34, seed)
+        st = lambda fs: {struct_of[CH.parse_cache_name(f)[0]] for f in fs}
+        assert not (st(tr) & st(ho)), f"structure on both sides: {st(tr) & st(ho)}"
+        assert set(hold) == st(ho)
+        assert len(tr) + len(ho) == len(files)
+        assert ho, "empty holdout"
+        # whole structures, so every file of a held-out structure goes with it
+        for f in files:
+            assert (CH.parse_cache_name(f)[0] in struct_of)
+        assert all(len([g for g in ho if struct_of[CH.parse_cache_name(g)[0]] == s]) ==
+                   2 * sum(1 for k, v in struct_of.items() if v == s) for s in hold)
+
+
+def test_shuffle_control_keeps_the_marginal_and_moves_the_assignment():
+    labels, by_group = {}, {}
+    for s in (500000, 500001):
+        for p in range(15):
+            k = ("x_AB", s, p)
+            labels[k] = p / 15.0
+            by_group.setdefault(k[:2], []).append(k)
+    files = ["/x/x_AB__500000.npz", "/x/x_AB__500001.npz"]
+    out = CH.shuffle_labels_within_seed(labels, by_group, files, 0)
+    assert sorted(out.values()) == sorted(labels.values()), "the marginal changed"
+    assert set(out) == set(labels)
+    assert any(out[k] != labels[k] for k in labels), "nothing was shuffled"
+    for s in (500000, 500001):
+        a = sorted(out[k] for k in labels if k[1] == s)
+        b = sorted(labels[k] for k in labels if k[1] == s)
+        assert a == b, "labels crossed between seeds; the shuffle must be WITHIN a seed"
+
+
+def test_abs_loss_forms():
+    s = torch.tensor([0.5, 0.2])
+    d = torch.tensor([0.5, 0.9])
+    assert float(CH.abs_loss(s, d, "none")) == 0.0
+    assert float(CH.abs_loss(s, s, "mse")) == 0.0
+    assert float(CH.abs_loss(s, s, "huber")) == 0.0
+    # huber must be gentler than mse on the large residual, which is the reason it is the default
+    far = torch.tensor([0.0]), torch.tensor([1.0])
+    assert float(CH.abs_loss(*far, "huber", 0.1)) < float(CH.abs_loss(*far, "mse"))
+
+
+def test_collate_pads_and_tags_groups():
+    spec = CH.FeatureSpec(("summaries",), "none")
+    g0 = dict(feats=torch.randn(3, 10, spec.dim), frozen=torch.rand(3), dockq=torch.rand(3),
+              size=torch.ones(3, 2), pdb="a", iface="a_AB", seed=1, poses=torch.arange(3),
+              frozen_repro=torch.rand(3), n_pairs_total=10, n_pair_tokens=9)
+    g1 = dict(g0, feats=torch.randn(2, 4, spec.dim), frozen=torch.rand(2), dockq=torch.rand(2),
+              size=torch.ones(2, 2), iface="a_AC", poses=torch.arange(2))
+    b = CH.collate_groups([g0, g1])
+    assert b["feats"].shape == (5, 10, spec.dim)
+    assert b["pair_mask"][:3].all() and b["pair_mask"][3:, :4].all()
+    assert not b["pair_mask"][3:, 4:].any()
+    assert b["group"].tolist() == [0, 0, 0, 1, 1]
+    assert len(b["meta"]) == 2
+
+
+# ---------------------------------------------------------------------------------------------
+# the train loop, end to end, on synthetic data
+# ---------------------------------------------------------------------------------------------
+
+class _Args:
+    """Just the fields run_epoch reads, so the loop is testable without argparse."""
+    abs_form, huber_beta, lambda_rank = "huber", 0.1, 1.0
+    rank_form, rank_tau, rank_margin, rank_min_gap = "logistic", 0.05, 0.05, 0.0
+    clip_grad, eval_chunk = 0.0, None
+
+
+def _fake_groups(spec, n_groups=3, n_pose=5, R=4, C=3):
+    """Groups whose DockQ is a deterministic function of the pair inputs, so a fit is possible."""
+    out = []
+    for g in range(n_groups):
+        f, frozen, size = synth_record(spec, n_pose=n_pose, R=R, C=C, seed=100 + 7 * g)
+        dockq = (f[..., 0].mean(1) - f[..., 0].mean()).clamp(-0.5, 0.5) + 0.5
+        out.append(dict(feats=f, frozen=frozen, frozen_repro=frozen, dockq=dockq, size=size,
+                        pdb=f"p{g}", iface=f"p{g}_AB", seed=500000, poses=torch.arange(n_pose),
+                        n_pairs_total=f.shape[1], n_pair_tokens=R + C))
+    return out
+
+
+def test_train_loop_runs_and_moves_the_loss():
+    spec = CH.FeatureSpec(("summaries", "bins"), "optimal32")
+    groups = _fake_groups(spec)
+    loader = [CH.collate_groups(groups[:2]), CH.collate_groups(groups[2:])]
+    m = make_model(spec)
+    opt = torch.optim.Adam(m.parameters(), lr=1e-2)
+    a, dev = _Args(), torch.device("cpu")
+    # BEFORE ANY STEP, every record's score must be the frozen score exactly. Checked with an
+    # eval pass, not the training pass: inside a training epoch only the FIRST batch is still at
+    # step-0 weights, and asserting it on the whole epoch silently tests nothing after batch 0.
+    _, pre = CH.run_epoch(m, loader, opt, a, dev, train=False)
+    assert np.array_equal(pre["score"], pre["frozen"]), "the untrained head is not the identity"
+    st0, _ = CH.run_epoch(m, loader, opt, a, dev, train=True)
+    for _ in range(25):
+        st, out = CH.run_epoch(m, loader, opt, a, dev, train=True)
+    assert st["loss"] < st0["loss"], f"loss did not move: {st0['loss']} -> {st['loss']}"
+    assert st["n_rank_pairs"] == 2 * (5 * 4 // 2) + (5 * 4 // 2), st["n_rank_pairs"]
+    assert not np.allclose(out["score"], out["frozen"]), "the head never left the frozen score"
+    # eval mode with the streaming pool must agree with the one-shot pool
+    _, ev_one = CH.run_epoch(m, loader, opt, a, dev, train=False)
+    a.eval_chunk = 7
+    _, ev_chunk = CH.run_epoch(m, loader, opt, a, dev, train=False)
+    assert np.allclose(ev_one["score"], ev_chunk["score"], atol=1e-5)
+    # and report() must produce finite numbers for both arms
+    r = CH.report("synthetic", ev_one)
+    for arm in ("head", "frozen"):
+        for k in ("spearman_pooled", "spearman_within", "selected_dockq"):
+            assert np.isfinite(r[arm][k]), (arm, k, r[arm][k])
+
+
+def test_real_cache_group_loads():
+    """The whole data path -- live masks, both directions, features, subsampling -- on real npz."""
+    import glob
+    files = CH.cache_files(CACHE)[:1]
+    if not files:
+        print("    SKIP (no cache at %s)" % CACHE)
+        return
+    import pandas as pd
+    lab_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "pose_agreement_free15.csv.gz")
+    if not os.path.exists(lab_csv):
+        print("    SKIP (no label csv)")
+        return
+    labels, _struct, _split, _bg = CH.load_labels(lab_csv)
+    spec = CH.FeatureSpec(("summaries", "bins"), "optimal32")
+    g = CH.load_group(files[0], labels, spec, max_pairs=512, sample_seed=0, check_repro=True)
+    assert g["feats"].shape == (len(g["poses"]), 512, spec.dim), g["feats"].shape
+    assert torch.isfinite(g["feats"]).all()
+    assert torch.isfinite(g["dockq"]).all(), "an unlabelled candidate survived the join"
+    # the stored score and the one reproduced from the bins must agree to fp16 tolerance
+    d = (g["frozen"] - g["frozen_repro"]).abs().max()
+    assert d < 1e-3, f"stored ipTM and bin reproduction disagree by {d:.2e}"
+    # the merged bins of a pair are a probability distribution
+    b = g["feats"][..., -spec.n_groups:]
+    assert torch.allclose(b.sum(-1), torch.ones_like(b.sum(-1)), atol=2e-3), b.sum(-1).max()
+    print(f"    (real cache: {g['iface']} seed {g['seed']}, {len(g['poses'])} candidates, "
+          f"{g['n_pairs_total']:,} pairs -> 512, dim {spec.dim})")
+
+
+# ---------------------------------------------------------------------------------------------
+# the four bugs an independent review found -- each one gets a test so it cannot come back
+# ---------------------------------------------------------------------------------------------
+
+def test_cache_glob_skips_the_writers_temp_files():
+    """pae_cache.py writes <iface>__<seed>.tmp.npz and renames it; a plain *.npz glob caught it."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        for n in ("2igf_AC__500000.npz", "2igf_AC__500013.tmp.npz", "3b9k_AD__500001.npz"):
+            open(os.path.join(d, n), "wb").close()
+        got = [os.path.basename(f) for f in CH.cache_files(d)]
+        assert got == ["2igf_AC__500000.npz", "3b9k_AD__500001.npz"], got
+        for f in CH.cache_files(d):           # every survivor must parse
+            CH.parse_cache_name(f)
+
+
+def test_zero_losses_stay_attached_to_the_graph():
+    """A seed whose 15 DockQ are identical has no rank pair; with --abs-form none BOTH terms are
+    zero, and a detached zero made loss.backward() raise. 9 of the 1,083 cached groups are like
+    that, so this is the documented control arm crashing on real data."""
+    spec = CH.FeatureSpec(("summaries",), "none")
+    f, frozen, size = synth_record(spec, n_pose=4, R=3, C=2)
+    m = make_model(spec)
+    tied = torch.full((4,), 0.37)
+    la = CH.abs_loss(m(f, frozen, size), tied, "none")
+    lr, n = CH.rank_loss(m(f, frozen, size), tied, torch.zeros(4, dtype=torch.long))
+    assert n == 0 and float(la) == 0.0 and float(lr) == 0.0
+    (la + lr).backward()                      # must not raise
+    # and through the real loop, which is where it actually bit
+    a = _Args()
+    a.abs_form = "none"
+    g = _fake_groups(spec, n_groups=1, n_pose=4, R=3, C=2)[0]
+    g["dockq"] = torch.full((4,), 0.37)
+    opt = torch.optim.Adam(m.parameters(), lr=1e-3)
+    st, _ = CH.run_epoch(m, [CH.collate_groups([g])], opt, a, torch.device("cpu"), train=True)
+    assert st["n_rank_pairs"] == 0 and st["loss"] == 0.0
+
+
+def test_merge_matrix_rejects_a_wrong_bin_count():
+    """Rows summing to 1 was not enough: optimal32 at no_bins=32 passed with 6 EMPTY groups, i.e.
+    6 input columns that are constant zero forever."""
+    for scheme in ("optimal32", "optimal16", "uniform16"):
+        try:
+            CH.merge_matrix(scheme, no_bins=32)
+        except ValueError as e:
+            assert any(k in str(e) for k in ("empty group", "exactly once", "spans")), str(e)
+        else:
+            raise AssertionError(f"{scheme} accepted no_bins=32")
+    for scheme in CH.BIN_SCHEMES:             # all of them must still be fine at 64
+        m = CH.merge_matrix(scheme, 64)
+        assert torch.all(m.sum(0) > 0) and torch.all(m.sum(1) == 1)
+
+
+def test_subsampling_happens_before_the_features_are_built():
+    """The fix for a 3.8 GB peak: pairs are gathered from the stored fp16 block, not sliced out of
+    a fully built feature tensor. Asserted behaviourally -- a gathered subset must equal the same
+    rows of the full build, so the refactor cannot have changed what the head sees."""
+    spec = CH.FeatureSpec(("summaries", "bins"), "optimal32")
+    P, R, C = 2, 4, 3
+    ab = synth_block(P, R, C, seed=31)
+    w, ctr, mg = CH.tm_weights(R + C), CH.bin_centers(), CH.merge_matrix("optimal32")
+    full = CH.build_pair_features(ab, w, ctr, mg, spec, 0)
+    assert full.shape == (P, R * C, spec.dim)
+    sel = torch.tensor([7, 1, 10])
+    sub = CH.build_pair_features(ab.reshape(P, R * C, 64)[:, sel], w, ctr, mg, spec, 0)
+    assert torch.allclose(full[:, sel], sub, atol=1e-6)
+    # near-only cannot be derived once the row structure is gone, and must say so
+    spec_n = CH.FeatureSpec(("summaries", "bins"), "none", near_only=2)
+    try:
+        CH.build_pair_features(ab.reshape(P, R * C, 64)[:, sel], w, ctr,
+                               CH.merge_matrix("none"), spec_n, 0)
+    except ValueError as e:
+        assert "row structure" in str(e)
+    else:
+        raise AssertionError("near_only silently accepted pre-gathered pairs")
+
+
+def test_one_pair_subset_is_shared_by_every_candidate():
+    """The invariant the whole sampling design rests on. Per-candidate sampling would break it."""
+    files = CH.cache_files(CACHE)[:1]
+    lab_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "pose_agreement_free15.csv.gz")
+    if not files or not os.path.exists(lab_csv):
+        print("    SKIP (no cache or label csv)")
+        return
+    labels, _s, _p, _b = CH.load_labels(lab_csv)
+    spec = CH.FeatureSpec(("summaries",), "none")
+    g = CH.load_group(files[0], labels, spec, max_pairs=256, sample_seed=0)
+    # the direction column is a property of the PAIR, not the candidate: identical across poses
+    d = g["feats"][..., 3]
+    assert torch.all(d == d[0:1]), "the pair subset is not shared across a seed's candidates"
+    assert d.min() == 0 and d.max() == 1, "the subsample lost one of the two directions"
+    # deterministic for a given sample_seed, different for another
+    g2 = CH.load_group(files[0], labels, spec, max_pairs=256, sample_seed=0)
+    g3 = CH.load_group(files[0], labels, spec, max_pairs=256, sample_seed=1)
+    assert torch.equal(g["feats"], g2["feats"])
+    assert not torch.equal(g["feats"], g3["feats"])
+
+
+def test_report_compares_the_two_arms_over_the_same_seeds():
+    """One arm can have a Spearman for a seed and the other not; differencing raw means would
+    then subtract averages over different subsets."""
+    gk = [("p", "p_AB", 1)] * 3 + [("p", "p_AC", 1)] * 3
+    dockq = np.array([0.1, 0.5, 0.9, 0.2, 0.4, 0.3])
+    frozen = np.array([0.5, 0.5, 0.5, 0.1, 0.2, 0.3])   # seed 1 is constant -> no rho for frozen
+    head = dockq.copy()
+    m = CH.score_metrics(frozen, dockq, gk)
+    assert m["n_within"] == 1, m["n_within"]
+    r = CH.report("t", dict(score=head, frozen=frozen, dockq=dockq, gkeys=gk))
+    # Both arms' reported within-rho must come from the ONE seed they share (p_AC), where the
+    # frozen order is 0.1<0.2<0.3 against DockQ 0.2,0.4,0.3 -> rho 0.5, and the head is perfect.
+    # The frozen arm's raw mean is also 0.5 here only because its other seed was dropped; the
+    # point of the common set is that the head's 1.0 is not being compared against an average
+    # taken over a different seed.
+    assert abs(r["frozen"]["spearman_within_common"] - 0.5) < 1e-9, r["frozen"]
+    assert abs(r["head"]["spearman_within_common"] - 1.0) < 1e-9, r["head"]
+    assert r["head"]["n_within"] == 2 and r["frozen"]["n_within"] == 1
+    assert "within_by_group" not in r["head"]
+
+
+def test_collate_keeps_labels_aligned_with_features():
+    """Would have passed before even if collate reordered the groups."""
+    spec = CH.FeatureSpec(("summaries",), "none")
+    mk = lambda n, tag: dict(
+        feats=torch.full((n, 5, spec.dim), float(tag)), frozen=torch.full((n,), float(tag)),
+        dockq=torch.arange(n).float() + tag, size=torch.full((n, 2), float(tag)),
+        pdb=f"p{tag}", iface=f"p{tag}_AB", seed=tag, poses=torch.arange(n),
+        frozen_repro=None, n_pairs_total=5, n_pair_tokens=9)
+    b = CH.collate_groups([mk(3, 1), mk(2, 2)])
+    for row in range(5):
+        tag = float(b["feats"][row, 0, 0])
+        assert float(b["frozen"][row]) == tag, (row, tag)
+        assert float(b["size"][row, 0]) == tag
+        assert b["meta"][int(b["group"][row])][2] == int(tag)
+        assert float(b["dockq"][row]) >= tag
+
+
+def test_load_group_gives_ab_direction_0_and_ag_direction_1():
+    """test_direction_flag_separates_the_two_blocks only pins the flag's VALUE; this pins that
+    load_group hands the two real blocks the right one."""
+    files = CH.cache_files(CACHE)[:1]
+    lab_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "pose_agreement_free15.csv.gz")
+    if not files or not os.path.exists(lab_csv):
+        print("    SKIP (no cache or label csv)")
+        return
+    labels, _s, _p, _b = CH.load_labels(lab_csv)
+    spec = CH.FeatureSpec(("summaries",), "none")
+    g = CH.load_group(files[0], labels, spec, max_pairs=0, sample_seed=0)
+    z = np.load(files[0], allow_pickle=False)
+    n_ab = len(z["rows_idx"]) * len(z["cols_idx"])
+    d = g["feats"][0, :, 3]
+    assert torch.all(d[:n_ab] == 0) and torch.all(d[n_ab:] == 1), "the two blocks were swapped"
+    # and the first ab pair's collapsed value must be the one the frozen arithmetic gives
+    w = CH.tm_weights(len(z["rows_idx"]) + len(z["cols_idx"]))
+    want = float((torch.from_numpy(z["ab_ag"][0, 0, 0].astype(np.float32)) * w).sum())
+    assert abs(float(g["feats"][0, 0, 0]) - want) < 1e-5
+
+
+# ---------------------------------------------------------------------------------------------
+
+def main():
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    fails = []
+    for t in tests:
+        try:
+            t()
+            print(f"PASS  {t.__name__}")
+        except Exception:
+            fails.append(t.__name__)
+            print(f"FAIL  {t.__name__}")
+            traceback.print_exc()
+    print(f"\n{len(tests) - len(fails)}/{len(tests)} passed"
+          + (f"; FAILED: {', '.join(fails)}" if fails else ""))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
