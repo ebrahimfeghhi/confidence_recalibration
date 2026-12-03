@@ -355,15 +355,17 @@ def test_near_only_zeroes_the_far_bins_and_keeps_the_summaries():
     assert not torch.equal(f[..., 4:68], f_all[..., 4:]), "--near-only was a silent no-op"
 
 
-def test_distance_block_raises_clearly():
+def test_distance_block_says_what_to_build_when_the_sidecar_is_missing():
+    """The distances are precomputed, so a missing sidecar must name the builder, not just fail."""
     spec = CH.FeatureSpec(("summaries", "distance"), "none")
-    assert spec.dim == 6
+    assert spec.dim == 5, spec.names          # s, e_mean, e_sd, direction, dist -- no valid flag
     try:
-        CH.load_distances("1abc", 500000, 0, np.arange(3), np.arange(2))
-    except NotImplementedError as e:
-        assert "poses_extra" in str(e) and "--no-distance" in str(e), str(e)
+        CH.load_distances("1abc", 500000, np.arange(3), np.arange(3), np.arange(2),
+                          "1abc_AB", dist_dir="/nonexistent")
+    except FileNotFoundError as e:
+        assert "pae_distances.py" in str(e) and "--no-distance" in str(e), str(e)
     else:
-        raise AssertionError("the distance stub did not raise")
+        raise AssertionError("a missing distance sidecar did not raise")
     try:
         CH.build_pair_features(synth_block(1, 2, 2), CH.tm_weights(4), CH.bin_centers(),
                                None, spec, 0, dist=None)
@@ -371,6 +373,49 @@ def test_distance_block_raises_clearly():
         pass
     else:
         raise AssertionError("missing distances went through silently")
+
+
+def test_s_only_with_bins_and_distance_is_66_columns():
+    """The specified input layout: the pair TM score, the distance, and 64 bins as probabilities.
+
+    'summaries' and 's' are mutually exclusive because summaries already contains s, and a
+    duplicated column in a 10k-weight model is pure waste.
+    """
+    spec = CH.FeatureSpec(("s", "bins", "distance"), "none", direction_flag=False)
+    assert spec.dim == 66, spec.describe()
+    assert spec.names[:2] == ["s", "dist"], spec.names[:2]
+    assert spec.names[2:] == [f"bin{i}" for i in range(64)]
+    try:
+        CH.FeatureSpec(("summaries", "s", "bins"), "none")
+    except ValueError as e:
+        assert "pick one" in str(e), str(e)
+    else:
+        raise AssertionError("summaries and s were allowed together")
+
+
+def test_distance_is_scaled_and_the_second_direction_is_the_transpose():
+    """Two properties at once, because both are silent when wrong.
+
+    SCALE: a raw 40 A distance next to probabilities in [0, 1] would dominate the first layer.
+    TRANSPOSE: d(i, j) == d(j, i), so the ag_ab block's distances are the ab_ag block's read the
+    other way round -- getting this backwards still gives the right SHAPE, so only a value check
+    catches it.
+    """
+    spec = CH.FeatureSpec(("s", "distance"), "none", direction_flag=False, dist_scale=10.0)
+    blk = synth_block(2, 3, 2)
+    d = torch.arange(2 * 3 * 2, dtype=torch.float32).reshape(2, 3, 2) * 7.0
+    f = CH.build_pair_features(blk, CH.tm_weights(6), CH.bin_centers(), None, spec, 0,
+                               dist=d.reshape(2, 6))
+    assert torch.allclose(f[..., 1], d.reshape(2, 6) / 10.0), "distance was not scaled by 10"
+    # the transpose the loader applies for direction 1
+    dt = d.transpose(1, 2).reshape(2, 6)
+    g = CH.build_pair_features(synth_block(2, 2, 3), CH.tm_weights(6), CH.bin_centers(), None,
+                               spec, 1, dist=dt)
+    assert torch.allclose(g[..., 1], dt / 10.0)
+    for p in range(2):
+        for i in range(3):
+            for j in range(2):
+                assert d[p, i, j] == d.transpose(1, 2)[p, j, i]
 
 
 def test_direction_flag_separates_the_two_blocks():
@@ -765,6 +810,37 @@ def test_at_init_abs_equals_the_frozen_scores_own_error():
     got = float(CH.abs_loss(score, dockq, "mse"))
     want = float(((frozen - dockq) ** 2).mean())
     assert abs(got - want) < 1e-12, f"L_abs {got} != frozen's own MSE {want}"
+
+
+def test_batches_hold_one_blueprint_per_structure_and_reshuffle():
+    """Four properties of the batch sampler, each silent when broken.
+
+    The reshuffle one is the subtle failure: building the batches once and reusing them every
+    epoch is a FIXED PARTITION that looks exactly like a shuffle from the outside.
+    """
+    rng = np.random.default_rng(0)
+    keys = [f"s{i:02d}" for i in range(50) for _ in range(int(rng.integers(20, 40)))]
+    smp = CH.DistinctStructureBatches(keys, 8, seed=0)
+    for ep in (0, 1, 2):
+        smp.set_epoch(ep)
+        batches = list(smp)
+        for b in batches:
+            st = [keys[i] for i in b]
+            assert len(set(st)) == len(st), f"epoch {ep}: a batch repeats a structure: {st}"
+            assert len(b) <= 8
+        flat = [i for b in batches for i in b]
+        assert sorted(flat) == list(range(len(keys))), (
+            f"epoch {ep}: blueprints dropped or repeated within the epoch")
+    smp.set_epoch(1)
+    one = {tuple(sorted(b)) for b in smp}
+    smp.set_epoch(2)
+    assert one != {tuple(sorted(b)) for b in smp}, "the batch composition never changes"
+    # a structure count below the batch size cannot be helped, and must not hang or duplicate
+    small = CH.DistinctStructureBatches(["a", "a", "a", "b"], 8, seed=0)
+    small.set_epoch(0)
+    bs = list(small)
+    assert sorted(i for b in bs for i in b) == [0, 1, 2, 3]
+    assert all(len({["a", "a", "a", "b"][i] for i in b}) == len(b) for b in bs)
 
 
 def main():

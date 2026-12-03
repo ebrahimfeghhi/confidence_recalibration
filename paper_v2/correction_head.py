@@ -161,6 +161,11 @@ def merge_matrix(scheme, no_bins=64, dtype=torch.float32, device="cpu"):
 
 SUMMARY_NAMES = ["s", "e_mean", "e_sd", "direction"]
 DISTANCE_NAMES = ["dist", "dist_valid"]
+# "s" ON ITS OWN, the pair TM score without E[e] and its spread. The summaries are three views of
+# the same 64 numbers the bins block already carries in full, so with bins on they are redundant
+# detail the head has to learn to ignore; s is kept because it is the ONE number ipTM is actually
+# built from -- the row mean of s, maximised over rows, IS the frozen score.
+S_ONLY_NAMES = ["s"]
 
 
 def pair_summaries(p, w, centers):
@@ -171,30 +176,53 @@ def pair_summaries(p, w, centers):
     return s, mu, var.clamp_min(0.0).sqrt()
 
 
-def load_distances(pdb, seed, pose, rows_idx, cols_idx):
-    """HOOK ONLY -- the cache stores no coordinates and this probe does not build the loader.
+DIST_DIR = os.environ.get(
+    "PAE_DIST_DIR",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                 "extra_training", "training", "fold", "pae_dist_probe50"))
 
-    Where they would come from, so the hook can be filled in without re-deriving it:
-        samples 100-104 : training/fold/poses_extra/<pdb>/free_<seed>.npz   key "coords"
-        samples 105-109 : training/fold/poses_extra2/<pdb>/free_<seed>.npz  key "coords"
-        samples 0-4     : the real cif files, which need the token->atom map as well
-    Three different sources with three different index conventions is not a cheap hook, and the
-    first ablations are specified to run without distances, so this raises instead of guessing.
+
+def load_distances(pdb, seed, poses, rows_idx, cols_idx, iface, dist_dir=None):
+    """[P, n_i, n_j] representative-atom distances for this group, from the sidecar cache.
+
+    PRECOMPUTED, NOT DERIVED HERE. The coordinates for poses 0-4, 100-104 and 105-109 live in
+    three places with three index conventions; run_logging/pae_distances.py resolves all three
+    through the SAME pose_bank that pae_cache.py used, so the distance and the PAE are guaranteed
+    to describe the same pose. Re-deriving the conventions here would be a second place to get
+    them wrong.
+
+    IT IS THE MODEL'S OWN DISTANCE: cdist over each token's distogram representative atom, CB for
+    a standard residue and CA for glycine, which is exactly what the confidence head's pose
+    pathway sees. Any other atom choice would feed the head a geometry it never looks at.
+
+    ONE DIRECTION IS STORED because d(i, j) == d(j, i); the caller transposes for the ag_ab block.
     """
-    raise NotImplementedError(
-        f"--inputs distance was requested for {pdb} seed {seed} pose {pose}, but the coordinate "
-        f"loader is a stub. The cache stores no distances. Either drop 'distance' from --inputs "
-        f"(or pass --no-distance), or implement load_distances() against poses_extra/"
-        f"poses_extra2/cif as documented in its docstring.")
+    f = os.path.join(dist_dir or DIST_DIR, f"{iface}__{int(seed)}.npz")
+    if not os.path.exists(f):
+        raise FileNotFoundError(
+            f"--inputs distance needs the distance sidecar, and {f} is missing. Build it with "
+            f"run_logging/pae_distances.py --cache-dir <pae cache> --out-dir <this dir>, or drop "
+            f"'distance' from --inputs (or pass --no-distance).")
+    z = np.load(f, allow_pickle=True)
+    # THE POSE ORDER AND THE INDEX ARRAYS MUST MATCH THE PAE FILE, or the distances would be
+    # attached to the wrong pairs of the wrong candidates -- silently, since the shapes agree.
+    if not np.array_equal(np.asarray(z["poses"]), np.asarray(poses)):
+        raise ValueError(f"{f}: pose order differs from the PAE file")
+    if not (np.array_equal(np.asarray(z["rows_idx"]), np.asarray(rows_idx))
+            and np.array_equal(np.asarray(z["cols_idx"]), np.asarray(cols_idx))):
+        raise ValueError(f"{f}: row/column token indices differ from the PAE file")
+    return torch.from_numpy(np.asarray(z["dist"], dtype=np.float32))
 
 
 class FeatureSpec:
     """Which blocks are on, how bins are merged, and the resulting column layout."""
 
     def __init__(self, inputs=("summaries", "bins"), bin_scheme="none", near_only=0,
-                 direction_flag=True):
+                 direction_flag=True, dist_scale=10.0, dist_valid_flag=False):
         inputs = tuple(dict.fromkeys(inputs))
-        bad = [i for i in inputs if i not in ("summaries", "bins", "distance")]
+        bad = [i for i in inputs if i not in ("summaries", "s", "bins", "distance")]
+        if "summaries" in inputs and "s" in inputs:
+            raise ValueError("--inputs: 'summaries' already contains s; pick one of them")
         if bad:
             raise ValueError(f"unknown --inputs block(s): {bad}")
         if not inputs:
@@ -203,14 +231,26 @@ class FeatureSpec:
         self.bin_scheme = bin_scheme
         self.near_only = int(near_only)
         self.direction_flag = bool(direction_flag)
+        # DIVIDED BY ~10 so a 40 A distance does not arrive as 40 next to probabilities in [0, 1];
+        # with a single hidden layer and no input norm, one column two orders of magnitude larger
+        # than the rest dominates the first layer's gradient.
+        self.dist_scale = float(dist_scale)
+        self.dist_valid_flag = bool(dist_valid_flag)
         if self.near_only and "bins" not in inputs:
             raise ValueError("--near-only only masks the bins block, but 'bins' is not in --inputs")
         self.n_groups = len(BIN_SCHEMES[bin_scheme]) if "bins" in inputs else 0
         names = []
         if "summaries" in inputs:
             names += [n for n in SUMMARY_NAMES if n != "direction" or self.direction_flag]
+        if "s" in inputs:
+            names += S_ONLY_NAMES
+            if self.direction_flag:
+                names += ["direction"]
         if "distance" in inputs:
-            names += DISTANCE_NAMES
+            # THE VALID FLAG IS OFF BY DEFAULT because the distances now come from real
+            # coordinates for every cached pose, so it is the constant 1 in every row -- a dead
+            # column, and a dead column in a 10k-weight model is not free.
+            names += DISTANCE_NAMES if self.dist_valid_flag else DISTANCE_NAMES[:1]
         if "bins" in inputs:
             names += [f"bin{g}" for g in range(self.n_groups)]
             if self.near_only:
@@ -265,10 +305,16 @@ def build_pair_features(block, w, centers, merge, spec, direction, dist=None, ke
         cols += [s, mu, sd]
         if spec.direction_flag:
             cols.append(torch.full_like(s, float(direction)))
+    if "s" in spec.inputs:
+        cols.append(s)
+        if spec.direction_flag:
+            cols.append(torch.full_like(s, float(direction)))
     if "distance" in spec.inputs:
         if dist is None:
             raise ValueError("distance block requested but no distances supplied")
-        cols += [dist, torch.isfinite(dist).float()]
+        cols.append(dist / spec.dist_scale)
+        if spec.dist_valid_flag:
+            cols.append(torch.isfinite(dist).float())
     out = [torch.stack(cols, dim=-1)] if cols else []
     if "bins" in spec.inputs:
         merged = (block.reshape(-1, B) @ merge).reshape(n_pose, n_pair, -1)
@@ -438,8 +484,8 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     centers_np = centers.numpy()
     merge = merge_matrix(spec.bin_scheme, no_bins) if "bins" in spec.inputs else None
 
-    if "distance" in spec.inputs:
-        load_distances(pdb, seed, poses, rows_idx, cols_idx)   # always raises; see its docstring
+    dist_full = (load_distances(pdb, seed, poses, rows_idx, cols_idx, iface)
+                 if "distance" in spec.inputs else None)
 
     n_ab, n_ag = n_i * n_j, n_j * n_i
     total = n_ab + n_ag
@@ -454,6 +500,12 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     for arr, direction, sel_d, shape in ((arr_ab, 0, sel_ab, (n_i, n_j)),
                                          (arr_ag, 1, sel_ag, (n_j, n_i))):
         R, C = shape
+        # THE SECOND DIRECTION'S DISTANCES ARE THE TRANSPOSE, not a second array: distance is
+        # symmetric, so ag_ab's d(j, i) is ab_ag's d(i, j) read the other way round.
+        d_dir = None
+        if dist_full is not None:
+            d_dir = (dist_full if direction == 0 else dist_full.transpose(1, 2)).reshape(
+                n_pose, R * C)
         keep = None
         if spec.near_only:
             # The row ranking needs the WHOLE row, so it is computed on the full block (pose by
@@ -465,9 +517,12 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
             sub = torch.from_numpy(flat[:, sel_d].astype(np.float32))
             if keep is not None:
                 keep = keep[:, torch.from_numpy(sel_d)]
+            if d_dir is not None:
+                d_dir = d_dir[:, torch.from_numpy(sel_d)]
         else:
             sub = torch.from_numpy(flat.astype(np.float32))
-        parts.append(build_pair_features(sub, w, centers, merge, spec, direction, keep=keep))
+        parts.append(build_pair_features(sub, w, centers, merge, spec, direction, keep=keep,
+                                         dist=d_dir))
     feats = torch.cat(parts, dim=1)
 
     size = torch.tensor([float(n_i), float(n_j)]).expand(n_pose, 2).contiguous()
@@ -747,6 +802,71 @@ def load_labels(path):
     return lab, struct_of, split_of, by_group
 
 
+class DistinctStructureBatches(torch.utils.data.Sampler):
+    """Batches of whole blueprints, at most one per STRUCTURE, reshuffled every epoch.
+
+    WHY NOT shuffle=True. A plain shuffle draws blueprints independently, so with 50 structures a
+    batch of 8 contains two blueprints of the SAME structure about 44% of the time. Those two
+    share an antigen, a trunk and most of their geometry, so their gradients are strongly
+    correlated: the batch costs 8 blueprints of memory and time but carries closer to 7
+    blueprints of independent signal. Spending the step on 8 different structures is strictly
+    more information for the same price.
+
+    IT IS NOT A CORRECTNESS ISSUE, so this is a sampler and not a guard -- L_within centres
+    within (blueprint, group pair), and two blueprints of one structure are different groups, so
+    nothing leaks between them either way. The gain is purely gradient diversity per step.
+
+    GREEDY, LARGEST-REMAINING-FIRST. Structures have unequal blueprint counts, so taking them in
+    a fixed cycle would exhaust the small ones early and leave the last epochs' batches made up
+    of the few large structures. Draining the structures with the most left first keeps batches
+    full for as long as possible; only the tail runs short, and a short tail batch is kept rather
+    than dropped so every blueprint is seen each epoch.
+    """
+
+    def __init__(self, keys, batch_size, seed=0):
+        self.batch_size = int(batch_size)
+        self.seed = int(seed)
+        self.epoch = 0
+        self.by_struct = {}
+        for i, k in enumerate(keys):
+            self.by_struct.setdefault(k, []).append(i)
+        self._batches = None
+
+    def set_epoch(self, e):
+        self.epoch = int(e)
+        self._batches = None
+
+    def _build(self):
+        rng = np.random.default_rng(self.seed * 100003 + self.epoch)
+        pools = []
+        for st in sorted(self.by_struct):
+            idx = list(self.by_struct[st])
+            rng.shuffle(idx)
+            pools.append(idx)
+        out = []
+        while any(pools):
+            # largest remaining first, ties broken randomly so the same structure does not always
+            # lead the batch
+            order = sorted(range(len(pools)),
+                           key=lambda i: (-len(pools[i]), rng.random()))
+            batch = [pools[i].pop() for i in order[:self.batch_size] if pools[i]]
+            if batch:
+                out.append(batch)
+            pools = [p for p in pools if p]
+        rng.shuffle(out)
+        return out
+
+    def __iter__(self):
+        if self._batches is None:
+            self._batches = self._build()
+        return iter(self._batches)
+
+    def __len__(self):
+        if self._batches is None:
+            self._batches = self._build()
+        return len(self._batches)
+
+
 def shuffle_labels_within_seed(labels, by_group, files, seed):
     """Permute DockQ WITHIN each (interface, seed) group -- the capacity control.
 
@@ -930,13 +1050,20 @@ def main(argv=None):
 
     g = ap.add_argument_group("ablation -- what the full-scale cache would have to store")
     g.add_argument("--inputs", default="summaries,bins",
-                   help="comma list from summaries,bins,distance")
+                   help="comma list from summaries,s,bins,distance; 's' is the pair TM score "
+                        "alone, without E[e] and its spread")
     g.add_argument("--bins", type=int, default=64, choices=[64, 32, 16],
                    help="shortcut: 64=none, 32=optimal32, 16=optimal16")
     g.add_argument("--bin-scheme", default=None, choices=sorted(BIN_SCHEMES),
                    help="name a merge table explicitly, overriding --bins")
     g.add_argument("--near-only", type=int, default=0,
                    help="keep the bin distribution for only the K nearest partners of each row")
+    g.add_argument("--dist-scale", type=float, default=10.0,
+                   help="divide distances by this so they sit near the other columns' range")
+    g.add_argument("--dist-valid-flag", action="store_true",
+                   help="add the finite-distance indicator; constant 1 for every cached pose, so "
+                        "off by default")
+    g.add_argument("--dist-dir", default=None, help="the distance sidecar (pae_distances.py)")
     g.add_argument("--no-distance", action="store_true",
                    help="drop 'distance' from --inputs whatever else was asked for")
     g.add_argument("--no-direction-flag", action="store_true")
@@ -980,7 +1107,13 @@ def main(argv=None):
     g.add_argument("--lr", type=float, default=1e-3)
     g.add_argument("--weight-decay", type=float, default=0.0)
     g.add_argument("--clip-grad", type=float, default=0.0)
-    g.add_argument("--batch-groups", type=int, default=2)
+    g.add_argument("--batch-groups", type=int, default=6,
+                   help="whole blueprints per batch. 4-8 is the measured sweet spot: ~9 GB mean "
+                        "and ~23 GB worst case at 8 on the full table, while a batch of 30 would "
+                        "give only 20 updates per epoch over 600 blueprints.")
+    g.add_argument("--distinct-structures", action=argparse.BooleanOptionalAction, default=True,
+                   help="at most one blueprint per structure in a training batch; a plain "
+                        "shuffle repeats a structure in ~44%% of batches of 8")
     g.add_argument("--workers", type=int, default=2)
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--device", default="cpu")
@@ -1019,7 +1152,11 @@ def main(argv=None):
     if a.no_distance:
         inputs = [s for s in inputs if s != "distance"]
     scheme = a.bin_scheme or BINS_SHORTCUT[a.bins]
-    spec = FeatureSpec(inputs, scheme, a.near_only, not a.no_direction_flag)
+    spec = FeatureSpec(inputs, scheme, a.near_only, not a.no_direction_flag,
+                       dist_scale=a.dist_scale, dist_valid_flag=a.dist_valid_flag)
+    if a.dist_dir:
+        global DIST_DIR
+        DIST_DIR = a.dist_dir
 
     files = cache_files(a.cache_dir)
     if not files:
@@ -1089,7 +1226,17 @@ def main(argv=None):
     mk = lambda ds, sh: torch.utils.data.DataLoader(
         ds, batch_size=a.batch_groups, shuffle=sh, num_workers=a.workers,
         collate_fn=collate_groups, drop_last=False)
-    tr_dl, ho_dl = mk(tr, True), (mk(ho, False) if len(ho) else None)
+    # ONE BLUEPRINT PER STRUCTURE PER BATCH on the training side; the held-out pass is a full
+    # sweep in fixed order, where batch composition cannot affect anything.
+    if a.distinct_structures:
+        tr_sampler = DistinctStructureBatches(
+            [os.path.basename(f).split("_")[0] for f in train_files], a.batch_groups, a.seed)
+        tr_dl = torch.utils.data.DataLoader(
+            tr, batch_sampler=tr_sampler, num_workers=a.workers, collate_fn=collate_groups)
+    else:
+        tr_sampler = None
+        tr_dl = mk(tr, True)
+    ho_dl = mk(ho, False) if len(ho) else None
 
     model = CorrectionHead(spec.dim, a.hidden, a.vec_dim, a.layers, a.final_hidden, a.alpha,
                            a.size_feature).to(dev)
@@ -1101,6 +1248,11 @@ def main(argv=None):
     hist, last = [], None
     for ep in range(1, a.epochs + 1):
         t0 = time.time()
+        # RESHUFFLE THE BATCH COMPOSITION, not just the order. Without this the sampler builds
+        # its batches once and every epoch sees the identical 8-structure groupings, which is a
+        # fixed partition masquerading as a shuffle.
+        if tr_sampler is not None:
+            tr_sampler.set_epoch(ep)
         st, tr_out = run_epoch(model, tr_dl, opt, a, dev, train=True)
         line = (f"epoch {ep:>3}  loss {st['loss']:.5f}  abs {st['abs']:.5f}  "
                 f"rank {st['rank']:.5f}  ({st['n_rank_pairs']} within-seed pairs, "
