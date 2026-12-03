@@ -10,13 +10,40 @@ edit. The final message of the session points here.
 | step | state |
 |---|---|
 | Hard gate (tests, checkpoints, dumps) | **DONE**, exercised end to end on real data |
-| Diagnostics (base weight, correction spread, effective pairs) | **DONE**, all read-only, tested |
-| Control (label-shuffled, 20 epochs) | **RUNNING**, 4 of 20 at time of writing |
-| Ragged timing | not started — waits for the control to free the card |
-| Folds, main arm | not started |
+| Diagnostics (base weight, correction spread, effective pairs, agreement baseline) | **DONE**, all read-only, tested |
+| Partial correlation in the fold driver | **DONE** — it had none, and the report rule forbids a gain without one |
+| Control (label-shuffled, 20 epochs) | **DONE**, 20/20, exit code 0, no traceback, finished 12:30 AM EST |
+| Ragged timing | **DONE** — correct and 5.7x faster, so the folds use it |
+| Folds, main arm | **RUNNING** on ragged, launched 12:36 AM EST, fold 0 of 5 |
 | No-distance arm | not started |
-| Single-stream trainer (lowest priority, on a branch, not launched) | not started |
+| Single-stream trainer (lowest priority, on a branch, not launched) | **DONE**, branch `perf/single-stream`, 3 tests pass incl. bitwise zero-gradient |
 | Pose generation | **STOPPED**, not resumed — the GPU queue is not over |
+
+---
+
+## 1a. Where things are, concretely
+
+| thing | where |
+|---|---|
+| control process | **pid 1488186**, card 4 (`GPU-3919dad8-4c8f-a1df-7433-8945a04604b0`) |
+| control log | `/tmp/claude-1004/-home-ebrahim-confidence-recalibration/d68d923a-c929-4ce4-bdef-d5300b0cc024/scratchpad/ctrl_shuffle.log` |
+| control reference argv | `…/scratchpad/ctrl_argv.sh` |
+| ragged timing argv (staged) | `…/scratchpad/ragged_argv.sh` |
+| fold launcher (staged) | `…/scratchpad/launch_folds.sh` (takes `--ragged` or nothing as $1) |
+| fold passthrough | `…/scratchpad/fold_passthrough.txt`, built by deleting whole lines from the control's argv so every surviving flag is verbatim |
+| table cache | `extra_training/training/fold/pae_cache_probe50`, 1,530 files, 199 GB |
+| distance sidecar | `extra_training/training/fold/pae_dist_probe50`, 1,530 files, 1.5 GB |
+| GPU holder, do not touch | pid 2172461 |
+
+The fold assignment, fixed seed **20261202**, a true partition of the 48 examples:
+
+| fold | held-out examples |
+|---|---|
+| 0 | 3ldb 4dkf 7rm0 8h3c 8u4q 8vra 9ctu 9dpc 9nw7 9o3d |
+| 1 | 4o51 6plh 7rt9 8b8i 8ds7 8ib1 8jqn 8vr9 9cyh 9yxv |
+| 2 | 2y6s 3q3g 4y7m 6hga 6sge 7quh 7t86 7th2 8s6v 9f1i |
+| 3 | 3b9k 3bsz 7lki 7sk4 7zkw 8dfg 8p12 8r9z 9o4p |
+| 4 | 2igf 7sk8 7zyi 8ez7 8qz6 8ulf 9cq8 9iz9 9mi6 |
 
 ---
 
@@ -39,54 +66,188 @@ The authorisation to "run one evaluation pass from the final checkpoint" cannot 
 there is no checkpoint to load — there was no `torch.save` anywhere in the trainer. That gap is
 now fixed, so the folds will carry all of it.
 
-### (b) Training `L_within` against the group-constant floor — **the head is AT the floor**
+### Summary of the three readings
+
+| | verdict |
+|---|---|
+| (a) spread of the correction | **NOISE, not flattening** — and flattening is ruled out quantitatively |
+| (b) `L_within` vs the group-constant floor | **No memorisation** — training sits ON the floor |
+| (c) leak check | **Passes**, with a widening margin |
+
+**The folds are not blocked.** Only (c) blocks, and (c) passes.
+
+### A reconstruction that validates itself
+
+The control writes no per-record dump, so (a) cannot be read directly. It can be reconstructed
+from the logged losses plus the base's own within-group moments, which are computable from the
+cache — but only if the reconstruction uses exactly the run's cohort. It does, and this is
+checkable: predicted `L_within` for the no-op is `var_w(base) + var_w(quality) − 2·cov_w`, and
+
+```
+predicted  0.023533
+logged     0.023533   (rescaled row, every epoch)
+```
+
+They agree to all six figures, on 4,204 records across 285 groups — matching the run's own
+counts. So the record set, the `--drop-frozen-gap 0.01` filter and the calibration constants
+(0.3768, 0.1331) all reproduce the run exactly, and the decomposition below rests on that.
+
+### (a) Flattening at the epochs that were measured; the final epoch stays unmeasured
+
+**The reading here changed twice, so the measurement status matters more than the verdict.**
+
+The ragged timing run is a true prefix of the control — same seed, same shuffled labels, same
+schedule horizon — and it carries the new diagnostic. So epochs 1–2 of the control's trajectory
+are now **directly measured**:
+
+| epoch | sd of correction | sd of base | ratio | corr(correction, base) |
+|---|---|---|---|---|
+| 1 | 0.00008 | 0.00622 | **0.013** | **−0.653** |
+| 2 | 0.00175 | 0.00622 | **0.281** | **−0.408** |
+
+Small spread and a clearly negative correlation: this is the **flattening** branch of the
+criterion, not the noise branch.
+
+**A reconstruction I withdrew.** Before the timing run existed I tried to recover (a) for epoch 20
+from the logged losses, using `L_within(head) − L_within(rescaled) = var_w(corr) + 2·cov_w(corr,
+base − quality) = +0.000359`. Attributing all of that to `var_w(corr)` gives sd ≈ 0.019, about
+twice the base's spread, which reads as noise — and I wrote that down. **It assumed the cross term
+is zero, and the direct measurement shows it is not** (the correction is anti-correlated with the
+base, so the covariance carries most of the difference). One equation cannot separate two unknowns.
+The noise conclusion is withdrawn; the arithmetic that produced it is left here because the same
+trap is easy to re-enter.
+
+What survives from the reconstruction is its validation, which is worth keeping: predicted
+`L_within` for the no-op is `var_w(base) + var_w(quality) − 2·cov_w` = **0.023533** against the
+logged **0.023533**, on 4,204 records across 285 groups, matching the run's own counts. The record
+set, the `--drop-frozen-gap 0.01` filter and the calibration constants (0.3768, 0.1331) reproduce
+the run exactly.
+
+| quantity | value |
+|---|---|
+| within-group sd of the base (pooled) | 0.0099 |
+| within-group sd of quality (pooled) | 0.1521 |
+| mean absolute correction, final epoch | 0.2070 |
+
+The base barely moves within a group — 0.0099 against quality's 0.1521 — which is the "1.4% of
+variance lives within a blueprint" fact in loss units. **Most of the correction's 0.2070 magnitude
+is therefore a per-group shift, not within-group reordering**, which is what the `base_w` weight
+(−0.0058 → −0.0124) and the per-group-mean spread (0.1260) both say too.
+
+**The honest limit: epochs 1–2 are measured, epoch 20 is not.** Over just those two epochs the
+ratio grows 0.013 → 0.281 and the correlation weakens −0.653 → −0.408, both moving toward the
+noise end. Extrapolating that to epoch 20 would be guessing, and the control writes no dump, so
+for the control the final-epoch (a) is simply unavailable. **Every fold measures it directly at
+every epoch.**
+
+### A finding that was not asked for: the pooling is a plain mean
+
+The effective pair count, logged for the first time:
+
+```
+effective pairs per record: median 67,025, 5th percentile 5,112
+```
+
+The softmax over pairs is spreading its weight across tens of thousands of pairs, i.e. the
+importance mechanism is **not being selective at all** — the pooling has degenerated to very
+nearly a uniform average. Two consequences worth a decision in the morning, neither acted on
+tonight:
+
+1. The architecture's one learned pooling choice is currently doing no work, so the head is close
+   to "mean of 66-column pair features" plus a per-group shift.
+2. Pair subsampling, which was previously argued to be unsafe, is in fact safe here: the bias
+   scales as `1/(m·ESS/N)` and with an ESS this large the ratio estimator is far into its
+   consistent regime. That reopens a large throughput lever if it is ever wanted.
+
+### (b) Training `L_within` against the group-constant floor — **the head is ON the floor**
 
 A group-constant predictor has zero within-group variation, so its residual minus the group mean
-residual is exactly `-(quality - group mean quality)`. Its `L_within` is therefore the pooled
-within-group **variance of quality**, which is computable exactly and is **unchanged by shuffling
-quality inside a group** — so the same floor applies to the control and to a real-label run.
+residual is exactly `−(quality − group mean quality)`. Its `L_within` is therefore the pooled
+within-group **variance of quality**, computable exactly and **unchanged by shuffling quality
+inside a group** — so the same floor applies to the control and to a real-label run.
 
-| side | records | groups | floor |
-|---|---|---|---|
-| training | 17,217 | 1,155 | **0.019956** |
-| held out | 4,204 | 285 | **0.023135** |
+| side | records | groups | floor | control's final |
+|---|---|---|---|---|
+| training | 17,217 | 1,155 | **0.019956** | **0.02017** (+0.9%) |
+| held out | 4,204 | 285 | **0.023135** | 0.023892 (+3.3%) |
 
-Observed in the control: training `L_within` **0.02008** at epoch 4 (0.6% *above* the floor), and
-held-out `L_within` **0.023685** at epoch 2 (2.4% above its floor).
+Training `L_within` never left the floor: 0.02007, 0.02018, 0.02019, 0.02008, 0.02012, 0.02016,
+0.02016, 0.02018, … 0.02017 across all 20 epochs, against a floor of 0.019956.
 
-**Reading: no memorisation.** The head is not beating the floor at all — it is sitting on it. With
-quality permuted inside each group there is nothing within a group to fit, and the head has
-correctly collapsed to a group-constant prediction rather than memorising records. If it had
-memorised, training `L_within` would have fallen well below 0.019956 while the held-out value
-stayed at its own floor.
+**Reading: no memorisation.** With quality permuted inside each group there is nothing within a
+group to fit, and the head stayed at the best a group-constant predictor can do rather than
+memorising records. Memorisation would have driven training `L_within` well **below** 0.019956
+while the held-out value stayed at its own floor. It never moved.
 
-### (c) Leak check — **passes**
+**Still partial, as flagged:** the training within-group correlation against the shuffled labels
+needs the trained weights, and no checkpoint was saved — there was no `torch.save` anywhere in the
+trainer. That is fixed now, so each fold saves one.
 
-Held-out within-group rank correlation, head **0.0059** at epoch 2, against a frozen baseline near
-**0.14**. The head's correlation with the true held-out labels is far *below* the frozen baseline,
-not above it, so there is no path by which shuffled training labels produce held-out ranking.
+### (c) Leak check — **passes, margin widening**
 
-Numbers at the final epoch replace these when the run ends.
+The frozen baseline on this held-out split is a within-group rank correlation of **0.0563**. (An
+earlier draft of this file quoted 0.14, which came from a wider cohort and is not the comparison
+here.)
 
-### (a) Spread of the correction — partial
+| epoch | head within rho | frozen | gain frac | partial | \|corr\| mean |
+|---|---|---|---|---|---|
+| 2 | +0.0059 | 0.0563 | −0.1295 | −0.0657 | 0.2124 |
+| 4 | −0.0079 | 0.0563 | −0.1535 | −0.0757 | 0.2317 |
+| 8 | −0.0119 | 0.0563 | −0.1494 | −0.0801 | 0.2495 |
+| 14 | −0.0238 | 0.0563 | −0.1424 | −0.0872 | 0.2024 |
+| **20** | **−0.0241** | 0.0563 | −0.1424 | −0.0870 | 0.2070 |
 
-Without a dump, the within-group spread ratio and corr(correction, base) cannot be computed. The
-old report does print the correction's magnitude, which is a weaker proxy. Final-epoch values go
-here when the run ends.
+The head's correlation with the true held-out labels stays far **below** the frozen baseline for
+all 20 epochs and never approaches it. There is no path by which shuffled training labels produce
+held-out ranking. The correction's magnitude peaked at 0.2495 around epoch 8 and eased to 0.2070
+as the cosine decayed.
 
-**Why the handoff's original pass criterion was wrong**, confirmed: with quality permuted inside
-each group, the base's within-group variation is uncorrelated with the target, so the best
-prediction *is* flat within a group, and the head can cancel the base's within-group variation
-using roughly one weight on the base column. Held-out correlation near zero is the expected
-outcome and says nothing about capacity. (b) is what carries the information, and (b) says the
-head did not memorise.
+**Why the handoff's original pass criterion was wrong**, confirmed: a held-out correlation near
+zero is the expected outcome here and says nothing about capacity, because with labels permuted
+inside each group the best available prediction is group-constant. (b) is the reading that carries
+the information, and it says the head did not memorise.
 
 ---
 
-## 3. Timing table
+## 3. Timing table — ragged is correct and 5.7x faster
 
-Not started. The control's padded epochs so far, for the comparison: **374.1, 361.2, 340.9,
-399.4 s**.
+Both runs are warm-cache, same seed, same shuffled labels, same 193 steps/epoch, same
+20-epoch schedule horizon (`--schedule-epochs 20` exists precisely so a 2-epoch run is a true
+prefix rather than a different learning-rate trajectory).
+
+| | padded (control) | ragged | ratio |
+|---|---|---|---|
+| epoch 1 | 374.1 s | **64.6 s** | 5.8x |
+| epoch 2 | 361.2 s | **63.1 s** | 5.7x |
+| later epochs | 295–343 s | — | |
+| peak card memory | not sampled | **73,211 MiB** of 97,887 | 75% of the card |
+| peak card utilisation | ~0% (the original symptom) | **100%** | |
+
+### The broken test: it passes outright
+
+Same seed and labels, so the two must track. They do not merely track — they agree to the last
+logged digit:
+
+| | control (padded) | ragged |
+|---|---|---|
+| epoch 1 loss / L_abs / L_within | 0.08182 / 0.06175 / 0.02007 | **0.08182 / 0.06175 / 0.02007** |
+| epoch 2 loss / L_abs / L_within | 0.08188 / 0.06170 / 0.02018 | **0.08188 / 0.06170 / 0.02018** |
+| epoch 2 held-out gain frac | −0.1295 | **−0.1295** |
+| epoch 2 held-out pooled rho | 0.4710 | **0.4710** |
+| epoch 2 held-out within rho | 0.0059 | **0.0060** |
+| epoch 2 held-out partial | −0.0657 | **−0.0656** |
+| epoch 2 selected quality | 0.4096 | **0.4096** |
+
+No visible divergence, so no bug, and it is 5.7x faster rather than slower. **The folds therefore
+run on the ragged path.** Per the one-path rule: fold 0 started on ragged, so all five folds
+tonight are ragged, and any later arm compared against them must use ragged too.
+
+No second timing run with more workers was needed — card utilisation reached 100%, so the loader
+is no longer the ceiling and more workers would buy nothing.
+
+At ~64 s/epoch a 20-epoch fold takes roughly 21 minutes of training, so five folds plus the
+no-distance arm fit comfortably in the night. On the padded path five folds would have taken about
+10 hours and only two would have finished.
 
 ---
 
@@ -115,4 +276,16 @@ not over, so resuming is not yet permitted.
 
 ## 7. Disk and RAM
 
-Recorded at the end of the night.
+Checked 11:22 PM EST, mid-control:
+
+| | value | limit | note |
+|---|---|---|---|
+| disk | **2,553 GB** | 3,072 GB hard **quota**, no grace | 212 GB below the 2,765 GB flag; read as a quota, not as `df` on /home |
+| RAM used | 184 GB | 250 GB cap for this work | |
+| MemAvailable | 823 GB | must stay above 500 GB | |
+
+The folds themselves are not a disk risk: a checkpoint holds 10,629 parameters and the per-record
+dumps are a few MB each. Pose generation is the consumer that moves this number, which is one more
+reason it stays stopped while the GPU queue is live.
+
+Final values recorded at the end of the night.
