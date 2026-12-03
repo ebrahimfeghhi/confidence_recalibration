@@ -473,21 +473,34 @@ def test_structure_holdout_is_disjoint():
 
 
 def test_shuffle_control_keeps_the_marginal_and_moves_the_assignment():
+    """The capacity control. Four properties, and the fourth is the one that bites.
+
+    A label is (quality, csv score, agreement). ONLY THE QUALITY MAY MOVE: the csv score is what
+    --drop-frozen-gap compares against the score recomputed from the cached table, so permuting
+    it would make nearly every record look mismatched and the drop would silently eat the
+    training set; and agreement is the partial-correlation diagnostic, which permuting would
+    render meaningless on the control arm itself.
+    """
     labels, by_group = {}, {}
-    for s in (500000, 500001):
+    for s_ in (500000, 500001):
         for p in range(15):
-            k = ("x_AB", s, p)
-            labels[k] = p / 15.0
+            k = ("x_AB", s_, p)
+            labels[k] = (p / 15.0, 0.5 + p / 100.0, 0.2 + p / 50.0)
             by_group.setdefault(k[:2], []).append(k)
     files = ["/x/x_AB__500000.npz", "/x/x_AB__500001.npz"]
     out = CH.shuffle_labels_within_seed(labels, by_group, files, 0)
-    assert sorted(out.values()) == sorted(labels.values()), "the marginal changed"
+    q_out = {k: v[0] for k, v in out.items()}
+    q_in = {k: v[0] for k, v in labels.items()}
+    assert sorted(q_out.values()) == sorted(q_in.values()), "the marginal changed"
     assert set(out) == set(labels)
-    assert any(out[k] != labels[k] for k in labels), "nothing was shuffled"
-    for s in (500000, 500001):
-        a = sorted(out[k] for k in labels if k[1] == s)
-        b = sorted(labels[k] for k in labels if k[1] == s)
+    assert any(q_out[k] != q_in[k] for k in labels), "nothing was shuffled"
+    for s_ in (500000, 500001):
+        a = sorted(q_out[k] for k in labels if k[1] == s_)
+        b = sorted(q_in[k] for k in labels if k[1] == s_)
         assert a == b, "labels crossed between seeds; the shuffle must be WITHIN a seed"
+    for k in labels:
+        assert out[k][1] == labels[k][1], f"the csv score moved at {k}; --drop-frozen-gap would fire"
+        assert out[k][2] == labels[k][2], f"agreement moved at {k}; the diagnostic would be void"
 
 
 def test_abs_loss_forms():

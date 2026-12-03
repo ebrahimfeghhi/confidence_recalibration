@@ -111,7 +111,10 @@ range that most need pulling back.
 
 ## Data
 
-- 50 examples, 1,530 blueprints, **22,950 records**, 15 candidates per blueprint.
+- 50 examples, **750 blueprints**, 1,530 (blueprint x group pair) files, **22,950 records**, 15
+  candidates per blueprint. A blueprint carries 2.04 group pairs on average and its 15
+  candidates are **shared** across them, so a count quoted per file overstates the independent
+  evidence by about 2x. Both counts are printed at every run.
 - The tables are cached uncompressed: 64 bins, both pair directions, 186 GB, verified complete
   (22,950 / 22,950 records load, zero failures).
 - Distances are cached separately: 1,530 files, 1.5 GB, one direction only (distance is
@@ -122,13 +125,50 @@ range that most need pulling back.
   refuses to proceed unless the candidate ordering and both index arrays match the table file
   exactly — wrong-but-same-shaped distances would otherwise attach silently to the wrong pairs.
 
-**Split: whole examples, 40 train / 10 held out** (seed 0). 1,245 training blueprints, 285 held
-out, 4,275 held-out records. Splitting on group pairs instead would be wrong: most examples carry
+**Split: whole examples, 40 train / 10 held out** (seed 0). **600 train / 150 held-out
+blueprints** (1,245 / 285 files), 4,275 held-out records. Splitting on group pairs instead would be wrong: most examples carry
 several group pairs sharing one context, so the same context would appear on both sides.
+
+## The headline metric
+
+**Selection-gain fraction**, which is what the score is for:
+
+```
+gain fraction = sum over groups (quality of the top-scored - group mean quality)
+                / sum over groups (best quality in the group - group mean quality)
+```
+
+1.0 is a perfect selector, 0.0 is an average pick, negative is worse than average. It is a ratio
+of sums rather than a mean of per-group ratios, so a group is weighted by how much quality was
+actually available to win in it, and a group with no spread contributes 0 to both sums and drops
+out on its own — **no skip threshold needed.**
+
+Mean within-group rank correlation stays as a *secondary* metric at a threshold **fixed at 0.05
+before the run**, because the baseline moves 0.044 between thresholds 0.00 and 0.10 — more than
+any improvement worth reporting, so choosing it afterwards would let the threshold pick the
+result.
+
+**A rescale cannot move any rank metric.** A positive-slope scale and offset is monotone, so
+gain fraction, both correlations and selected quality are bitwise identical for the raw and the
+rescaled frozen score. That is the point of a rank headline: a head that learned nothing but a
+recalibration scores exactly zero on it. A rescale shows up only in the losses, where it is
+large — see concern 2.
 
 ## Held-out baseline the run has to beat
 
-The frozen score on the 10 held-out examples:
+The frozen score on the 10 held-out examples, and **agreement**, which is the real number to
+beat:
+
+| metric | frozen score | agreement |
+|---|---|---|
+| **selection-gain fraction** | **+0.0912** | **+0.1063** |
+| mean within-group rank corr (skip 0.05) | +0.1710 | +0.1573 |
+
+On the **training** examples the ordering inverts hard — gain fraction frozen **+0.0052** against
+agreement **+0.1570**, within-group correlation +0.0658 against +0.1877. The 10 held-out examples
+are therefore not representative of the 40, which is a concern in its own right (concern 5).
+
+The secondary metric at three thresholds:
 
 | metric | frozen score |
 |---|---|
@@ -149,7 +189,8 @@ run, not chosen after seeing the outcome.
 | optimiser | Adam, lr 1e-3, weight decay 1e-4 |
 | schedule | 100 warmup steps, then cosine decay to 1e-5 |
 | batch | 6 whole blueprints, **at most one per example**, recomposed every epoch |
-| length | up to 20 epochs, ~208 steps per epoch |
+| base | affine scale+offset of frozen -> quality, fitted on training records only |
+| length | up to 20 epochs, ~100 steps per epoch (600 blueprints / 6) |
 | gradient clipping | norm 1.0 |
 | `lam` | 1.0 for the first run |
 | seed | fixed, identical across every compared arm |
@@ -201,13 +242,26 @@ output may simply re-learn agreement, more sharply. It would improve every metri
 being the same mistake with more parameters.
 
 The distance is the only input carrying information the frozen model did not produce. So there is
-a real question of whether this architecture can succeed *for the right reason*, and the honest
-version of this experiment needs a diagnostic, not just a correlation: **after training, regress
-the learned correction on agreement and on quality within blueprints, exactly as was done for the
-frozen score.** If the correction correlates with agreement more than with quality, the run
-failed even if the correlations went up.
+a real question of whether this architecture can succeed *for the right reason*.
 
-I would not report a positive result without that decomposition.
+**The diagnostic runs on the final score, not on the correction.** The correction contains the
+recalibration, so it correlates with agreement whatever the head learned — regressing it on
+agreement answers nothing. Instead: inside each group, residualise **both** the score and the
+quality on agreement, then correlate the residuals. What survives is the part of the score's
+ranking ability that agreement cannot account for. This is printed every epoch as `partial`, and
+is tested both ways — a score that *is* agreement must lose all ranking power under it, and a
+perfect score must keep it.
+
+**Two cheap arms make this concrete, and both are now runnable:**
+
+- **agreement baseline** — agreement's own held-out numbers are in the baseline table above
+  (+0.1063 gain fraction, +0.1573 within-group). That is the number to beat, not the frozen
+  score's.
+- **no-distance arm** — the same network with `--inputs s,bins` (65 columns instead of 66). If it
+  does equally well, the network is only reprocessing the frozen model's own beliefs and the
+  geometry is contributing nothing.
+
+I would not report a positive result without the partial correlation and the no-distance arm.
 
 ### 2. `L_abs` will dominate, and it is mostly teaching a global rescale
 
@@ -228,9 +282,24 @@ is the one thing the correction is explicitly *not* supposed to change. `lam = 1
 is `between + 2 * within`, a modest reweighting; `lam = 3.48` would make the two parts pull
 equally at the start.
 
-This is a trade-off, not a bug — `L_abs` is needed to keep scores comparable across groups. But I
-would run `lam = 1` and `lam = 3.5` as two arms rather than treating `lam = 1` as the default, and
-I would watch whether the level shift eats the within-group improvement.
+**This is now handled at the base rather than by tuning `lam`.** A scale and offset fitted on the
+training records only is folded into the additive base, so the head starts past the rescale
+instead of being able to earn credit for it. Measured, held out:
+
+| | `L_abs` | `L_within` |
+|---|---|---|
+| raw frozen | 0.096264 | 0.031419 |
+| rescaled | 0.077247 | 0.031271 |
+
+A model that learned **nothing but a rescale** posts a **20% cut in `L_abs`** for a 0.5% move in
+`L_within`. The report prints all three rows — frozen, rescaled, head — for both the rank metrics
+and the losses, so the rescale is visible and subtractable rather than silently credited.
+
+The earlier rule that a mean correction past 0.2 means "overriding" **does not hold** and has been
+dropped: the recalibration alone is a shift of roughly 0.3.
+
+I would still run `lam = 1` and `lam = 3.5` as two arms, since the calibrated base changes the
+balance but does not remove the question.
 
 ### 3. Checkpoint selection on the evaluation set
 
@@ -252,16 +321,26 @@ Example-level variance dominates everything here (78.8% of the frozen score's va
 examples is enough to detect a large effect and not enough to size a small one. A result of
 "+0.02 within-blueprint correlation" on this set should not be believed without a second split.
 
-### 6. 1.74% of records have a slightly inconsistent base
+### 6. RESOLVED — it was a mis-assignment, not non-determinism
 
-400 of 22,950 records have a frozen score that differs from a recomputation (median difference
-0.1635, maximum 0.3430), concentrated in 6 examples and only in candidates 0-4. The cause is
-established: two different runs computing the same score non-deterministically on GPU, **not**
-mismatched geometry — the coordinates were verified byte-identical. The practical effect is that
-for those records, the cached table and the stored frozen score come from slightly different
-passes, so the additive base is not exactly the base the input describes. It is small and
-diagnosed, but it is a known inconsistency in the training signal and should be stated rather
-than discovered later.
+My earlier explanation was wrong and the reviewer was right to reject it. A difference of median
+0.1635 on a 0-to-1 scale is far too large for arithmetic non-determinism. Checking the sharper
+hypothesis: **309 of the 397 mismatching records carry the score of a *different group pair* of
+the same blueprint.** The csv row was matched to the wrong group pair.
+
+Three follow-ups, all measured:
+
+- **The training base was never affected.** The base is `z["iptm"]`, the score recomputed from the
+  cached table; the csv's column only ever fed a diagnostic. So the "use the recomputed score as
+  the base" prescription was already satisfied.
+- **The quality labels are largely intact but measurably elevated.** For the affected records the
+  stored quality equals a sibling group pair's at **6.5%**, against a **1.3%** background rate in
+  the same examples. Mostly fine; not clean.
+- **`7sk8`, one of the 6 affected examples, is in the held-out set.**
+
+Because the target comes from the same ambiguous merge, those 397 records of 22,950 (1.7%) are
+now **dropped by default** (`--drop-frozen-gap 0.01`). The drop is applied before the tables are
+sliced — a reshape error caught that immediately when it was not.
 
 ### 7. The padded batch layout wastes about 2.3x
 
@@ -279,7 +358,18 @@ held-out within-blueprint correlation does **not** improve. If it does, the metr
 is leaking and nothing else in the run means anything. This should run before the real arms, not
 after.
 
-### 9. Two deviations from the specification, both deliberate
+### 9. The held-out examples are not representative of the training examples
+
+Measured after the fact and worth stating plainly. Selection-gain fraction for the frozen score is
+**+0.0052 on train** and **+0.0912 held out**; agreement goes the other way, **+0.1570 on train**
+and **+0.1063 held out**. So on the training examples agreement beats the frozen score by 30x, and
+on the held-out examples it does not beat it at all.
+
+One random split of 50 examples produced two sets with qualitatively different behaviour. That
+means a single held-out number from this split carries much less information than its sample size
+suggests, and any conclusion should be checked on a second split before it is believed.
+
+### 10. Two deviations from the specification, both deliberate
 
 - `L_abs` now uses squared error rather than the previous robust loss, because the specification
   defines `L_abs` as the mean squared residual and check 2 only holds for a squared loss. The

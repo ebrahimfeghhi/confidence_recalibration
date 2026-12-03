@@ -1003,10 +1003,19 @@ def shuffle_labels_within_seed(labels, by_group, files, seed):
     out = dict(labels)
     for f in files:
         keys = by_group.get(parse_cache_name(f), [])
-        vals = [out[k] for k in keys]
-        rng.shuffle(vals)
-        for k, v in zip(keys, vals):
-            out[k] = v
+        # ONLY THE QUALITY MOVES. The tuple is (quality, csv score, agreement) and the other two
+        # must stay with their own candidate:
+        #   - the csv score is what --drop-frozen-gap compares against the score recomputed from
+        #     the cached table. Permuting it makes almost every record look mismatched, so the
+        #     drop would fire on nearly the whole training set and the control would silently
+        #     become a run on whatever survived.
+        #   - agreement is the partial-correlation diagnostic. Permuting it would make the
+        #     control's own diagnostic meaningless.
+        # Shuffling the whole tuple is a strictly weaker control that also breaks both.
+        qs = [out[k][0] for k in keys]
+        rng.shuffle(qs)
+        for k, q in zip(keys, qs):
+            out[k] = (q,) + tuple(out[k][1:])
     return out
 
 
