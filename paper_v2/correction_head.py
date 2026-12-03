@@ -736,6 +736,7 @@ class CorrectionHead(nn.Module):
         self.register_buffer("base_scale", torch.tensor(1.0))
         self.register_buffer("base_offset", torch.tensor(0.0))
         self.size_feature = size_feature
+        self.vec_dim = int(vec_dim)
         if layers < 1:
             raise ValueError("--layers must be >= 1; there is no 'shared MLP off' ablation")
         mlp, d = [], in_dim
@@ -844,6 +845,73 @@ class CorrectionHead(nn.Module):
         v = self.pool(feats, pair_mask, chunk)
         sz = torch.log1p(size) if self.size_feature == "log" else size
         return self.alpha * self.final(torch.cat([v, sz, frozen.unsqueeze(-1)], dim=-1)).squeeze(-1)
+
+    @staticmethod
+    def _ess_from_logits(imp, rec_idx=None, n_rec=None, mask=None):
+        """1 / sum(p^2) per record, where p is the softmax over that record's pairs.
+
+        WHAT IT ANSWERS. The pooling is an importance-weighted average, and this is how many pairs
+        it effectively averages over. 1.0 means one pair decides the record -- the same failure the
+        frozen score has, where a maximum over rows lets one element set the score. A value near
+        the pair count means the head has degenerated to a plain mean. It also sets how far a pair
+        subsample could ever be trusted, since the sampling bias of a ratio estimator scales with
+        1 / (m * ESS / N).
+
+        Computed from the same logits the pooling uses, under no_grad, and returned rather than
+        stored: nothing here feeds the loss.
+        """
+        with torch.no_grad():
+            if rec_idx is not None:
+                amax = torch.full((n_rec,), -float("inf"), device=imp.device, dtype=imp.dtype)
+                amax = amax.scatter_reduce(0, rec_idx, imp, reduce="amax", include_self=False)
+                e = torch.exp(imp - amax[rec_idx])
+                den = torch.zeros(n_rec, device=imp.device, dtype=imp.dtype).index_add(
+                    0, rec_idx, e)
+                pr = e / den.clamp_min(torch.finfo(imp.dtype).tiny)[rec_idx]
+                s2 = torch.zeros(n_rec, device=imp.device, dtype=imp.dtype).index_add(
+                    0, rec_idx, pr * pr)
+            else:
+                if mask is not None:
+                    imp = imp.masked_fill(~mask, torch.finfo(imp.dtype).min)
+                pr = torch.softmax(imp, dim=-1)
+                s2 = (pr * pr).sum(-1)
+            return 1.0 / s2.clamp_min(torch.finfo(imp.dtype).tiny)
+
+    def ess(self, feats, rec_idx=None, n_rec=None, pair_mask=None, chunk=None):
+        """Per-record effective pair count. READ-ONLY: runs the trunk under no_grad."""
+        with torch.no_grad():
+            if rec_idx is not None:
+                if chunk is None:
+                    imp = self.to_imp(self.trunk(feats)).squeeze(-1)
+                else:
+                    imp = torch.cat([self.to_imp(self.trunk(feats[lo:lo + chunk])).squeeze(-1)
+                                     for lo in range(0, feats.shape[0], chunk)])
+                return self._ess_from_logits(imp, rec_idx, n_rec)
+            if chunk is None:
+                imp = self.to_imp(self.trunk(feats)).squeeze(-1)
+            else:
+                imp = torch.cat([self.to_imp(self.trunk(feats[:, lo:lo + chunk])).squeeze(-1)
+                                 for lo in range(0, feats.shape[1], chunk)], dim=-1)
+            return self._ess_from_logits(imp, mask=pair_mask)
+
+    def base_weight(self):
+        """The final layer's weight on the calibrated base column -- READ-ONLY, no grad.
+
+        WHY IT MATTERS. The base enters `final` as the last input column, so this single number
+        says how much the head is reading its own starting point. Near 0 means the correction
+        ignores the base. Near -1 times the base's own scale means the head is CANCELLING the
+        base's within-group variation, which is exactly the right move when the labels carry no
+        within-group signal -- so it is the number that tells a flattening head apart from a noisy
+        one in the shuffled-label control.
+
+        With --final-hidden the last layer no longer sees the base directly; None is returned
+        rather than a number that would mean something else.
+        """
+        with torch.no_grad():
+            last = self.final[-1] if isinstance(self.final, nn.Sequential) else self.final
+            if last.in_features != self.vec_dim + 3:
+                return None
+            return float(last.weight[0, -1])
 
     def base(self, frozen):
         """The calibrated frozen score: the additive base AND the frozen column the head sees.
@@ -1239,7 +1307,7 @@ def make_schedule(opt, total_steps, warmup, min_lr, base_lr):
 def run_epoch(model, loader, opt, args, device, train=True, sched=None):
     model.train(train)
     tot, n_batch, parts = 0.0, 0, dict(abs=0.0, sec=0.0, npair=0)
-    rows = []
+    rows, ess_all = [], []
     for batch in loader:
         frozen = batch["frozen"].to(device)
         dockq = batch["dockq"].to(device)
@@ -1298,18 +1366,55 @@ def run_epoch(model, loader, opt, args, device, train=True, sched=None):
         gkeys = [batch["meta"][g] for g in batch["group"].tolist()]
         # CLIPPED FOR REPORTING, NOT FOR THE LOSS. DockQ lives in [0, 1], so a score outside it
         # is meaningless as a prediction even though it is a perfectly good gradient signal.
+        if not train and args.report_ess:
+            ess_all.append((model.ess(feats, rec_idx, batch["n_records"],
+                                      chunk=args.eval_chunk) if args.ragged
+                            else model.ess(feats, pair_mask=pm, chunk=args.eval_chunk))
+                           .float().cpu().numpy())
         reported = score.detach() if train else score.detach().clamp(0.0, 1.0)
         rows.append((reported.cpu().numpy(), batch["frozen"].numpy(),
-                     batch["dockq"].numpy(), gkeys, batch["agree"].numpy()))
+                     batch["dockq"].numpy(), gkeys, batch["agree"].numpy(),
+                     batch["poses"].numpy()))
     score = np.concatenate([r[0] for r in rows]) if rows else np.zeros(0)
     frozen = np.concatenate([r[1] for r in rows]) if rows else np.zeros(0)
     dockq = np.concatenate([r[2] for r in rows]) if rows else np.zeros(0)
     gkeys = [k for r in rows for k in r[3]]
     agree = np.concatenate([r[4] for r in rows]) if rows else np.zeros(0)
+    cand = np.concatenate([r[5] for r in rows]) if rows else np.zeros(0)
     return (dict(loss=tot / max(n_batch, 1), abs=parts["abs"] / max(n_batch, 1),
                  sec=parts["sec"] / max(n_batch, 1), n_sec=parts["npair"],
-                 loss_form=args.loss_form),
-            dict(score=score, frozen=frozen, dockq=dockq, gkeys=gkeys, agree=agree))
+                 loss_form=args.loss_form,
+                 ess_median=(float(np.median(np.concatenate(ess_all))) if ess_all
+                             else float("nan")),
+                 ess_p5=(float(np.percentile(np.concatenate(ess_all), 5)) if ess_all
+                         else float("nan"))),
+            dict(score=score, frozen=frozen, dockq=dockq, gkeys=gkeys, agree=agree,
+                 cand=cand))
+
+
+def dump_records(path, out, base_scale, base_offset):
+    """One row per record: enough to recompute every diagnostic afterwards, offline.
+
+    BASE AND RAW SCORE ARE SEPARATE COLUMNS. `base` is the calibrated frozen score the head
+    actually added its correction to; `frozen` is the raw score. Keeping only one of them makes
+    the correction unrecoverable -- correction = score - base, and the rescale-only reference
+    needs `base` while the untouched baseline needs `frozen`.
+
+    IDS PER RECORD (example, group pair, blueprint, candidate) so folds can be pooled and joined
+    back to anything, and so a per-example or per-group table can be rebuilt without rerunning.
+    """
+    import csv as _csv
+    with open(path, "w", newline="") as fh:
+        w = _csv.writer(fh)
+        w.writerow(["example", "group_pair", "blueprint", "candidate", "group",
+                    "score", "base", "frozen", "quality", "agreement", "correction"])
+        for gk, sc, fz, q, agv, cd in zip(out["gkeys"], out["score"], out["frozen"],
+                                          out["dockq"], out["agree"], out["cand"]):
+            base = fz * base_scale + base_offset
+            w.writerow([gk[0], gk[1], gk[2], int(cd), f"{gk[1]}__{gk[2]}",
+                        f"{sc:.6f}", f"{base:.6f}", f"{fz:.6f}", f"{q:.6f}", f"{agv:.6f}",
+                        f"{sc - base:.6f}"])
+    print(f"wrote {path} ({len(out['score'])} record(s))", flush=True)
 
 
 def report(tag, out, base_scale=1.0, base_offset=0.0, skip_spread=0.05):
@@ -1377,6 +1482,29 @@ def report(tag, out, base_scale=1.0, base_offset=0.0, skip_spread=0.05):
     print(f"  {'':<9} {'losses':<8} {'L_abs':>10} {'L_within':>11}")
     for lbl, (xa, xw) in (("frozen", (fa, fw)), ("rescaled", (ra, rw)), ("head", (ha, hw2))):
         print(f"  {'':<9} {lbl:<8} {xa:>10.6f} {xw:>11.6f}")
+
+    # WITHIN-GROUP SPREAD OF THE CORRECTION AGAINST THE BASE, and their within-group
+    # correlation. Both are READ-ONLY reductions over the dump. The ratio says whether the head
+    # moves candidates relative to each other at all; the correlation says in which direction.
+    # Flattening the base predicts a ratio near 1 with a correlation near -1 (the correction is
+    # the base's within-group variation, negated). Fitting noise predicts a ratio above 1 with a
+    # correlation near 0.
+    _base = np.asarray(out["frozen"], dtype=np.float64) * base_scale + base_offset
+    _corr_v = np.asarray(out["score"], dtype=np.float64) - _base
+    sd_c, sd_b, rs = [], [], []
+    for _idx in _gk.values():
+        _i = _np.asarray(_idx)
+        if _i.size < 3:
+            continue
+        c, b = _corr_v[_i], _base[_i]
+        sd_c.append(c.std()); sd_b.append(b.std())
+        if c.std() > 0 and b.std() > 0:
+            rs.append(float(np.corrcoef(c, b)[0, 1]))
+    if sd_b:
+        ratio = float(np.mean(sd_c) / max(np.mean(sd_b), 1e-12))
+        print(f"  {'':<9} within-group spread: correction {np.mean(sd_c):.5f} vs base "
+              f"{np.mean(sd_b):.5f}  ratio {ratio:.3f}   corr(correction, base) "
+              f"{np.mean(rs) if rs else float('nan'):+.3f} over {len(rs)} group(s)")
 
     corr = np.asarray(out["score"], dtype=np.float64) - np.asarray(out["frozen"], dtype=np.float64)
     # GROUPED WITH A DICT, NOT np.unique. gkeys holds (interface, seed) TUPLES, so np.asarray
@@ -1512,6 +1640,13 @@ def main(argv=None):
                    help="at most one blueprint per structure in a training batch; a plain "
                         "shuffle repeats a structure in ~44%% of batches of 8")
     g.add_argument("--workers", type=int, default=2)
+    g.add_argument("--report-ess", action=argparse.BooleanOptionalAction, default=True,
+                   help="per-record effective pair count on EVAL passes only; read-only, it "
+                        "cannot touch the training numbers")
+    g.add_argument("--prefetch", type=int, default=2,
+                   help="batches queued per worker. workers x prefetch x batch bytes is what sits "
+                        "in RAM, so raise this and --workers together only after counting it "
+                        "against the box's limit.")
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--device", default="cpu")
     g.add_argument("--eval-chunk", type=int, default=0,
@@ -1525,6 +1660,14 @@ def main(argv=None):
     g.add_argument("--hold-examples", default="",
                    help="comma list of examples to hold out, overriding --holdout-frac. The "
                         "cross-validation driver uses this so the folds partition the examples.")
+    g.add_argument("--save-checkpoint", default="",
+                   help="write the trained weights, the calibration and the input spec here")
+    g.add_argument("--dump-train", default="",
+                   help="per-record predictions on the TRAINING records, written in a separate "
+                        "pass after the last step so it cannot perturb the training numbers")
+    g.add_argument("--ragged", action="store_true",
+                   help="flat pair axis with the 66 columns assembled on the device; the loader "
+                        "worker then only reads and slices. Measured 66x faster per group.")
     g.add_argument("--dump-heldout", default="",
                    help="write the FINAL epoch's held-out per-record predictions here as csv, so "
                         "folds can be pooled into one per-example table")
@@ -1680,16 +1823,31 @@ def main(argv=None):
     ho = SeedGroupDataset(hold_files, labels, spec, a.max_pairs, a.seed + 10_000,
                           drop_frozen_gap=a.drop_frozen_gap,
                           check_repro=a.check_repro)
+    # THE RAGGED PATH IS CHOSEN ONCE, HERE, and every loader in the run uses it. Mixing the two
+    # within a run would mean the calibration, the training pass and the dumps disagreed about
+    # what a batch is.
+    if a.ragged:
+        tr.raw = ho.raw = True
+        a._spec, a._centers = spec, bin_centers(min_bin=a.min_bin, max_bin=a.max_bin,
+                                                no_bins=a.no_bins) \
+            if hasattr(a, "no_bins") else bin_centers()
+        print("LAYOUT   ragged: flat pair axis, fp16 payload, 66 columns built on the device")
+    else:
+        a._spec, a._centers = spec, bin_centers()
+        print("LAYOUT   padded: pair axis padded to the batch maximum, columns built on the CPU")
+    _collate = collate_raw if a.ragged else collate_groups
     mk = lambda ds, sh: torch.utils.data.DataLoader(
         ds, batch_size=a.batch_groups, shuffle=sh, num_workers=a.workers,
-        collate_fn=collate_groups, drop_last=False)
+        collate_fn=_collate, drop_last=False,
+        prefetch_factor=(a.prefetch if a.workers > 0 else None))
     # ONE BLUEPRINT PER STRUCTURE PER BATCH on the training side; the held-out pass is a full
     # sweep in fixed order, where batch composition cannot affect anything.
     if a.distinct_structures:
         tr_sampler = DistinctStructureBatches(
             [os.path.basename(f).split("_")[0] for f in train_files], a.batch_groups, a.seed)
         tr_dl = torch.utils.data.DataLoader(
-            tr, batch_sampler=tr_sampler, num_workers=a.workers, collate_fn=collate_groups)
+            tr, batch_sampler=tr_sampler, num_workers=a.workers, collate_fn=_collate,
+            prefetch_factor=(a.prefetch if a.workers > 0 else None))
     else:
         tr_sampler = None
         tr_dl = mk(tr, True)
@@ -1703,7 +1861,7 @@ def main(argv=None):
     if a.base_calibration == "affine":
         fr, dq = [], []
         for b in torch.utils.data.DataLoader(tr, batch_size=a.batch_groups, shuffle=False,
-                                             num_workers=a.workers, collate_fn=collate_groups):
+                                             num_workers=a.workers, collate_fn=_collate):
             fr.append(b["frozen"].numpy())
             dq.append(b["dockq"].numpy())
         sc, off = model.fit_base(np.concatenate(fr), np.concatenate(dq))
@@ -1730,19 +1888,26 @@ def main(argv=None):
             tr_sampler.set_epoch(ep)
         st, tr_out = run_epoch(model, tr_dl, opt, a, dev, train=True, sched=sched)
         unit = "groups" if a.loss_form == "within" else "pairs"
+        bw = model.base_weight()
         line = (f"epoch {ep:>3}  loss {st['loss']:.5f}  L_abs {st['abs']:.5f}  "
-                f"L_{a.loss_form} {st['sec']:.5f}  ({st['n_sec']} {unit}, "
+                f"L_{a.loss_form} {st['sec']:.5f}  base_w "
+                f"{'n/a' if bw is None else f'{bw:+.4f}'}  ({st['n_sec']} {unit}, "
                 f"{time.time()-t0:.1f}s)")
         print(line, flush=True)
-        ep_rec = dict(epoch=ep, **st)
+        ep_rec = dict(epoch=ep, base_weight=bw, **st)
         if a.overfit:
             ep_rec["train"] = report("train", tr_out, float(model.base_scale),
                                      float(model.base_offset), a.skip_spread)
         elif ho_dl is not None and (ep % max(1, a.epochs // 10) == 0 or ep == a.epochs):
-            _, ho_out = run_epoch(model, ho_dl, opt, a, dev, train=False)
+            ho_st, ho_out = run_epoch(model, ho_dl, opt, a, dev, train=False)
             last_ho = ho_out
             ep_rec["heldout"] = report("held-out", ho_out, float(model.base_scale),
                                        float(model.base_offset), a.skip_spread)
+            if np.isfinite(ho_st.get("ess_median", float("nan"))):
+                print(f"  {'':<9} effective pairs per record: median "
+                      f"{ho_st['ess_median']:.1f}, 5th pct {ho_st['ess_p5']:.1f}")
+                ep_rec["ess_median"] = ho_st["ess_median"]
+                ep_rec["ess_p5"] = ho_st["ess_p5"]
         hist.append(ep_rec)
         last = ep_rec
 
@@ -1753,19 +1918,34 @@ def main(argv=None):
               f"({'reached ~0' if fN < 0.01 * max(f0, 1e-9) or fN < 1e-3 else 'did NOT reach 0'})"
               + ("   [SHUFFLED LABELS -- this is the capacity control, not a fit]"
                  if a.shuffle_within_seed else ""))
+    if a.save_checkpoint:
+        # EVERYTHING NEEDED TO SCORE AGAIN LATER. The calibration lives in buffers inside the
+        # state dict, so it travels with the weights; the spec and args are stored beside them
+        # because a reloaded model scored with a different input layout is silently wrong.
+        torch.save(dict(state_dict=model.state_dict(), spec=spec.describe(),
+                        inputs=list(spec.inputs), bin_scheme=spec.bin_scheme,
+                        dist_scale=spec.dist_scale, dim=spec.dim,
+                        base_scale=float(model.base_scale),
+                        base_offset=float(model.base_offset),
+                        args=vars(a), epochs_run=len(hist)), a.save_checkpoint)
+        print(f"wrote {a.save_checkpoint}")
+    if a.dump_train:
+        # A SEPARATE PASS AFTER TRAINING, never the training pass itself. Reusing the last
+        # training epoch's predictions would mean reporting scores from weights that were still
+        # moving mid-epoch; and drawing a fresh pass through the training loader inside the loop
+        # would consume the generator and shift every later epoch's batch composition. This runs
+        # once, after the last step, in eval order, so it cannot perturb anything above it.
+        tr_eval = torch.utils.data.DataLoader(
+            tr, batch_size=a.batch_groups, shuffle=False, num_workers=a.workers,
+            collate_fn=(collate_raw if a.ragged else collate_groups))
+        _, tr_dump = run_epoch(model, tr_eval, opt, a, dev, train=False)
+        dump_records(a.dump_train, tr_dump, float(model.base_scale), float(model.base_offset))
     if a.dump_heldout and last_ho is not None:
         # ONE ROW PER HELD-OUT RECORD at the final epoch. Pooling fold-level SUMMARIES would be
         # wrong for the gain fraction: it is a ratio of sums, so the folds must be pooled at the
         # record level and the ratio taken once over everything.
-        import csv as _csv
-        with open(a.dump_heldout, "w", newline="") as fh:
-            w = _csv.writer(fh)
-            w.writerow(["example", "group", "score", "frozen", "quality", "agreement"])
-            for gk, sc, fz, q, agv in zip(last_ho["gkeys"], last_ho["score"], last_ho["frozen"],
-                                          last_ho["dockq"], last_ho["agree"]):
-                w.writerow([gk[0], f"{gk[1]}__{gk[2]}", f"{sc:.6f}", f"{fz:.6f}",
-                            f"{q:.6f}", f"{agv:.6f}"])
-        print(f"wrote {a.dump_heldout} ({len(last_ho['score'])} held-out record(s))")
+        dump_records(a.dump_heldout, last_ho, float(model.base_scale),
+                     float(model.base_offset))
     if a.out:
         with open(a.out, "w") as fh:
             json.dump(dict(args=vars(a), spec=spec.describe(), history=hist, final=last), fh,

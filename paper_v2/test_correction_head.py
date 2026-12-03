@@ -542,6 +542,7 @@ class _Args:
     rank_form, rank_tau, rank_margin, rank_min_gap = "logistic", 0.05, 0.05, 0.0
     clip_grad, eval_chunk = 0.0, None
     ragged = False                  # the padded path; the ragged one has its own equivalence test
+    report_ess = True
 
 
 def _fake_groups(spec, n_groups=3, n_pose=5, R=4, C=3):
@@ -924,6 +925,77 @@ def test_partial_correlation_removes_an_agreement_only_score():
     # a score that is quality must survive it
     r_q, _ = CH._partial_within(q.copy(), q, ag, by)
     assert r_q > 0.9, f"a perfect score lost its ranking under the partial: {r_q}"
+
+
+def test_effective_pair_count_is_bounded_and_matches_across_layouts():
+    """ESS = 1/sum(p^2). Three properties, and the layout agreement is the one that catches bugs.
+
+    A wrong segment index in the ragged version gives a plausible-looking number, so it is checked
+    against the padded version rather than against intuition.
+    """
+    torch.manual_seed(0)
+    m = CH.CorrectionHead(in_dim=9, hidden=8, vec_dim=5)
+    counts = [7, 3, 11]
+    feats = [torch.randn(c, 9) for c in counts]
+    pmax = max(counts)
+    pad = torch.stack([torch.cat([f, torch.zeros(pmax - f.shape[0], 9)]) for f in feats])
+    mask = torch.zeros(3, pmax, dtype=torch.bool)
+    for i, c in enumerate(counts):
+        mask[i, :c] = True
+    flat = torch.cat(feats)
+    rec = torch.cat([torch.full((c,), i, dtype=torch.long) for i, c in enumerate(counts)])
+    a, b = m.ess(pad, pair_mask=mask), m.ess(flat, rec, 3)
+    assert torch.allclose(a, b, atol=1e-5), (a, b)
+    assert torch.allclose(m.ess(flat, rec, 3, chunk=4), b, atol=1e-5), "chunking changed ESS"
+    assert torch.allclose(m.ess(pad, pair_mask=mask, chunk=4), a, atol=1e-5)
+    for x, c in zip(b.tolist(), counts):
+        assert 1.0 - 1e-6 <= x <= c + 1e-6, f"ESS {x} outside [1, {c}]"
+    # uniform importance must give ESS exactly equal to the pair count
+    torch.nn.init.zeros_(m.to_imp.weight); torch.nn.init.zeros_(m.to_imp.bias)
+    assert torch.allclose(m.ess(flat, rec, 3), torch.tensor(counts, dtype=torch.float32),
+                          atol=1e-4)
+
+
+def test_ess_and_base_weight_do_not_touch_the_training_numbers():
+    """Both diagnostics must be READ-ONLY. If either left a grad or moved a parameter, every
+    number in the report would be downstream of a measurement."""
+    torch.manual_seed(0)
+    m = CH.CorrectionHead(in_dim=9, hidden=8, vec_dim=5)
+    before = [p.detach().clone() for p in m.parameters()]
+    flat = torch.randn(21, 9)
+    rec = torch.cat([torch.full((7,), i, dtype=torch.long) for i in range(3)])
+    e = m.ess(flat, rec, 3)
+    bw = m.base_weight()
+    assert not e.requires_grad, "ESS carries a grad"
+    assert all(p.grad is None for p in m.parameters()), "a diagnostic populated .grad"
+    for a, b in zip(before, m.parameters()):
+        assert torch.equal(a, b.detach()), "a diagnostic moved a parameter"
+    assert isinstance(bw, float) and bw == 0.0, f"base weight at init must be 0, got {bw}"
+    # with a hidden final layer the base is not an input to the last layer, so None not a number
+    m2 = CH.CorrectionHead(in_dim=9, hidden=8, vec_dim=5, final_hidden=4)
+    assert m2.base_weight() is None
+
+
+def test_checkpoint_round_trips_the_calibration_and_the_spec():
+    """A reloaded model scored on a different scale, or with a different input layout, is wrong in
+    a way nothing downstream would notice."""
+    import tempfile
+    m = CH.CorrectionHead(in_dim=66, hidden=8, vec_dim=5)
+    m.fit_base(np.linspace(0.1, 0.9, 40), 0.47 * np.linspace(0.1, 0.9, 40) + 0.12)
+    spec = CH.FeatureSpec(("s", "bins", "distance"), "none", direction_flag=False)
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "ck.pt")
+        torch.save(dict(state_dict=m.state_dict(), inputs=list(spec.inputs), dim=spec.dim,
+                        base_scale=float(m.base_scale), base_offset=float(m.base_offset)), f)
+        ck = torch.load(f, weights_only=False)
+    m2 = CH.CorrectionHead(in_dim=66, hidden=8, vec_dim=5)
+    m2.load_state_dict(ck["state_dict"])
+    assert float(m2.base_scale) == float(m.base_scale)
+    assert float(m2.base_offset) == float(m.base_offset)
+    assert ck["dim"] == 66 and ck["inputs"] == ["s", "bins", "distance"]
+    fr, sz = torch.rand(5), torch.rand(5, 2) * 100
+    x = torch.randn(5, 6, 66)
+    assert torch.equal(m(x, fr, sz), m2(x, fr, sz)), "reloaded model scores differently"
 
 
 def main():
