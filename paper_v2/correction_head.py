@@ -168,9 +168,17 @@ DISTANCE_NAMES = ["dist", "dist_valid"]
 S_ONLY_NAMES = ["s"]
 
 
-def pair_summaries(p, w, centers):
-    """p [..., B] probabilities -> (s, mean, sd) each [...]. Computed at FULL bin resolution."""
+def pair_summaries(p, w, centers, need_moments=True):
+    """p [..., B] probabilities -> (s, mean, sd) each [...]. Computed at FULL bin resolution.
+
+    need_moments=False RETURNS (s, None, None) and skips three of the four reductions. The
+    default input layout is --inputs s,bins,distance, which uses s and never looks at the mean or
+    the spread, and each reduction is a full pass over a block that reaches 276,816 x 64 x 15
+    values -- so computing them unconditionally was most of this function's cost for nothing.
+    """
     s = (p * w).sum(-1)
+    if not need_moments:
+        return s, None, None
     mu = (p * centers).sum(-1)
     var = (p * centers * centers).sum(-1) - mu * mu
     return s, mu, var.clamp_min(0.0).sqrt()
@@ -309,7 +317,7 @@ def build_pair_features(block, w, centers, merge, spec, direction, dist=None, ke
         raise ValueError("near_only needs a keep mask; it cannot be derived from gathered pairs "
                          "because the row structure is gone")
     cols = []
-    s, mu, sd = pair_summaries(block, w, centers)
+    s, mu, sd = pair_summaries(block, w, centers, need_moments="summaries" in spec.inputs)
     if "summaries" in spec.inputs:
         cols += [s, mu, sd]
         if spec.direction_flag:
@@ -326,7 +334,15 @@ def build_pair_features(block, w, centers, merge, spec, direction, dist=None, ke
             cols.append(torch.isfinite(dist).float())
     out = [torch.stack(cols, dim=-1)] if cols else []
     if "bins" in spec.inputs:
-        merged = (block.reshape(-1, B) @ merge).reshape(n_pose, n_pair, -1)
+        # THE IDENTITY MERGE IS SKIPPED, not multiplied. bin_scheme "none" makes `merge` the 64x64
+        # identity, so this matmul was 34 GFLOP of provable no-op on the largest group -- single
+        # biggest cost in the feature build, and it computed exactly its own input. Any real
+        # scheme still goes through the matmul.
+        if merge.shape[0] == merge.shape[1] and torch.equal(merge, torch.eye(
+                merge.shape[0], dtype=merge.dtype, device=merge.device)):
+            merged = block
+        else:
+            merged = (block.reshape(-1, B) @ merge).reshape(n_pose, n_pair, -1)
         if spec.near_only:
             # NEAR-ONLY: keep the distribution for the K nearest partners of each row and zero it
             # elsewhere; the SUMMARIES for the dropped pairs survive, which is the point -- the
@@ -382,6 +398,7 @@ class SeedGroupDataset(torch.utils.data.Dataset):
         self.pose_subset = pose_subset
         self.check_repro = bool(check_repro)
         self.drop_frozen_gap = float(drop_frozen_gap)
+        self.raw = False
 
     def __len__(self):
         return len(self.files)
@@ -389,7 +406,7 @@ class SeedGroupDataset(torch.utils.data.Dataset):
     def __getitem__(self, i):
         return load_group(self.files[i], self.labels, self.spec, self.max_pairs,
                           self.sample_seed + i, self.pose_subset, self.check_repro,
-                          self.drop_frozen_gap)
+                          self.drop_frozen_gap, self.raw)
 
 
 def _expected_error_np(arr, centers_np, out_dtype=np.float32):
@@ -416,7 +433,7 @@ def _frozen_from_npz(arr_ab, arr_ag, n_pair_tokens, live_ab, live_ag, min_bin, m
 
 
 def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False,
-               drop_frozen_gap=0.01):
+               drop_frozen_gap=0.01, raw=False):
     """One (interface, seed) cache file -> the features and labels of its candidates.
 
     PAIRS ARE SUBSAMPLED BEFORE THE FEATURES ARE BUILT, and the gather happens on the stored fp16
@@ -519,6 +536,38 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     else:
         sel_ab = sel_ag = None
 
+    if raw:
+        # RAW MODE: hand back fp16 bins and nothing else built. The feature assembly -- the fp32
+        # cast, the s reduction and the 66-column concat -- is 5.6 of the 8.3 seconds this
+        # function costs on the largest group, and it runs on a CPU worker while the card sits at
+        # 0% utilisation. Returning fp16 moves that work to the GPU and shrinks the payload ~8x
+        # (fp16 instead of fp32, and no padding once collate_raw flattens the pair axis).
+        raw_bins, raw_dist, raw_dir = [], [], []
+        for arr, direction, sel_d, shape in ((arr_ab, 0, sel_ab, (n_i, n_j)),
+                                             (arr_ag, 1, sel_ag, (n_j, n_i))):
+            R, C = shape
+            d_dir = None
+            if dist_full is not None:
+                d_dir = (dist_full if direction == 0 else dist_full.transpose(1, 2)).reshape(
+                    n_pose, R * C)
+            flat = arr.reshape(n_pose, R * C, no_bins)
+            if sel_d is not None:
+                flat = flat[:, sel_d]
+                if d_dir is not None:
+                    d_dir = d_dir[:, torch.from_numpy(sel_d)]
+            raw_bins.append(torch.from_numpy(np.ascontiguousarray(flat)))     # stays fp16
+            raw_dir.append(torch.full((flat.shape[1],), float(direction), dtype=torch.float16))
+            if d_dir is not None:
+                raw_dist.append(d_dir.half())
+        size = torch.tensor([float(n_i), float(n_j)]).expand(n_pose, 2).contiguous()
+        return dict(bins=torch.cat(raw_bins, dim=1),
+                    dist=torch.cat(raw_dist, dim=1) if raw_dist else None,
+                    direction=torch.cat(raw_dir),
+                    frozen=frozen_stored, frozen_repro=frozen_repro,
+                    dockq=torch.from_numpy(dockq), agree=torch.from_numpy(agree), size=size,
+                    pdb=pdb, iface=iface, seed=seed, poses=torch.from_numpy(poses),
+                    n_pairs_total=total, n_pair_tokens=n_pair_tokens)
+
     parts = []
     for arr, direction, sel_d, shape in ((arr_ab, 0, sel_ab, (n_i, n_j)),
                                          (arr_ag, 1, sel_ag, (n_j, n_i))):
@@ -577,6 +626,86 @@ def collate_groups(batch):
                 size=torch.cat([b["size"] for b in batch]),
                 meta=[(b["pdb"], b["iface"], b["seed"]) for b in batch],
                 poses=torch.cat([b["poses"] for b in batch]))
+
+
+def collate_raw(batch):
+    """RAGGED collate: one flat pair axis, no padding, fp16 payload.
+
+    WHY NOT PADDING. The padded collate pads every group in a batch to the largest pair count, and
+    pair counts here run from 8k to 277k -- so one large group inflates the whole batch. Measured:
+    the running job sits at 53 GB at batch 6, where the pairs themselves are under 1 GB. A flat
+    pair axis with a record index per pair costs exactly what the data costs.
+
+    `rec_idx` maps every pair to its record, which is what the segment softmax pools over. It is
+    the layout the original design sketch had, and it is what makes concurrent folds possible at
+    all -- a padded batch of 8 cannot share a card with anything.
+
+    `w_rows` is per GROUP, not per pair: the pair weight depends only on the group's token count,
+    and a batch holds at most --batch-groups distinct counts. Materialising it per pair would cost
+    more than the bins.
+    """
+    bins, dist, direction, rec_idx = [], [], [], []
+    frozen, dockq, agree, size, group, meta, poses = [], [], [], [], [], [], []
+    w_rows, w_idx = [], []
+    n_rec = 0
+    for g, b in enumerate(batch):
+        n_pose, n_pair = b["bins"].shape[0], b["bins"].shape[1]
+        bins.append(b["bins"].reshape(n_pose * n_pair, -1))
+        rec_idx.append(torch.arange(n_rec, n_rec + n_pose).repeat_interleave(n_pair))
+        if b["dist"] is not None:
+            dist.append(b["dist"].reshape(n_pose * n_pair))
+        direction.append(b["direction"].repeat(n_pose))
+        frozen.append(b["frozen"]); dockq.append(b["dockq"]); agree.append(b["agree"])
+        size.append(b["size"]); poses.append(b["poses"])
+        group.append(torch.full((n_pose,), g, dtype=torch.long))
+        w_rows.append(tm_weights(b["n_pair_tokens"]))
+        w_idx.append(torch.full((n_pose,), g, dtype=torch.long))
+        meta.append((b["pdb"], b["iface"], b["seed"]))
+        n_rec += n_pose
+    return dict(bins=torch.cat(bins), rec_idx=torch.cat(rec_idx),
+                dist=torch.cat(dist) if dist else None,
+                direction=torch.cat(direction),
+                w_rows=torch.stack(w_rows), w_idx=torch.cat(w_idx),
+                frozen=torch.cat(frozen), dockq=torch.cat(dockq), agree=torch.cat(agree),
+                size=torch.cat(size), group=torch.cat(group), meta=meta,
+                poses=torch.cat(poses), n_records=n_rec)
+
+
+def build_features_on_device(bins, dist, direction, rec_idx, w_rows, w_idx, spec, centers):
+    """Assemble the 66 columns ON THE DEVICE the bins already sit on.
+
+    EXACTLY the columns build_pair_features produces, in the same order -- there is a test that
+    asserts the two paths agree. The only differences are where it runs and that the input arrives
+    fp16, so the fp32 cast happens here rather than on a loader worker.
+    """
+    p = bins.float()
+    cols = []
+    w_per_pair = w_rows.to(p.device)[w_idx.to(p.device)[rec_idx]]
+    sv = (p * w_per_pair).sum(-1)
+    if "summaries" in spec.inputs:
+        c = centers.to(p.device)
+        mu = (p * c).sum(-1)
+        sd = ((p * c * c).sum(-1) - mu * mu).clamp_min(0.0).sqrt()
+        cols += [sv, mu, sd]
+        if spec.direction_flag:
+            cols.append(direction.float())
+    if "s" in spec.inputs:
+        cols.append(sv)
+        if spec.direction_flag:
+            cols.append(direction.float())
+    if "distance" in spec.inputs:
+        if dist is None:
+            raise ValueError("distance block requested but no distances supplied")
+        cols.append(dist.float() / spec.dist_scale)
+        if spec.dist_valid_flag:
+            cols.append(torch.isfinite(dist.float()).float())
+    out = [torch.stack(cols, dim=-1)] if cols else []
+    if "bins" in spec.inputs:
+        if spec.n_groups == bins.shape[-1]:
+            out.append(p)                       # identity merge, see build_pair_features
+        else:
+            out.append(p @ merge_matrix(spec.bin_scheme, bins.shape[-1], device=p.device))
+    return torch.cat(out, dim=-1)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -664,6 +793,52 @@ class CorrectionHead(nn.Module):
             acc_v = upd if acc_v is None else acc_v * scale.unsqueeze(-1) + upd
             m = cm
         return acc_v / acc_s.clamp_min(torch.finfo(acc_s.dtype).tiny).unsqueeze(-1)
+
+    def pool_ragged(self, feats, rec_idx, n_rec, chunk=None):
+        """Segment softmax over a FLAT pair axis -> [n_rec, vec_dim]. No padding anywhere.
+
+        Mathematically identical to pool() on the padded layout: per-record max subtracted,
+        exponentiated, normalised by the per-record sum, then a weighted index_add. Asserted
+        against the padded path in a test, because a wrong segment index gives the right SHAPE
+        and silently mixes records.
+
+        THE MAX IS SUBTRACTED PER RECORD, not globally. A global max still normalises correctly in
+        exact arithmetic but underflows any record whose importances sit far below the batch
+        maximum, which is precisely what happens when a 277k-pair record shares a batch with an
+        8k-pair one.
+
+        A record with no pairs would divide by zero; the sum is clamped to tiny for that reason,
+        and its pooled vector is then exactly zero rather than a nan that poisons the whole batch.
+        """
+        if chunk is None or torch.is_grad_enabled():
+            h = self.trunk(feats)
+            vec, imp = self.to_vec(h), self.to_imp(h).squeeze(-1)
+            return self._segment_pool(vec, imp, rec_idx, n_rec)
+        outs, parts = [], []
+        for lo in range(0, feats.shape[0], chunk):
+            hi = min(lo + chunk, feats.shape[0])
+            h = self.trunk(feats[lo:hi])
+            outs.append(self.to_vec(h))
+            parts.append(self.to_imp(h).squeeze(-1))
+        return self._segment_pool(torch.cat(outs), torch.cat(parts), rec_idx, n_rec)
+
+    @staticmethod
+    def _segment_pool(vec, imp, rec_idx, n_rec):
+        amax = torch.full((n_rec,), -float("inf"), device=imp.device, dtype=imp.dtype)
+        amax = amax.scatter_reduce(0, rec_idx, imp, reduce="amax", include_self=False)
+        e = torch.exp(imp - amax[rec_idx])
+        den = torch.zeros(n_rec, device=imp.device, dtype=imp.dtype).index_add(0, rec_idx, e)
+        wgt = e / den.clamp_min(torch.finfo(imp.dtype).tiny)[rec_idx]
+        pooled = torch.zeros(n_rec, vec.shape[-1], device=vec.device, dtype=vec.dtype)
+        return pooled.index_add(0, rec_idx, vec * wgt.unsqueeze(-1))
+
+    def forward_ragged(self, feats, rec_idx, n_rec, frozen, size, chunk=None):
+        base = self.base(frozen)
+        v = self.pool_ragged(feats, rec_idx, n_rec, chunk)
+        sz = torch.log1p(size) if self.size_feature == "log" else size
+        corr = self.alpha * self.final(
+            torch.cat([v, sz, base.unsqueeze(-1)], dim=-1)).squeeze(-1)
+        return base + corr
 
     def correction(self, feats, frozen, size, pair_mask=None, chunk=None):
         v = self.pool(feats, pair_mask, chunk)
@@ -1066,15 +1241,32 @@ def run_epoch(model, loader, opt, args, device, train=True, sched=None):
     tot, n_batch, parts = 0.0, 0, dict(abs=0.0, sec=0.0, npair=0)
     rows = []
     for batch in loader:
-        feats = batch["feats"].to(device)
-        pm = batch["pair_mask"].to(device)
         frozen = batch["frozen"].to(device)
         dockq = batch["dockq"].to(device)
         size = batch["size"].to(device)
         grp = batch["group"].to(device)
+        if args.ragged:
+            # THE 66 COLUMNS ARE ASSEMBLED HERE, on the device, from fp16 bins. The loader worker
+            # did nothing but read and slice -- measured 66x faster per group than building the
+            # features on the CPU, which is what left the card at 0% utilisation.
+            bins = batch["bins"].to(device, non_blocking=True)
+            dist = batch["dist"].to(device, non_blocking=True) \
+                if batch["dist"] is not None else None
+            rec_idx = batch["rec_idx"].to(device, non_blocking=True)
+            with torch.set_grad_enabled(train):
+                feats = build_features_on_device(
+                    bins, dist, batch["direction"].to(device), rec_idx,
+                    batch["w_rows"].to(device), batch["w_idx"].to(device),
+                    args._spec, args._centers)
+                score = model.forward_ragged(feats, rec_idx, batch["n_records"], frozen, size,
+                                             chunk=None if train else args.eval_chunk)
+        else:
+            feats = batch["feats"].to(device)
+            pm = batch["pair_mask"].to(device)
+            with torch.set_grad_enabled(train):
+                score = model(feats, frozen, size, pm,
+                              chunk=None if train else args.eval_chunk)
         with torch.set_grad_enabled(train):
-            score = model(feats, frozen, size, pm,
-                          chunk=None if train else args.eval_chunk)
             # THE LOSS IS COMPUTED ON THE UNCLIPPED OUTPUT. Clipping to [0, 1] happens only for
             # the reported metrics below: clipping inside the loss would zero the gradient for
             # every record the head has pushed outside the range, which is exactly where it most

@@ -1,10 +1,18 @@
 # Correction head — handoff for a new agent
 
-Written 2026-12-02. **No domain terms anywhere**, by request: everything is in the neutral
-vocabulary of the glossary, so no field knowledge is needed to work on this.
+Written 2026-12-02. **The explanation uses no domain terms** — every concept is in the neutral
+vocabulary of the glossary, so no field knowledge is needed to reason about this. File names,
+directory names and example identifiers are left exactly as they are on disk, because a new agent
+needs them to find anything; some of those names do carry field jargon, and that is deliberate.
 
-Module names below are given relative to the working tree. The model and its tests live together
-in one directory; the caches, logs and shell scripts in another.
+Two directories, relative to the working tree:
+
+- **`paper_v2/`** — the model (`correction_head.py`), its tests (`test_correction_head.py`), the
+  cross-validation driver (`cross_validate.py`) and the label table.
+- **`extra_training/`** — the caches under `training/fold/`, run outputs under `training/runs/`,
+  helper scripts under `run_logging/` and `shell_scripts/`, and these documents under `docs/`.
+
+Paths written below are relative to whichever of those two contains them.
 
 ---
 
@@ -12,12 +20,12 @@ in one directory; the caches, logs and shell scripts in another.
 
 | term | meaning |
 |---|---|
-| **example** | one target. 50 in this pilot. |
-| **blueprint** | one shared starting context for an example. Produces 15 **candidates**. 750 here. |
+| **example** | one target. 50 cached, **48 used** — two are excluded, see §7b. |
+| **blueprint** | one shared starting context for an example. Produces 15 **candidates**. 750 cached, **720 used**. |
 | **candidate** | one 3D output generated from a blueprint. |
 | **group** | one of the two labelled parts of a candidate. |
 | **group pair** | the specific pair of groups that gets scored. An example may have several. |
-| **record** | one candidate scored for one group pair. The unit of everything. 22,950 here. |
+| **record** | one candidate scored for one group pair. The unit of everything. 22,950 cached, **21,421 used** after both exclusions. |
 | **quality** | reference-based correctness of a record, in [0, 1]. The training target. |
 | **frozen score** | the existing model's scalar for a record. What we must beat. |
 | **table** | the existing model's per-pair output: for each ordered pair of points, a distribution over 64 error bins. The frozen score is computed from it. |
@@ -28,6 +36,10 @@ in one directory; the caches, logs and shell scripts in another.
 **2.04 group pairs on average** and its 15 candidates are **shared** across them. So 1,530 files
 are **750 blueprints**, and any n quoted per file overstates the independent evidence by ~2x.
 Always quote both. Every run prints both.
+
+**The population actually used is 48 examples / 720 blueprints / 1,440 files / 21,421 records**,
+after excluding two examples (§7b) and 397 records (§7a). Every number in §8 is on that
+population. Anything quoted on 50 examples or on the wider grid is labelled as such.
 
 ---
 

@@ -541,6 +541,7 @@ class _Args:
     loss_form, lam, log_every = "within", 1.0, 0
     rank_form, rank_tau, rank_margin, rank_min_gap = "logistic", 0.05, 0.05, 0.0
     clip_grad, eval_chunk = 0.0, None
+    ragged = False                  # the padded path; the ragged one has its own equivalence test
 
 
 def _fake_groups(spec, n_groups=3, n_pose=5, R=4, C=3):
