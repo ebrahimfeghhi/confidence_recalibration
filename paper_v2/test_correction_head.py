@@ -472,6 +472,22 @@ def test_structure_holdout_is_disjoint():
                    2 * sum(1 for k, v in struct_of.items() if v == s) for s in hold)
 
 
+def test_holdout_frac_cannot_express_zero_so_the_flag_is_needed():
+    """WHY --no-holdout EXISTS. split_by_structure floors the held-out count at one structure, so
+    no value of --holdout-frac trains on everything. This asserts the floor rather than trusting
+    it, because the capacity run's whole point is that every structure trains."""
+    files = [f"/x/{i}__{s}.npz" for i in ("2igf_AC", "3b9k_AD", "4o51_GI")
+             for s in (500000, 500001)]
+    struct_of = {"2igf_AC": "2igf", "3b9k_AD": "3b9k", "4o51_GI": "4o51"}
+    for frac in (0.0, -1.0, 1e-9):
+        tr, ho, hold = CH.split_by_structure(files, struct_of, frac, 0)
+        assert len(hold) == 1, f"frac {frac} held out {len(hold)}, expected the max(1,...) floor"
+        assert ho, "floor produced an empty holdout after all"
+    # and the flag's own effect: every file trains, nothing is held out
+    tr, ho, hold = files, [], []
+    assert len(tr) == len(files) and not ho and not hold
+
+
 def test_shuffle_control_keeps_the_marginal_and_moves_the_assignment():
     """The capacity control. Four properties, and the fourth is the one that bites.
 

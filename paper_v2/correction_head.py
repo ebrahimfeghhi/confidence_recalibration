@@ -1689,7 +1689,19 @@ def main(argv=None):
                    help="write the FINAL epoch's held-out per-record predictions here as csv, so "
                         "folds can be pooled into one per-example table")
     g.add_argument("--holdout-frac", type=float, default=0.20,
-                   help="0.20 gives 10 held-out examples of 50")
+                   help="0.20 gives 10 held-out examples of 50. split_by_structure floors the "
+                        "count at one structure, so this cannot express zero -- use --no-holdout.")
+    g.add_argument("--no-holdout", action="store_true",
+                   help="TRAIN ON EVERY STRUCTURE, no held-out set at all. For the capacity "
+                        "question -- can this architecture fit its training set -- a held-out "
+                        "number answers nothing, and --overfit's subset answers it on a few "
+                        "structures rather than all of them. Implies --report-train, since "
+                        "otherwise the run reports nothing but its own loss.")
+    g.add_argument("--report-train", action="store_true",
+                   help="also print the full report() table on the TRAINING records, on the same "
+                        "cadence as the held-out table. The per-epoch loss line already carries "
+                        "L_within, but not the gain fraction or the rank correlations, which is "
+                        "what says whether a drop in training loss is reordering anything.")
     g.add_argument("--base-calibration", default="affine", choices=["affine", "none"],
                    help="fold a least-squares scale+offset of frozen->quality, fitted on TRAINING "
                         "records only, into the additive base. Without it a model that learns "
@@ -1783,6 +1795,12 @@ def main(argv=None):
         a.weight_decay = 0.0
         print(f"OVERFIT: {len(train_files)} group(s), {n_rec} record(s), no holdout, "
               f"weight_decay forced to 0")
+    elif a.no_holdout:
+        # EVERY STRUCTURE TRAINS. split_by_structure's max(1, ...) floor cannot express this, and
+        # --overfit expresses it only on a record-count prefix of the files. ho is built from an
+        # empty list, so ho_dl is None and the held-out pass never runs.
+        train_files, hold_files, hold = files, [], []
+        print(f"NO HOLDOUT: all {len(train_files)} file(s) train; no held-out set")
     else:
         if a.hold_examples:
             # EXPLICIT SPLIT, for cross-validation. The driver owns which examples are held out,
@@ -1919,10 +1937,19 @@ def main(argv=None):
                 f"{time.time()-t0:.1f}s)")
         print(line, flush=True)
         ep_rec = dict(epoch=ep, base_weight=bw, **st)
+        due = ep % max(1, a.epochs // 10) == 0 or ep == a.epochs
         if a.overfit:
             ep_rec["train"] = report("train", tr_out, float(model.base_scale),
                                      float(model.base_offset), a.skip_spread)
-        elif ho_dl is not None and (ep % max(1, a.epochs // 10) == 0 or ep == a.epochs):
+        elif (a.report_train or a.no_holdout) and due:
+            # tr_out IS THE TRAINING PASS ALREADY RUN, reused rather than re-forwarded, so this
+            # costs no extra pass. It is the state the weights moved through during the epoch
+            # rather than the state at its end, which is the honest thing to read anyway: a
+            # number taken after the last step of the epoch it is scored on is half a train
+            # metric and half an eval one.
+            ep_rec["train"] = report("train", tr_out, float(model.base_scale),
+                                     float(model.base_offset), a.skip_spread)
+        if not a.overfit and ho_dl is not None and due:
             ho_st, ho_out = run_epoch(model, ho_dl, opt, a, dev, train=False)
             last_ho = ho_out
             ep_rec["heldout"] = report("held-out", ho_out, float(model.base_scale),
