@@ -29,6 +29,9 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import correction_head as CH                                            # noqa: E402
 
 
 def fold_examples(examples, n_folds, seed):
@@ -45,6 +48,29 @@ def gain_fraction(d, col):
         num += v.quality.iloc[v[col].to_numpy().argmax()] - mu
         den += v.quality.max() - mu
     return (num / den if den > 0 else float("nan")), num, den
+
+
+def partial_within(d, col):
+    """Within-group correlation of `col` with quality AFTER removing agreement from both.
+
+    THE REPORT RULE: never a positive gain fraction without this beside it. Agreement alone wins
+    +0.1521 on these examples against the frozen score's +0.0195, and the frozen score's own
+    within-group behaviour is mostly agreement wearing a different label -- agreement explains
+    12.2% of its within-blueprint variance against quality's 2.0%. So a head can post a positive
+    gain fraction purely by tracking agreement more closely, which is not a new capability: that
+    signal is already free. Residualising both score and quality on agreement inside each group
+    and correlating what is left is the number that says whether anything NEW was learned.
+
+    Reuses correction_head._partial_within rather than reimplementing it, so the folds and the
+    per-epoch tables cannot drift apart in how they define it.
+    """
+    by = {}
+    for i, k in enumerate(d["group"].to_numpy()):
+        by.setdefault(k, []).append(i)
+    by = {k: np.asarray(v) for k, v in by.items()}
+    return CH._partial_within(d[col].to_numpy(dtype=float),
+                              d["quality"].to_numpy(dtype=float),
+                              d["agreement"].to_numpy(dtype=float), by)
 
 
 def main():
@@ -120,18 +146,29 @@ def main():
         r = {"example": ex_, "recs": len(g)}
         for col in ("frozen", "agreement", "score"):
             r[col], r[col + "_n"], r["den"] = gain_fraction(g, col)
+        r["partial"], r["partial_n"] = partial_within(g, "score")
+        r["partial_frozen"], _ = partial_within(g, "frozen")
         rows.append(r)
     t = pd.DataFrame(rows).sort_values("den", ascending=False)
     print(f"\n{'example':<9}{'recs':>6}{'oracle':>8}{'frozen':>9}{'agree':>8}{'head':>8}"
-          f"{'head-agree':>11}")
+          f"{'head-agree':>11}{'partial':>9}")
     for r in t.itertuples():
         print(f"{r.example:<9}{r.recs:>6}{r.den:>8.2f}{r.frozen:>9.3f}{r.agreement:>8.3f}"
-              f"{r.score:>8.3f}{r.score-r.agreement:>+11.3f}")
+              f"{r.score:>8.3f}{r.score-r.agreement:>+11.3f}{r.partial:>9.3f}")
     print()
     for col, lbl in (("frozen", "frozen score"), ("agreement", "agreement"), ("score", "HEAD")):
         gf, num, den = gain_fraction(d, col)
         print(f"  pooled gain fraction, {lbl:<13} {gf:+.4f}   "
               f"(per-example mean {t[col].mean():+.4f} +/- {t[col].std()/np.sqrt(len(t)):.4f})")
+    # POOLED PARTIAL CORRELATION, printed next to the pooled gain fractions so a positive gain
+    # cannot be read without it.
+    pw_h, n_h = partial_within(d, "score")
+    pw_f, n_f = partial_within(d, "frozen")
+    print(f"  pooled partial corr,   HEAD          {pw_h:+.4f}   over {n_h} group(s)")
+    print(f"  pooled partial corr,   frozen score  {pw_f:+.4f}   over {n_f} group(s)")
+    print(f"  {'':22} (agreement removed from both score and quality within each group; "
+          f"a positive gain fraction with a partial at or below the frozen score's is agreement "
+          f"being retraced, not a new signal)")
     try:
         from scipy.stats import wilcoxon
         for ref in ("frozen", "agreement"):
