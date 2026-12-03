@@ -57,15 +57,71 @@ which would be σ/√1000 and would thin as more draws were run.
 
 ## Figures in the paper
 
-Three, all ipTM. The DeepRank-Ab variants are kept in this folder and are not used in the
+Three, all ipTM, and each is the MULTI-PANEL file, not its component panels. The single-panel
+renders stay in this folder because `figure1_controlled.py` writes them, but the manuscript takes
+`figure1.png` and `figure2.png`. The DeepRank-Ab variants are kept here and are not used in the
 manuscript for now — DeepRank is a separate model and does not speak to why the confidence head
 fails.
 
-| file | what it shows |
-|---|---|
-| `figure1_controlled_seeds_iptm.png` | seed scaling at one pose per seed |
-| `figure1_controlled_poses_iptm.png` | pose scaling within one seed |
-| `iptm_by_agreement_and_quality.png` | ipTM against pose agreement, within quality bands |
+| file | script | what it shows |
+|---|---|---|
+| `figure1.png` | `figure1.py` | A seed scaling at one pose per seed, B pose scaling within one seed |
+| `figure2.png` | `figure2.py` | A ipTM against agreement within quality bands, B the variance share |
+| `figure3.png` | `figure3.py` | the same pose scored under its own low-agreement blueprint and under a better one, against its bad sibling |
+
+Figures 1 and 2 are two-panel; figure 3 is a single panel. `figure1_controlled_seeds_iptm.png` and
+`figure1_controlled_poses_iptm.png` are figure 1's panels rendered separately and are not
+themselves manuscript figures.
+
+### Figure 3: re-scoring poses under a different seed
+
+**Caption.** *Figure 3. Re-scoring poses under a different seed.* For 64 targets, the
+highest-DockQ pose (DockQ > 0.49) and the lowest-DockQ pose (DockQ ≤ 0.23) of the same
+low-agreement seed (mean pose agreement < 0.23) were re-scored under a better seed of the same
+target and interface (mean agreement > 0.49, mean DockQ > 0.49). Agreement is a pose's mean
+pose-to-pose DockQ with its own 14 siblings, both directions averaged; cross-seed agreement is
+that same quantity measured against the other seed's 15 poses. Both poses were also re-scored
+under their own seed as a control, reproducing the stored ipTM to a median 2.6 × 10⁻⁵ over 142
+rows. **(A)** ipTM of each pose under its own seed and under the better seed. Dots are targets;
+bars are medians. Arrows mark the difference between seeds (mean of the two medians) and the
+difference between poses under the better seed. **(B)** ipTM under the better seed against
+cross-seed agreement with it. **(C)** ipTM of each transplanted pose against the mean ipTM the
+better seed assigns to its own 15 poses; the dashed line marks equality and ρ is Spearman's rank
+correlation. Seven further cases were excluded because their DockQ had been measured on a
+different model chain pair than their features describe.
+
+**Text.** High-agreement poses receive high ipTM, and two mechanisms could account for this. The
+score could measure consistency between a pose and its seed, in which case confidence is high only
+when the two agree. Alternatively, the score could be read largely from the seed, so that seeds
+which generate high-agreement poses confer high confidence on whatever pose they are given. To
+distinguish these, we took 64 targets in which a low-agreement seed had produced both a good pose
+and a bad sibling, and re-scored both poses under a high-agreement, high-DockQ seed of the same
+target (Fig. 3).
+
+Changing the seed raised ipTM for both poses — the good pose from a median 0.24 to 0.80 and the
+bad sibling from 0.20 to 0.67, rising in 64 and 62 of the 64 targets respectively — a step of
+0.52 taken as the mean of the two medians, whereas the good pose outscored its bad sibling under
+the better seed by only 0.13 (Fig. 3A). The rise in the bad siblings' scores is not explained by
+any resemblance to the new seed: all 64 were clear mismatches (cross-seed agreement ≤ 0.11,
+against ≥ 0.28 for every good pose), yet 39 scored above 0.5, and their scores were unrelated to
+cross-seed agreement (ρ = 0.13, p = 0.30; Fig. 3B). What did predict ipTM was the host seed's own
+level. Good poses scored almost exactly what the host assigns to its own poses (ρ > 0.99; median
+absolute difference 0.002, median signed difference −0.0001), and bad siblings scored below that
+level (ρ = 0.94; median absolute difference 0.10), exceeding it in only 2 of 64 targets and then
+by at most 0.005 (Fig. 3C).
+
+ipTM is therefore determined mainly by the seed. The pose contributes a smaller, one-directional
+adjustment: a bad pose lowers the score below the seed's level, but a good pose does not raise it.
+This accounts for both failure modes of the score, since a correct pose from a low-agreement seed
+is capped at that seed's low level, while an incorrect pose paired with a confident seed still
+scores high. Because the cases were chosen to contrast low- and high-agreement seeds, the effect
+sizes describe that contrast and should not be read as typical of arbitrary seed pairs.
+
+That the good poses match the host so tightly is not an artefact of the transplant. The host's own
+15 poses sit a median 0.0008 from their own mean ipTM — tighter than the transplanted good pose's
+0.0017 — because a high-agreement seed scores nearly everything it is given at one level. And the
+coordinates fed under the host were never the host's own: the nearest host pose is 8.2 Å RMSD away
+in the closest of the 64 cases, 24.3 Å at the median, and none is identical.
 
 ### ipTM against pose agreement, within quality bands
 

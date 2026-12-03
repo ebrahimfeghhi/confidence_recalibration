@@ -636,6 +636,102 @@ def test_real_cache_group_loads():
           f"{g['n_pairs_total']:,} pairs -> 512, dim {spec.dim})")
 
 
+def test_label_pair_scan_drops_the_record_and_keeps_the_sibling():
+    """SYNTHETIC, so it runs without the cache. The defect in miniature.
+
+    Two cache files of one structure, each describing one model pair. The DockQ store scored the
+    FIRST file's pose 1 on the SECOND file's pair -- which is what best-over-symmetry does when
+    two antigen copies match the same reference chain -- so that record pairs one pair's features
+    with the other pair's quality and must go, while every pose scored on its own pair stays.
+    """
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        np.savez(os.path.join(d, "6zzz_BC__500000.npz"), iface="6zzz_BC", seed=500000,
+                 poses=np.array([0, 1, 2]), asym=np.array([1, 3]))
+        np.savez(os.path.join(d, "6zzz_BF__500000.npz"), iface="6zzz_BF", seed=500000,
+                 poses=np.array([0, 1, 2]), asym=np.array([1, 2]))
+        files = CH.cache_files(d)
+        labels = {("6zzz_BC", 500000, p): (0.50 + p / 100, 0.4, 0.3) for p in (0, 1, 2)}
+        labels.update({("6zzz_BF", 500000, p): (0.10 + p / 100, 0.4, 0.3) for p in (0, 1, 2)})
+        store = {
+            ("6zzz_BC", 500000, 0): {((1, 3), 0.50)},            # its own pair: keep
+            ("6zzz_BC", 500000, 1): {((1, 2), 0.51)},            # the SIBLING's pair: drop
+            ("6zzz_BC", 500000, 2): {((1, 3), 0.99)},            # right pair, other value: drop
+            ("6zzz_BF", 500000, 0): {((1, 2), 0.10)},
+            ("6zzz_BF", 500000, 1): {((1, 2), 0.11)},
+            ("6zzz_BF", 500000, 2): {((1, 2), 0.12)},
+        }
+        keep, ok, dropped, empty = CH.label_pair_scan(files, labels, store)
+        assert len(keep) == 2 and not empty, (keep, empty)
+        assert ok == {("6zzz_BC", 500000, 0)} | {("6zzz_BF", 500000, p) for p in (0, 1, 2)}, ok
+        assert dict(dropped) == {"6zzz": 2}, dropped
+        # a file whose every candidate fails is reported, not handed to a loader that would raise
+        store[("6zzz_BF", 500000, 0)] = store[("6zzz_BF", 500000, 1)] = \
+            store[("6zzz_BF", 500000, 2)] = {((1, 3), 0.10)}
+        keep2, ok2, dropped2, empty2 = CH.label_pair_scan(files, labels, store)
+        assert [os.path.basename(f) for f in empty2] == ["6zzz_BF__500000.npz"], empty2
+        assert len(keep2) == 1 and dict(dropped2) == {"6zzz": 5}, (keep2, dropped2)
+        # and a cache file that cannot say which pair it describes is refused rather than passed
+        np.savez(os.path.join(d, "6zzz_AC__500000.npz"), iface="6zzz_AC", seed=500000,
+                 poses=np.array([0]))
+        try:
+            CH.label_pair_scan(CH.cache_files(d), labels, store)
+        except SystemExit as e:
+            assert "asym" in str(e), e
+        else:
+            raise AssertionError("a cache file with no asym array was accepted")
+
+
+def test_quality_label_must_be_measured_on_the_pair_the_features_describe():
+    """THE REAL DEFECT, on real data. 6fy3_BC's features are the model pair parse_iface names,
+    while its DockQ was scored on whichever antigen copy each pose placed better -- so some of its
+    records carry 6fy3_BF's model pair. The frozen-score gap does NOT see those, which is why
+    --exclude-examples 6fy3,9o4n was standing in for this."""
+    import glob as _glob
+    f = sorted(_glob.glob(os.path.join(CACHE, "6fy3_BC__*.npz")))[:1]
+    lab_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "pose_agreement_free15.csv.gz")
+    if not f or not os.path.exists(lab_csv):
+        print("    SKIP (no cache or label csv)")
+        return
+    f = f[0]
+    store = CH.load_label_pairs(CH.DOCKQ_STORES)
+    if not store:
+        print("    SKIP (no DockQ store with model_chains)")
+        return
+    z = np.load(f, allow_pickle=False)
+    iface, seed = str(z["iface"]), int(z["seed"])
+    asym = tuple(int(v) for v in np.asarray(z["asym"]).reshape(-1))
+    labels, _s, _p, _b = CH.load_labels(lab_csv)
+    off = {int(p) for p in z["poses"]
+           if not CH.label_pair_ok(store, iface, seed, int(p), asym,
+                                   labels[(iface, seed, int(p))][0])}
+    assert off, f"{iface} seed {seed} no longer has a mis-paired record; the data changed"
+    # each dropped record either names a DIFFERENT model pair, or names this one with a quality
+    # the label table does not carry -- never a silent agreement
+    for p in sorted(off):
+        rows = store[(iface, seed, p)]
+        lab = labels[(iface, seed, p)][0]
+        assert rows, (p, "no DockQ store row at all")
+        assert all(pr != asym or abs(dq - lab) > 0.002 for pr, dq in rows), (p, rows, asym, lab)
+    spec = CH.FeatureSpec(("summaries",), "none")
+    # WITHOUT the check, and with the frozen-gap filter at its default: the records survive
+    g_old = CH.load_group(f, labels, spec, max_pairs=64, sample_seed=0)
+    kept_old = {int(p) for p in g_old["poses"]}
+    survivors = off & kept_old
+    assert survivors, "every mis-paired record was already caught by the frozen-gap filter here"
+    # WITH it: exactly those records go, and nothing else does
+    _k, ok, dropped, _e = CH.label_pair_scan([f], labels, store)
+    g_new = CH.load_group(f, labels, spec, max_pairs=64, sample_seed=0, keep_records=ok)
+    kept_new = {int(p) for p in g_new["poses"]}
+    assert kept_old - kept_new == survivors, (sorted(kept_old - kept_new), sorted(survivors))
+    assert len(g_new["dockq"]) == len(kept_new) == len(kept_old) - len(survivors)
+    assert np.isfinite(g_new["dockq"].numpy()).all()
+    scored_on = sorted({pr for p in survivors for pr, _ in store[(iface, seed, p)]})
+    print(f"    ({iface} seed {seed}: {len(kept_old)} candidates -> {len(kept_new)}; dropped "
+          f"poses {sorted(survivors)}, scored on {scored_on} against features on {asym})")
+
+
 # ---------------------------------------------------------------------------------------------
 # the four bugs an independent review found -- each one gets a test so it cannot come back
 # ---------------------------------------------------------------------------------------------

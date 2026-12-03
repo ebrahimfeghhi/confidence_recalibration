@@ -23,6 +23,8 @@ LAYOUT (one record = one interface x one candidate pose):
 NOTHING HERE TOUCHES A GPU BY DEFAULT (--device cpu) and nothing here writes into training/fold.
 """
 import argparse
+import collections
+import csv
 import glob
 import json
 import math
@@ -387,9 +389,117 @@ def parse_cache_name(path):
     return iface, int(seed)
 
 
+DOCKQ_STORES = (
+    "extra_training/training/fold/dockq_components.csv",
+    "extra_training/training/fold/poses_extra/dockq_extra.csv",
+    "extra_training/training/fold/poses_extra2/dockq_extra.csv",
+    "extra_training/training/fold/poses_extra3/dockq_extra.csv",
+)
+
+
+def _asym_pair(model_chains):
+    """"B+D" -> (1, 3), the same model asym indices rank_loss.parse_iface and pae_cache.py use.
+
+    write_job_cif letters model chains in asym_id order, so the letter IS the index. Anything that
+    is not two distinct single letters returns None rather than a guess -- a structure with more
+    than 26 chains would therefore lose every record, which the LABEL PAIR line names structure by
+    structure rather than hiding in a total.
+    """
+    parts = [p.strip() for p in str(model_chains).split("+") if p.strip()]
+    if len(parts) != 2 or any(len(p) != 1 for p in parts):
+        return None
+    a, b = (ord(p) - ord("A") for p in parts)
+    return (min(a, b), max(a, b)) if a != b else None
+
+
+def load_label_pairs(paths, root=None):
+    """{(iface, seed, pose): {(asym pair, dockq rounded to 4dp)}} from the DockQ stores.
+
+    WHY THE PAIR HAS TO TRAVEL WITH THE QUALITY LABEL. DockQ is scored by enumerating every model
+    chain pair whose sequences match the interface's two REFERENCE chains and keeping the best --
+    run_logging/dockq_poses_extra.py:205 builds the candidates, :239 takes the argmax. With two
+    identical antigen copies in the model both copies pass cov_ident, so the winning pair is
+    whichever copy that pose happened to place better, and the winner is recorded in the store's
+    `model_chains` column and nowhere else. The features and the frozen score are NOT free to
+    follow it: pae_cache.py builds them over the one pair parse_iface assigns to the interface
+    name. On 1,220 of the probe's 22,950 records those two pairs differ, so the record pairs one
+    model pair's PAE with another model pair's quality, and only 394 of them are visible as a
+    frozen-score gap. The value is carried too because the label table's poses 0-4 come from an
+    older whole-complex OST pass with no model_chains column at all: 79 records carry a quality
+    no canonical-pair scoring row reproduces (9o4n_DF seed 500000 pose 0 is 0.005 in the label
+    table against 0.895 when its own interface is scored alone).
+    """
+    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = {}
+    for rel in paths:
+        p = rel if os.path.isabs(rel) else os.path.join(root, rel)
+        if not os.path.exists(p):
+            continue
+        with open(p) as fh:
+            for r in csv.DictReader(fh):
+                pair = _asym_pair(r.get("model_chains") or "")
+                if pair is None:
+                    continue
+                try:
+                    k = (r["iface"].strip(), int(r["seed"]), int(r["sample"]))
+                    v = (pair, round(float(r["dockq"]), 4))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                out.setdefault(k, set()).add(v)
+    return out
+
+
+def label_pair_ok(label_pairs, iface, seed, pose, asym, dockq, tol=0.002):
+    """True if some DockQ row measured THIS record's quality on THIS record's model pair."""
+    rows = label_pairs.get((iface, int(seed), int(pose)))
+    if not rows:
+        return False
+    want = (min(asym), max(asym))
+    return any(pr == want and abs(dq - float(dockq)) <= tol for pr, dq in rows)
+
+
+def label_pair_scan(files, labels, label_pairs, tol=0.002):
+    """-> (usable files, the (iface, seed, pose) that pass, dropped per structure, empty files).
+
+    RUN OVER THE FILES ONCE, NOT INSIDE THE LOADER, FOR TWO REASONS. load_group raises when a file
+    has no labelled candidate left, which inside a DataLoader worker takes the whole run down; 51
+    of the probe's 1,530 files lose every candidate to this check, so they have to be named and
+    left out before the split. And the decision has to be made on the REAL quality values:
+    --shuffle-within-seed permutes them, and a check that compared a permuted value against the
+    store would throw the control arm away instead of the defect. Reading iface / seed / poses /
+    asym out of all 1,530 zips costs 0.2 s.
+
+    z["asym"] is the authority for what a file describes -- pae_cache.py writes it from the same
+    parse_iface call it builds rows_idx, cols_idx and the frozen score from.
+    """
+    keep, empty, ok = [], [], set()
+    dropped = collections.Counter()
+    for f in files:
+        z = np.load(f, allow_pickle=False)
+        if "asym" not in z.files:
+            raise SystemExit(f"STOP: {f} has no 'asym' array, so the model pair it describes is "
+                             f"unknown and its quality labels cannot be checked against it. "
+                             f"Rebuild the cache with pae_cache.py, or pass "
+                             f"--no-require-label-pair and record that in the run log.")
+        iface, seed = str(z["iface"]), int(z["seed"])
+        asym = tuple(int(v) for v in np.asarray(z["asym"]).reshape(-1))
+        n_ok = 0
+        for pz in z["poses"].astype(np.int64):
+            v = labels.get((iface, seed, int(pz)))
+            if v is None:
+                continue                                 # unlabelled: load_group drops it anyway
+            if label_pair_ok(label_pairs, iface, seed, int(pz), asym, v[0], tol):
+                ok.add((iface, seed, int(pz)))
+                n_ok += 1
+            else:
+                dropped[iface.split("_")[0]] += 1
+        (keep if n_ok else empty).append(f)
+    return keep, ok, dropped, empty
+
+
 class SeedGroupDataset(torch.utils.data.Dataset):
     def __init__(self, files, labels, spec, max_pairs=4096, sample_seed=0, pose_subset=None,
-                 check_repro=False, drop_frozen_gap=0.01):
+                 check_repro=False, drop_frozen_gap=0.01, keep_records=None):
         self.files = list(files)
         self.labels = labels            # dict (iface, seed, pose) -> (dockq, frozen iptm)
         self.spec = spec
@@ -398,6 +508,9 @@ class SeedGroupDataset(torch.utils.data.Dataset):
         self.pose_subset = pose_subset
         self.check_repro = bool(check_repro)
         self.drop_frozen_gap = float(drop_frozen_gap)
+        # (iface, seed, pose) whose quality label was measured on the pair the features describe;
+        # None switches the check off. See label_pair_scan.
+        self.keep_records = keep_records
         self.raw = False
 
     def __len__(self):
@@ -406,7 +519,7 @@ class SeedGroupDataset(torch.utils.data.Dataset):
     def __getitem__(self, i):
         return load_group(self.files[i], self.labels, self.spec, self.max_pairs,
                           self.sample_seed + i, self.pose_subset, self.check_repro,
-                          self.drop_frozen_gap, self.raw)
+                          self.drop_frozen_gap, self.raw, self.keep_records)
 
 
 def _expected_error_np(arr, centers_np, out_dtype=np.float32):
@@ -433,7 +546,7 @@ def _frozen_from_npz(arr_ab, arr_ag, n_pair_tokens, live_ab, live_ag, min_bin, m
 
 
 def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, check_repro=False,
-               drop_frozen_gap=0.01, raw=False):
+               drop_frozen_gap=0.01, raw=False, keep_records=None):
     """One (interface, seed) cache file -> the features and labels of its candidates.
 
     PAIRS ARE SUBSAMPLED BEFORE THE FEATURES ARE BUILT, and the gather happens on the stored fp16
@@ -492,8 +605,21 @@ def load_group(path, labels, spec, max_pairs, sample_seed, pose_subset=None, che
     # insurance against a corrupted target. --drop-frozen-gap 0 keeps them.
     if drop_frozen_gap > 0:
         keep_pose &= ~(frozen_gap > drop_frozen_gap)
+    # THE QUALITY LABEL MUST HAVE BEEN MEASURED ON THE PAIR THIS FILE DESCRIBES. z["asym"] is the
+    # model pair pae_cache.py built every number in this file over; the DockQ store's
+    # `model_chains` is the pair OST's best-over-symmetry pick actually scored. Where they differ
+    # the record would train one pair's PAE against another pair's quality -- see
+    # load_label_pairs. 1,299 of the probe's 22,950 records fail, 905 of them with a frozen gap
+    # under --drop-frozen-gap, i.e. invisible to every other filter here. The membership test is
+    # built by label_pair_scan, which reads z["asym"] from this same file; keep_records=None
+    # keeps the old behaviour.
+    if keep_records is not None:
+        keep_pose &= np.array([(iface, seed, int(pz)) in keep_records for pz in poses],
+                              dtype=bool)
     if not keep_pose.any():
-        raise RuntimeError(f"{path}: no candidate has a DockQ label")
+        raise RuntimeError(f"{path}: no candidate survives the joins -- unlabelled, outside "
+                           f"--drop-frozen-gap, or quality measured on another model pair. "
+                           f"label_pair_scan is there to leave such a file out of the run.")
 
     arr_ab = z["ab_ag"][keep_pose]                       # fp16 [P, n_i, n_j, B]
     arr_ag = z["ag_ab"][keep_pose]                       # fp16 [P, n_j, n_i, B]
@@ -1643,10 +1769,12 @@ def main(argv=None):
     g.add_argument("--min-lr", type=float, default=1e-5,
                    help="cosine floor; 0 disables the schedule entirely")
     g.add_argument("--exclude-examples", default="",
-                   help="comma list of examples to drop entirely. 6fy3,9o4n are the only two "
-                        "whose group pairs collide on one model-chain pair, so a quality label "
-                        "there can be attached to the wrong group pair even when its score "
-                        "matches -- the 397-record drop cannot catch those.")
+                   help="comma list of examples to drop entirely. NO LONGER NEEDED FOR THE "
+                        "MIS-PAIRED LABELS, which is what 6fy3,9o4n were excluded for: "
+                        "--require-label-pair drops the 1,299 individual records whose quality "
+                        "was measured on a different model pair than their features, catches "
+                        "9ctu, 8ulf and 4o51 as well (which that exclusion missed), and keeps "
+                        "the 1,854 sound records those five structures do have.")
     g.add_argument("--weight-decay", type=float, default=0.0)
     g.add_argument("--clip-grad", type=float, default=0.0)
     g.add_argument("--batch-groups", type=int, default=6,
@@ -1713,6 +1841,23 @@ def main(argv=None):
                         "any improvement worth reporting, so choosing it afterwards would let the "
                         "threshold decide the result. The headline gain fraction needs no "
                         "threshold at all.")
+    g.add_argument("--require-label-pair", action=argparse.BooleanOptionalAction, default=True,
+                   help="keep a record only where a DockQ store row measured that quality on the "
+                        "SAME model chain pair the cache file's features were built over. DockQ "
+                        "is a best-over-symmetry pick among the model copies matching the "
+                        "interface's reference chains, so with two identical antigen copies the "
+                        "pair it scored is per-pose and is recorded only in the store's "
+                        "model_chains column; the features are always the one pair parse_iface "
+                        "names. 1,299 of 22,950 probe records fail, over 7 structures, and 905 "
+                        "of them have a frozen gap too small for --drop-frozen-gap to see.")
+    g.add_argument("--label-pair-stores", default=",".join(DOCKQ_STORES),
+                   help="comma list of DockQ store csvs (iface, seed, sample, dockq, "
+                        "model_chains) that --require-label-pair reads the scored pair from. "
+                        "Relative paths are taken from the repo root.")
+    g.add_argument("--label-pair-tol", type=float, default=0.002,
+                   help="how far a store row's DockQ may sit from the label table's and still "
+                        "count as the same measurement. The stores round to 3 decimals and the "
+                        "label table to 4, so anything above 0.001 is a real disagreement.")
     g.add_argument("--drop-frozen-gap", type=float, default=0.01,
                    help="drop records whose csv score disagrees with the score recomputed from "
                         "the cached table by more than this. 397 of 22,950 records; 309 of them "
@@ -1754,6 +1899,28 @@ def main(argv=None):
     if not files:
         raise SystemExit(f"STOP: no .npz under {a.cache_dir}. The cache job may still be running.")
     labels, struct_of, split_of, by_group = load_labels(a.labels)
+
+    # THE MIS-PAIRED QUALITY LABELS, dropped per RECORD before anything selects files. This is the
+    # defect --exclude-examples 6fy3,9o4n was standing in for, and the exclusion was both too
+    # broad (it threw away those two structures' 657 sound records with the 693 bad ones) and too
+    # narrow (9ctu 315, 8ulf 262 and 4o51 26 fail the same way and were trained on).
+    keep_records = None
+    if a.require_label_pair:
+        stores = [s.strip() for s in a.label_pair_stores.split(",") if s.strip()]
+        label_pairs = load_label_pairs(stores)
+        if not label_pairs:
+            raise SystemExit(f"STOP: --require-label-pair found no model_chains rows in "
+                             f"{stores}. Point --label-pair-stores at the DockQ stores or pass "
+                             f"--no-require-label-pair and say so in the run log.")
+        before = len(files)
+        files, keep_records, dropped, empty = label_pair_scan(files, labels, label_pairs,
+                                                              a.label_pair_tol)
+        print(f"LABEL PAIR  {sum(dropped.values())} record(s) whose quality was measured on a "
+              f"different model pair than their features, over {len(dropped)} structure(s); "
+              f"{len(keep_records)} record(s) kept; {len(empty)} of {before} file(s) lose every "
+              f"candidate and are removed")
+        if dropped:
+            print("            " + "  ".join(f"{k} {v}" for k, v in sorted(dropped.items())))
 
     # ROUND-ROBIN BY STRUCTURE BEFORE ANY TRUNCATION. cache_files returns sorted order, so
     # --overfit 300 took 20 files that were ALL 2igf, --overfit 600 was 2igf plus 2y6s, and
@@ -1854,10 +2021,10 @@ def main(argv=None):
 
     tr = SeedGroupDataset(train_files, train_labels, spec, a.max_pairs, a.seed,
                           drop_frozen_gap=a.drop_frozen_gap,
-                          check_repro=a.check_repro)
+                          check_repro=a.check_repro, keep_records=keep_records)
     ho = SeedGroupDataset(hold_files, labels, spec, a.max_pairs, a.seed + 10_000,
                           drop_frozen_gap=a.drop_frozen_gap,
-                          check_repro=a.check_repro)
+                          check_repro=a.check_repro, keep_records=keep_records)
     # THE RAGGED PATH IS CHOSEN ONCE, HERE, and every loader in the run uses it. Mixing the two
     # within a run would mean the calibration, the training pass and the dumps disagreed about
     # what a batch is.

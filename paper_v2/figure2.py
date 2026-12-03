@@ -39,8 +39,44 @@ from iptm_vs_agreement import KNOTS, cluster_ols, ns_basis  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
 from paper_style import FS, INK, panel, use  # noqa: E402
 
+# WHAT THE FIGURE CALLS THINGS. Two axes of labelling, independent of each other and of the data:
+# --score picks which selector is on the y axis, --neutral picks the vocabulary. Nothing here
+# renames a dataframe column or a dict key -- `iptm`, the SETS names and the LEVELS names stay
+# exactly as the panels index them -- so a relabel cannot silently reindex anything.
+SCORE_NAME = {"iptm": "ipTM", "deeprank": "DeepRank-Ab"}
+NEUTRAL_SCORE = {"iptm": "the score", "deeprank": "the second score"}
+NEUTRAL_BAND = {"Incorrect (DockQ < 0.23)": "Incorrect (quality < 0.23)",
+                "Acceptable (0.23–0.49)": "Acceptable (0.23–0.49)",
+                "Medium (0.49–0.80)": "Medium (0.49–0.80)",
+                "High (DockQ ≥ 0.80)": "High (quality ≥ 0.80)"}
+NEUTRAL_LEVEL = {"All poses": "All candidates", "Same target": "Same example",
+                 "Same seed": "Same blueprint"}
+NEUTRAL_SET = {"DockQ": "Quality", "Agreement": "Agreement", "Both": "Both"}
 
-def panel_a(ax, d, min_structures):
+
+def vocabulary(score, neutral):
+    """Every piece of displayed text, in one dict, so no label is spelled twice."""
+    y = NEUTRAL_SCORE[score] if neutral else SCORE_NAME[score]
+    return {
+        "y": y,
+        "y_cap": y[0].upper() + y[1:],
+        "xlabel_a": ("Agreement with the 14 sibling candidates (mean pairwise quality)"
+                     if neutral else
+                     "Agreement with the 14 sibling poses (mean pairwise DockQ)"),
+        "ylabel_b": f"{y} variance explained (R\u00b2)",
+        "band": (lambda b: NEUTRAL_BAND[b]) if neutral else (lambda b: b),
+        "level": (lambda L: NEUTRAL_LEVEL[L]) if neutral else (lambda L: L),
+        "set": (lambda n: NEUTRAL_SET[n]) if neutral else (lambda n: n),
+        "unit": "candidates" if neutral else "poses",
+        "group": "examples" if neutral else "structures",
+        "quality": "quality" if neutral else "DockQ",
+        "target": "example" if neutral else "target",
+        "seed": "blueprint" if neutral else "seed",
+        "cohort": ("" if neutral else "SAbDab2 free axis: "),
+    }
+
+
+def panel_a(ax, d, min_structures, V):
     d = d.copy()
     d["band"] = pd.cut(d.dockq, [b[1] for b in BANDS] + [np.inf],
                        labels=[b[0] for b in BANDS], right=False)
@@ -60,19 +96,18 @@ def panel_a(ax, d, min_structures):
             ax.fill_between(x, y - se, y + se, color=colour, alpha=.22, lw=0, zorder=1)
             ax.plot(x, y, color=colour, lw=1.7, marker=mk, ms=3.4, zorder=2)
     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=np.arange(0, 1.01, .2),
-           yticks=np.arange(0, 1.01, .2), ylabel="ipTM",
-           xlabel="Agreement with the 14 sibling poses (mean pairwise DockQ)")
+           yticks=np.arange(0, 1.01, .2), ylabel=V["y_cap"], xlabel=V["xlabel_a"])
     panel(ax)
     # REVERSED, so the legend reads High to Incorrect like the lines do, and WITH the DockQ
     # ranges, which nothing else in the figure states.
-    handles = [Line2D([], [], color=c, lw=1.7, marker=m, ms=3.4, label=b[0])
+    handles = [Line2D([], [], color=c, lw=1.7, marker=m, ms=3.4, label=V["band"](b[0]))
                for b, c, m in zip(BANDS, COLORS, MARKERS)][::-1]
     ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=7.2,
               handlelength=1.6, labelspacing=.35, borderaxespad=.6)
     return len(kept), len(cells)
 
 
-def panel_b(ax, d):
+def panel_b(ax, d, V):
     y = d.iptm.to_numpy(float)
     Sx, Sz = ns_basis(d.dockq.to_numpy(float), KNOTS), ns_basis(d.agreement.to_numpy(float), KNOTS)
     grp = d.structure.to_numpy()
@@ -103,11 +138,11 @@ def panel_b(ax, d):
         for p, val in zip(pos, v):
             ax.text(p, val + .013, f"{val:.2f}", ha="center", va="bottom", fontsize=7.8,
                     color="#1A1A1A")
-    ax.set(xticks=xs, xticklabels=LEVELS, ylim=(0, .8), yticks=np.arange(0, .81, .2),
-           ylabel="ipTM variance explained (R²)")
+    ax.set(xticks=xs, xticklabels=[V["level"](L) for L in LEVELS], ylim=(0, .8),
+           yticks=np.arange(0, .81, .2), ylabel=V["ylabel_b"])
     panel(ax)
     ax.legend(handles=[Patch(facecolor=FILL[n], edgecolor=EDGE[n],
-                             lw=1.6 if n == "Both" else 0, label=n) for n in SETS],
+                             lw=1.6 if n == "Both" else 0, label=V["set"](n)) for n in SETS],
               loc="upper right", frameon=False, fontsize=7.4, handlelength=1.4,
               labelspacing=.35, borderaxespad=.2)
     return vals, split
@@ -117,49 +152,92 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--table", default=HERE / "pose_agreement_free15.csv.gz")
+    ap.add_argument("--grid", default=HERE / "controlled_grid_15x15_free15.csv.gz",
+                    help="only read for --score deeprank, which is not in the agreement table")
+    ap.add_argument("--score", choices=["iptm", "deeprank"], default="iptm",
+                    help="which selector goes on the y axis. deeprank joins deeprank_dockq from "
+                         "the grid and drops the poses it does not cover, so its cohort is "
+                         "smaller and its numbers are not directly comparable to ipTM's.")
+    ap.add_argument("--deeprank-max", type=float, default=2.0,
+                    help="drop deeprank_dockq above this. The column is a DockQ prediction and "
+                         "should sit in [0,1]; 18,281 values (7.6%%) overshoot mildly (median "
+                         "1.065), which is ordinary regressor behaviour, but 186 (0.078%%) run "
+                         "to 8.8e8 and alone drive panel B's R2 to 0.000. 2.0 keeps the "
+                         "overshoot, whose removal would bias the high-quality band, and drops "
+                         "only the corrupt tail. Figure 1 is unaffected because it ranks rather "
+                         "than regresses. 0 disables the cut.")
     ap.add_argument("--min-structures", type=int, default=15)
-    ap.add_argument("--stem", default="figure2")
+    ap.add_argument("--neutral", action="store_true",
+                    help="label the figure in domain-free words; the data is untouched")
+    ap.add_argument("--stem", default="")
     a = ap.parse_args()
+
+    V = vocabulary(a.score, a.neutral)
+    stem = a.stem or ("figure2" + ("_deeprank" if a.score == "deeprank" else "")
+                      + ("_neutral" if a.neutral else ""))
 
     d = pd.read_csv(a.table, usecols=["structure", "split", "interface", "seed", "pose",
                                       "dockq", "iptm", "agreement"]).dropna(
         subset=["dockq", "iptm", "agreement"])
+    if a.score == "deeprank":
+        # THE COLUMN IS RENAMED TO iptm ON PURPOSE. Every label the reader sees comes from V, so
+        # the panels can keep indexing one column name and the figure still says DeepRank-Ab.
+        g = pd.read_csv(a.grid, usecols=["split", "structure", "interface", "seed", "pose",
+                                         "deeprank_dockq"])
+        before = len(d)
+        d = d.drop(columns=["iptm"]).merge(
+            g, on=["split", "structure", "interface", "seed", "pose"], how="inner")
+        d = d.dropna(subset=["deeprank_dockq"])
+        if a.deeprank_max > 0:
+            bad = d.deeprank_dockq > a.deeprank_max
+            print(f"deeprank: dropping {int(bad.sum()):,} record(s) above {a.deeprank_max} "
+                  f"(max {d.deeprank_dockq.max():.4g})")
+            d = d[~bad]
+        # RESET THE INDEX. panel_b builds its seed key as a fresh pd.Series and groups the frame
+        # by it; dropping rows above leaves gaps in the index, the two misalign, and the variance
+        # split comes out NaN while every other number looks fine.
+        d = d.rename(columns={"deeprank_dockq": "iptm"}).reset_index(drop=True)
+        print(f"deeprank join: {len(d):,} of {before:,} pose(s) kept "
+              f"({len(d) / before:.1%} coverage)")
     print(f"{len(d):,} poses | {d.structure.nunique()} structures")
 
     use()
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.35))
     fig.subplots_adjust(left=.062, right=.985, top=.875, bottom=.275, wspace=.235)
-    kept, total = panel_a(axes[0], d, a.min_structures)
-    vals, split = panel_b(axes[1], d)
+    kept, total = panel_a(axes[0], d, a.min_structures, V)
+    vals, split = panel_b(axes[1], d, V)
     print(f"panel A: {kept} of {total} cells kept")
     print(f"panel B: " + ", ".join(f"{L}/{S} {vals[(L,S)]:.3f}" for L in LEVELS for S in SETS))
 
     sp = fig.subplotpars
     for tag, x in (("A", .012), ("B", .512)):
         fig.text(x, sp.top + .04, tag, fontsize=12, weight="bold", va="bottom")
-    fig.text(.062, sp.top + .042, "ipTM rises with agreement at every quality level",
+    fig.text(.062, sp.top + .042,
+             f"{V['y_cap']} rises with agreement at every {V['quality']} level",
              fontsize=9.6, weight="bold", va="bottom")
-    fig.text(.562, sp.top + .042, "Agreement explains ipTM as well as quality does",
+    fig.text(.562, sp.top + .042,
+             f"Agreement explains {V['y']} as well as {V['quality']} does",
              fontsize=9.6, weight="bold", va="bottom")
 
     cap = textwrap.fill(
-        f"SAbDab2 free axis: {len(d):,} poses across {d.structure.nunique()} structures. "
-        "Agreement is a pose's mean pairwise DockQ against the other 14 poses of its own seed, so "
-        "it contains no reference structure. (A) Each point is the mean of per-structure mean "
-        f"ipTM in that cell, so every target counts once; shading is ± 1 standard error "
-        f"across structures; cells need {a.min_structures} structures and all {total} clear that. "
-        "(B) Both predictors use the same natural cubic spline, knots at 0.23, 0.49 and 0.80 with "
-        "boundaries at 0 and 1, so neither has more flexibility. At the target and seed levels "
-        "R² is computed after removing each group's mean from ipTM and from the predictors, "
-        f"so the three groups are shares of different totals: {split[0]:.0%} of ipTM's variance "
-        f"lies between targets, {split[1]:.0%} between seeds of one target and {split[2]:.1%} "
-        "within a seed.", width=182)
+        f"{V['cohort']}{len(d):,} {V['unit']} across {d.structure.nunique()} {V['group']}. "
+        f"Agreement is a {V['unit'][:-1]}'s mean pairwise {V['quality']} against the other 14 "
+        f"{V['unit']} of its own {V['seed']}, so it contains no reference structure. (A) Each "
+        f"point is the mean of per-{V['group'][:-1]} mean {V['y']} in that cell, so every "
+        f"{V['target']} counts once; shading is ± 1 standard error across {V['group']}; cells "
+        f"need {a.min_structures} {V['group']} and all {total} clear that. (B) Both predictors "
+        "use the same natural cubic spline, knots at 0.23, 0.49 and 0.80 with boundaries at 0 "
+        f"and 1, so neither has more flexibility. At the {V['target']} and {V['seed']} levels "
+        f"R² is computed after removing each group's mean from {V['y']} and from the predictors, "
+        f"so the three groups are shares of different totals: {split[0]:.0%} of {V['y']}'s "
+        f"variance lies between {V['target']}s, {split[1]:.0%} between {V['seed']}s of one "
+        f"{V['target']} and {split[2]:.1%} within a {V['seed']}.", width=182)
     fig.text(.062, .028, cap, fontsize=7.1, va="bottom", linespacing=1.5)
     assert_clean(fig)
     for ext in ("png", "pdf"):
-        fig.savefig(HERE / f"{a.stem}.{ext}", dpi=300, facecolor="white")
+        fig.savefig(HERE / f"{stem}.{ext}", dpi=300, facecolor="white")
     plt.close(fig)
-    print(f"-> {a.stem}.png")
+    print(f"-> {stem}.png")
 
 
 if __name__ == "__main__":
