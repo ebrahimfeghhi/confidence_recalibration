@@ -90,6 +90,11 @@ def main():
                "--cache-dir", a.cache_dir,
                "--hold-examples", ",".join(held),
                "--dump-heldout", dump,
+               # PER FOLD, so every diagnostic can be recomputed offline from any fold without
+               # retraining it. The control had none of these and that is exactly why its
+               # training-side numbers are unobtainable.
+               "--dump-train", os.path.join(a.work_dir, f"fold{i}_train.csv"),
+               "--save-checkpoint", os.path.join(a.work_dir, f"fold{i}.pt"),
                "--out", os.path.join(a.work_dir, f"fold{i}.json")]
         if drop:
             cmd += ["--exclude-examples", ",".join(sorted(drop))]

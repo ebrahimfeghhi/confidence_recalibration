@@ -1623,6 +1623,10 @@ def main(argv=None):
     g.add_argument("--epochs", type=int, default=20)
     g.add_argument("--lr", type=float, default=1e-3)
     g.add_argument("--warmup-steps", type=int, default=100)
+    g.add_argument("--schedule-epochs", type=int, default=0,
+                   help="compute the cosine horizon over this many epochs while running "
+                        "--epochs. 0 means use --epochs. Set it so a short run is a true prefix "
+                        "of a long one.")
     g.add_argument("--min-lr", type=float, default=1e-5,
                    help="cosine floor; 0 disables the schedule entirely")
     g.add_argument("--exclude-examples", default="",
@@ -1871,12 +1875,19 @@ def main(argv=None):
         print("BASE     raw frozen score, no calibration (--base-calibration none)")
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
     steps_per_epoch = len(tr_dl)
-    sched = (make_schedule(opt, steps_per_epoch * a.epochs, a.warmup_steps, a.min_lr, a.lr)
+    # THE SCHEDULE'S HORIZON IS SEPARABLE FROM THE NUMBER OF EPOCHS RUN. A short timing run that
+    # recomputed the cosine over its own 2 epochs would spend epoch 2 at the learning-rate floor
+    # while the 20-epoch run it is compared against is still near peak -- so its losses would
+    # diverge for a reason that has nothing to do with what is being tested. --schedule-epochs
+    # pins the horizon to the long run's, making a 2-epoch prefix genuinely comparable.
+    horizon = a.schedule_epochs if a.schedule_epochs > 0 else a.epochs
+    sched = (make_schedule(opt, steps_per_epoch * horizon, a.warmup_steps, a.min_lr, a.lr)
              if a.warmup_steps >= 0 and a.min_lr > 0 else None)
     if sched is not None:
-        print(f"SCHEDULE {steps_per_epoch} step(s)/epoch x {a.epochs} = "
-              f"{steps_per_epoch*a.epochs} steps; {a.warmup_steps} warmup then cosine "
-              f"{a.lr:g} -> {a.min_lr:g}")
+        print(f"SCHEDULE {steps_per_epoch} step(s)/epoch, horizon {horizon} epoch(s) = "
+              f"{steps_per_epoch*horizon} steps; {a.warmup_steps} warmup then cosine "
+              f"{a.lr:g} -> {a.min_lr:g}"
+              + (f"   (running only {a.epochs} epoch(s))" if horizon != a.epochs else ""))
 
     hist, last, last_ho = [], None, None
     for ep in range(1, a.epochs + 1):
