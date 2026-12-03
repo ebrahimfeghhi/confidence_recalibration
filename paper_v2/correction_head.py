@@ -1041,7 +1041,27 @@ def split_by_structure(files, struct_of, holdout_frac, seed):
 # ----------------------------------------------------------------------------------------------
 
 
-def run_epoch(model, loader, opt, args, device, train=True):
+def make_schedule(opt, total_steps, warmup, min_lr, base_lr):
+    """Linear warmup then cosine decay to min_lr, stepped PER OPTIMISER STEP, not per epoch.
+
+    Per step because the whole run is only ~100 steps an epoch; a per-epoch cosine would spend the
+    first epoch at full learning rate, which is the opposite of a warmup.
+    """
+    import math
+
+    def f(step):
+        if warmup > 0 and step < warmup:
+            return (step + 1) / warmup
+        if total_steps <= warmup:
+            return min_lr / base_lr
+        t = (step - warmup) / max(total_steps - warmup, 1)
+        cos = 0.5 * (1.0 + math.cos(math.pi * min(t, 1.0)))
+        return (min_lr + (base_lr - min_lr) * cos) / base_lr
+
+    return torch.optim.lr_scheduler.LambdaLR(opt, f)
+
+
+def run_epoch(model, loader, opt, args, device, train=True, sched=None):
     model.train(train)
     tot, n_batch, parts = 0.0, 0, dict(abs=0.0, sec=0.0, npair=0)
     rows = []
@@ -1072,6 +1092,8 @@ def run_epoch(model, loader, opt, args, device, train=True):
             if args.clip_grad > 0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip_grad)
             opt.step()
+            if sched is not None:
+                sched.step()
         tot += float(loss)
         parts["abs"] += float(la)
         parts["sec"] += float(lsec)
@@ -1280,6 +1302,14 @@ def main(argv=None):
     g = ap.add_argument_group("optimisation")
     g.add_argument("--epochs", type=int, default=20)
     g.add_argument("--lr", type=float, default=1e-3)
+    g.add_argument("--warmup-steps", type=int, default=100)
+    g.add_argument("--min-lr", type=float, default=1e-5,
+                   help="cosine floor; 0 disables the schedule entirely")
+    g.add_argument("--exclude-examples", default="",
+                   help="comma list of examples to drop entirely. 6fy3,9o4n are the only two "
+                        "whose group pairs collide on one model-chain pair, so a quality label "
+                        "there can be attached to the wrong group pair even when its score "
+                        "matches -- the 397-record drop cannot catch those.")
     g.add_argument("--weight-decay", type=float, default=0.0)
     g.add_argument("--clip-grad", type=float, default=0.0)
     g.add_argument("--batch-groups", type=int, default=6,
@@ -1363,6 +1393,12 @@ def main(argv=None):
     # structures as it has files, and the five size strata the probe was selected for survive
     # into the subset. --file-order sorted restores the old behaviour for reproducing anything
     # run before this fix.
+    if a.exclude_examples:
+        drop = {x.strip() for x in a.exclude_examples.split(",") if x.strip()}
+        before = len(files)
+        files = [f for f in files
+                 if os.path.basename(f).split("_")[0] not in drop]
+        print(f"EXCLUDE  {sorted(drop)}: {before - len(files)} of {before} file(s) removed")
     if a.file_order == "roundrobin":
         import collections as _c
         per = _c.OrderedDict()
@@ -1459,6 +1495,13 @@ def main(argv=None):
     else:
         print("BASE     raw frozen score, no calibration (--base-calibration none)")
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
+    steps_per_epoch = len(tr_dl)
+    sched = (make_schedule(opt, steps_per_epoch * a.epochs, a.warmup_steps, a.min_lr, a.lr)
+             if a.warmup_steps >= 0 and a.min_lr > 0 else None)
+    if sched is not None:
+        print(f"SCHEDULE {steps_per_epoch} step(s)/epoch x {a.epochs} = "
+              f"{steps_per_epoch*a.epochs} steps; {a.warmup_steps} warmup then cosine "
+              f"{a.lr:g} -> {a.min_lr:g}")
 
     hist, last = [], None
     for ep in range(1, a.epochs + 1):
@@ -1468,7 +1511,7 @@ def main(argv=None):
         # fixed partition masquerading as a shuffle.
         if tr_sampler is not None:
             tr_sampler.set_epoch(ep)
-        st, tr_out = run_epoch(model, tr_dl, opt, a, dev, train=True)
+        st, tr_out = run_epoch(model, tr_dl, opt, a, dev, train=True, sched=sched)
         unit = "groups" if a.loss_form == "within" else "pairs"
         line = (f"epoch {ep:>3}  loss {st['loss']:.5f}  L_abs {st['abs']:.5f}  "
                 f"L_{a.loss_form} {st['sec']:.5f}  ({st['n_sec']} {unit}, "
