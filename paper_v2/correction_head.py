@@ -616,6 +616,40 @@ def abs_loss(score, dockq, form="huber", beta=0.1):
     raise ValueError(f"unknown abs form {form!r}")
 
 
+def within_loss(score, dockq, group):
+    """L_within: squared residual after removing each group's mean residual.
+
+    WHAT IT TARGETS. resid = score - dockq, one per record; subtracting the group's mean residual
+    removes any error the whole group shares, so what is left is only how WRONG THE DIFFERENCES
+    INSIDE a group are. That is the quantity this project cares about -- 78.8% of the frozen
+    score's variance sits between targets and 1.4% within a seed, and it is the 1.4% that
+    selection reads.
+
+    WHY THIS RATHER THAN THE RANKING TERM. Ranking rewards only the order and carries two
+    constants nobody has fixed -- the gap threshold and the temperature. This rewards getting the
+    differences right, has no constants, and is blind to a group's overall level by construction.
+
+    L_abs STAYS. L_within cannot see a group's level at all: adding any constant to every
+    prediction in a group leaves it unchanged. Alone it would let scores drift until they are no
+    longer comparable between groups, which is exactly the across-target calibration the head is
+    meant to preserve.
+
+    THE GROUP MUST BE (blueprint, group pair). Records from different blueprints, or from
+    different scored pairs of one blueprint, must never be centred together -- their residuals
+    have no shared component to remove. collate_groups assigns one group id per cache FILE and a
+    file is exactly one (interface, seed), so that holds by construction here.
+    """
+    resid = score - dockq
+    _, g = torch.unique(group, return_inverse=True)
+    G = int(g.max()) + 1 if g.numel() else 0
+    if G == 0:
+        return score.sum() * 0.0, 0
+    ones = torch.ones_like(resid)
+    cnt = torch.zeros(G, device=resid.device, dtype=resid.dtype).index_add(0, g, ones)
+    mean = torch.zeros(G, device=resid.device, dtype=resid.dtype).index_add(0, g, resid) / cnt
+    return ((resid - mean[g]) ** 2).mean(), G
+
+
 def rank_loss(score, dockq, group, form="logistic", tau=0.05, margin=0.05, min_gap=0.0):
     """L_rank over PAIRS OF CANDIDATES FROM THE SAME SEED, weighted by the DockQ gap.
 
@@ -755,7 +789,7 @@ def split_by_structure(files, struct_of, holdout_frac, seed):
 
 def run_epoch(model, loader, opt, args, device, train=True):
     model.train(train)
-    tot, n_batch, parts = 0.0, 0, dict(abs=0.0, rank=0.0, npair=0)
+    tot, n_batch, parts = 0.0, 0, dict(abs=0.0, sec=0.0, npair=0)
     rows = []
     for batch in loader:
         feats = batch["feats"].to(device)
@@ -767,10 +801,17 @@ def run_epoch(model, loader, opt, args, device, train=True):
         with torch.set_grad_enabled(train):
             score = model(feats, frozen, size, pm,
                           chunk=None if train else args.eval_chunk)
+            # THE LOSS IS COMPUTED ON THE UNCLIPPED OUTPUT. Clipping to [0, 1] happens only for
+            # the reported metrics below: clipping inside the loss would zero the gradient for
+            # every record the head has pushed outside the range, which is exactly where it most
+            # needs to be pulled back.
             la = abs_loss(score, dockq, args.abs_form, args.huber_beta)
-            lr, npair = rank_loss(score, dockq, grp, args.rank_form, args.rank_tau,
-                                  args.rank_margin, args.rank_min_gap)
-            loss = la + args.lambda_rank * lr
+            if args.loss_form == "within":
+                lsec, npair = within_loss(score, dockq, grp)
+            else:
+                lsec, npair = rank_loss(score, dockq, grp, args.rank_form, args.rank_tau,
+                                        args.rank_margin, args.rank_min_gap)
+            loss = la + args.lam * lsec
         if train:
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -779,18 +820,26 @@ def run_epoch(model, loader, opt, args, device, train=True):
             opt.step()
         tot += float(loss)
         parts["abs"] += float(la)
-        parts["rank"] += float(lr)
+        parts["sec"] += float(lsec)
         parts["npair"] += npair
         n_batch += 1
+        if args.log_every and n_batch % args.log_every == 0:
+            print(f"    step {n_batch:>5}  total {float(loss):.6f}  L_abs {float(la):.6f}  "
+                  f"L_{args.loss_form} {float(lsec):.6f}  "
+                  f"({'groups' if args.loss_form == 'within' else 'pairs'} {npair})", flush=True)
         gkeys = [batch["meta"][g] for g in batch["group"].tolist()]
-        rows.append((score.detach().cpu().numpy(), batch["frozen"].numpy(),
+        # CLIPPED FOR REPORTING, NOT FOR THE LOSS. DockQ lives in [0, 1], so a score outside it
+        # is meaningless as a prediction even though it is a perfectly good gradient signal.
+        reported = score.detach() if train else score.detach().clamp(0.0, 1.0)
+        rows.append((reported.cpu().numpy(), batch["frozen"].numpy(),
                      batch["dockq"].numpy(), gkeys))
     score = np.concatenate([r[0] for r in rows]) if rows else np.zeros(0)
     frozen = np.concatenate([r[1] for r in rows]) if rows else np.zeros(0)
     dockq = np.concatenate([r[2] for r in rows]) if rows else np.zeros(0)
     gkeys = [k for r in rows for k in r[3]]
     return (dict(loss=tot / max(n_batch, 1), abs=parts["abs"] / max(n_batch, 1),
-                 rank=parts["rank"] / max(n_batch, 1), n_rank_pairs=parts["npair"]),
+                 sec=parts["sec"] / max(n_batch, 1), n_sec=parts["npair"],
+                 loss_form=args.loss_form),
             dict(score=score, frozen=frozen, dockq=dockq, gkeys=gkeys))
 
 
@@ -902,9 +951,24 @@ def main(argv=None):
     g.add_argument("--size-feature", default="log", choices=["log", "raw"])
 
     g = ap.add_argument_group("loss")
-    g.add_argument("--abs-form", default="huber", choices=["huber", "mse", "none"])
+    # MSE BY DEFAULT NOW, because the brief defines L_abs as the mean squared residual and the
+    # identity L_abs = L_within + mean(group-mean residual)^2 that check 2 asserts only holds for
+    # a squared loss. --abs-form huber remains for the earlier arm.
+    g.add_argument("--abs-form", default="mse", choices=["huber", "mse", "none"])
     g.add_argument("--huber-beta", type=float, default=0.1)
-    g.add_argument("--lambda-rank", type=float, default=1.0)
+    g.add_argument("--loss-form", default="within", choices=["within", "rank"],
+                   help="the secondary term. within: squared residual after removing each "
+                        "group's mean residual -- no constants to tune, blind to a group's "
+                        "level by construction. rank: the earlier pairwise term, kept "
+                        "selectable as the comparison arm.")
+    g.add_argument("--lam", type=float, default=1.0,
+                   help="weight on the secondary term. With within and equal group sizes, "
+                        "L_abs = between + within, so the total is between + (1+lam)*within: "
+                        "lam=1 counts the within part twice.")
+    g.add_argument("--log-every", type=int, default=1,
+                   help="print total, L_abs and the secondary term every N steps; 0 is off")
+    g.add_argument("--lambda-rank", type=float, default=None,
+                   help="deprecated alias for --lam, kept so older recorded commands still run")
     g.add_argument("--rank-form", default="logistic", choices=["logistic", "margin"])
     g.add_argument("--rank-tau", type=float, default=0.05)
     g.add_argument("--rank-margin", type=float, default=0.05)

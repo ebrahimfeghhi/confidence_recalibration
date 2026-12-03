@@ -477,7 +477,8 @@ def test_collate_pads_and_tags_groups():
 
 class _Args:
     """Just the fields run_epoch reads, so the loop is testable without argparse."""
-    abs_form, huber_beta, lambda_rank = "huber", 0.1, 1.0
+    abs_form, huber_beta = "mse", 0.1
+    loss_form, lam, log_every = "within", 1.0, 0
     rank_form, rank_tau, rank_margin, rank_min_gap = "logistic", 0.05, 0.05, 0.0
     clip_grad, eval_chunk = 0.0, None
 
@@ -501,6 +502,7 @@ def test_train_loop_runs_and_moves_the_loss():
     m = make_model(spec)
     opt = torch.optim.Adam(m.parameters(), lr=1e-2)
     a, dev = _Args(), torch.device("cpu")
+    a.loss_form = "rank"            # this test asserts the rank term's pair count
     # BEFORE ANY STEP, every record's score must be the frozen score exactly. Checked with an
     # eval pass, not the training pass: inside a training epoch only the FIRST batch is still at
     # step-0 weights, and asserting it on the whole epoch silently tests nothing after batch 0.
@@ -510,7 +512,7 @@ def test_train_loop_runs_and_moves_the_loss():
     for _ in range(25):
         st, out = CH.run_epoch(m, loader, opt, a, dev, train=True)
     assert st["loss"] < st0["loss"], f"loss did not move: {st0['loss']} -> {st['loss']}"
-    assert st["n_rank_pairs"] == 2 * (5 * 4 // 2) + (5 * 4 // 2), st["n_rank_pairs"]
+    assert st["n_sec"] == 2 * (5 * 4 // 2) + (5 * 4 // 2), st["n_sec"]
     assert not np.allclose(out["score"], out["frozen"]), "the head never left the frozen score"
     # eval mode with the streaming pool must agree with the one-shot pool
     _, ev_one = CH.run_epoch(m, loader, opt, a, dev, train=False)
@@ -584,11 +586,12 @@ def test_zero_losses_stay_attached_to_the_graph():
     # and through the real loop, which is where it actually bit
     a = _Args()
     a.abs_form = "none"
+    a.loss_form = "rank"            # the empty-secondary-term case is a rank-term property
     g = _fake_groups(spec, n_groups=1, n_pose=4, R=3, C=2)[0]
     g["dockq"] = torch.full((4,), 0.37)
     opt = torch.optim.Adam(m.parameters(), lr=1e-3)
     st, _ = CH.run_epoch(m, [CH.collate_groups([g])], opt, a, torch.device("cpu"), train=True)
-    assert st["n_rank_pairs"] == 0 and st["loss"] == 0.0
+    assert st["n_sec"] == 0 and st["loss"] == 0.0
 
 
 def test_merge_matrix_rejects_a_wrong_bin_count():
@@ -713,6 +716,56 @@ def test_load_group_gives_ab_direction_0_and_ag_direction_1():
 
 
 # ---------------------------------------------------------------------------------------------
+
+def test_within_is_blind_to_a_group_level_shift():
+    """CHECK 1. Add a constant to every prediction in one group: L_within must not move, L_abs
+    must. This is the property that makes the term target within-group behaviour at all."""
+    torch.manual_seed(0)
+    pred = torch.randn(12).double()
+    qual = torch.randn(12).double()
+    grp = torch.tensor([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2])
+    w0, _ = CH.within_loss(pred, qual, grp)
+    a0 = CH.abs_loss(pred, qual, "mse")
+    bumped = pred + (grp == 1).double() * 0.37
+    w1, _ = CH.within_loss(bumped, qual, grp)
+    a1 = CH.abs_loss(bumped, qual, "mse")
+    assert abs(float(w1) - float(w0)) < 1e-12, f"L_within moved: {float(w0)} -> {float(w1)}"
+    assert abs(float(a1) - float(a0)) > 1e-6, "L_abs did not move, so the shift did nothing"
+
+
+def test_abs_splits_into_within_plus_between_at_equal_group_sizes():
+    """CHECK 2. With equal group sizes, L_abs == L_within + mean(group-mean residual ** 2).
+
+    Equal sizes matter: with unequal ones the per-record mean weights a group by its size while
+    the mean over group means does not, and the identity picks up the difference.
+    """
+    torch.manual_seed(1)
+    pred, qual = torch.randn(15).double(), torch.randn(15).double()
+    grp = torch.tensor([0] * 5 + [1] * 5 + [2] * 5)
+    resid = pred - qual
+    within, _ = CH.within_loss(pred, qual, grp)
+    means = torch.stack([resid[grp == g].mean() for g in (0, 1, 2)])
+    between = (means ** 2).repeat_interleave(5).mean()
+    lhs = float(CH.abs_loss(pred, qual, "mse"))
+    assert abs(lhs - float(within) - float(between)) < 1e-12, (
+        f"{lhs} != {float(within)} + {float(between)}")
+
+
+def test_at_init_abs_equals_the_frozen_scores_own_error():
+    """CHECK 3. The correction is zero at initialisation, so L_abs must be exactly the frozen
+    score's squared error against DockQ -- nothing about the head can have entered it yet."""
+    torch.manual_seed(2)
+    n, p, d = 9, 7, 11
+    m = CH.CorrectionHead(in_dim=d, hidden=8, vec_dim=4)
+    feats = torch.randn(n, p, d)
+    frozen, dockq = torch.rand(n), torch.rand(n)
+    size = torch.rand(n, 2) * 100
+    score = m(feats, frozen, size)
+    assert torch.equal(score, frozen), "the correction is not zero at init"
+    got = float(CH.abs_loss(score, dockq, "mse"))
+    want = float(((frozen - dockq) ** 2).mean())
+    assert abs(got - want) < 1e-12, f"L_abs {got} != frozen's own MSE {want}"
+
 
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
