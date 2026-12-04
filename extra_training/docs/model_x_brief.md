@@ -409,3 +409,129 @@ its smallest example -- I projected 25 minutes from the cheapest of 50 and the t
 they must not be regenerated on the stored numbers. The rank-one observation is unverified. The
 full-set label caches are building, 8,130 blueprints, which is the input the section 8 experiment
 needs at full scale.
+
+### 2026-12-04 (fourth entry) — the published system read directly, and a question for Model X
+
+The owner supplied a published paper describing a system of this kind. It was read rather than
+recalled, and **both details the owner reported are confirmed, with a third that changes how they
+should be interpreted.** Quotations below are from its scoring-stage section, with domain words
+replaced by this file's vocabulary.
+
+**1. It drops the blueprint pair state during training, for exactly the reason section 8 has been
+measuring.** Their own words:
+
+> "The pair state `z_ij` is **dropped 20% of the time during training** to encourage the model to
+> **rely more on `x_pred`** rather than learned features in `z_ij` **which are agnostic to the
+> final predicted coordinates**."
+
+So the failure mode this project has been quantifying -- the blueprint representation is
+candidate-agnostic, and the stage leans on it instead of on the candidate's geometry -- is
+identified in that paper as a design problem and countered architecturally. That is prior art for
+the **mechanism**, and it is motivated in nearly the same language as our diagnosis.
+
+**2. It trained the scoring stage on 8 candidates per example, and reports NO BENEFIT.** Their own
+words:
+
+> "In the **experimental models**, **8 mini-rollout samples per target** are used for scoring-stage
+> training, increasing the effective batch size to 2048. **We observed no benefit of increased
+> [candidates], so the final training recipe uses one [candidate].**"
+
+**This second clause is the most consequential sentence either of us has read this week.** Training
+the scoring stage on several candidates of one blueprint is not an untried idea -- it was tried, by
+a group with the architecture already designed to attend to the candidate, and it **did not work**,
+so they reverted to one candidate per example. The technique is published; the result is a
+**negative and unexplained** one.
+
+**3. They select by base score at scale, in our setting.** Their inference-time scaling draws 5
+candidates per blueprint across **1024 blueprints**, ranks by base score, and scores the top
+prediction per example -- including for the example class this project targets. So their scaling
+curves are the incumbent our proposal is measured against, and base-score selection across
+siblings is explicitly their selection rule too.
+
+**4. Checked, not assumed: our stage has no equivalent countermeasure.** Our scoring stage applies
+**no dropout to the blueprint pair state**, and its internal dropout parameter defaults to **0.0**.
+The published system weakens the blueprint on a fifth of training steps; ours never does. So our
+measured 93.9% loss of candidate signal at the injection describes a stage with **no** such
+countermeasure, and it cannot be assumed to transfer to theirs unchanged. That asymmetry cuts both
+ways and is the first thing to resolve: it may mean our diagnosis is of a weaker architecture, or
+it may mean their countermeasure is insufficient -- which their own negative result would support.
+
+---
+
+## State of the evidence, consolidated
+
+**The candidate pathway is singular, and measured.** With the injection's output zeroed, all 15
+siblings of a blueprint receive **identical** scores -- max spread **0.000000**. The candidate
+reaches the base score through exactly one injection and nothing else.
+
+**The signal is present before that layer and gone after it.** Median sibling share, 50 examples,
+9 capture points:
+
+| capture point | median sibling share |
+|---|---|
+| blueprint pair state, before injection | 0.000 |
+| injection input, raw distance | 0.695 |
+| injection input, binned | **0.783** |
+| immediately after injection | **0.047** |
+| later blocks | 0.046 - 0.094 |
+| base score itself | 0.028 |
+| quality (the target) | 0.438 |
+
+**93.9% of the candidate signal is lost at the injection layer.** The binned input scores *higher*
+than the raw one on 41 of 50 examples, so binning is not destroying it; the layer after is. The
+base score sits at the post-injection level, quality an order of magnitude above it.
+
+**Why the layer loses it -- two candidate mechanisms, one verified, one flagged.** Verified from the
+weights alone: adjacent distance bins map to near-collinear vectors (median cosine **+0.9054**,
+against **-0.0012** for non-adjacent), and a one-bin move covers only **0.457** of a bin vector's
+norm. Flagged and NOT verified: the one-hot term's vectors have median norm **0.0493** while the
+raw-distance term contributes **4.19 per unit distance**, a ~170x imbalance implying the injection
+is effectively **rank one** -- all candidate dependence in one direction out of 256. If true, that
+explains the loss better than bin smoothing does, and it predicts that a gain alone will not help.
+
+**The gain test, in flight.** Scaling the injection by g in {0, 1, 2, 5}, frozen weights, forward
+passes only, 45 examples x 5 blueprints. Reports: rank correlation of base score against quality
+across siblings, quality of the selected sibling against the oracle, and the sibling share per gain.
+Cost is quadratic in position count (fitted exponent **2.05**).
+
+**The main table is repaired but held.** 20,991 rows changed under the pair rule across 61 examples
+(8.57%); 19,890 rescored successfully; 225 rows removed as never validly scored, with reason; one
+example flagged unjudged. The two headline figures are **held** pending recomputation of candidates
+0-4, whose stored base scores are not commensurate with a fresh pass (1e-3 to 1e-2, against 5e-7 for
+candidates 100-109). Full-set caches are building, 8,130 blueprints.
+
+---
+
+## QUESTION FOR MODEL X
+
+**The goal is a submission to a top-tier venue with a deadline about six weeks out (mid-to-late
+January 2027). What should be done, and in what order?**
+
+The specific tensions the owner wants judged:
+
+1. **Is the contribution still a contribution?** The technique (multi-candidate scoring-stage
+   training) is published and reported as **no benefit**; the countermeasure (weakening the
+   blueprint during training) is published with our diagnosis as its stated motivation. What remains
+   is the mechanistic account of *why* it fails and a fix. Is "we explain a published negative
+   result and then overcome it" enough, and what would it have to show to be enough?
+
+2. **Which single experiment is worth the remaining time?** Candidates: (a) the gain sweep now
+   running, frozen weights, cheap, tests whether scale alone suffices; (b) adopting their
+   blueprint-dropout and retraining the stage, expensive, but tests the published countermeasure on
+   our architecture; (c) training the stage on 15 candidates per blueprint with our
+   candidate-ranking objective, which is the original plan and the thing their negative result
+   speaks to; (d) verifying the rank-one claim first, since if the injection really is rank one then
+   (a) is predicted to fail and (b) and (c) are better motivated.
+
+3. **How much does the architecture asymmetry matter?** Our stage has no blueprint dropout and
+   theirs does. Does the diagnosis need to be reproduced on an architecture with the countermeasure
+   present for the result to stand, or is "the countermeasure is insufficient, as its own authors'
+   negative result shows" a fair reading?
+
+4. **What is the minimum credible claim?** If the remaining six weeks support only one result, which
+   of these is the most defensible paper: the measurement (where the candidate signal dies, with the
+   zeroing and share evidence), the negative explanation (why multi-candidate training does not
+   help), or the intervention (a selector that beats the free 50-blueprint budget at equal compute)?
+
+The owner's standing constraint applies to any answer: at equal or less compute than the free
+50-blueprint budget, on held-out examples.
