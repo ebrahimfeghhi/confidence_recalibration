@@ -89,7 +89,17 @@ def score_one(job):
         conf = glob.glob(os.path.join(os.path.dirname(mdl),
                                       f"*summary_confidence_sample_{sample}.json"))
         if not ost_dockq.invoke(ms, rs, out):
-            return None
+            # OST'S CHAIN MAPPER CAN CRASH, AND THE PAIR IS ALREADY KNOWN. On 4zto any subset
+            # containing reference chain D dies in "Computing chain mapping" with
+            #   IndexError: arrays used as indices must be of integer (or boolean) type
+            # and invoke() returns False, so 4zto_DF produced no row and no error on all 15
+            # regenerated poses while 4zto_EF scored normally. -c skips the mapper. It is not a
+            # guess: the caller picked m1/m2 for c1/c2 by cov_ident >= --min-ident, and the
+            # set(got) != {m1, m2} check below still validates whatever comes back. Only ever
+            # reached where the current path yields nothing at all.
+            if not ost_dockq.invoke(ms, rs, out,
+                                    chain_map=[f"{c1}:{m1}", f"{c2}:{m2}"]):
+                return None
         res = ost_dockq.parse(out, conf_json=conf[0] if conf else None)
         v = ost_dockq.interface(res, c1, c2)
         if not v or v.get("dockq") is None:
@@ -99,7 +109,8 @@ def score_one(job):
             return None
         return dict(iface=f"{pdb}_{ifc}", seed=seed, arm="free", sample=sample,
                     dockq=float(v["dockq"]), pair_iptm=v.get("pair_iptm"),
-                    model_chains="+".join(got))
+                    model_chains="+".join(got),
+                    fnat=v.get("fnat"), irmsd=v.get("irmsd"), lrmsd=v.get("lrmsd"))
     except Exception:
         return None
     finally:
@@ -177,6 +188,7 @@ def main():
     out = sorted(best.values(), key=lambda r: (r["iface"], r["seed"], r["sample"]))
     with open(a.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["iface", "seed", "arm", "sample", "dockq",
+                                           "fnat", "irmsd", "lrmsd",
                                            "pair_iptm", "model_chains"])
         w.writeheader()
         for r in out:

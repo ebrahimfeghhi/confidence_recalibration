@@ -1,0 +1,118 @@
+                                 reason  records  records_new  group_pairs_touched  examples
+                           no agreement       90           90                    2         1
+                        no second score     3840         3840                  150        63
+                     second score > 2.0      186          186                   95        47
+ ambiguous label merge key (group pair)    42525        40183                  189        62
+  known mis-assigned label (7 examples)     4950         2232                   22         7
+group pair no longer a complete 15 x 15    15569        15569                   77        41
+                                   KEPT   182700       182700                  812       452
+
+population: 182,700 records | 812 group pairs | 452 examples | [15] blueprints each
+
+weighted R^2, in sample (4 training folds) vs out of fold
+      r2_in_sample           r2_out_of_fold          
+              mean       std           mean       std
+model                                                
+A         0.663519  0.007565       0.659597  0.028036
+B         0.665855  0.007173       0.661635  0.026477
+C         0.736057  0.007725       0.679432  0.033297
+
+linear weights (standardised features), mean +- sd over the 5 folds
+                             mean       std
+model feature                              
+A     agreement          0.040675  0.006960
+      base_score         0.225475  0.005852
+      intercept          0.460641  0.008151
+      second_score       0.045943  0.005442
+B     agreement          0.047097  0.002208
+      base_score         0.021359  0.025442
+      bp_mean_agreement -0.002063  0.007533
+      bp_mean_base       0.201608  0.029813
+      intercept          0.460641  0.008151
+      second_score       0.045508  0.005405
+
+model C feature importances, mean +- sd over the 5 folds
+                       mean       std
+feature                              
+bp_mean_base       0.710946  0.074145
+base_score         0.214791  0.071004
+bp_mean_agreement  0.037485  0.003696
+second_score       0.021962  0.003879
+agreement          0.014816  0.002848
+-> /home/ebrahim/confidence_recalibration/paper_v2/combo_selectors_blueprint.png   (best combination: Model A)
+-> /home/ebrahim/confidence_recalibration/paper_v2/combo_selectors_candidate.png   (best combination: Model B)
+-> /home/ebrahim/confidence_recalibration/paper_v2/combo_selectors_fullpool.png   (best combination: Model B)
+
+  setting                              metric     selector  at_n1  at_n15    gain  share_of_best_available_gain
+blueprint                          Mean DockQ       Oracle 0.4604  0.6749  0.2145                        1.0000
+blueprint                          Mean DockQ       Random 0.4604  0.4605  0.0002                        0.0007
+blueprint                          Mean DockQ   Base score 0.4604  0.5733  0.1129                        0.5266
+blueprint                          Mean DockQ Second score 0.4604  0.5432  0.0829                        0.3864
+blueprint                          Mean DockQ    Agreement 0.4604  0.5562  0.0959                        0.4469
+blueprint                          Mean DockQ      Model A 0.4604  0.5784  0.1180                        0.5504
+blueprint                          Mean DockQ      Model B 0.4604  0.5782  0.1178                        0.5492
+blueprint                          Mean DockQ      Model C 0.4604  0.5716  0.1112                        0.5186
+blueprint Acceptable or better (DockQ ≥ 0.23)       Oracle 0.6134  0.8691  0.2557                        1.0000
+blueprint Acceptable or better (DockQ ≥ 0.23)       Random 0.6134  0.6140  0.0006                        0.0025
+blueprint Acceptable or better (DockQ ≥ 0.23)   Base score 0.6134  0.7301  0.1167                        0.4563
+blueprint Acceptable or better (DockQ ≥ 0.23) Second score 0.6134  0.7056  0.0922                        0.3607
+blueprint Acceptable or better (DockQ ≥ 0.23)    Agreement 0.6134  0.7125  0.0991                        0.3874
+blueprint Acceptable or better (DockQ ≥ 0.23)      Model A 0.6134  0.7382  0.1248                        0.4880
+blueprint Acceptable or better (DockQ ≥ 0.23)      Model B 0.6134  0.7374  0.1240                        0.4850
+blueprint Acceptable or better (DockQ ≥ 0.23)      Model C 0.6134  0.7324  0.1190                        0.4655
+blueprint     Medium or better (DockQ ≥ 0.49)       Oracle 0.4977  0.7313  0.2335                        1.0000
+blueprint     Medium or better (DockQ ≥ 0.49)       Random 0.4977  0.4970 -0.0008                       -0.0033
+blueprint     Medium or better (DockQ ≥ 0.49)   Base score 0.4977  0.6492  0.1515                        0.6488
+blueprint     Medium or better (DockQ ≥ 0.49) Second score 0.4977  0.6027  0.1050                        0.4496
+blueprint     Medium or better (DockQ ≥ 0.49)    Agreement 0.4977  0.6220  0.1243                        0.5323
+blueprint     Medium or better (DockQ ≥ 0.49)      Model A 0.4977  0.6507  0.1529                        0.6550
+blueprint     Medium or better (DockQ ≥ 0.49)      Model B 0.4977  0.6506  0.1529                        0.6547
+blueprint     Medium or better (DockQ ≥ 0.49)      Model C 0.4977  0.6484  0.1506                        0.6451
+candidate                          Mean DockQ       Oracle 0.4603  0.5732  0.1128                        1.0000
+candidate                          Mean DockQ       Random 0.4603  0.4593 -0.0010                       -0.0093
+candidate                          Mean DockQ   Base score 0.4603  0.4645  0.0041                        0.0364
+candidate                          Mean DockQ Second score 0.4603  0.4717  0.0113                        0.1004
+candidate                          Mean DockQ    Agreement 0.4603  0.4717  0.0114                        0.1010
+candidate                          Mean DockQ      Model A 0.4603  0.4723  0.0120                        0.1061
+candidate                          Mean DockQ      Model B 0.4603  0.4733  0.0130                        0.1148
+candidate                          Mean DockQ      Model C 0.4603  0.4718  0.0114                        0.1014
+candidate Acceptable or better (DockQ ≥ 0.23)       Oracle 0.6137  0.7624  0.1487                        1.0000
+candidate Acceptable or better (DockQ ≥ 0.23)       Random 0.6137  0.6126 -0.0011                       -0.0076
+candidate Acceptable or better (DockQ ≥ 0.23)   Base score 0.6137  0.6216  0.0079                        0.0534
+candidate Acceptable or better (DockQ ≥ 0.23) Second score 0.6137  0.6273  0.0136                        0.0917
+candidate Acceptable or better (DockQ ≥ 0.23)    Agreement 0.6137  0.6292  0.0155                        0.1040
+candidate Acceptable or better (DockQ ≥ 0.23)      Model A 0.6137  0.6292  0.0155                        0.1042
+candidate Acceptable or better (DockQ ≥ 0.23)      Model B 0.6137  0.6305  0.0168                        0.1130
+candidate Acceptable or better (DockQ ≥ 0.23)      Model C 0.6137  0.6301  0.0164                        0.1101
+candidate     Medium or better (DockQ ≥ 0.49)       Oracle 0.4975  0.6057  0.1082                        1.0000
+candidate     Medium or better (DockQ ≥ 0.49)       Random 0.4975  0.4954 -0.0021                       -0.0194
+candidate     Medium or better (DockQ ≥ 0.49)   Base score 0.4975  0.5007  0.0032                        0.0299
+candidate     Medium or better (DockQ ≥ 0.49) Second score 0.4975  0.5109  0.0134                        0.1235
+candidate     Medium or better (DockQ ≥ 0.49)    Agreement 0.4975  0.5087  0.0112                        0.1032
+candidate     Medium or better (DockQ ≥ 0.49)      Model A 0.4975  0.5112  0.0137                        0.1267
+candidate     Medium or better (DockQ ≥ 0.49)      Model B 0.4975  0.5110  0.0135                        0.1252
+candidate     Medium or better (DockQ ≥ 0.49)      Model C 0.4975  0.5091  0.0116                        0.1072
+ fullpool                          Mean DockQ       Oracle 0.5736  0.7544  0.1808                        1.0000
+ fullpool                          Mean DockQ       Random 0.4596  0.4620  0.0024                        0.0134
+ fullpool                          Mean DockQ   Base score 0.4649  0.5731  0.1082                        0.5981
+ fullpool                          Mean DockQ Second score 0.4717  0.5397  0.0681                        0.3763
+ fullpool                          Mean DockQ    Agreement 0.4720  0.5639  0.0919                        0.5085
+ fullpool                          Mean DockQ      Model A 0.4727  0.5817  0.1089                        0.6024
+ fullpool                          Mean DockQ      Model B 0.4737  0.5850  0.1112                        0.6152
+ fullpool                          Mean DockQ      Model C 0.4718  0.5732  0.1013                        0.5604
+ fullpool Acceptable or better (DockQ ≥ 0.23)       Oracle 0.7630  0.9581  0.1951                        1.0000
+ fullpool Acceptable or better (DockQ ≥ 0.23)       Random 0.6128  0.6256  0.0128                        0.0658
+ fullpool Acceptable or better (DockQ ≥ 0.23)   Base score 0.6225  0.7278  0.1054                        0.5400
+ fullpool Acceptable or better (DockQ ≥ 0.23) Second score 0.6271  0.7020  0.0749                        0.3837
+ fullpool Acceptable or better (DockQ ≥ 0.23)    Agreement 0.6287  0.7167  0.0880                        0.4512
+ fullpool Acceptable or better (DockQ ≥ 0.23)      Model A 0.6294  0.7377  0.1083                        0.5550
+ fullpool Acceptable or better (DockQ ≥ 0.23)      Model B 0.6307  0.7451  0.1144                        0.5862
+ fullpool Acceptable or better (DockQ ≥ 0.23)      Model C 0.6298  0.7365  0.1067                        0.5468
+ fullpool     Medium or better (DockQ ≥ 0.49)       Oracle 0.6064  0.8313  0.2249                        1.0000
+ fullpool     Medium or better (DockQ ≥ 0.49)       Random 0.4955  0.5000  0.0045                        0.0202
+ fullpool     Medium or better (DockQ ≥ 0.49)   Base score 0.5012  0.6515  0.1503                        0.6683
+ fullpool     Medium or better (DockQ ≥ 0.49) Second score 0.5109  0.6010  0.0900                        0.4004
+ fullpool     Medium or better (DockQ ≥ 0.49)    Agreement 0.5090  0.6281  0.1191                        0.5297
+ fullpool     Medium or better (DockQ ≥ 0.49)      Model A 0.5114  0.6515  0.1401                        0.6229
+ fullpool     Medium or better (DockQ ≥ 0.49)      Model B 0.5114  0.6552  0.1438                        0.6393
+ fullpool     Medium or better (DockQ ≥ 0.49)      Model C 0.5092  0.6515  0.1423                        0.6329

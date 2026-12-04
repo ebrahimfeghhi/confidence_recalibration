@@ -1,0 +1,10 @@
+level,predictors,r2
+All poses,DockQ,0.6233841005978741
+All poses,Agreement,0.6460287538838145
+All poses,Both,0.7458566680644869
+Same target,DockQ,0.37121092804410905
+Same target,Agreement,0.487257950927833
+Same target,Both,0.5789689660152448
+Same seed,DockQ,0.01979989263240034
+Same seed,Agreement,0.14821520129268329
+Same seed,Both,0.1526035337986319
