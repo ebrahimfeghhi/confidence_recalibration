@@ -72,6 +72,7 @@ import csv
 import glob
 import math
 import os
+import json
 import subprocess
 import sys
 import time
@@ -109,6 +110,13 @@ ap.add_argument("--rows-dir", default="training/runs/rowweight_compare/rowweight
 ap.add_argument("--pool", default="training/full_train/pool_winnable.csv")
 ap.add_argument("--roles", default="training/fold/chain_roles.csv")
 ap.add_argument("--fold", default="training/fold")
+ap.add_argument("--labels-suffix", default="",
+                help="suffix for the LABEL cache only, e.g. 15_resolved to read labels rebuilt "
+                     "under the copy resolver while still reading trunks15. Defaults to "
+                     "--cache-suffix. Like every output-changing flag here it is forwarded to "
+                     "the shards.")
+ap.add_argument("--cache-suffix", default="",
+                help="read trunks<SUFFIX>/ and labels<SUFFIX>/ instead of trunks/ and labels/, e.g. 15. THE SAME SPELLING phase_k_train, phase_k_eval and the alignment preflight use. This tool is already candidate-count agnostic -- it loops over `n_pose` and keys by `sample_index` -- so a 15-candidate cache needs nothing but the path.")
 ap.add_argument("--out", default="training/runs/gt_iptm_ceiling")
 ap.add_argument("--limit-units", type=int, default=0, help="stop after N units; timing probe only")
 ap.add_argument("--verify", action="store_true", help="assert the fast path equals row_t, then exit")
@@ -142,8 +150,14 @@ OUT = os.path.join(ROOT, a.out)
 
 def unit_tensors(pdb, seed):
     """(asym, has_frame, frame_atom_index, rep_atom_mask, trunk, label) or None if absent."""
-    tp = os.path.join(ROOT, a.fold, "trunks", pdb, f"free_{seed}.npz")
-    lp = os.path.join(ROOT, a.fold, "labels", pdb, f"free_{seed}.npz")
+    # LABELS CAN MOVE WITHOUT THE TRUNKS. The resolver rewrites only the arranged truth, so a
+    # rebuilt label set lives beside the original while the trunks it pairs with are unchanged
+    # and must NOT be duplicated. --labels-suffix defaults to --cache-suffix, so every existing
+    # invocation keeps its exact behaviour.
+    _tsub = f"trunks{a.cache_suffix}"
+    _lsub = f"labels{a.labels_suffix if a.labels_suffix else a.cache_suffix}"
+    tp = os.path.join(ROOT, a.fold, _tsub, pdb, f"free_{seed}.npz")
+    lp = os.path.join(ROOT, a.fold, _lsub, pdb, f"free_{seed}.npz")
     if not (os.path.exists(tp) and os.path.exists(lp)):
         return None
     tr = np.load(tp, allow_pickle=True)
@@ -192,6 +206,80 @@ def pair_mask_for(pm, asym, hf, ax, ay):
               & (asym[hf].unsqueeze(1) != asym.unsqueeze(0)), int(tok.sum())
 
 
+def ref_chain_by_position(roles_path):
+    """-> {pdb: {deposit chain index: reference chain letter}}.
+
+    THE INVERSE OF chain_roles. A label starts in deposit order, so label chain `i` carries the
+    truth of the reference chain whose roles row puts it at position `i`. That inverse is what
+    turns a stored arrangement into interface NAMES.
+    """
+    inv = collections.defaultdict(dict)
+    for r in csv.DictReader(open(roles_path)):
+        inv[r["pdb"].lower()][ord(r["model_chain"]) - ord("A")] = r["ref_chain"]
+    return inv
+
+
+def name_under_arrangement(pdb, iface, ax, ay, arr, inv):
+    """The reference-chain name of the interface that asym pair (ax, ay) ACTUALLY measures.
+
+    WHY THIS EXISTS. The static roles table names an interface by the chains it had in DEPOSIT
+    order, so it calls a pair "BG" forever. Once the copy resolver swaps two identical chains,
+    the truth sitting on that pair's model chains belongs to different reference chains, and a
+    join on the static name pairs one interface's score with another interface's label. Measured:
+    on 2vyr/500000 the resolved table named CG correlates 0.2551 with the DockQ recorded for CG
+    and 0.9942 with the DockQ recorded for BG. Nothing was wrong with either number; the names
+    disagreed, and the only way to see it was to try the swap by hand.
+
+    `arr` maps model chain -> the label chain its truth comes from, as copy_resolver.permute_label
+    applies it, so the reference chain on model chain `ax` is inv[arr[ax]].
+
+    Returns `iface` unchanged when the arrangement is the identity, and asserts that this is the
+    same string the static table produced -- if the two naming conventions ever disagree on an
+    UNSWAPPED interface then the translation itself is wrong, and silently renaming everything
+    would be worse than the wart it replaces.
+    """
+    if arr is None:
+        return iface                      # a label built before the resolver: no claim to make
+    identity = all(int(v) == int(k) for k, v in arr.items())
+    try:
+        rx, ry = inv[int(arr.get(str(ax), ax))], inv[int(arr.get(str(ay), ay))]
+    except KeyError:
+        # A SWAPPED LABEL WHOSE CHAINS THE ROLES TABLE CANNOT NAME IS A HARD STOP. Returning the
+        # static name would be the exact silent mismatch this function exists to remove.
+        if identity:
+            return iface
+        raise SystemExit(
+            f"STOP: {pdb} carries a non-identity copy arrangement {arr}, but --roles has no "
+            f"reference chain for deposit position(s) in it, so the interface asym pair "
+            f"({ax}, {ay}) actually measures cannot be named. Point --roles at a table that "
+            f"covers {pdb}.")
+    derived = f"{pdb}_{rx}{ry}"
+    if identity:
+        if derived != iface:
+            raise SystemExit(
+                f"STOP: {pdb} asym pair ({ax}, {ay}) is named {iface} by the static roles table "
+                f"but {derived} by the identity arrangement. The two conventions must agree when "
+                f"nothing was swapped; since they do not, the translation cannot be trusted.")
+        return iface
+    return derived
+
+
+_ROLE_INV = {}
+
+
+def role_inv():
+    """{pdb: {deposit chain index: reference chain}}, read once from --roles.
+
+    A CACHED ACCESSOR, NOT A GLOBAL SET BY THE CALLER. It was a module global assigned in the
+    preflight, which the sharded path never runs -- so every shard saw an empty map, every name
+    fell through unchanged, and the output was byte-identical to the unfixed script. The silent
+    fallback made a broken rename look like a working one.
+    """
+    if not _ROLE_INV:
+        _ROLE_INV.update(ref_chain_by_position(os.path.join(ROOT, a.roles)))
+    return _ROLE_INV
+
+
 def gt_for_unit(pdb, seed, pairs, pl, refs=None):
     """{(iface, sample): (gt_iptm_max, gt_iptm_mean)} for one (structure, seed)."""
     got = unit_tensors(pdb, seed)
@@ -209,9 +297,16 @@ def gt_for_unit(pdb, seed, pairs, pl, refs=None):
                 f"pose's chains cannot be mapped the way phase_k_eval maps them. Refusing rather "
                 f"than falling back to chain_roles, which is the mapping this flag exists to "
                 f"avoid.")
+    # THE ARRANGEMENT THE LABEL WAS BUILT UNDER, read from the label itself rather than
+    # recomputed. A label written before the resolver has no such key, and then every name falls
+    # back to the static table, which is what those files actually describe.
+    arrs = None
+    if "copy_arrangement" in getattr(lb, "files", []):
+        arrs = [json.loads(str(x)) for x in lb["copy_arrangement"]]
     for p in range(int(lb["n_pose"])):
         idx, pm = pose_label(pl, tr, lb, p, hf, fai, rep)
         samp = int(lb["sample_index"][p])
+        arr = arrs[p] if arrs is not None else None
         # PER-POSE PAIRS, KEYED BY THE SAMPLE INDEX. ost_chain_pairs takes the SAMPLE k, not the
         # storage position, exactly as phase_k_eval calls it.
         use = pairs
@@ -236,7 +331,9 @@ def gt_for_unit(pdb, seed, pairs, pl, refs=None):
             if not bool(live.any()):
                 continue
             tv = t[live]
-            out[(iface, samp)] = (float(tv.max()), float(tv.mean()))
+            nm = name_under_arrangement(pdb, iface, ax, ay, arr,
+                                        role_inv().get(pdb, {}))
+            out[(nm, samp)] = (float(tv.max()), float(tv.mean()))
         del idx, pm
     return out
 
@@ -437,6 +534,15 @@ if __name__ == "__main__":
             # every shard. The parent's own `a` is not the workers' `a`.
             + (["--seed-manifest", a.seed_manifest] if a.seed_manifest else [])
             + (["--skip", a.skip] if a.skip else [])
+            # AND --cache-suffix. Third instance of the class the two comments above describe: a
+            # shard that does not get it reads the 5-candidate cache while the parent's report
+            # says what it was asked for. The symptom was readable the same way -- "1 interface(s)
+            # at 5 candidates each" for a run pointed at a 15-candidate cache.
+            + (["--cache-suffix", a.cache_suffix] if a.cache_suffix else [])
+            # FOURTH instance of the class the comments above describe. A shard that does not get
+            # this reads the ORIGINAL labels while the parent's report says "resolved", which is
+            # the one failure mode that would make the acceptance check lie.
+            + (["--labels-suffix", a.labels_suffix] if a.labels_suffix else [])
             + (["--limit-units", str(a.limit_units)] if a.limit_units else []))
             for k in range(a.workers)]
         rc = [p.wait() for p in ps]
@@ -446,7 +552,8 @@ if __name__ == "__main__":
         # PROVENANCE BEFORE THE REPORT, so a failed report still leaves the record of what ran.
         PROV.write(OUT, ROOT,
                    inputs=[a.pool, a.roles, os.path.join(a.rows_dir, "rows_b10_*_s*.csv"),
-                           os.path.join(a.fold, "labels"), os.path.join(a.fold, "trunks")],
+                           os.path.join(a.fold, f"labels{a.labels_suffix or a.cache_suffix}"),
+                           os.path.join(a.fold, f"trunks{a.cache_suffix}")],
                    outputs_glob="gt_iptm_s*.csv",
                    extra={"workers": a.workers, "skip": sorted(
                               x.strip().lower() for x in a.skip.split(",") if x.strip()),

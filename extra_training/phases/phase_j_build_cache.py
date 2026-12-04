@@ -123,20 +123,13 @@ def resolve_seed_dir(fold, pdb, seed, poses, tol, margin):
     of its own -- a directory qualifies only if sample_indices already accepts it, and on 22gi the
     true directory matches at 0.0000 A while the superseded one sits 0.026-3.118 A away, far
     outside `tol`. Zero or two qualifying directories is refused rather than guessed at.
+
+    CIFS ONLY. This is the 5-candidate spelling: every candidate must be a cif of one directory,
+    which is what the label build and the stage-completion check mean by a joined unit. A unit
+    whose candidates span the regenerated batches as well goes through resolve_unit_candidates,
+    whose contract is this contract.
     """
-    dirs = seed_dirs_all(fold, pdb, seed)
-    if not dirs:
-        raise ValueError(f"no finished pose directory for {pdb} seed {seed}")
-    ok, why = [], []
-    for d in dirs:
-        try:
-            ok.append((d, sample_indices(poses, sample_cifs(d, pdb), tol, margin)))
-        except Exception as e:
-            why.append(f"{os.path.basename(d)} [{type(e).__name__}: {e}]")
-    if len(ok) != 1:
-        raise ValueError(f"{len(ok)} of {len(dirs)} pose directory(ies) for {pdb} seed {seed} join "
-                         f"to the cached trunk, need exactly 1; rejected: " + "; ".join(why))
-    return ok[0]
+    return resolve_unit_candidates(fold, pdb, seed, poses, tol, margin, extras=())
 
 
 def sample_cifs(unit_dir, pdb):
@@ -168,35 +161,203 @@ def sample_indices(poses, cifs, tol, margin):
     IDENTITY, NOT SIMILARITY. Each cif is required to match exactly one pose to within `tol`, with
     every other pose further than `margin`; anything else means the join cannot be trusted and the
     unit is refused rather than guessed at.
+
+    THE CONTRACT LIVES IN match_candidates NOW, unchanged, because a unit's candidates no longer
+    all come from one directory of cifs (see candidates_on_disk). This wrapper is the cif-only
+    spelling every pre-15-candidate caller already uses; its answer is the same answer.
     """
     if len(cifs) != len(poses):
         raise ValueError(f"{len(poses)} cached pose(s) but {len(cifs)} sample cif(s)")
-    d = np.zeros((len(poses), len(cifs)))
-    for j, p in enumerate(cifs):
-        c = cif_coords(p)
+    return match_candidates(poses, cif_candidates(cifs), tol, margin)
+
+
+def cif_candidates(cifs):
+    """{k: (coords, label)} for `<pdb>_sample_<k>.cif` paths -- one on-disk candidate each."""
+    out = {}
+    for p in cifs:
+        k = int(p.split("sample_")[-1].split(".")[0])
+        if k in out:
+            raise ValueError(f"two cifs claim sample {k}: {out[k][1]} and {p}")
+        out[k] = (cif_coords(p), f"sample_{k}")
+    return out
+
+
+def match_candidates(poses, cands, tol, margin):
+    """cached candidate i -> the SAMPLE ID of the on-disk candidate it was written from.
+
+    `cands` is {sample id: (coords, label)} -- every candidate file this unit has on disk,
+    whatever directory or file format it came from. The contract is sample_indices' contract,
+    moved here verbatim and widened by nothing:
+
+      * the counts must be EQUAL. A cache holding fewer candidates than disk offers is not a
+        subset to be matched loosely, it is a cache built from a different draw.
+      * IDENTITY, NOT SIMILARITY, two-sided: each on-disk candidate must match exactly one cached
+        candidate to within `tol` while every OTHER cached candidate is further than `margin`.
+        The two-sided form is what makes a re-draw distinguishable from a reordering -- anything
+        landing between `tol` and `margin` is refused rather than resolved.
+      * 1:1. A cached candidate claimed by two files, or left unclaimed, is a refusal.
+
+    Returns the sample ids in CACHED ORDER, so out[i] is the sample id of cached candidate i --
+    the same thing `sample_index` in the label npz holds, derived here from coordinates instead of
+    being taken on trust.
+    """
+    if len(cands) != len(poses):
+        raise ValueError(f"{len(poses)} cached candidate(s) but {len(cands)} on disk")
+    ids = sorted(cands)
+    d = np.zeros((len(poses), len(ids)))
+    for j, cid in enumerate(ids):
+        c, lab = cands[cid]
         if c.shape != poses[0].shape:
-            raise ValueError(f"{os.path.basename(p)} has {c.shape[0]} atoms, the pose has "
-                             f"{poses[0].shape[0]}")
+            raise ValueError(f"{lab} has {c.shape[0]} atoms, the pose has {poses[0].shape[0]}")
         for i in range(len(poses)):
             d[i, j] = np.abs(poses[i] - c).max()
     out = np.full(len(poses), -1, dtype=np.int64)
-    for j, p in enumerate(cifs):
-        k = int(p.split("sample_")[-1].split(".")[0])
+    claimed_by = {}
+    for j, cid in enumerate(ids):
+        lab = cands[cid][1]
         col = d[:, j]
         i = int(col.argmin())
         rest = np.delete(col, i)
         if col[i] > tol:
-            raise ValueError(f"sample_{k}: nearest cached pose differs by {col[i]:.4f} A "
+            raise ValueError(f"{lab}: nearest cached candidate differs by {col[i]:.4f} A "
                              f"(tolerance {tol})")
         if rest.min() < margin:
-            raise ValueError(f"sample_{k}: two cached poses within {margin} A of it "
+            raise ValueError(f"{lab}: two cached candidates within {margin} A of it "
                              f"({col[i]:.4f} and {rest.min():.4f}) -- the join is ambiguous")
         if out[i] != -1:
-            raise ValueError(f"cached pose {i} claimed by sample_{out[i]} and sample_{k}")
-        out[i] = k
+            raise ValueError(f"cached candidate {i} claimed by {claimed_by[i]} and {lab}")
+        out[i] = cid
+        claimed_by[i] = lab
     if (out < 0).any():
-        raise ValueError("not every cached pose was claimed by a sample cif")
+        raise ValueError(f"cached candidate(s) {[int(i) for i in np.where(out < 0)[0]]} were not "
+                         f"claimed by any file on disk")
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# A UNIT'S CANDIDATES NO LONGER ALL COME FROM ONE DIRECTORY.
+#
+# For as long as a cached unit held 5 candidates they were exactly the 5 `_sample_<k>.cif` files of
+# one prediction directory, which is what resolve_seed_dir matched against. The free15 pool holds
+# 15: samples 0-4 from that directory, plus 100..104 and 105..109, whose coordinates were
+# REGENERATED later by rediffuse_batch.py and live as `coords` in npz files under poses_extra/ and
+# poses_extra2/. Handed a 15-candidate trunk, resolve_seed_dir joined ZERO directories -- correctly,
+# by its own contract, since no directory holds that unit any more.
+#
+# ONE READER FOR THE `<dir>:<base>` CONVENTION, and it is this one. run_logging/pae_cache.py's
+# --extra default ("training/fold/poses_extra:100", "training/fold/poses_extra2:105") and
+# cross_trunk_iptm.pose_bank spelled it first; pose_bank now calls extra_pose_bank below rather
+# than keeping a second copy, so the sample-id convention is one convention in one place.
+EXTRA_SPECS = ("poses_extra:100", "poses_extra2:105")
+
+
+def parse_extra_spec(spec):
+    """("<dir>", base) from a "<dir>:<base>" string. The dir may be absolute or root-relative."""
+    d, base = spec.rsplit(":", 1)
+    return d, int(base)
+
+
+def extra_pose_bank(specs, pdb, seed, roots=()):
+    """({sample id: coords}, {sample id: label}) for a unit's REGENERATED candidate batches.
+
+    A spec is "<dir>:<base>": pose i of <dir>/<pdb>/free_<seed>.npz IS sample <base>+i. That
+    mapping is rediffuse_batch.py's --sample-base and dockq_poses_extra.py's --sample-base, i.e.
+    the id the DockQ store and results.csv already key those candidates by; getting it wrong would
+    silently label one batch as the other's.
+
+    A relative dir is resolved under each root in `roots` (every root that has the file
+    contributes, and two roots offering the same sample id is a collision the caller refuses).
+    Absolute dirs are read as given, which is how pae_cache and pose_bank pass them.
+    """
+    bank, label = {}, {}
+    for spec in specs:
+        d, base = parse_extra_spec(spec)
+        cands = [d] if os.path.isabs(d) else [os.path.join(r, d) for r in (roots or ("",))]
+        for dd in cands:
+            p = os.path.join(dd, pdb, f"free_{seed}.npz")
+            if not os.path.exists(p):
+                continue
+            c = np.asarray(np.load(p, allow_pickle=True)["coords"])
+            tag = os.path.basename(os.path.normpath(dd))
+            for i in range(c.shape[0]):
+                cid = int(base) + i
+                if cid in bank:
+                    raise ValueError(f"sample {cid} offered twice: {label[cid]} and {tag}[{i}] "
+                                     f"({p})")
+                bank[cid] = c[i]
+                label[cid] = f"{tag}/sample_{cid}"
+    return bank, label
+
+
+def candidates_on_disk(unit_dir, pdb, extra_bank, extra_label):
+    """{sample id: (coords, label)} -- one prediction directory's cifs PLUS the extra batches.
+
+    The cifs are parsed here and the extra batches are passed in already read, because the same
+    batches serve every candidate directory of a refolded seed and gemmi is the expensive part.
+    A sample id offered by both sides is a refusal, not a precedence rule: it would mean the
+    regenerated batch was written over the fold's own numbering.
+    """
+    out = cif_candidates(sample_cifs(unit_dir, pdb))
+    for cid, c in extra_bank.items():
+        if cid in out:
+            raise ValueError(f"sample {cid} is both a prediction cif and {extra_label[cid]}")
+        out[cid] = (c, extra_label[cid])
+    return out
+
+
+def resolve_unit_candidates(fold, pdb, seed, poses, tol, margin, extras=EXTRA_SPECS, roots=()):
+    """resolve_seed_dir, widened to a unit whose candidates span several sources.
+
+    WHAT IS UNCHANGED. The trunk is still the arbiter and the answer is still a single prediction
+    directory: `ci_coordinate` was written by exactly one run, and exactly one directory's cifs
+    must join to it. The join contract (match_candidates) is unchanged and so is the refusal --
+    zero or two qualifying options is a ValueError, never a guess, and never a partial join.
+
+    WHAT IS WIDENED. Each candidate directory is tried BOTH on its own and together with the
+    regenerated batches, and the option that joins must be unique across both the directories and
+    the two shapes. Because match_candidates requires equal counts, a 5-candidate trunk can only
+    ever match "directory alone" and a 15-candidate trunk only "directory + batches", so a
+    pre-15-candidate unit resolves to the same directory and the same sample ids it always did --
+    this is why the extras can be on by default instead of behind a flag that someone has to
+    remember. A unit whose batches are missing, short, or a different DRAW fails the count or the
+    two-sided tolerance and is refused with the reason named.
+
+    `roots` are additional fold roots searched for `poses/` and for root-relative extras dirs. It
+    exists for a unit reached through a symlinked cache: 9vca's trunks15/labels15 are symlinks into
+    validation/fold while its pose directory and batches stay there, so the pose search has to look
+    where the trunk really lives, not only under --fold.
+    """
+    search = []
+    for r in (fold,) + tuple(roots):
+        rp = os.path.realpath(r)
+        if rp not in [os.path.realpath(x) for x in search]:
+            search.append(r)
+    dirs, seen = [], set()
+    for r in search:
+        for d in seed_dirs_all(r, pdb, seed):
+            if os.path.realpath(d) not in seen:
+                seen.add(os.path.realpath(d))
+                dirs.append(d)
+    if not dirs:
+        raise ValueError(f"no finished pose directory for {pdb} seed {seed} under "
+                         f"{', '.join(search)}")
+    xb, xl = extra_pose_bank(extras, pdb, seed, roots=search) if extras else ({}, {})
+    # TWO SHAPES OF OPTION, deduped when there are no extras so that a unit with none is tried
+    # exactly once and its refusal reads the way it always did.
+    shapes = [("cifs alone", {}, {})] + ([("cifs + extra batches", xb, xl)] if xb else [])
+    ok, why = [], []
+    for d in dirs:
+        for sname, b, l in shapes:
+            try:
+                cands = candidates_on_disk(d, pdb, b, l)
+                ok.append((d, match_candidates(poses, cands, tol, margin), sname))
+            except Exception as e:
+                why.append(f"{os.path.basename(d)} [{sname}] [{type(e).__name__}: {e}]")
+    if len(ok) != 1:
+        raise ValueError(f"{len(ok)} of {len(dirs) * len(shapes)} candidate set(s) for {pdb} seed "
+                         f"{seed} join to the cached trunk's {len(poses)} candidate(s), need "
+                         f"exactly 1; rejected: " + "; ".join(why))
+    return ok[0][0], ok[0][1]
 
 
 def load_trunk(path):
@@ -419,8 +580,13 @@ def fingerprint_context(cfg, verbose=True):
         "protenix/data/core/parser.py", "protenix/data/core/filter.py",
         "protenix/data/pipeline/dataset.py", "protenix/utils/permutation/permutation.py",
         "protenix/model/loss.py")]
+    # copy_resolver.py IS PART OF THE LABEL'S PROVENANCE. It decides which copy of an identical
+    # chain each model chain's truth comes from, so two caches built under different versions of
+    # it hold different labels for the same pose. Without it in the fingerprint the old,
+    # deposit-order labels would pass verification against a resolver-built trainer.
     _local = [os.path.join(HERE, f) for f in
-              ("phase_j_build_cache.py", "phase_j_dataset.py", "phase_j_job_cifs.py")]
+              ("phase_j_build_cache.py", "phase_j_dataset.py", "phase_j_job_cifs.py",
+               "copy_resolver.py")]
     # THE REPO ROOT IS ROOT's PARENT, not its grandparent. One level too high resolved outside the
     # checkout, the file never existed, and the patch was silently dropped from the fingerprint --
     # the very thing it was added to cover.
@@ -495,195 +661,41 @@ def unit_fingerprint(a, pdb, trunk_p, code_fp, loss_fp, content=None):
 # ---------------------------------------------------------------------------------------------
 # INTERFACE CROPPING, for TRAINING SAMPLES ONLY.
 #
-# WHY IT IS SAFE TO CROP TRAINING AND NOT VALIDATION. The metric is pair_iptm, and Protenix computes
-# it through calculate_normalization(N_d) = 1.24 * (max(N_d,19) - 15)**(1/3) - 1.8 where N_d is the
-# token count AFTER the pair's chain mask -- so cropping would move the metric. Validation is left
-# uncropped, which keeps N_d and therefore the 0.5775 baseline and every historical FoldBench/PXM
-# number comparable. This is also the regime the base model was built under: Protenix trains at
-# train_crop_size 256 (configs_base.py:58) and its inference never crops.
+# THE LIVE CROP RULE IS NOT IN THIS FILE, AND NEVER WILL BE AGAIN. It is the Protenix
+# PAIR-ANCHOR crop: run_logging/crop_itm_rank.py::sample_crops_pair_anchor enumerates a
+# structure's candidate crops around an interface pair's anchor tokens (ANCHOR_A = 15.0),
+# run_logging/build_crop_pool.py and run_logging/build_crop_pool_protenix.py build the pool,
+# run_logging/select_crop_pool.py writes the chosen crops to training/crop_final/<pdb>.npz, and
+# the consumers are --crop-pool in phases/phase_k_train.py (dispatched in ONE place,
+# _crop_masks) and --crop-pool in phases/phase_k_eval.py. This module does not CHOOSE a crop; it
+# only SLICES a token mask somebody else chose -- see slice_cached_unit below.
 #
-# AND WHY GROUND TRUTH MAY CHOOSE THE CROP. Only training samples are cropped, and training already
-# sees the ground-truth coordinates -- that is what the loss is. No GT-derived hint reaches the
-# metric, because nothing is cropped at validation.
+# THE CONTACT-PLUS-MARGIN RULE THAT USED TO LIVE HERE IS DELETED. interface_crop_tokens,
+# crop_tokens_from_coords, assert_pose_invariant_crop and _crop_one_pose kept every token whose
+# representative atom lay within `margin` of a ground-truth cross-chain contact. Their driving
+# flags --crop-margin, --crop-tokens and --crop-predicted-margin were deleted on 2026-11-13,
+# which orphaned the implementation; the implementation and its measured retained-fraction table
+# (51.1% kept at 10 A, and so on) are gone too, because a complete, plausible-looking
+# description of a rule nothing runs kept being read as a description of the live one. Recover
+# it from git history if the margin-vs-anchor comparison is ever wanted again.
 #
-# MEASURED retained fraction, contact 5 A heavy-atom. The 10 A row is the WHOLE POPULATION, all 491
-# structures (median full size 641 tokens); the other rows are n = 100. Three samples of the 10 A
-# setting disagreed -- 48.8% at n=100, 52.4% at n=80, 60.9% at n=35 -- because the per-structure
-# fraction runs from 10.2% to 88.9% (quartiles 38.6% and 65.7%), so a sample median is a poor
-# summary of it and the population was measured instead of argued about. The "projected" column extrapolates at time ~ tokens^2.21 (r=0.950 on this
-# project's own trajectory):
+# WHY IT IS SAFE TO CROP TRAINING AND NOT VALIDATION, which is unchanged by the switch of rule.
+# The metric is pair_iptm, and Protenix computes it through calculate_normalization(N_d) =
+# 1.24 * (max(N_d,19) - 15)**(1/3) - 1.8 where N_d is the token count AFTER the pair's chain
+# mask -- so cropping would move the metric. Validation is left uncropped, which keeps N_d and
+# therefore the 0.5775 baseline and every historical FoldBench/PXM number comparable. This is
+# also the regime the base model was built under: Protenix trains at train_crop_size 256
+# (configs_base.py:58) and its inference never crops.
 #
-#   margin   median kept   projected   MEASURED fwd+bwd
-#     10 A         51.1%       4.81x    3.35x   (ALL 491 structures; 0 with no definable crop)
-#     15 A         67.1%       2.79x    2.58x   (pooled over 11 structures, card 5)
-#     20 A         78.4%       2.11x    --
-#     30 A         88.0%       1.64x    --
-#
-# THE PROJECTION OVERSTATES THE SPEEDUP. On the same 12 structures the exponent predicted 4.67x and
-# timing one pose's forward+backward each way gave 2.58x. The exponent was fitted to whole training
-# steps, where per-structure overheads scale with size too; a crop keeps those overheads and shrinks
-# only the head, so it cannot reach the fitted curve. Review round 5 asked for measured time rather
-# than a projection and was right to. The 2.58x itself is conservative in one direction: the largest
-# structure in the sample (31mr, 1,581 tokens, 22% kept) would not fit at full size on the test card,
-# and that is exactly the case a crop helps most, so it is excluded from the pooled figure.
+# AND WHY GROUND TRUTH MAY CHOOSE THE CROP. Only training samples are cropped, and training
+# already sees the ground-truth coordinates -- that is what the loss is. No GT-derived hint
+# reaches the metric, because nothing is cropped at validation.
 #
 # WE SLICE A CACHED POST-TRUNK TENSOR, which is NOT what Protenix's CropData does. CropData crops
 # before the trunk runs; our trunks are already folded at full size, so z_trunk[idx][:,idx] is a
 # k-by-k window of a full-structure representation and each z[i,j] still encodes attention over
 # tokens no longer present. That is arguably better matched to an uncropped validation than
 # crop-then-fold would be, but it is a different thing, so their code does not apply here.
-
-
-def interface_crop_tokens(z, lab, contact=5.0, margin=15.0, all_poses=True):
-    """(keep_tok, keep_atom) boolean masks for an interface-plus-margin crop.
-
-    A token is an INTERFACE token when any of its HEAVY ATOMS lies within `contact` of a heavy atom
-    of a different chain, by ground-truth coordinates. The crop keeps every token whose
-    representative atom is within `margin` of any interface token.
-
-    Returns (None, None) when the crop cannot be defined -- fewer than two chains with usable
-    coordinates, or no contact at all -- so the caller trains on the full structure rather than
-    guessing. Silently cropping to nothing is the failure this avoids.
-
-    WHOLE TOKENS ONLY. Keeping a token keeps all of its atoms, so atom-level arrays slice by the
-    induced atom mask and a token's frame atoms come along with it.
-
-    HEAVY ATOMS, NOT REPRESENTATIVE ATOMS, to seed the interface. The first version tested only the
-    PAE representative atom (one per token, the CA for a protein residue) at 8 A, which is a proxy
-    for a contact rather than a contact. Measured against real 5 A heavy-atom contacts on 150
-    structures, that proxy missed a genuinely contacting CHAIN PAIR in 11 of them and left 24 of
-    16,629 real contact tokens out of the crop in 9 of them -- small, but the residues it dropped
-    are paratope and epitope residues, the ones the confidence head exists to score. A cKDTree over
-    the label's own atoms is both exact and cheap (milliseconds, once per structure). Review round 5
-    raised the chain-pair question; the heavy-atom seed is the fix for it.
-
-    EVERY POSE, NOT POSE 0. The label is stored per pose because Protenix permutes symmetric chains
-    and atoms to match each prediction, so for a structure with identical copies pose 1's interface
-    can involve a copy that pose 0's interface does not, and a crop chosen from pose 0 alone would
-    stay perfectly self-consistent while removing the interface pose 1 is scored on. Measured on all
-    491 training structures x all 5 poses, the permutation never moves a token: the largest
-    |d(pose i) - d(pose 0)| over token representative atoms is 0.000000 A, and 77 of the 491 do have
-    at least two chains of equal token count. So this costs nothing today -- the union equals pose
-    0's mask on every structure measured -- and it is taken because it is free insurance against a
-    label rebuild that does permute. assert_pose_invariant_crop() is the gate that would catch it.
-    """
-    import numpy as np
-    lc = np.asarray(lab["label_coordinate"])
-    lm = np.asarray(lab["label_coordinate_mask"])
-    return crop_tokens_from_coords(z, lab, lc, lm, contact, margin,
-                                   poses=None if all_poses else [0])
-
-
-def crop_tokens_from_coords(z, lab, coords, cmask_all, contact=5.0, margin=15.0, poses=None):
-    """interface_crop_tokens' rule over ANY (n_pose, n_atom, 3) coordinate array.
-
-    THE ONE IMPLEMENTATION. interface_crop_tokens passes the LABEL coordinates; the evaluator's
-    --crop-predicted-margin passes ci_coordinate, what the fold predicted, for a single pose. The
-    two differ ONLY in which coordinates define the interface, which is exactly the comparison
-    section 9c is for -- so they must not be two copies of the rule that can drift apart.
-
-    `poses` selects which rows of `coords` to union over; None means all of them. Passing one
-    index gives that pose's own crop.
-    """
-    import numpy as np
-    from scipy.spatial import cKDTree
-    asym = np.asarray(z["ci_feat_asym_id"]).reshape(-1)
-    a2t = np.asarray(z["ci_feat_atom_to_token_idx"]).reshape(-1)
-    rep = np.asarray(lab["lf_pae_rep_atom_mask"]).reshape(-1).astype(bool)
-    lc = np.asarray(coords)
-    lm = np.asarray(cmask_all)
-    n_tok = asym.shape[0]
-    in_range = (a2t >= 0) & (a2t < n_tok)
-    idx = range(lc.shape[0]) if poses is None else list(poses)
-
-    keep_tok = np.zeros(n_tok, dtype=bool)
-    any_pose = False
-    for pi in idx:
-        cmask = lm[pi].astype(bool) & in_range
-        if cmask.sum() < 4:
-            continue
-        xyz, tok_of_atom = lc[pi][cmask], a2t[cmask]
-        chain_of_atom = asym[tok_of_atom]
-        if np.unique(chain_of_atom).size < 2:
-            continue
-
-        # INTERFACE TOKENS: any heavy-atom pair under `contact` whose atoms sit on different chains.
-        iface = np.zeros(n_tok, dtype=bool)
-        for i, j in cKDTree(xyz).query_pairs(contact):
-            if chain_of_atom[i] != chain_of_atom[j]:
-                iface[tok_of_atom[i]] = True
-                iface[tok_of_atom[j]] = True
-        if not iface.any():
-            continue
-
-        # MARGIN: measured from the token representative atom, which is one point per token, so the
-        # margin is a residue-level radius and not an atom-level one.
-        tok_xyz = np.full((n_tok, 3), np.nan, dtype=np.float64)
-        for ai in np.nonzero(rep & cmask)[0]:
-            t = int(a2t[ai])
-            if np.isnan(tok_xyz[t, 0]):
-                tok_xyz[t] = lc[pi][ai]
-        good = ~np.isnan(tok_xyz[:, 0])
-        # An interface token with no usable representative atom is kept regardless: it is in contact,
-        # which is the whole point, and only its role as a MARGIN CENTRE needs a coordinate.
-        centres = np.nonzero(iface & good)[0]
-        if centres.size == 0:
-            keep_tok |= iface
-            any_pose = True
-            continue
-        gi = np.nonzero(good)[0]
-        d = np.linalg.norm(tok_xyz[gi][:, None, :] - tok_xyz[centres][None, :, :], axis=-1)
-        near = np.zeros(n_tok, dtype=bool)
-        near[gi[(d < margin).any(axis=1)]] = True
-        keep_tok |= iface | near
-        any_pose = True
-
-    if not any_pose or not keep_tok.any():
-        return None, None
-    keep_atom = np.zeros(a2t.shape[0], dtype=bool)
-    keep_atom[in_range] = keep_tok[a2t[in_range]]
-    return keep_tok, keep_atom
-
-
-def assert_pose_invariant_crop(z, lab, contact=5.0, margin=15.0):
-    """Raise if any single pose needs a token the all-pose union does not hold.
-
-    The union cannot miss a pose's tokens by construction, so this is really a regression test on
-    interface_crop_tokens itself and on the label: it fails if a future label rebuild changes the
-    per-pose permutation in a way the union stops covering, or if all_poses stops being honoured.
-    """
-    import numpy as np
-    union, _ = interface_crop_tokens(z, lab, contact, margin, all_poses=True)
-    if union is None:
-        return 0
-    n_pose = np.asarray(lab["label_coordinate"]).shape[0]
-    extra = 0
-    for pi in range(n_pose):
-        one, _ = _crop_one_pose(z, lab, pi, contact, margin)
-        if one is None:
-            continue
-        miss = int((one & ~union).sum())
-        if miss:
-            raise ValueError(f"pose {pi} needs {miss} token(s) the all-pose union does not keep")
-        extra = max(extra, int((union & ~one).sum()))
-    return extra
-
-
-def _crop_one_pose(z, lab, pose_i, contact=5.0, margin=15.0):
-    """interface_crop_tokens restricted to one pose. Only assert_pose_invariant_crop uses it."""
-    import numpy as np
-    lc = np.asarray(lab["label_coordinate"])
-    lm = np.asarray(lab["label_coordinate_mask"])
-
-    class _One:
-        def __getitem__(self, k):
-            if k == "label_coordinate":
-                return lc[pose_i:pose_i + 1]
-            if k == "label_coordinate_mask":
-                return lm[pose_i:pose_i + 1]
-            return lab[k]
-
-    return interface_crop_tokens(z, _One(), contact, margin, all_poses=True)
 
 
 def slice_cached_unit(z, lab, keep_tok, keep_atom, dev, torch, zt_src=None):
@@ -912,6 +924,13 @@ def main():
                     help="comma-separated pdb ids the manifest must NOT expect, each a deliberate, "
                          "documented drop -- 9mx1 is one: 2941 residues against Protenix's 2560 "
                          "token limit (runner/inference.py:399), so it cannot be folded at all.")
+    # THE SCORED INTERFACES. The resolver chooses the copy arrangement that minimises the fit
+    # error over these, so the builder has to know them; it previously did not need a pool at all.
+    # Comma-separated and paired positionally, because a cohort spans both folds.
+    ap.add_argument("--pool-csv", default=f"{ROOT}/training/fold/pool.csv,"
+                                          f"{ROOT}/validation/fold/pool.csv")
+    ap.add_argument("--roles", default=f"{ROOT}/training/fold/chain_roles_all.csv,"
+                                       f"{ROOT}/validation/fold/chain_roles_all83.csv")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--report", default=None, help="csv of what was built")
     a = ap.parse_args()
@@ -920,6 +939,9 @@ def main():
     import phase_j_dataset as DS
     from protenix.data.pipeline.dataset import get_datasets
     from protenix.utils.permutation.permutation import SymmetricPermutation
+    import copy_resolver as CR
+    import phase_k_eval as PKE
+    from protenix.utils.permutation import atom_permutation
 
     cfg = DS.build_configs(a.crop_size, a.indices, a.bio_dir, a.mmcif_dir, a.msa_root,
                            a.seq_index, a.msa_root)
@@ -930,6 +952,12 @@ def main():
     RES_MIN, RES_MAX = cfg.loss.resolution.min, cfg.loss.resolution.max
     byp = merged_lookup(train)
     perm = SymmetricPermutation(cfg, error_dir=err)
+    _pools = [x.strip() for x in a.pool_csv.split(",") if x.strip()]
+    _roleses = [x.strip() for x in a.roles.split(",") if x.strip()]
+    if len(_pools) != len(_roleses):
+        raise SystemExit(f"STOP: --pool-csv names {len(_pools)} file(s) but --roles names "
+                         f"{len(_roleses)}; they are paired positionally")
+    iface_pairs = {}
     print(f"dataset: {len(train)} datapoints over {len(byp)} structures")
 
     units = sorted(glob.glob(f"{a.fold}/trunks/*/*.npz"))
@@ -1065,14 +1093,81 @@ def main():
             # permuted for one pose is the wrong label for another. permute_label_to_match_mini_
             # rollout MUTATES label_dict via dict.update, so each pose gets its own copy and the
             # structure's pristine label is never consumed.
-            lc, lm = [], []
+            # THE COPY ARRANGEMENT IS THE RESOLVER'S, NOT THE VENDOR PERMUTATION'S.
+            #
+            # permute_label_to_match_mini_rollout was called here once per pose with that pose's
+            # coordinates, and both of its gate flags are enabled, so it ran and did update the
+            # label. It nonetheless returned the IDENTITY arrangement on all 60 ambiguous
+            # candidates of the overfit set -- it never permuted -- leaving the deposit-order
+            # correspondence in place. The resulting labels fit 10.3-19.7 A where the other
+            # arrangement fits 1.37-1.47 A, and the true table built from them compressed one
+            # blueprint's sibling spread to 0.107-0.270 instead of 0.157-0.973.
+            #
+            # The resolver enumerates the arrangements of chemically identical chains and takes
+            # the one with the lowest mean scored-interface fit error. Measured after this
+            # change: 2vyr/500000's true table against DockQ under the same arrangement goes from
+            # r=0.279 to r=0.994, and 18 of 20 overfit units come out byte-identical because they
+            # have no interchangeable copies to resolve.
+            #
+            # ATOM permutation is still the vendor's: this replaces the CHAIN-level decision
+            # only, and the two are independent steps.
+            if pdb not in iface_pairs:
+                _pp = []
+                for _pool, _roles in zip(_pools, _roleses):
+                    _m, _u = PKE.interface_chain_pairs(_pool, _roles)
+                    _pp += _m.get(pdb, [])
+                if not _pp:
+                    raise ValueError(f"{pdb}: no scored interface in {_pools}; the resolver "
+                                     f"cannot choose an arrangement without one")
+                iface_pairs[pdb] = _pp
+            lc, lm, carr = [], [], []
             for i in range(len(poses)):
                 x = torch.as_tensor(poses[i], dtype=torch.float32)[None]
                 ld = copy.deepcopy(label_dict)
-                ld, _log = perm.permute_label_to_match_mini_rollout(x, feat_ds, ld,
-                                                                    copy.deepcopy(label_full))
+                _res = CR.resolve(feat_ds,
+                                  np.asarray(ld["coordinate"], dtype=np.float64),
+                                  np.asarray(ld["coordinate_mask"]).astype(bool),
+                                  np.asarray(poses[i], dtype=np.float64),
+                                  iface_pairs[pdb])
+                if not _res.resolvable:
+                    raise ValueError(f"{pdb}/{arm_seed} pose {i}: the copy arrangement is "
+                                     f"unresolvable ({_res.why}); a hard error by design")
+                ld["coordinate"] = torch.as_tensor(_res.coord, dtype=torch.float32)
+                ld["coordinate_mask"] = torch.as_tensor(_res.mask.astype(np.float32))
+                # ATOM PERMUTATION ONLY, CALLED DIRECTLY.
+                #
+                # NOT permute_label_to_match_mini_rollout. That wrapper runs the chain step and
+                # then the atom step, and its chain step rebuilds the coordinates from
+                # `label_full_dict` -- the pristine, deposit-order label -- so it OVERWRITES
+                # whatever the resolver just assigned. Verified: with the wrapper still in place
+                # the builder's output was byte-identical to the pre-resolver labels (max
+                # difference 0.0000) and differed from the resolver's own rebuild by the full
+                # swap distance of 51.444 A. The wiring looked correct and did nothing.
+                #
+                # So the atom step is invoked on its own, with exactly the arguments the wrapper
+                # passes it, on the chain arrangement the resolver chose.
+                _apd, _log, _ = atom_permutation.run(
+                    pred_coord=x[0],
+                    true_coord=ld["coordinate"],
+                    true_coord_mask=ld["coordinate_mask"],
+                    ref_space_uid=feat_ds["ref_space_uid"],
+                    atom_perm_list=feat_ds["atom_perm_list"],
+                    permute_label=True,
+                    error_dir=os.path.join(err, "atom_permutation"),
+                    global_align_wo_symmetric_atom=(
+                        cfg.atom_permutation.global_align_wo_symmetric_atom))
+                if cfg.atom_permutation.train.mini_rollout:
+                    ld.update(_apd)
                 lc.append(ld["coordinate"].detach().cpu().numpy().astype(np.float32))
                 lm.append(ld["coordinate_mask"].detach().cpu().numpy().astype(np.uint8))
+                # THE ARRANGEMENT TRAVELS WITH THE LABEL. Stored as {model chain: label chain it
+                # takes its truth from}, so a consumer can say which REFERENCE chain each model
+                # chain's truth belongs to without re-deriving anything. Without it, a reader has
+                # only the static roles table, which still calls an interface by the chains it
+                # had in deposit order -- and a join on that name silently pairs one interface's
+                # score with another interface's label whenever the copies were swapped.
+                carr.append(json.dumps({str(k): int(v) for k, v
+                                        in sorted(_res.arrangement.items())}))
 
             if pdb not in cif_atoms:
                 cif_atoms[pdb] = label_atom_coords(os.path.join(a.mmcif_dir, f"{pdb}.cif"))
@@ -1086,6 +1181,7 @@ def main():
                                     "dropped_residues": dropped_residues.get(pdb, 0)})
             payload = {"fingerprint": np.array(fprint), "schema": np.array(SCHEMA),
                        "label_coordinate": np.stack(lc), "label_coordinate_mask": np.stack(lm),
+                       "copy_arrangement": np.array(carr),
                        "sample_index": ks, "pdb": pdb, "unit": arm_seed,
                        "dataset_index": byp[pdb][0], "n_pose": len(poses)}
             # THE RESOLUTION GATE, CHECKED RATHER THAN DISCOVERED. loss.py:1735-1752 compares
