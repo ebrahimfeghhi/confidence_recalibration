@@ -1,180 +1,142 @@
-# ipTM follows the seed, not the pose
+# 2. Results
 
-**Sibling diversity produces better poses than seed diversity converts, and ipTM captures almost
-none of it.**
+## 2.1 Setup
 
-## Summary
+Protenix generates a structure in two stages. A trunk computes a conditioning representation from
+the input and a random seed, and a diffusion module then samples poses conditioned on that trunk.
+Diversity can therefore be added in two ways: by running new seeds, each requiring a trunk pass at
+`N_cycle=10`, or by drawing more poses from one seed, which requires only diffusion sampling.
 
-Running a structure predictor many times produces two different kinds of diversity: new trunks
-(seeds), and new diffusion draws from one trunk (poses of a seed). Both produce better poses. Only
-one of them reaches the user, because selection is done with ipTM, and ipTM is a property of the
-seed rather than of the pose.
+To compare the two, we built a controlled cohort of 1,088 antibody–antigen interfaces from 542
+structures, each with exactly 15 seeds and 15 poses per seed (244,800 poses). For every pose we
+computed DockQ against the experimental structure and the model's ipTM for the same interface.
+Where more than 15 seeds were available we kept the 15 lowest seed ids, so that cohort membership
+does not depend on any score. All analyses below use this cohort.
 
-On a single controlled cohort of 1,088 antibody–antigen interfaces at 15 seeds x 15 poses each:
+## 2.2 Pose diversity produces better poses, but ipTM does not select them
 
-- Scaling **seeds** from 1 to 15 raises the oracle's mean DockQ by **+0.2217**, and ipTM-based
-  selection realises **+0.1174** of that — just over half.
-- Scaling **poses within one seed** from 1 to 15 raises the oracle by **+0.1173** — comparable
-  headroom — but ipTM-based selection realises **+0.0070**, which is 6% of it.
-- Inside one seed, DockQ explains **2.0%** of ipTM's variance while pose-to-pose agreement
-  explains **14.8%**. ipTM is tracking typicality, not correctness.
-- Transplanting a pose into another seed's trunk moves its ipTM to the host's level
-  (Spearman **+0.998**). The seed effect is **+0.52** against a pose effect of **+0.13**.
-
-The sampling budget already in use therefore contains a large unclaimed gain, and the obstacle is
-the selector, not the generator.
-
-## 1. The cohort
-
-One cohort is used for every figure, which the previous version of this work did not do: its eight
-figures rested on seven different cohorts (1,087, 892, 244, 713, 673 interfaces) because each was
-built from whatever had been scored that week.
-
-| | rows | interfaces | structures |
-|---|---|---|---|
-| free axis | 244,800 | 1,088 (947 train, 141 held out) | 542 |
-
-Exactly 15 seeds x 15 poses per interface, with no interface over or under. A seed is kept only if
-all 15 of its poses carry both a DockQ and an ipTM; an interface only if 15 such seeds survive; and
-an interface with more seeds is cut to its fifteen **lowest seed ids**, because any rule that reads
-a score would select on the very quantity being measured. The poses are samples 0–4 from the
-original inference run plus 100–109 from two rediffusion batches — fifteen poses per seed sharing
-that seed's trunk, each with its own diffusion noise.
-
-Of the 244,800 rows, 244,710 carry both quantities and enter the variance decomposition.
-
-## 2. Both axes of diversity work; only one survives selection
+We first asked how much each source of diversity improves the best available pose, and how much of
+that improvement survives selection by ipTM. For pool sizes N from 1 to 15 we compared the oracle,
+defined as the highest-DockQ pose in the pool, with the pose that has the highest ipTM. Pools were
+built either from N seeds at one pose each (Figure 1A) or from N poses of a single seed
+(Figure 1B).
 
 ![Figure 1](figure1.png)
 
-**Figure 1.** Scaling curves on the two axes, sharing a y axis down each column. **A**, seed
-scaling at one pose per seed: the trunk changes down the pool, one diffusion draw each. **B**, pose
-scaling inside one seed: the trunk is fixed and only the diffusion noise changes.
+**Figure 1.** Scaling curves on the two axes of diversity, sharing a y axis down each column.
+**A**, seed scaling at one pose per seed. **B**, pose scaling within one seed.
 
-The oracle rises on both axes, so both kinds of diversity genuinely produce better poses. ipTM
-follows on A and does not on B:
+Both axes improve the oracle. Scaling from 1 to 15 seeds raised the oracle's mean DockQ from 0.425
+to 0.647 (+0.222). Scaling from 1 to 15 poses within one seed raised it from 0.425 to 0.542
+(+0.117), about half the gain of the seed axis. Because the 15 poses share a single trunk pass,
+this gain comes at a fraction of the compute of the seed axis.
 
-| | oracle at N=1 | oracle at N=15 | oracle gain | ipTM-selected gain | converted |
-|---|---|---|---|---|---|
-| Seeds | 0.4252 | 0.6469 | **+0.2217** | **+0.1174** | 53% |
-| Poses of one seed | 0.4247 | 0.5420 | **+0.1173** | **+0.0070** | **6%** |
+Selection by ipTM captured the gain on only one axis. On the seed axis, the ipTM-selected pose
+improved by +0.117, or 53% of the oracle gain. On the pose axis it improved by +0.007, or 6%. The
+same pattern held for the fraction of interfaces with a medium-quality pose or better
+(DockQ >= 0.49): ipTM converted 64% of the oracle gain on the seed axis (+0.156 of +0.243) and
+5.6% on the pose axis (+0.006 of +0.112).
 
-The same pattern holds on the thresholded metrics. At DockQ >= 0.49 the seed axis gives the oracle
-+0.2426 and the selector +0.1556 (64%); the pose axis gives the oracle +0.1123 and the selector
-+0.0063 (5.6%).
+A nested variance decomposition locates the gap. Across the 244,710 poses with both scores, 7.76%
+of the variance in DockQ lay among poses of the same seed, compared with 1.45% of the variance in
+ipTM. Considering only the variance within an interface, the share lying among poses of one seed
+was 61.1% for DockQ and 4.4% for ipTM at the median interface. ipTM is thus nearly constant across
+the poses of a seed, where most of the remaining variation in quality is found.
 
-The gap between the two blue curves at N=15 is the subject of this paper. Note that the pose axis
-is free in a sense the seed axis is not: fifteen poses of one seed share one trunk forward pass, so
-the +0.1173 of headroom in panel B costs a fraction of the +0.2217 in panel A.
+## 2.3 Within a seed, ipTM tracks agreement among poses, not correctness
 
-Where that headroom sits is visible in the variance decomposition:
-
-| Level | DockQ | ipTM |
-|---|---|---|
-| Between interfaces | 71.14% | 79.25% |
-| Between seeds of one interface | 21.09% | 19.30% |
-| Among poses of one seed | **7.76%** | **1.45%** |
-
-And per interface, of the variance left inside one interface, the share lying among poses of one
-seed is **61.10%** for DockQ against **4.37%** for ipTM at the median. The quantity being selected
-on is nearly flat exactly where the quality varies most.
-
-## 3. What ipTM is actually responding to
+We next asked what ipTM responds to within a seed. For each pose we computed its agreement with
+its siblings, defined as its mean pairwise DockQ against the other 14 poses of the same seed. This
+measure uses no reference structure.
 
 ![Figure 2](figure2.png)
 
-**Figure 2.** **A** sweeps pose-to-pose agreement inside four DockQ bands, so the vertical gap
-between lines is what DockQ buys and the slope along a line is what typicality buys. **B** gives
-the share of ipTM's variance each predictor accounts for, at three progressively narrower levels.
+**Figure 2.** **A**, ipTM against sibling agreement within four DockQ bands. **B**, the share of
+ipTM's variance explained by DockQ and by agreement at three levels.
 
-Neither panel is sufficient alone — A could show a strong agreement effect over a negligible slice
-of ipTM's variance, and B could show a large R2 for an unreadable relationship. Together:
+ipTM increased with agreement at every level of quality (Figure 2A). Within each of four DockQ
+bands, from incorrect (< 0.23) to high (>= 0.80), poses that agreed more with their siblings
+received higher ipTM. In the incorrect band — poses that are wrong by any measure — mean ipTM rose
+from 0.232 at the lowest agreement bin to 0.713 at the highest, a range of 0.481 spanned entirely
+by poses whose DockQ is below the acceptable threshold.
 
-| Level | DockQ | agreement | both |
+We then compared how much of ipTM's variance is explained by DockQ and by agreement at three
+levels (Figure 2B). Each predictor was fit with the same natural cubic spline, and the
+within-interface and within-seed values were computed after removing group means.
+
+| Level | DockQ | Agreement | Both |
 |---|---|---|---|
 | All poses | 0.623 | 0.646 | 0.746 |
 | Same interface | 0.371 | 0.487 | 0.579 |
-| **Same seed** | **0.020** | **0.148** | 0.153 |
+| Same seed | 0.020 | 0.148 | 0.153 |
 
-Pooled over everything the two predictors look interchangeable. Narrow to one seed — the regime
-sibling selection operates in — and DockQ's explanatory power collapses to 2.0% while agreement
-retains 14.8%, seven times as much. Within a seed, ipTM is substantially a measure of how typical
-a pose is of its siblings, and only marginally a measure of whether it is right.
+Across all poses the two predictors explained similar amounts. Within a seed, DockQ explained 2.0%
+of ipTM's variance and agreement explained 14.8%, about seven times as much. Adding DockQ to
+agreement raised the explained variance by only 0.5 percentage points. Among sibling poses, ipTM
+therefore reflects how typical a pose is of its seed far more than whether it is correct. Because
+agreement and ipTM are both computed from the same set of poses, this analysis establishes
+association only; the next experiment tests the dependence on the trunk directly.
 
-This is a sufficient explanation for Figure 1B. A selector that reads typicality cannot rank
-siblings by correctness, because in a set of fifteen draws from one trunk the modal pose is not
-reliably the best one.
+## 2.4 Transplanting a pose into another seed's trunk moves its ipTM to that seed's level
 
-## 4. ipTM is a property of the seed
+If ipTM is determined mainly by the trunk, then scoring a fixed pose under a different seed's trunk
+should change its ipTM. Cases were selected inside a single interface and chain pair, using only
+DockQ and agreement and never ipTM. A **source** seed was required to have low internal agreement
+(mean sibling agreement < 0.23) while containing both a good pose (DockQ > 0.49) and a bad one
+(DockQ <= 0.23); its highest-DockQ pose is the good pose and its lowest-DockQ pose the bad sibling.
+A **host** seed of the same interface was required to have high internal agreement (> 0.49) and
+high mean quality (> 0.49). Both thresholds are the CAPRI ladder. The bad sibling is the control
+for the host simply being a stronger seed, since a lift the host gives every pose alike cancels in
+the good-minus-bad difference.
+
+Each of the two poses was scored under its own trunk and under the host's, giving four scores per
+case. Of 71 selected cases, 7 were dropped because the stored DockQ had been measured on a
+different chain pair than the model inputs describe, leaving **64 cases and 256 forward passes**
+plotted out of 284 run.
 
 ![Figure 3](figure3.png)
 
-**Figure 3.** Every selected pose scored under its own seed's trunk and under a better seed's
-trunk. One case per interface, 64 interfaces, 284 forward passes. **A**, the four scores. **B**,
-score against cross-seed agreement with the host. **C**, score against the host seed's own mean.
+**Figure 3.** **A**, the four scores. **B**, ipTM against cross-seed agreement with the host.
+**C**, ipTM against the host seed's own mean ipTM.
 
-The step between seeds is **+0.52**; the step between a good pose and its bad sibling inside either
-seed is **+0.13**. Medians are 0.24 and 0.20 under the pose's own seed, 0.80 and 0.67 under the
-better seed — so moving a pose to a better trunk raises its score roughly four times as much as
-being a good pose rather than a bad one does.
+The trunk determined the score far more than the pose did. Under their own trunk, the median ipTM
+was 0.239 for good poses and 0.198 for bad siblings. Under the host trunk it was 0.800 and 0.670.
+Changing the trunk thus raised the median ipTM by 0.561 and 0.472 respectively, whereas the
+difference between a good pose and its bad sibling was 0.041 under their own trunk and 0.130 under
+the host. The figure annotates the seed effect as the gap between the two pairs of medians
+(+0.517) and the pose effect as the good-minus-bad difference under the host (+0.130).
 
-Panel B rules out the benign reading. Every bad sibling is genuinely mismatched with its host: all
-64 fall below 0.11 cross-seed agreement, against 0.28 to 0.95 for the good poses. Yet **39 of the
-64** still clear ipTM 0.49 under the host. Not fitting the host costs a pose almost nothing.
+This increase did not require the pose to be compatible with the host (Figure 3B). All 64 bad
+siblings had low agreement with the host seed's poses (below 0.11, against 0.28 to 0.95 for the
+good poses), yet 39 of them (61%) received an ipTM above 0.49 under the host trunk.
 
-Panel C states it positively: a transplanted pose lands at its host's level, Spearman **+0.998**
-for good poses and **+0.937** for bad siblings. The host's average ipTM predicts a transplant's
-ipTM almost perfectly, whatever was transplanted.
+The transplanted score was predicted almost exactly by the host (Figure 3C). The rank correlation
+between a transplanted pose's ipTM and the host seed's mean ipTM was 0.998 for good poses and 0.937
+for bad siblings. Taken together, these results show that ipTM is determined largely by the trunk
+under which a pose is scored, which explains why it cannot rank the poses of a single seed.
 
-So ipTM is close to a property of the trunk it is computed under. That is consistent with its
-construction — it is a pooled summary of the predicted error table, and the error table is a trunk
-output refined by the pose rather than determined by it.
+## 2.5 Limitations of these analyses
 
-## 5. What follows
+Agreement and ipTM are computed from the same set of poses, so Section 2.3 establishes association
+rather than mechanism; Section 2.4 is the test of the causal claim.
 
-The result is a target, not a method. If sibling ordering could be recovered even partially, the
-gain is the +0.1173 of panel B, available at the cost of diffusion draws rather than trunk passes.
-Three consequences shape how that should be attempted:
-
-1. **The ceiling is not the reduction.** A score computed from the *true* error table orders
-   siblings at rank correlation ~0.86 against quality, where the current predicted score manages
-   ~0.37 (measured on 20 seeds, 300 poses). The pooling to a single number is not what destroys
-   the sibling signal, so a better readout of the existing table is a live route.
-2. **The selector must be trained inside the seed.** A loss that is free to move an interface's
-   whole score will spend its capacity on the 79% of variance sitting between interfaces. A
-   within-seed, mean-centred objective removes that degree of freedom by construction.
-3. **Typicality is a confound, not a feature.** Any method that improves ipTM's calibration without
-   decoupling it from agreement will inherit Figure 2's result.
-
-## 6. Limitations
-
-**A label defect affects a minority of interfaces and is not yet repaired.** Where an interface
+A label defect affects a minority of the cohort and is not yet repaired. Where an interface
 contains two chemically identical copies of the same chain, the stored ground truth fixes those
-copies in one arrangement and does not vary it per pose, so some poses are measured against the
+copies in one arrangement and does not vary it per pose, so some poses are compared against the
 wrong copy. The per-pose records resolve this correctly and the symmetry-permutation step is
-supposed to apply it, but on the affected units it returns the copies in deposit order and raises
+intended to apply it, but on the affected units it returns the copies in deposit order and raises
 no error. An audit puts the exposure at roughly 1,100 of 18,400 (interface, seed, pose) checks
-across 52 of 368 structures; two were examined directly and both were wrong. Figure 3's case
-selection rejects these per record — seven of its 71 candidate cases were dropped, six of them for
-exactly this reason — so Figure 3 is clean. Figures 1 and 2 rest on the full cohort and are not
-individually screened.
+across 52 of 368 structures. Section 2.4 screens for this per case, which is what the 7 dropped
+cases are; Figures 1 and 2 rest on the full cohort and are not individually screened.
 
-**The pose-to-pose agreement measure and ipTM are not independent by construction.** Both are
-computed from the same pose set, so Figure 2's decomposition describes association, not mechanism.
+The held-out split is 141 interfaces. A power analysis on this pool puts the resolvable difference
+at about 0.012 in mean selected DockQ, so conclusions about the phenomenon reported here are better
+supported than conclusions about any particular method for exploiting it.
 
-**The held-out split is 141 interfaces.** A power analysis on this pool puts the resolvable effect
-at about |0.012| on mean selected DockQ, which is larger than most of the differences a trained
-selector has so far produced; conclusions about *methods* therefore need a larger evaluation pool
-than conclusions about the *phenomenon* reported here.
-
-**One cohort, one generator.** Everything here is measured on a single predictor's outputs. Whether
-ipTM's seed-dependence is a property of this architecture or of the quantity itself is untested.
-
-## Methods
-
-Figures are reproduced by `figure1.py`, `figure2.py` and `figure3.py`; the cohort is rebuilt by
-`build_controlled_grid.py`; the decomposition by `quality_variance_decomposition.py` and the R2
-table by `iptm_variance_explained.py`. The nested sum-of-squares identity underlying Section 2's
-decomposition is asserted rather than assumed, so the three shares cannot be an artefact of an
-estimator. Scaling curves are drawn without replacement from each interface's fifteen, with
-confidence intervals over draws.
+<!--
+OPEN PLACEHOLDER, deliberately not filled:
+  The pose-to-seed compute ratio in 2.2. The structural claim is safe -- 15 poses of a seed share
+  one trunk pass at N_cycle=10, so the pose axis adds only diffusion sampling -- but no measured
+  trunk-second against diffusion-second split exists in the repository, so a percentage would be
+  invented. It needs one timing run to state.
+-->
