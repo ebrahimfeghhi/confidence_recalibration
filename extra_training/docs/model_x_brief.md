@@ -210,3 +210,63 @@ on, not run unasked.
   recovery trustworthy; all disagreement is confined to the 2 examples of section 8.
 - Replacements picked for those 2 examples by the same criteria (smallest third by position count,
   then widest sibling spread), pending the cleanliness gate.
+
+### 2026-12-04 (later) — the data stage is closed; the pair rule is now code
+
+**ONE RULE FOR WHICH TWO PARTS A CANDIDATE IS SCORED ON.** For every candidate, the pair comes from
+that candidate's **own record**, and both the features and the quality label are read on that same
+pair. One function resolves it (the one the score side already used), it is now called by the label
+side too, and a candidate whose record cannot be resolved is a hard stop rather than a dropped row.
+
+This replaces "look the example up in a one-row-per-example table". That table cannot express a
+pair that differs between an example's blueprints, or between candidates of one blueprint, and both
+occur: measured over the whole set, **96 of 906 examples** disagree with it and **65** have a pair
+that changes between candidates of a single blueprint (1,551 blueprints in total). Where two parts
+are chemically identical there is no fact for a table to be right about -- swap their names and the
+example is unchanged -- so the requirement is **consistency, not identification**.
+
+**Applied to the two flagged examples, it barely moves the numbers, which is the reassuring
+outcome.** Rescoring all 150 (candidate, pair) rows of their four blueprints: max |difference|
+**0.0120**, median **0.0000**, 3 rows changed by more than 0.01, mean quality **0.7622 -> 0.7618**.
+The old labels mostly already sat on the contacting pair; nothing had guaranteed it. The pair now
+used is explicit, and it does vary exactly as predicted -- one example's two blueprints use opposite
+assignments for the same pair name, and one blueprint uses two different pairs across its own
+candidates.
+
+**Data stage, verified rather than recalled:** 300 quality labels over 20 blueprints and 10
+examples, all 15 candidates each; caches present 20/20 on both halves, every one reporting depth 15;
+records resolve **300/300**; all four derived inputs present; two alignment markers, `ok=True`, 0
+mismatches, both certifying the 15-candidate cache, together covering 20 of 20 and left unmerged.
+Record recovery for the two flagged examples was extended to all their blueprints (450 candidates,
+0 unresolved) rather than narrowing the pass -- no data dropped.
+
+**Engineering repairs since the last entry.**
+- ~~the trainer compares candidate ids to `0..14`~~ **FIXED.** The trainer now takes the evaluator's
+  `--sample-ids`, parsed by the same function. The old check rejected **20 of 20** groups; the new
+  one rejects **0 of 20**, and still refuses a dropped candidate and a relabelled one.
+- ~~a required preflight file does not exist for this set~~ **FIXED.** The preflight gained
+  `--cache-suffix`, its trunk path is resolved per root through the one resolver, and the flag is
+  forwarded to its shards -- the parent's hand-built argv was dropping it. The marker records which
+  cache it certified, so it cannot be mistaken for a 5-candidate one. 0 mismatches.
+- ~~the cache's copied fingerprint makes a two-root resolution hard-stop~~ **FIXED, with no code
+  change.** That comparison only runs when a unit resolves to two trunks; measured, 0 of 20 do.
+  Removing the workaround symlinks is what fixed it. (A dead `fingerprint15` key remains, read by
+  nothing.)
+- ~~the auxiliary label cache holds only candidates 0-4 and is missing one example~~ **DISSOLVED.**
+  A quality-target option was added to the existing mean-centred squared regression, so that cache
+  is no longer read on this path. **No new arithmetic**: the loss function takes its target as a
+  plain per-candidate dict and never asks what the number means, so the option selects which dict is
+  built and changes nothing else. Checks: it is not a no-op (loss 0.2003 vs 0.0933 on identical
+  scores, gradient cosine +0.571, both gradient sets summing to exactly zero as the form requires),
+  it reproduces itself exactly on the same target, and short coverage refuses rather than centring
+  on a subset.
+- **A defect found and fixed in the above, worth recording.** Which candidate's score pairs with
+  which candidate's label had become a property of the **loss form**: one form translated pose
+  position to candidate id, another did not, because with 5 candidates the two numbers coincide.
+  With 15 they do not (ids are 0-4 and 100-109). That translation now lives in **one function above
+  all forms**; a form chooses which table to read and never how to key it.
+
+**Still open.** The dry run of the trainer's loading path has not been completed, so "20 of 20
+blueprints accepted" is not yet demonstrated; the rescored labels are not yet merged into the
+training inputs; and the starting-score check against the stored frozen score has not been run.
+Two of those three are CPU-only.
