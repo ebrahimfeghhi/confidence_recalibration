@@ -19,6 +19,12 @@ SHIPPED_OPS = frozenset(
 )
 
 
+RESUME_OPS = SHIPPED_OPS - {
+    "pairformer_stack.blocks.0.tri_mul_in",
+    "pairformer_stack.blocks.0.tri_mul_out",
+}
+
+
 def _below_floor(module):
     weights = tuple(module.parameters())
     return bool(weights) and all(float(p.detach().abs().max()) < FLOOR for p in weights)
@@ -55,7 +61,8 @@ def _verify_zero(module, name, inputs, multiplication, attention):
         module.train(was_training)
 
 
-def verified_modules(head, multiplication, attention):
+def verified_modules(head, multiplication, attention, *, candidates=SHIPPED_OPS,
+                     required=frozenset()):
     """Probe the actual kernels using the same residual calls as PairformerBlock."""
     blocks = head.pairformer_stack.blocks
     _pin(type(blocks[0]).forward, PINNED_BLOCK_SHA, "PairformerBlock.forward")
@@ -66,13 +73,15 @@ def verified_modules(head, multiplication, attention):
     verified = {}
     for i, block in enumerate(blocks):
         for name in CANDIDATES:
+            qualified_name = f"pairformer_stack.blocks.{i}.{name}"
+            if qualified_name not in candidates:
+                continue
             module = getattr(block, name)
             if _below_floor(module) and _verify_zero(module, name, inputs, multiplication, attention):
-                verified[f"pairformer_stack.blocks.{i}.{name}"] = module
-    if verified.keys() != SHIPPED_OPS:
-        raise RuntimeError(f"Expected the ten shipped dead ops. "
-                           f"Missing {sorted(SHIPPED_OPS - verified.keys())}, "
-                           f"extra {sorted(verified.keys() - SHIPPED_OPS)}")
+                verified[qualified_name] = module
+    missing = required - verified.keys()
+    if missing:
+        raise RuntimeError(f"Required dead operations did not verify: {', '.join(sorted(missing))}")
     return verified
 
 
@@ -111,3 +120,15 @@ def check_training(modules, calls):
         if any(p.requires_grad for p in module.parameters()) or not _below_floor(module):
             raise RuntimeError(f"{name} changed while its operation was skipped")
 
+
+
+
+def skip_dead_ops_for_eval(model, configs):
+    """Probe a fully loaded evaluation checkpoint before replacing its zero residuals."""
+    head = model.confidence_head
+    if head.training or any(p.requires_grad for p in head.parameters()):
+        raise RuntimeError("Dead-operation eval requires a frozen evaluation head")
+    modules = verified_modules(head, configs.triangle_multiplicative, configs.triangle_attention)
+    skip_verified(modules)
+    print(f"Evaluation skips {len(modules)} verified dead operations: "
+          f"{', '.join(sorted(modules))}", flush=True)

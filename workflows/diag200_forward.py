@@ -90,6 +90,9 @@ def main():
     else:
         print("SHIPPED HEAD (no --ckpt)", flush=True)
 
+    from dead_ops import skip_dead_ops_for_eval
+    skip_dead_ops_for_eval(model, configs)
+
     pae_pair_scope = "scored_interface_pairs" if a.pae_scored_pairs else "all_valid_pairs"
     ctx = PEL.PaeLossCtx(configs, a.pool, a.roles, a.labels, torch, device=a.device,
                          scored_pairs_only=a.pae_scored_pairs)

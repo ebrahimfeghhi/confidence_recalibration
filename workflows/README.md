@@ -20,7 +20,7 @@ These commands preview the run. Add `--execute` once the named cards are free. C
 - **PAE** uses stock PAE over all valid pairs in a shared 256-token crop. Set λ to 0, 0.1, or 1. The existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`. The original λ=0.1 run resumed after an epoch with TF32 disabled. New launches enable TF32 from step one.
 - **Centred PAE only** uses `--centred-pae-only` with a positive λ. The trainer draws eight sibling poses from each seed and matches their centred expected PAE to centred aligned errors. It logs standard PAE with training weight zero. Use the original manifest for a matched comparison with `4atrhq`.
 - **Trunk-pair masking** uses `--trunk-pair-drop 0.2` with any PAE arm. It drops the cached pair features for each sampled blueprint as a group during training. Protenix keeps the pose-derived distance features.
-- **Dead operations** are frozen and skipped in every fresh run. The trainer verifies the shipped head's nine triangle operations and one pair transition on the configured kernels before building AdamW. A resume uses the parameter set recorded by its checkpoint.
+- **Dead operations** are frozen and skipped in every fresh run. The trainer verifies the shipped head's nine triangle operations and one pair transition on the configured kernels before building AdamW. Resuming an earlier arm verifies its eight candidate operations against the loaded checkpoint. It removes only verified dead parameters from AdamW and restores the surviving moments by name.
 - **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
 
 New runs use [the full-seed training manifest](manifests/centred_pae_train80_full_seeds.csv), which lists 15 cached seeds for each of the 365 included structures after the standard exclusions. Resuming a run uses the manifest recorded beside its checkpoint. Use `--manifest` to supply the original file if the checkpoint has moved.
@@ -38,7 +38,7 @@ The shipped head and the three epoch-10 heads (λ = 0, 0.1, and 1.0) each score 
 
 The full plan preserves the original 200 seeds. For each other structure, it takes the first eligible training seed in ascending SHA-256 order of `structure/seed`. Eligibility requires cached trunk and label files and complete pose IDs in the verified score table. The plan includes every recorded reference interface for each chosen blueprint. The diagnostic reports interfaces with no native contact separately.
 
-Use `--arms` to distribute checkpoints across free cards. Then run the `summarize` stage with the same plan and output directory. The `check` stage validates the plan and DockQ coverage on CPU. The summary weights structures equally. Within each structure, selection metrics average over its eligible reference interfaces. The ipTM cell for each pose comes from the same model chain pair as its verified DockQ.
+Use `--arms` to distribute checkpoints across free cards. Then run the `summarize` stage with the same plan and output directory. The `check` stage validates the plan and DockQ coverage on CPU. The summary weights structures equally. Within each structure, selection metrics average over its eligible reference interfaces. The ipTM cell for each pose comes from the same model chain pair as its verified DockQ. Evaluation skips operations only after verifying zero residuals on the loaded checkpoint.
 
 ```bash
 "$PY" -BI workflows/plot_diagnostics.py \

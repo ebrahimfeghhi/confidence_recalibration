@@ -524,6 +524,9 @@ def main():
 
     dev = torch.device("cuda")
     model, configs = build_model(a.ckpt_dir, a.model_name, dev)
+    from dead_ops import skip_dead_ops_for_eval
+    skip_dead_ops_for_eval(model, configs)
+
     rows, t0 = [], time.time()
     dmax = dsum = dn = 0.0
     rank_bad = permuted = 0

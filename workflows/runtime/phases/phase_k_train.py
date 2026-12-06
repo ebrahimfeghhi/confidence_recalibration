@@ -138,6 +138,36 @@ _INACTIVE_CHECKPOINT_SETTINGS = {
 }
 
 
+def resume_adamw_state(bundle, saved_names, live_names, parameters):
+    """Filter an ordered single-group AdamW checkpoint by parameter name."""
+    state = bundle["opt"]
+    if list(bundle["head"]) != saved_names:
+        raise ValueError("The checkpoint head order differs from the original optimizer parameter order")
+    if bundle.get("optimizer_parameters", saved_names) != saved_names:
+        raise ValueError("The checkpoint disagrees with its recorded optimizer parameter order")
+    if len(state["param_groups"]) != 1:
+        raise ValueError("Expected the trainer's single AdamW parameter group")
+    group = state["param_groups"][0]
+    ids = group["params"]
+    if len(ids) != len(saved_names) or len(set(ids)) != len(ids):
+        raise ValueError("Saved AdamW parameter IDs do not match the checkpoint head")
+    moments = state["state"]
+    if not moments or not moments.keys() <= set(ids):
+        raise ValueError("Saved AdamW moments are missing or refer to unknown parameters")
+    id_by_name = dict(zip(saved_names, ids))
+    removed = set(saved_names) - set(live_names)
+    if [name for name in saved_names if name not in removed] != live_names:
+        raise ValueError("The remaining trainable parameters changed order")
+    for name, param_id in id_by_name.items():
+        for key in ("exp_avg", "exp_avg_sq"):
+            moment = moments.get(param_id, {}).get(key)
+            if moment is not None and moment.shape != parameters[name].shape:
+                raise ValueError(f"Saved AdamW {key} shape does not match {name}")
+    live_ids = [id_by_name[name] for name in live_names]
+    return {"param_groups": [dict(group, params=live_ids)],
+            "state": {i: moments[i] for i in live_ids if i in moments}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fold', default=f'{ROOT}/training/fold')
@@ -577,35 +607,21 @@ def main():
     _lr_horizon = [0]
     # STEPS PER EPOCH THE HORIZON WAS CALIBRATED FROM, 0 when cross-seed packing is not in use.
     # build_epoch_cross_seed compares its own packing against it every epoch.
+    from dead_ops import RESUME_OPS, SHIPPED_OPS, check_training, skip_verified, verified_modules
+
     _b = None
-    prior_dead_ops = []
+    prior_dead_ops = set()
     if a.resume:
         if not os.path.isfile(a.resume):
             raise SystemExit(f"STOP: no resume bundle at {a.resume}")
         _b = torch.load(a.resume, map_location="cpu", weights_only=False)
         if not isinstance(_b, dict) or not {"head", "opt", "epoch", "step"} <= _b.keys():
             raise SystemExit(f"STOP: {a.resume} is not an optimizer resume bundle.")
-        prior_dead_ops = (_b.get("guard") or {}).get("dead_ops", [])
-        if a.skip_dead_ops and not prior_dead_ops:
-            raise SystemExit("The checkpoint trained these operations. Start a new run to freeze them.")
-    # Fresh runs skip all ten. A resume rebuilds the parameter set saved with AdamW.
-    a.skip_dead_ops = not a.resume or bool(prior_dead_ops)
-    zero_modules = {}
-    zero_calls = {}
+        prior_dead_ops = set((_b.get("guard") or {}).get("dead_ops", ()))
+        if not prior_dead_ops <= SHIPPED_OPS:
+            raise SystemExit("The checkpoint freezes operations outside the supported head.")
 
     prefixes, trainable = head_param_names(model)
-    if a.skip_dead_ops:
-        import dead_ops
-
-        zero_modules = dead_ops.verified_modules(
-            model.confidence_head, configs.triangle_multiplicative, configs.triangle_attention)
-        if a.resume and sorted(zero_modules) != sorted(prior_dead_ops):
-            raise SystemExit("The verified dead operations differ from the resume checkpoint.")
-        zero_prefixes = tuple(f"{prefixes[0]}.{name}." for name in zero_modules)
-        trainable = [name for name in trainable if not name.startswith(zero_prefixes)]
-        print(f"Frozen dead ops ({len(zero_modules)}): {', '.join(sorted(zero_modules))}")
-
-
     if _dead_head:
         _dead_abs = {f"{prefixes[0]}.{n}" for n in _dead_head}
         _before_n, _before_p = len(trainable), sum(
@@ -623,6 +639,43 @@ def main():
               f"{100.0 * (_before_p - _after_p) / max(1, _before_p):.2f}%). The remaining "
               f"{len(trainable)} tensor(s) / {_after_p/1e6:.3f}M parameters are the EFFECTIVE "
               f"capacity -- which is what the line below now prints.")
+    parameters = dict(model.named_parameters())
+    if _b is not None:
+        old_prefixes = tuple(f"{prefixes[0]}.{name}." for name in prior_dead_ops)
+        saved_names = [name for name in trainable if not name.startswith(old_prefixes)]
+        if list(_b["head"]) != saved_names:
+            raise SystemExit("The resume checkpoint parameter set or order differs from this head.")
+        frozen = _b.get("frozen_dead_head", {})
+        expected_frozen = {name for name in parameters if name.startswith(old_prefixes)}
+        if "frozen_dead_head" in _b and frozen.keys() != expected_frozen:
+            raise SystemExit("The resume checkpoint has an inconsistent set of frozen parameters.")
+        # Evaluate the loaded checkpoint. In particular, the two learned triangle operations
+        # must keep their trained weights while we verify the eight legacy candidates.
+        with torch.no_grad():
+            for name, tensor in {**_b["head"], **frozen}.items():
+                if parameters[name].shape != tensor.shape:
+                    raise SystemExit(f"The resume checkpoint has the wrong shape for {name}.")
+                parameters[name].copy_(tensor)
+
+    if _b is None:
+        candidates = required = SHIPPED_OPS
+    elif prior_dead_ops:
+        candidates = required = prior_dead_ops
+    else:
+        candidates, required = RESUME_OPS, frozenset()
+    zero_modules = verified_modules(
+        model.confidence_head, configs.triangle_multiplicative, configs.triangle_attention,
+        candidates=candidates, required=required)
+    zero_prefixes = tuple(f"{prefixes[0]}.{name}." for name in zero_modules)
+    frozen_names = [name for name in parameters if name.startswith(zero_prefixes)]
+    trainable = [name for name in trainable if not name.startswith(zero_prefixes)]
+    a.skip_dead_ops = bool(zero_modules)
+    print(f"Frozen dead ops ({len(zero_modules)}): {', '.join(sorted(zero_modules))}")
+    if _b is not None:
+        newly_frozen = sorted(set(zero_modules) - prior_dead_ops)
+        if newly_frozen:
+            print(f"Resume verified {len(newly_frozen)} formerly trainable dead operations. "
+                  "Their optimizer slots will be removed by name.")
     head_ids = {id(p) for n, p in model.named_parameters() if n in set(trainable)}
     n_head = sum(p.numel() for n, p in model.named_parameters() if n in set(trainable))
     n_all = sum(p.numel() for _n, p in model.named_parameters())
@@ -632,8 +685,7 @@ def main():
         p.requires_grad_(id(p) in head_ids)
 
 
-    if zero_modules:
-        zero_calls = dead_ops.skip_verified(zero_modules)
+    zero_calls = skip_verified(zero_modules)
 
     _head_names = {n for n, _p in model.named_parameters()
                    if any(n == pr or n.startswith(pr + ".") for pr in prefixes)}
@@ -947,9 +999,6 @@ def main():
 
     opt = torch.optim.AdamW([p for n, p in model.named_parameters() if n in set(trainable)],
                             lr=a.lr, betas=(0.9, 0.95), weight_decay=0.0)
-    init_state = copy.deepcopy({n: p.detach().clone() for n, p in model.named_parameters()
-                                if n in set(trainable)})
-    init_opt = copy.deepcopy(opt.state_dict())
 
     # THE RESUME, LOADED BY EVERY RANK. The bundle is written by rank 0 but all ranks must restore
     # it: they each hold their own copy of the head and their own optimiser, and a rank left at the
@@ -1033,7 +1082,6 @@ def main():
             raise SystemExit(f"Resume checkpoint requires retired settings: {', '.join(retired)}")
         _bad, _from_args, _unknown, _migrated = {}, [], [], []
         _PRE_CROP = {
-            'dead_ops': [],
             'trunk_pair_drop': 0.0,
             'epoch_cover_all': False,
             'pose_batch': 1,
@@ -1051,6 +1099,8 @@ def main():
             'sample_ids': '',
         }
         for k, v in checkpoint_settings.items():
+            if k == "dead_ops":
+                continue  # The saved set was checked before verifying any additional zero residuals.
             if k in _g:
                 if _g[k] != v:
                     _bad[k] = (_g[k], v)
@@ -1229,61 +1279,11 @@ def main():
         if _b["epoch"] >= max(1, math.ceil(a.epochs)):
             raise SystemExit(f"STOP: the bundle has {_b['epoch']} epoch(s) done and --epochs is "
                              f"{a.epochs}; there is nothing left to run.")
-        _b_only = (_b.get("guard") or {}).get("train_only") or ""
-        _tset = set(trainable)
-        _missing = _tset - set(_b["head"])
-        if _missing:
-            raise SystemExit(f"STOP: the bundle is missing {len(_missing)} trainable tensor(s), "
-                             f"e.g. {sorted(_missing)[:3]}")
-        with torch.no_grad():
-            for _n, _p in model.named_parameters():
-                if _n in _tset:
-                    _p.data.copy_(_b["head"][_n].to(_p.device, _p.dtype))
-        _os_sd = _b["opt"] if isinstance(_b.get("opt"), dict) else {}
-        _os_state = _os_sd.get("state") or {}
-        _os_params = [i for _gp in (_os_sd.get("param_groups") or [])
-                      for i in (_gp.get("params") or [])]
-        _live = [_p for _gp in opt.param_groups for _p in _gp["params"]]
-        if not _os_state:
-            raise SystemExit(
-                f"STOP: {a.resume} carries no AdamW moments (opt.state is "
-                f"{'absent' if 'opt' not in _b else 'empty'}), so the adaptive scales and the "
-                f"warmup position cannot be restored.\n"
-                f"  Resuming anyway would restart exp_avg and exp_avg_sq from zero while the "
-                f"log said RESUMED -- a weights-only warm start, which is the one thing a "
-                f"resume exists not to be.")
-        if len(_os_params) != len(_live):
-            raise SystemExit(
-                f"STOP: {a.resume} saved AdamW state for {len(_os_params)} parameter(s) and "
-                f"this run's optimiser holds {len(_live)}.\n"
-                f"  AdamW state is keyed by position in the param group, so the saved moments "
-                f"would land on different tensors. This is NOT waivable: the settings that "
-                f"change the trainable set are --lean-single, --train-only, --lora-*, "
-                f"--frame-direction, --pose-inblock* and --pose-perblock*; the drift warning "
-                f"above names whichever of them moved.")
-        _shape_bad = []
-        for _i, _p in enumerate(_live):
-            _st = _os_state.get(_i, _os_state.get(str(_i)))
-            if not isinstance(_st, dict):
-                continue
-            for _mk in ("exp_avg", "exp_avg_sq"):
-                _mt = _st.get(_mk)
-                if _mt is not None and tuple(_mt.shape) != tuple(_p.shape):
-                    _shape_bad.append((_i, _mk, tuple(_mt.shape), tuple(_p.shape)))
-        if _shape_bad:
-            raise SystemExit(
-                f"STOP: {len(_shape_bad)} saved AdamW moment(s) do not match the shape of the "
-                f"parameter they would be restored onto, e.g.\n"
-                + "".join(f"  param {_i} {_mk}: bundle {_bs} vs this run {_ms}\n"
-                          for _i, _mk, _bs, _ms in _shape_bad[:4])
-                + f"  The counts agree ({len(_live)}), so the param group holds the same "
-                  f"NUMBER of tensors in a different order or at different widths -- "
-                  f"restoring these would adapt each parameter by another parameter's "
-                  f"second moment. Match the architecture flags to the bundle's.")
-        opt.load_state_dict(_b["opt"])
+        restored = resume_adamw_state(_b, saved_names, trainable, parameters)
+        opt.load_state_dict(restored)
         start_epoch, start_step = int(_b["epoch"]), int(_b["step"])
         if is_main:
-            _opt_note = ((f"AdamW state for {len(_b['opt'].get('state', {}))} tensor(s) restored"))
+            _opt_note = ((f"AdamW state for {len(restored['state'])} tensor(s) restored"))
             print(f"RESUMED from {a.resume}: {start_epoch} epoch(s) done, step {start_step}, "
                   f"{_opt_note}; "
                   f"continuing at epoch {start_epoch + 1}/{max(1, math.ceil(a.epochs))}")
@@ -2781,6 +2781,9 @@ def main():
             torch.save({"head": {n: pp.detach().cpu() for n, pp in model.named_parameters()
                                  if n in set(trainable)},
                         "opt": opt.state_dict(),
+                        "optimizer_parameters": trainable,
+                        "frozen_dead_head": {name: parameters[name].detach().cpu()
+                                             for name in frozen_names},
                         "epoch": epochs_done, "step": step_now,
                         "guard": {**checkpoint_settings,
                                  "epochs": a.epochs, "drift_history": _drift_history,
@@ -3164,7 +3167,7 @@ def main():
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
             if zero_modules:
-                dead_ops.check_training(zero_modules, zero_calls)
+                check_training(zero_modules, zero_calls)
             if is_main and write_traj:
                 _save_resume(ep + 1, step)
                 # THE EPOCH'S HEAD, WRITTEN HERE AND NOT BY THE EVALUATOR.
