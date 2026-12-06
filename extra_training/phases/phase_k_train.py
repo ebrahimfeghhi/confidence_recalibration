@@ -1855,6 +1855,12 @@ def main():
                          "phase_j_replay.py. Pass 'skip' to train without the gate and say why.")
     a = ap.parse_args()
     retired = {
+        "--rank-cross-seed": a.rank_cross_seed,
+        "--rank-form or --rel-target": (
+            a.rank_loss and (a.rank_form != "rel" or a.rel_target != "quality")
+        ),
+        "--tm-centered": a.tm_centered or a.tm_centered_per_seed,
+        "--pae-tm-weight": a.pae_tm_weight,
         "--lora-rank": a.lora_rank,
         "--pose-inblock": a.pose_inblock or a.pose_inblock_pae,
         "--frame-direction": a.frame_direction,
