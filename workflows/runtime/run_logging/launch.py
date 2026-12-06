@@ -266,6 +266,18 @@ def main():
         # The wrapper REFUSES a rank with no entry rather than running it unpinned, so a typo here
         # fails the launch instead of producing a run that is pinned in the record and not in fact.
         env["NUMA_RANK_MAP"] = a.numa_map
+    occupancy = subprocess.run(
+        [sys.executable, "-BI", os.path.join(ROOT, "run_logging", "cards_busy.py"),
+         a.cards, "--holder-file", "training/runs/gpu_holder_pids"],
+        capture_output=True, text=True,
+    )
+    if occupancy.returncode or occupancy.stdout.strip() != "0":
+        reason = f"GPU occupancy check failed for cards {a.cards}"
+        with open(os.path.join(out, "status.json"), "w") as fh:
+            json.dump({"run_id": rid, "exit_code": 1, "reason": reason}, fh, indent=1)
+        print(f"STOP: {reason}. {occupancy.stderr.strip()}")
+        return 1
+
     t0 = time.time()
     with open(os.path.join(out, "run.log"), "a") as lg:
         rc = subprocess.run(cmd, stdout=lg, stderr=subprocess.STDOUT, env=env).returncode

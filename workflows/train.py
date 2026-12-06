@@ -111,6 +111,8 @@ def main():
     parser.add_argument("--asym-map", type=Path, default=ASYM_MAP)
     parser.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
     parser.add_argument("--rank-weight", type=float)
+    parser.add_argument("--ranking-only", action="store_true",
+                        help="set the PAE training weight to zero in the ranking experiment")
     parser.add_argument("--grad-norm-every", type=int, default=0)
     parser.add_argument("--epochs", type=float, default=10)
     parser.add_argument("--lr", type=float, default=.0005)
@@ -119,6 +121,8 @@ def main():
     parser.add_argument("--numa-map", default="", help="LOCAL_RANK:NUMA_NODE mapping")
     parser.add_argument("--execute", action="store_true", help="launch after checking card occupancy")
     args = parser.parse_args()
+    if args.ranking_only and args.objective != "ranking":
+        parser.error("--ranking-only requires the ranking objective")
     data = args.data_root.resolve(strict=True)
     manifest = training_manifest(data, args.manifest, args.resume)
     cards = [int(card) for card in args.cards.split(",")]
@@ -126,8 +130,9 @@ def main():
         parser.error("--cards must name distinct nonnegative GPU indices")
     if not all(math.isfinite(v) and v > 0 for v in (args.epochs, args.lr)):
         parser.error("epochs and learning rate must be finite and positive")
+    objective = "ranking-only" if args.ranking_only else args.objective
     command = [sys.executable, "-BI", LOGGER / "launch.py", "--cards", args.cards,
-               "--note", f"cropped confidence head: {args.objective}"]
+               "--note", f"cropped confidence head: {objective}"]
     if args.numa_map:
         command.extend(("--numa-map", args.numa_map))
     command.extend((
@@ -174,6 +179,8 @@ def main():
                         "--grad-norm-every", str(args.grad_norm_every),
                         "--sample-ids", "0-4,100-109,200-214", "--nsample", "30",
                         "--accum", str(30 * len(cards))))
+        if args.ranking_only:
+            command.extend(("--alpha-pae", "0"))
         if args.execute:
             inputs.mkdir(parents=True, exist_ok=True)
             for filename, contents in (("rank_interfaces.csv", pool),
