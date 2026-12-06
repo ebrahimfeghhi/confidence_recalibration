@@ -11,14 +11,14 @@ DATA=/home/ebrahim/confidence_recalibration/extra_training
 
 ```bash
 "$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 4,7 --lambda 0.1
-"$PY" -BI workflows/train.py ranking --data-root "$DATA" --cards 4,7 \
-  --rank-weight "$RANK_WEIGHT" --inputs-dir /tmp/confidence-ranking-inputs
+"$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 0,1 --lambda 1 \
+  --centred-pae-only --manifest workflows/manifests/centred_pae_train80.csv
 ```
 
 These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `workflows/runtime/training/runs/` in this checkout.
 
 - **PAE** uses stock PAE over all valid pairs in a shared 256-token crop. Set λ to 0, 0.1, or 1. The existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`. The original λ=0.1 run resumed after an epoch with TF32 disabled. New launches enable TF32 from step one.
-- **Ranking** adds centred DockQ regression over all 30 siblings per blueprint. It uses the pose-specific model chains and checks that the selected crop retains every scored chain. Set the ranking weight explicitly. Add `--ranking-only` to train with zero PAE weight. Use `--grad-norm-every 1` to check both gradients in a smoke test.
+- **Centred PAE only** uses `--centred-pae-only` with a positive λ. The trainer draws eight sibling poses from each seed and matches their centred expected PAE to centred aligned errors. It logs standard PAE with training weight zero. Use the original manifest for a matched comparison with `4atrhq`.
 - **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
 
 New runs use [the full-seed training manifest](manifests/centred_pae_train80_full_seeds.csv), which lists 15 cached seeds for each of the 365 included structures after the standard exclusions. Resuming a run uses the manifest recorded beside its checkpoint. Use `--manifest` to supply the original file if the checkpoint has moved.

@@ -31,7 +31,7 @@
 | [workflows/README.md](workflows/README.md) | Commands, inputs, and outputs for the supported workflows |
 | [workflows/SCORING.md](workflows/SCORING.md) | Chain mapping conventions and score table rebuild |
 | [workflows/centred_pae_design.md](workflows/centred_pae_design.md) | Experimental design and the original matched-arm settings |
-| [workflows/train.py](workflows/train.py) | Configures cropped PAE and within-seed ranking |
+| [workflows/train.py](workflows/train.py) | Configures cropped standard and centred PAE |
 | [workflows/build_crop_pool_abag.py](workflows/build_crop_pool_abag.py) | Builds reproducible antibody–antigen crops |
 | [workflows/diagnose.py](workflows/diagnose.py) | Runs and joins the fixed training evaluations |
 | [workflows/diag200_forward.py](workflows/diag200_forward.py) | Scores one head on all poses and exports PAE and named ipTM cells |

@@ -2051,6 +2051,9 @@ def main():
     # nothing, grad_norm looks ordinary because the standard term is still there, and the run is a
     # control arm wearing the centred arm's name.
     _lam_c0 = float(getattr(a, "centred_pae_lambda", 0.0) or 0.0)
+    _centred_only = _lam_c0 > 0 and float(a.alpha_pae) == 0
+    if _centred_only and not a.pae_only:
+        raise SystemExit("STOP: centred PAE alone requires --pae-only with --alpha-pae 0.")
     _gk0 = int(getattr(a, "group_k", 0) or 0)
     if _lam_c0 != 0.0 or _gk0:
         if _gk0 < 2:
@@ -4389,6 +4392,10 @@ def main():
     # arm, which is a deliberate configuration and not the silent no-op the guard was written to
     # catch. Every other zero-weight term is still refused, and pae_loss at 0 WITHOUT a ranking
     # term still is too -- that really would train nothing the project is judged on.
+    if zero == ["pae_loss"] and _centred_only:
+        print(f"CENTRED PAE ONLY: lambda {_lam_c0:g}, group K={_gk0}, standard PAE weight 0.",
+              flush=True)
+        zero = []
     if zero == ["pae_loss"] and a.rank_loss and float(a.alpha_rank) > 0:
         print(f"  alpha_pae 0 WITH --rank-loss: this is a RANKING-ONLY arm. No PAE gradient is "
               f"taken; chain_pair_iptm moves through the ranking term alone. The held-out monitor "
@@ -7742,8 +7749,9 @@ def main():
                         # ordinary N_sample=1 case the upstream signature documents.
                         _pred_j = {_k: (_v[_j:_j + 1] if hasattr(_v, "dim") and _v.dim() > 0
                                         else _v) for _k, _v in pred.items()}
-                        _c_j, _m_j = loss_fn.calculate_losses(feat_cache, _pred_j, _ld_list[_j],
-                                                              mode="train")
+                        with torch.set_grad_enabled(torch.is_grad_enabled() and not _centred_only):
+                            _c_j, _m_j = loss_fn.calculate_losses(
+                                feat_cache, _pred_j, _ld_list[_j], mode="train")
                         _cums.append(_c_j)
                         _mets.append(_m_j)
                     # ONLY WHEN THE CENTRED TERM WILL ACTUALLY RUN. The capture hook is installed
@@ -7833,7 +7841,10 @@ def main():
                                 "groups would be silently wrong.")
                         _par["cl"] = _cl
                     else:
-                        cum = cum + float(_lam_c0) * _cl
+                        centred = _lam_c0 * _cl
+                        cum = centred if _centred_only else cum + centred
+                        if _centred_only:
+                            met["loss"] = cum.detach()
                     # A READOUT IN met, which is keyed by TERMS when the row is written, so an extra
                     # key is carried for the log without disturbing the trajectory columns.
                     met["centred_pae"] = _cl.detach()
