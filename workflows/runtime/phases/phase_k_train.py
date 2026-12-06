@@ -254,6 +254,9 @@ def main():
                          "per structure, because a structure holds several and reading one "
                          "interface's ipTM against another's DockQ is the error phase_k_eval "
                          "refuses to run.")
+    ap.add_argument("--rank-asym-map",
+                    default=os.path.join(os.path.dirname(ROOT), "manifests", "asym_index_map.csv"),
+                    help="model CIF chain names and their verified asym indices")
     ap.add_argument("--rank-interfaces", default="",
                     help="reference-interface CSV for within-seed DockQ ranking with stock PAE")
     ap.add_argument("--rank-pool", choices=("max", "mean"), default="max",
@@ -3645,10 +3648,9 @@ def main():
             raise SystemExit(f"STOP: --rank-loss found no DockQ labels at {_rl_p}. Pass "
                              f"--rank-labels explicitly.")
         if _within_rank:
-            _asym_p = os.path.join(a.fold, "..", "..", "analysis", "asym_index_map.csv")
             try:
                 _rank_lab, _within_pairs, _rl_bad = RKL.load_pose_quality(
-                    _rl_p, _asym_p, _within_ifaces)
+                    _rl_p, a.rank_asym_map, _within_ifaces)
             except (OSError, KeyError, ValueError) as exc:
                 raise SystemExit(f"STOP: cannot load the within-seed DockQ table: {exc}") from exc
         else:

@@ -20,4 +20,4 @@ Train and evaluate the Protenix confidence head on antibody–antigen poses. The
 
 Use [train.py](workflows/train.py) for a new run, [diagnose.py](workflows/diagnose.py) to compare saved heads, and [render_paper.py](workflows/render_paper.py) for figures. To rebuild the score table, follow the [scoring guide](workflows/SCORING.md).
 
-The commands use the Protenix environment and cached data on Alderaan. The [file guide](FILES.md) explains each tracked file.
+The commands use the tracked manifests and verified score CSV from this checkout. Point `--data-root` to the Alderaan cache checkout for structures, poses, labels, and checkpoints. The [file guide](FILES.md) explains each tracked file.

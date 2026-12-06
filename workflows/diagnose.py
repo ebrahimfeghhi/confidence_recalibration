@@ -12,7 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from recompute_results459_iptm import csv_rows, digest
+from recompute_results459_iptm import MANIFESTS, VERIFIED_SCORES, csv_rows, digest
 
 ARMS = {
     "shipped": None,
@@ -164,14 +164,16 @@ def main():
     parser.add_argument("--data-root", required=True, type=Path,
                         help="extra_training directory containing the cached poses and checkpoints")
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--plan", type=Path, default=MANIFESTS / "diag200_plan.csv")
+    parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
                         help="checkpoints to run on this card; summarize joins all three")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
     out = args.output_dir.resolve()
-    plan = data / "analysis/diag200/plan_diag200.csv"
-    verified = data / "analysis/results459_chain_pair_iptm.csv"
+    plan = args.plan.resolve(strict=True)
+    verified = args.verified_scores.resolve(strict=True)
     score_digest = digest(verified)
     units, labels, excluded = expected_labels(plan, verified)
     if digest(verified) != score_digest:

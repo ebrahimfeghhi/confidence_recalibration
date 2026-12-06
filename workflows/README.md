@@ -1,6 +1,6 @@
 # Confidence-head workflows
 
-Run from this checkout on Alderaan. The workflow code lives here. The data checkout holds the pose banks, labels, checkpoints, and paper inputs.
+Run from this checkout on Alderaan. Training and diagnostics default to the tracked [manifests](manifests) and [verified score table](../results/results459_chain_pair_iptm.csv). The data checkout holds the pose banks, labels, checkpoints, and paper inputs.
 
 ```bash
 PY=/home/ebrahim/Protenix/.venv/bin/python

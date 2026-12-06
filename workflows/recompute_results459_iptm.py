@@ -13,6 +13,9 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 TRAINING = HERE / "runtime"
+MANIFESTS = HERE / "manifests"
+VERIFIED_SCORES = HERE.parent / "results/results459_chain_pair_iptm.csv"
+ASYM_MAP = MANIFESTS / "asym_index_map.csv"
 sys.path[:0] = [str(TRAINING / "run_logging"), str(TRAINING / "phases")]
 os.environ.setdefault("LAYERNORM_TYPE", "openfold")
 
@@ -104,7 +107,7 @@ def prepare():
     for r in csv_rows(ROLES):
         roles[r["pdb"]][r["ref_chain"]] = r["model_chain"]
     asym = {(r["structure"], r["model_chain"]): int(r["asym_index"])
-            for r in csv_rows(Path("analysis/asym_index_map.csv"))}
+            for r in csv_rows(ASYM_MAP)}
     raw = collections.defaultdict(set)
     for r in csv_rows(Path("analysis/ost_chain_map.csv")):
         key = row_key(r)
@@ -202,7 +205,7 @@ def prepare():
         raise ValueError("Input CSV changed during preparation")
     os.replace(temp, prepared)
     tokens = {r["pdb"]: int(r["tokens"]) for r in csv_rows(
-        Path("train_val_splits/cache_train_structures_extended.csv"))}
+        MANIFESTS / "cache_train_structures_extended.csv")}
     jobs = [{"structure": p, "seed": s, "poses": {str(k): sorted(v) for k, v in sorted(d.items())},
              "tokens": tokens.get(p, 700)} for (p, s), d in groups.items()]
     jobs.sort(key=lambda r: (-len(r["poses"])*r["tokens"]**2, r["structure"], r["seed"]))
@@ -587,16 +590,21 @@ def merge():
 
 
 def main():
-    global OUT, WORK
+    global ASYM_MAP, BASE, OUT, WORK
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("stage", choices=("prepare", "recover", "recover7tr4", "gpu", "merge"))
+    ap.add_argument("--baseline", type=Path, default=BASE,
+                    help="raw results459.csv used to rebuild the verified table")
+    ap.add_argument("--asym-map", type=Path, default=ASYM_MAP)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--work-dir", type=Path, default=WORK)
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=2)
     ap.add_argument("--with-supplement", action="store_true")
     a = ap.parse_args()
-    OUT, WORK = a.out, a.work_dir
+    ASYM_MAP, BASE, OUT, WORK = a.asym_map, a.baseline, a.out, a.work_dir
+    if a.stage != "gpu" and not BASE.is_file():
+        ap.error(f"missing raw baseline {BASE}; supply the original results459.csv with --baseline")
     if not 0 <= a.shard < a.shards:
         ap.error("shard must be between 0 and shards-1")
     if a.stage == "prepare":

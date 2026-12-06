@@ -17,25 +17,24 @@ PHASES = HERE / "runtime/phases"
 LOGGER = PHASES.parent / "run_logging"
 sys.path[:0] = [str(HERE), str(PHASES)]
 from diagnose import POSE_IDS
-from recompute_results459_iptm import EXTRAS, csv_rows
+from recompute_results459_iptm import ASYM_MAP, EXTRAS, MANIFESTS, VERIFIED_SCORES, csv_rows
 
-MANIFEST = "train_val_splits/centred_pae_train80.csv"
+MANIFEST = MANIFESTS / "centred_pae_train80.csv"
 POOL = "training/fold/pool_centred_train80.csv"
 CROP_POOL = "training/crop_pool_abag256"
-DOCKQ = "analysis/results459_chain_pair_iptm.csv"
 SKIP = ("9mx1", "4zto", "9q5m")
 
 
-def ranking_inputs(data):
+def ranking_inputs(data, manifest, scores, asym_map):
     import numpy as np
     from phase_k_preflight_cover import parse_seed_field
     from rank_loss import load_pose_quality
 
     seeds = {r["pdb"]: sorted(parse_seed_field(r["seeds"], r["pdb"]))
-             for r in csv_rows(data / MANIFEST) if r["pdb"] not in SKIP}
+             for r in csv_rows(manifest) if r["pdb"] not in SKIP}
     pool = [r for r in csv_rows(data / POOL) if r["pdb"] in seeds]
     excluded = defaultdict(set)
-    for row in csv_rows(data / DOCKQ):
+    for row in csv_rows(scores):
         if row["iptm_status"] == "no_native_interface":
             excluded[row["interface"]].add((int(row["seed"]), int(row["pose"])))
 
@@ -48,7 +47,7 @@ def ranking_inputs(data):
             continue
         interfaces[pdb].add(interface)
         selected_pool.append(row)
-    labels, pairs, _ = load_pose_quality(data / DOCKQ, data / "analysis/asym_index_map.csv", interfaces)
+    labels, pairs, _ = load_pose_quality(scores, asym_map, interfaces)
 
     allow = {}
     for pdb, ids in seeds.items():
@@ -87,6 +86,9 @@ def main():
     parser.add_argument("objective", choices=("pae", "ranking"))
     parser.add_argument("--data-root", required=True, type=Path, help="cached extra_training directory")
     parser.add_argument("--cards", required=True, help="comma-separated physical GPU indices")
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
+    parser.add_argument("--asym-map", type=Path, default=ASYM_MAP)
     parser.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
     parser.add_argument("--rank-weight", type=float)
     parser.add_argument("--grad-norm-every", type=int, default=0)
@@ -98,6 +100,7 @@ def main():
     parser.add_argument("--execute", action="store_true", help="launch after checking card occupancy")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
+    manifest = args.manifest.resolve(strict=True)
     cards = [int(card) for card in args.cards.split(",")]
     if len(set(cards)) != len(cards) or min(cards) < 0:
         parser.error("--cards must name distinct nonnegative GPU indices")
@@ -109,7 +112,7 @@ def main():
         command.extend(("--numa-map", args.numa_map))
     command.extend((
         "--", "--fold", "training/fold", "--labels", "training/fold/labels30_all857",
-        "--indices", "training/prep/all857_indices.csv", "--manifest-selection", MANIFEST,
+        "--indices", "training/prep/all857_indices.csv", "--manifest-selection", manifest,
         "--manifest-skip", ",".join(SKIP), "--crop-pool", CROP_POOL,
         "--extra-poses", ",".join(EXTRAS), "--alignment-preflight",
         "training/alignment_preflight_sharded.json", "--require-replay",
@@ -139,10 +142,13 @@ def main():
         if args.weight or args.rank_weight is None or not math.isfinite(args.rank_weight) \
                 or args.rank_weight <= 0 or args.inputs_dir is None:
             parser.error("ranking requires --inputs-dir and a positive --rank-weight")
-        pool, allow = ranking_inputs(data)
+        scores = args.verified_scores.resolve(strict=True)
+        asym_map = args.asym_map.resolve(strict=True)
+        pool, allow = ranking_inputs(data, manifest, scores, asym_map)
         inputs = args.inputs_dir.resolve()
         command.extend(("--rank-loss", "--rank-form", "rel", "--rel-target", "quality",
-                        "--rank-labels", DOCKQ, "--rank-interfaces", inputs / "rank_interfaces.csv",
+                        "--rank-labels", scores, "--rank-asym-map", asym_map,
+                        "--rank-interfaces", inputs / "rank_interfaces.csv",
                         "--crop-allow", inputs / "crop_allow.json",
                         "--alpha-rank", str(args.rank_weight),
                         "--grad-norm-every", str(args.grad_norm_every),

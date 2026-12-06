@@ -6,7 +6,7 @@ Preserve pose-specific assignments for sequence-compatible copies. For a contrad
 
 ## Rebuild the CSV
 
-From the workflow checkout, set `PY` and `DATA` as in the [README](README.md).
+From the workflow checkout, set `PY` and `DATA` as in the [README](README.md). Reconstruction consumes the raw `results459.csv`, the archived OpenStructure mapping table, and the original pose and confidence caches. The [raw baseline snapshot](https://github.com/ebrahimfeghhi/confidence_recalibration/blob/f9c84551219c0288014db8cb29b28d53da639c35/extra_training/analysis/results459.csv) differs from the verified CSV used by training and diagnostics.
 
 ```bash
 CODE="$PWD"
@@ -15,14 +15,16 @@ CODE="$PWD"
   cd "$DATA"
   WORK=/tmp/confidence-score-rebuild
   SCORE="$CODE/workflows/recompute_results459_iptm.py"
-  "$PY" -BI "$SCORE" prepare --work-dir "$WORK"
-  "$PY" -BI "$SCORE" recover --work-dir "$WORK"
-  "$PY" -BI "$SCORE" recover7tr4 --work-dir "$WORK"
+  BASELINE="$DATA/analysis/results459.csv"
+  "$PY" -BI "$SCORE" prepare --work-dir "$WORK" --baseline "$BASELINE"
+  "$PY" -BI "$SCORE" recover --work-dir "$WORK" --baseline "$BASELINE"
+  "$PY" -BI "$SCORE" recover7tr4 --work-dir "$WORK" --baseline "$BASELINE"
   test "$("$PY" -BI "$CODE/workflows/runtime/run_logging/cards_busy.py" 1 \
     --holder-file training/runs/gpu_holder_pids)" = 0
   CUDA_VISIBLE_DEVICES=1 "$PY" -BI "$SCORE" gpu \
     --shards 1 --with-supplement --work-dir "$WORK"
-  "$PY" -BI "$SCORE" merge --work-dir "$WORK" --out "$WORK/reconciled.csv"
+  "$PY" -BI "$SCORE" merge --work-dir "$WORK" --baseline "$BASELINE" \
+    --out "$WORK/reconciled.csv"
   "$PY" -BI "$CODE/workflows/repair_sequence_pairs.py" repair \
     --input "$WORK/reconciled.csv" --output "$WORK/results459_chain_pair_iptm.csv" \
     --work-dir "$WORK/pinned-ost" --matrix-work-dir "$WORK"

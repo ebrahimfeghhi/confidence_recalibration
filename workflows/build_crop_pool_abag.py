@@ -118,7 +118,7 @@ def main():
     global ROLES_CSV
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default="training/fold")
-    ap.add_argument("--manifest", default="train_val_splits/cache_train_structures_extended.csv")
+    ap.add_argument("--manifest", default=ROOT / "workflows/manifests/cache_train_structures_extended.csv")
     ap.add_argument("--skip", default="4zto,7m7i,9b9j,9dzf,9dzg,9e7x,9mx1,9q5m")
     ap.add_argument("--crop-size", type=int, default=256, help="Protenix train_crop_size")
     ap.add_argument("--crops", type=int, default=1000)
