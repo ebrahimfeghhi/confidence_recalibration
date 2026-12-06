@@ -62,7 +62,7 @@ MARKERS = ["o", "s", "^", "D"]
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--table", default=HERE / "pose_agreement_free15.csv.gz",
+    ap.add_argument("--table", default=HERE.parents[1] / "paper_v2" / "pose_agreement_free15.csv.gz",
                     help="one row per pose, with iptm, dockq, agreement, structure")
     # 15, NOT 20. Acceptable's top agreement cell has 19 structures and missed the old cutoff by
     # one, leaving a hole in the middle of a line whose shape is the point. Widening the bins

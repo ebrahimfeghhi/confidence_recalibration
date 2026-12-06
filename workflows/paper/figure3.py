@@ -63,9 +63,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-# python -I drops the script's own directory from sys.path, so both have to be named.
+ROOT = HERE.parents[1]
+# The renderer uses isolated Python and explicit source directories.
 sys.path.insert(0, str(ROOT / "extra_training" / "phases"))
+sys.path.insert(0, str(ROOT / "paper_v2"))
 sys.path.insert(0, str(HERE))
 import rank_loss as RKL                                                   # noqa: E402
 import correction_head as CH                                              # noqa: E402

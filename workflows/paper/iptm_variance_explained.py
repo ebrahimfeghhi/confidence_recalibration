@@ -61,7 +61,7 @@ EDGE = {"DockQ": "#B0B0B0", "Agreement": "#333333", "Both": "#000000"}
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--table", default=HERE / "pose_agreement_free15.csv.gz")
+    ap.add_argument("--table", default=HERE.parents[1] / "paper_v2" / "pose_agreement_free15.csv.gz")
     ap.add_argument("--stem", default="iptm_variance_explained")
     a = ap.parse_args()
 

@@ -59,7 +59,7 @@ NEUTRAL_SELECTOR = {ORACLE: "Best available", SELECTED: "Score-selected",
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--grid", default=HERE / "controlled_grid_15x15_free15.csv.gz")
+    ap.add_argument("--grid", default=HERE.parents[1] / "paper_v2" / "controlled_grid_15x15_free15.csv.gz")
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=20261202)
     ap.add_argument("--selector", choices=["iptm", "deeprank"], default="iptm",

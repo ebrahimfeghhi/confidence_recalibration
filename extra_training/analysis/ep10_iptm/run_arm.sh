@@ -23,6 +23,5 @@ done
 rc=0
 for p in "${pids[@]}"; do wait "$p" || rc=1; done
 say "ARM $ARM done rc=$rc"
-# PROPAGATE IT, for the same reason launch_centred_pae.sh had to be fixed: a chain that cannot see a
-# failed stage advances as though it passed.
+# Propagate shard failures to the caller.
 exit $rc

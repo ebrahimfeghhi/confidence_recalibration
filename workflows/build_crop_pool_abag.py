@@ -22,11 +22,13 @@ import argparse
 import csv
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 
-sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "phases"))
+ROOT = Path(__file__).resolve().parents[1]
+TRAINING = ROOT / "extra_training"
+sys.path[:0] = [str(TRAINING / "run_logging"), str(TRAINING / "phases")]
 
 import numpy as np                                                  # noqa: E402
 import torch                                                        # noqa: E402
@@ -34,8 +36,7 @@ import torch                                                        # noqa: E402
 import crop_itm_rank as C                                           # noqa: E402
 
 
-_HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROLES_CSV = os.path.join(_HERE, "training/fold/chain_roles_all.csv")
+ROLES_CSV = "training/fold/chain_roles_all.csv"
 _ROLES = None
 
 
@@ -110,6 +111,7 @@ def one_structure(pdb, a):
 
 
 def main():
+    global ROLES_CSV
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default="training/fold")
     ap.add_argument("--manifest", default="train_val_splits/cache_train_structures_extended.csv")
@@ -123,6 +125,8 @@ def main():
     ap.add_argument("--out", default="training/crop_pool_abag256")
     ap.add_argument("--skip-existing", action="store_true")
     a = ap.parse_args()
+    a.fold = os.path.abspath(a.fold)
+    ROLES_CSV = os.path.join(a.fold, "chain_roles_all.csv")
 
     os.makedirs(a.out, exist_ok=True)
     skip = set(x for x in a.skip.split(",") if x)
@@ -132,7 +136,7 @@ def main():
         todo = todo[:a.limit]
 
     try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+        commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True,
                                 text=True).stdout.strip()
     except Exception:                                               # noqa: BLE001
         commit = ""

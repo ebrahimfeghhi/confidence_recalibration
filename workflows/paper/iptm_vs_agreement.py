@@ -110,8 +110,8 @@ def report(name, beta, se, r2, idx, iqr):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--grid", default=HERE / "controlled_grid_15x15_free15.csv.gz")
-    ap.add_argument("--matrices", default=HERE / "pose_pair_matrices_free15")
+    ap.add_argument("--grid", default=HERE.parents[1] / "paper_v2" / "controlled_grid_15x15_free15.csv.gz")
+    ap.add_argument("--matrices", default=HERE.parents[1] / "paper_v2" / "pose_pair_matrices_free15")
     a = ap.parse_args()
 
     g = pd.read_csv(a.grid, usecols=["split", "structure", "interface", "seed", "pose",

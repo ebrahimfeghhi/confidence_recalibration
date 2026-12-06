@@ -65,9 +65,9 @@ fails.
 
 | file | script | what it shows |
 |---|---|---|
-| `figure1.png` | `figure1.py` | A seed scaling at one pose per seed, B pose scaling within one seed |
-| `figure2.png` | `figure2.py` | A ipTM against agreement within quality bands, B the variance share |
-| `figure3.png` | `figure3.py` | the same pose scored under its own low-agreement blueprint and under a better one, against its bad sibling |
+| `figure1.png` | [figure1.py](../workflows/paper/figure1.py) | A seed scaling at one pose per seed, B pose scaling within one seed |
+| `figure2.png` | [figure2.py](../workflows/paper/figure2.py) | A ipTM against agreement within quality bands, B the variance share |
+| `figure3.png` | [figure3.py](../workflows/paper/figure3.py) | the same pose scored under its own low-agreement blueprint and under a better one, against its bad sibling |
 
 Figures 1 and 2 are two-panel; figure 3 is a single panel. `figure1_controlled_seeds_iptm.png` and
 `figure1_controlled_poses_iptm.png` are figure 1's panels rendered separately and are not

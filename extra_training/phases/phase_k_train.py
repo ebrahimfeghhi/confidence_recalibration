@@ -1185,6 +1185,8 @@ def main():
                          "rows are already well fit, this whole weighting has no headroom. 0 is "
                          "off. The unweighted loss is logged alongside on the same poses so the "
                          "curve stays comparable to the unweighted arms.")
+    ap.add_argument("--local-fingerprint-cache", action="store_true",
+                    help="write this run's fingerprint cache under its output directory")
     ap.add_argument("--limit-units", type=int, default=0, help="debug: cap the number of units")
     ap.add_argument("--shuffle", default="structure",
                     choices=["structure", "none"],
@@ -3628,8 +3630,7 @@ def main():
         _par = (float(a.alpha_rank) / _r) if (_r and _r == _r and _r > 0) else float("nan")
         _gn_fh[0].write(f"{ep_i},{step_i},{_np_:.6e},{_nr:.6e},{_r:.6e},{_cos:+.4f},"
                         f"{a.alpha_rank:g},{_par:.4g},{_probe.get('poses', 0)}\n")
-        _probe["sum"] = {}
-        _probe["poses"] = 0
+        _probe.update(rows=[], poses=0, sum={}, finite={}, nonzero={})
     # THE IMPORT FOLLOWS THE MEASUREMENT, NOT JUST --grad-probe. This was gated on a.grad_probe
     # alone while the per-pose measurement site now also runs under --grad-norm-every, so the
     # first measured step died with "cannot access free variable 'RKL_probe'" on all three ranks.
@@ -6362,7 +6363,8 @@ def main():
     # one file per rank and loading every one of them accumulates coverage across epochs and across
     # runs without any rank having to write what another measured.
     _FP_CACHE_VER = 2
-    _fp_disk = os.path.join(roots[0], f"unit_fingerprints.r{rank}.json")
+    _fp_write_root = a.out if a.local_fingerprint_cache else roots[0]
+    _fp_disk = os.path.join(_fp_write_root, f"unit_fingerprints.r{rank}.json")
 
     def _fp_sig(pdb, trunk_p):
         out = []
@@ -6439,9 +6441,12 @@ def main():
         before the signature is even looked at, so an adopted entry only ever fills a hole.
         """
         kept = dropped = 0
-        for fp_path in sorted(glob.glob(os.path.join(roots[0], "unit_fingerprints.r*.json"))):
+        paths = {path for root in {roots[0], _fp_write_root}
+                 for path in glob.glob(os.path.join(root, "unit_fingerprints.r*.json"))}
+        for fp_path in sorted(paths):
             try:
-                blob = json.load(open(fp_path))
+                with open(fp_path) as fh:
+                    blob = json.load(fh)
             except (OSError, ValueError):
                 continue
             # A STALE SCHEMA INVALIDATES THE WHOLE FILE: version 1 stored composed fingerprints
@@ -6475,7 +6480,8 @@ def main():
     def _fp_cache_save():
         """Atomic, and only ever ADDS to what this rank already had on disk."""
         try:
-            prev = json.load(open(_fp_disk))
+            with open(_fp_disk) as fh:
+                prev = json.load(fh)
             entries = prev.get("entries", {}) if prev.get("ver") == _FP_CACHE_VER else {}
         except (OSError, ValueError):
             entries = {}
@@ -10752,6 +10758,7 @@ def main():
         # the epoch count is reached.
         n_epochs = max(1, math.ceil(a.epochs))
         done = False
+        _gn_on[0] = bool(a.grad_norm_every and (step + 1) % a.grad_norm_every == 0)
         for ep in range(from_epoch, n_epochs):
             if done:
                 break
@@ -10924,6 +10931,7 @@ def main():
                         took = 1
                         if not ok:
                             bad_grad = 1
+                            _probe.update(rows=[], poses=0, sum={}, finite={}, nonzero={})
                             rows.append({"wall_s": round(time.time() - t0, 1), "step": step,
                                          "unit_i": ui, "pdb": pdb,
                                          "unit": os.path.basename(lab_p)[:-4], "pose": i,
@@ -12114,6 +12122,8 @@ def main():
         # the baseline belongs in that output, not in a constant here.
         print("THE LOSS IS NOT THE RESULT. Score this checkpoint with phases/phase_k_eval.py, which "
               "reports the shipped head's baseline over the pool it scored alongside the metric.")
+    if _gn_fh[0] is not None:
+        _gn_fh[0].close()
     # Tear the group down so the ranks exit together rather than on NCCL's timeout.
     if world > 1:
         dist.barrier()

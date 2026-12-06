@@ -151,8 +151,8 @@ def panel_b(ax, d, V):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--table", default=HERE / "pose_agreement_free15.csv.gz")
-    ap.add_argument("--grid", default=HERE / "controlled_grid_15x15_free15.csv.gz",
+    ap.add_argument("--table", default=HERE.parents[1] / "paper_v2" / "pose_agreement_free15.csv.gz")
+    ap.add_argument("--grid", default=HERE.parents[1] / "paper_v2" / "controlled_grid_15x15_free15.csv.gz",
                     help="only read for --score deeprank, which is not in the agreement table")
     ap.add_argument("--score", choices=["iptm", "deeprank"], default="iptm",
                     help="which selector goes on the y axis. deeprank joins deeprank_dockq from "

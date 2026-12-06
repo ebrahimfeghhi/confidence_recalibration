@@ -2,6 +2,9 @@
 """Render manuscript Figures 1–3 from the corrected paper_v2 inputs."""
 
 import argparse
+from collections import Counter
+import csv
+import gzip
 import os
 from pathlib import Path
 import subprocess
@@ -23,6 +26,74 @@ INPUTS = {
 FORMATS = {"pdf": b"%PDF-", "png": b"\x89PNG\r\n\x1a\n"}
 
 
+def verified_figure1_grid(grid, scores, out):
+    """Replace training scores for the same pose; keep the validation cohort from the paper grid."""
+    index_cols = ("structure", "interface", "seed", "pose")
+    fields = ("split", *index_cols, "dockq", "iptm")
+
+    def key(row):
+        return tuple(row[column] for column in index_cols)
+
+    with scores.open(newline="") as fh:
+        verified = {}
+        for row in csv.DictReader(fh):
+            k = key(row)
+            if int(row["pose"]) < 200:
+                if k in verified:
+                    raise ValueError(f"Duplicate verified score row: {k}")
+                verified[k] = row
+
+    seen, counts = set(), Counter()
+    with gzip.open(grid, "rt", newline="") as src, gzip.open(out, "wt", newline="") as dst:
+        writer = csv.DictWriter(dst, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in csv.DictReader(src):
+            k = key(row)
+            record_key = (row["split"], *k)
+            if record_key in seen:
+                raise ValueError(f"Duplicate Figure 1 grid row: {record_key}")
+            seen.add(record_key)
+            if row["split"] == "train":
+                structure, _, seed, sample = k
+                fixed = verified[k]
+                pose = int(sample)
+                path = Path(row["pose_path"])
+                if pose < 5:
+                    expected = f"{structure}_sample_{pose}.cif"
+                    if (path.name != expected or not path.parent.parent.name.startswith(seed + "-")
+                            or row["pose_store"] != "poses"):
+                        raise ValueError(f"Wrong original pose in Figure 1 grid: {k}")
+                    if fixed["iptm_status"] == "verified_original_matrix":
+                        summary = path.with_name(f"{structure}_summary_confidence_sample_{pose}.json")
+                        if not fixed["iptm_source"].endswith("/" + str(summary)):
+                            raise ValueError(f"Figure 1 and verified ipTM use different predictions: {k}")
+                else:
+                    store, start = ("poses_extra", 100) if pose < 105 else ("poses_extra2", 105)
+                    if (row["pose_store"] != store or not 0 <= pose - start < 5
+                            or tuple(path.parts[-3:]) != (store, structure, f"free_{seed}.npz")
+                            or int(row["pose_row"]) != pose - start):
+                        raise ValueError(f"Wrong extra pose in Figure 1 grid: {k}")
+                if fixed["iptm_status"] == "no_native_interface":
+                    counts["excluded"] += 1
+                    continue
+                if (not all(0 <= float(fixed[name]) <= 1 for name in ("dockq", "iptm"))
+                        or not fixed["dockq_chains"]
+                        or fixed["dockq_chains"] != fixed["iptm_chains"]):
+                    raise ValueError(f"Figure 1 has no verified score pair: {k}")
+                for name in ("dockq", "iptm"):
+                    row[name] = fixed[name]
+                counts["verified training"] += 1
+            else:
+                counts["original validation"] += 1
+            counts[row["split"], row["interface"]] += 1
+            writer.writerow(row)
+    if any(value != 225 for group, value in counts.items() if isinstance(group, tuple)):
+        raise ValueError("Each Figure 1 interface must retain a complete 15-by-15 grid")
+    print(f"Figure 1: {counts['verified training']:,} verified training rows, "
+          f"{counts['original validation']:,} validation rows, "
+          f"{counts['excluded']:,} no-native-interface rows excluded", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True,
@@ -31,6 +102,8 @@ def main():
                         help="directory for rendered PNG and PDF files")
     parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=list(INPUTS),
                         help="figure numbers to render (default: all three)")
+    parser.add_argument("--fig1-verified-scores", type=Path,
+                        help="use the verified ipTM and DockQ CSV for Figure 1 training rows")
     parser.add_argument("--draws", type=int, default=1000,
                         help="Figure 1 sampling draws (manuscript default: 1000)")
     args = parser.parse_args()
@@ -40,6 +113,9 @@ def main():
     source = args.source_root.resolve()
     figures = sorted(set(args.figures))
     required = {source / path for figure in figures for path in INPUTS[figure].values()}
+    score_path = args.fig1_verified_scores.resolve() if args.fig1_verified_scores else None
+    if score_path and 1 in figures:
+        required.add(score_path)
     missing = [str(path) for path in sorted(required) if not path.is_file() or not path.stat().st_size]
     if missing:
         parser.error("missing or empty figure input(s):\n  " + "\n  ".join(missing))
@@ -52,10 +128,15 @@ def main():
         products = []
         for figure in figures:
             stem = f"figure{figure}"
-            script = REPO / "paper_v2" / f"{stem}.py"
+            script = REPO / "workflows" / "paper" / f"{stem}.py"
             command = [sys.executable, "-I", "-B", str(script), "--stem", str(staging / stem)]
             for flag, path in INPUTS[figure].items():
-                command.extend([flag, str(source / path)])
+                input_path = source / path
+                if figure == 1 and flag == "--grid" and score_path:
+                    updated_grid = staging / "figure1_verified_grid.csv.gz"
+                    verified_figure1_grid(input_path, score_path, updated_grid)
+                    input_path = updated_grid
+                command.extend([flag, str(input_path)])
             if figure == 1:
                 command.extend(["--draws", str(args.draws)])
             result = subprocess.run(command, cwd=staging, env=env)

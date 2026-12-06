@@ -587,12 +587,16 @@ def merge():
 
 
 def main():
+    global OUT, WORK
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("stage", choices=("prepare", "recover", "recover7tr4", "gpu", "merge"))
+    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--work-dir", type=Path, default=WORK)
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=2)
     ap.add_argument("--with-supplement", action="store_true")
     a = ap.parse_args()
+    OUT, WORK = a.out, a.work_dir
     if not 0 <= a.shard < a.shards:
         ap.error("shard must be between 0 and shards-1")
     if a.stage == "prepare":
