@@ -15,6 +15,16 @@ recovered for poses 0-4 from the OST json and for 100-104/200-214 from the store
 """
 import argparse, collections, csv, glob, os
 
+
+def norm_pair(v):
+    v = (v or "").strip()
+    for sep in ("+", ",", "_", "-", " "):
+        if sep in v:
+            p = [x.strip() for x in v.split(sep) if x.strip()]
+            if len(p) == 2:
+                return "+".join(sorted(p))
+    return "+".join(sorted(v)) if len(v) == 2 else ""
+
 POSES = sorted(set(range(0, 5)) | set(range(100, 110)) | set(range(200, 215)))
 
 
@@ -54,11 +64,72 @@ def main():
                 ifaces[x["structure"]].add(x["interface"])
     print(f"  {sum(len(ifaces[s]) for s in units):,} interface(s) across them")
 
+    # SOURCES ARE DISCOVERED, NOT LISTED. The hardcoded list missed
+    # training/fold/poses_extra2/dockq_extra.csv -- which has the SAME FILENAME as
+    # poses_extra/dockq_extra.csv -- so all 68,475 rows for poses 105-109 looked like they had no
+    # chain pair and I proposed 34,425 OST rescores that were never needed. It also missed
+    # dockq_components.csv, which carries model_chains on 100% of its 287,970 rows, and every
+    # per-store results_*.csv holding ipTM. Scanning by COLUMN finds them all and keeps finding
+    # new ones; naming files by hand does not.
+    def discover(need):
+        out = []
+        # BOTH ROOTS. Globbing training/fold alone missed analysis/dockq30/, which holds the only
+        # DockQ for 15,300 cells of poses 200-214 -- the same omission-by-hardcoding as before,
+        # one level up.
+        cands = (sorted(glob.glob("training/fold/**/*.csv", recursive=True))
+                 + sorted(glob.glob("analysis/dockq30/**/*.csv", recursive=True)))
+        for f in cands:
+            # backups and scratch are historical snapshots, not sources of record
+            if any(x in f for x in ("/master_backups/", "/.consolidate/", "/archive/")):
+                continue
+            try:
+                head = open(f).readline().strip().split(",")
+            except OSError:
+                continue
+            if need <= set(head):
+                out.append(f)
+        return out
+
+    # TWO TIERS. Requiring both columns dropped abag_all_results.csv, which has dockq but no
+    # model_chains and is the ONLY source for 15,300 DockQ values -- excluding it traded a chain
+    # gap for a DockQ gap. Chain-bearing sources are read first and win; sources with DockQ alone
+    # then fill keys nothing else covers, with chains_known left 0.
+    dq_src = discover({"dockq", "model_chains"})
+    dq_only = [f for f in discover({"dockq"}) if f not in dq_src]
+    print(f"  DockQ+chains sources: {len(dq_src)}   DockQ-only sources: {len(dq_only)}")
+    for f in dq_src:
+        print(f"    chains: {f}")
+
     # DockQ + the OST pair
     dq = {}
-    for r in csv.DictReader(open(a.dockq)):
-        dq[(r["structure"], r["seed"], int(r["pose"]), r["interface"])] = (
-            r["dockq"], r["ost_chains"], int(r["chains_known"]), r["dockq_source"])
+    for f in dq_src + dq_only:
+        r = csv.DictReader(open(f))
+        fn = r.fieldnames or []
+        kc = "structure" if "structure" in fn else ("pdb" if "pdb" in fn else None)
+        ic = "interface" if "interface" in fn else ("iface" if "iface" in fn else None)
+        pc = "pose" if "pose" in fn else ("sample" if "sample" in fn else None)
+        if not (kc and ic and pc and "seed" in fn):
+            # NO KEY, NO USE. training/fold/results.csv has dockq but keys on iface alone with no
+            # pdb/structure column, so it cannot be placed in this table; skipped explicitly
+            # rather than crashed on or silently half-read.
+            print(f"    skipped (no usable key): {f}")
+            continue
+        for x in r:
+            try:
+                p = int(x[pc])
+            except (ValueError, TypeError):
+                continue
+            if p not in POSES:
+                continue
+            v = (x.get("dockq") or "").strip()
+            mc = norm_pair(x.get("model_chains"))
+            k = (x[kc], str(x["seed"]), p, (x[ic] or "").strip())
+            if not v:
+                continue
+            prev = dq.get(k)
+            # a row WITH a chain pair always wins over one without
+            if prev is None or (not prev[1] and mc):
+                dq[k] = (v, mc, 1 if mc else 0, os.path.basename(f))
     ost = {}
     if os.path.exists(a.ost):
         for r in csv.DictReader(open(a.ost)):
@@ -66,12 +137,18 @@ def main():
                 r["dockq"], r["ost_chains"], os.path.basename(r["source"]))
 
     # ipTM as it stands: one cell per interface, provisional
+    ip_src = discover({"iptm"})
+    print(f"  ipTM sources discovered: {len(ip_src)}")
     ip = {}
-    for f, pc in [("training/fold/abag_all_results.csv", "pose"),
-                  ("training/fold/pinned_all_results.csv", "sample")]:
-        if not os.path.exists(f):
+    for f in ip_src:
+        r = csv.DictReader(open(f))
+        fn = r.fieldnames or []
+        kc = "structure" if "structure" in fn else ("pdb" if "pdb" in fn else None)
+        ic = "interface" if "interface" in fn else ("iface" if "iface" in fn else None)
+        pc = "pose" if "pose" in fn else ("sample" if "sample" in fn else None)
+        if not (kc and ic and pc and "seed" in fn):
             continue
-        for x in csv.DictReader(open(f)):
+        for x in r:
             v = (x.get("iptm") or "").strip()
             if not v or v == "nan":
                 continue
@@ -79,7 +156,9 @@ def main():
                 p = int(x[pc])
             except (ValueError, TypeError):
                 continue
-            ip.setdefault((x["structure"], str(x["seed"]), p, x["interface"]),
+            if p not in POSES:
+                continue
+            ip.setdefault((x[kc], str(x["seed"]), p, (x[ic] or "").strip()),
                           (v, (x.get("iptm_mean") or "").strip(), os.path.basename(f)))
 
     rows, stat = [], collections.Counter()
