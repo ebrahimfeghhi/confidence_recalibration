@@ -6,6 +6,8 @@ sd ratio, and chain-pair ipTM per interface per pose -- the last feeding the wit
 mean selected DockQ and fraction acceptable, which are computed offline against the DockQ already
 on disk.
 
+Both PAE terms use all valid frame-token pairs by default, as in the centred-PAE arms.
+
 PER-POSE LABELS, for both terms. The trained objective (Option A) evaluated standard PAE once per
 sibling against that sibling's own label, and the centred term was built from those same aligned
 errors; scoring every pose against one label row would make neither number comparable with the
@@ -32,6 +34,8 @@ def main():
     ap.add_argument("--out-iptm", required=True)
     ap.add_argument("--labels", default="training/fold/labels30_all857")
     ap.add_argument("--pool", default="training/fold/pool_centred_train80.csv")
+    ap.add_argument("--pae-scored-pairs", action="store_true",
+                    help="restrict both PAE metrics to the pool's cross-chain interface pairs")
     ap.add_argument("--roles", default="training/fold/chain_roles_all.csv")
     ap.add_argument("--roots", default="training/fold")
     ap.add_argument("--extra-rel",
@@ -80,14 +84,17 @@ def main():
     else:
         print("SHIPPED HEAD (no --ckpt)", flush=True)
 
-    ctx = PEL.PaeLossCtx(configs, a.pool, a.roles, a.labels, torch, device=a.device)
+    pae_pair_scope = "scored_interface_pairs" if a.pae_scored_pairs else "all_valid_pairs"
+    ctx = PEL.PaeLossCtx(configs, a.pool, a.roles, a.labels, torch, device=a.device,
+                         scored_pairs_only=a.pae_scored_pairs)
     specs = [x for x in a.extra_rel.split(",") if x.strip()]
     centres = {"t": None}
 
     mf = open(a.out_metrics, "w", newline="")
     mw = csv.DictWriter(mf, fieldnames=[
         "arm", "structure", "seed", "n_pose", "pae_loss_mean", "centred_pae",
-        "centred_corr", "centred_r2", "pred_sd", "true_sd", "sd_ratio", "valid_frac"])
+        "centred_corr", "centred_r2", "pred_sd", "true_sd", "sd_ratio", "valid_frac",
+        "pae_pair_scope"])
     mw.writeheader()
     inf = open(a.out_iptm, "w", newline="")
     iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "seed", "pose",
@@ -187,7 +194,8 @@ def main():
                          pred_sd=(repr(cd["pred_sd_across_poses"]) if cd else ""),
                          true_sd=(repr(cd["true_sd_across_poses"]) if cd else ""),
                          sd_ratio=(repr(cd["sd_ratio"]) if cd else ""),
-                         valid_frac=(repr(cd["valid_frac"]) if cd else "")))
+                         valid_frac=(repr(cd["valid_frac"]) if cd else ""),
+                         pae_pair_scope=pae_pair_scope))
         mf.flush(); inf.flush()
         n_done += 1
         if n_done % 20 == 0:

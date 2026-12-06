@@ -12,7 +12,8 @@ shell_scripts/val_pae_once.sh measured for shipped (good 3.0991 / bad 2.4336), A
 alpha 250 -- the PLAIN per-pose mean of the labelled pae_loss, masked to the scored chain pairs,
 with NO row weighting and NO class balance. Those two are training choices that reweight which
 poses the gradient listens to; applying either here would make a balanced arm's number
-incomparable with every arm measured before it.
+incomparable with every arm measured before it. When scored_pairs_only=False, both loss terms
+use the original Protenix validity mask over all frame-token pairs.
 
 THE JOIN IS THE RISK, NOT THE ARITHMETIC -- AND IT IS SIDESTEPPED, NOT GUESSED. A pose's label row
 is normally addressed by its SAMPLE index, not by its position in the pose dimension, and this
@@ -49,10 +50,11 @@ class PaeLossCtx:
     """Built once per eval process; `unit_fn` returns a per-unit closure over the live logits."""
 
     def __init__(self, configs, pool_csv, roles_csv, labels_dir, torch_mod,
-                 device=None):
+                 device=None, *, scored_pairs_only=True):
         self.torch = torch_mod
         self.labels_dir = labels_dir
         self.device = device
+        self.scored_pairs_only = scored_pairs_only
         self.n_unmasked = 0
         self.n_scored = 0
         self.centred_last = None
@@ -82,23 +84,25 @@ class PaeLossCtx:
         # model_chain, model chains are lettered in asym_id order by write_job_cif, so the
         # letter's position IS the asym index, and the pair is normalised (min, max) because the
         # pool's order is the REFERENCE order and comes out descending for most interfaces.
-        roles = {}
-        with open(roles_csv) as fh:
-            for r in csv.DictReader(fh):
-                roles.setdefault(r["pdb"], {})[r["ref_chain"]] = r["model_chain"]
-        self.scored_asym, miss = {}, []
-        with open(pool_csv) as fh:
-            for r in csv.DictReader(fh):
-                m1 = roles.get(r["pdb"], {}).get(r["chain1"])
-                m2 = roles.get(r["pdb"], {}).get(r["chain2"])
-                if m1 is None or m2 is None:
-                    miss.append(f"{r['pdb']}:{r['chain1']}/{r['chain2']}")
-                    continue
-                a1, a2 = ord(m1) - ord("A"), ord(m2) - ord("A")
-                self.scored_asym.setdefault(r["pdb"], set()).add((min(a1, a2), max(a1, a2)))
-        if miss:
-            raise SystemExit(f"STOP: {len(miss)} pool interface(s) have no role mapping, e.g. "
-                             f"{miss[:4]}. The PAE mask would silently drop their blocks.")
+        self.scored_asym = {}
+        if self.scored_pairs_only:
+            roles = {}
+            with open(roles_csv) as fh:
+                for r in csv.DictReader(fh):
+                    roles.setdefault(r["pdb"], {})[r["ref_chain"]] = r["model_chain"]
+            miss = []
+            with open(pool_csv) as fh:
+                for r in csv.DictReader(fh):
+                    m1 = roles.get(r["pdb"], {}).get(r["chain1"])
+                    m2 = roles.get(r["pdb"], {}).get(r["chain2"])
+                    if m1 is None or m2 is None:
+                        miss.append(f"{r['pdb']}:{r['chain1']}/{r['chain2']}")
+                        continue
+                    a1, a2 = ord(m1) - ord("A"), ord(m2) - ord("A")
+                    self.scored_asym.setdefault(r["pdb"], set()).add((min(a1, a2), max(a1, a2)))
+            if miss:
+                raise SystemExit(f"STOP: {len(miss)} pool interface(s) have no role mapping, e.g. "
+                                 f"{miss[:4]}. The PAE mask would silently drop their blocks.")
 
         # THE MASK IS INSTALLED ONCE, and the per-unit value is swapped through this dict. The
         # trainer does the same thing for the same reason: calculate_label is called from inside
@@ -193,15 +197,15 @@ class PaeLossCtx:
             out = {}
             self._keep["sq"] = []
             self._keep["pm"] = []
-            lab_hf = t.as_tensor(np.asarray(lab["lf_has_frame"])).to(feat["asym_id"].device)
-            m = self._mask(pdb, feat["asym_id"], lab_hf)
-            if m is None:
-                # EXCLUDED AND COUNTED, never reported as a number. PAELoss reduces by
-                # sum(pair_mask), so an all-zero mask divides by eps and returns a meaningless
-                # finite value -- the worst outcome for a metric.
-                self.n_unmasked += int(pae_logits.shape[0])
-                return out
-            self._keep["m"] = m
+            lab_hf = t.as_tensor(np.asarray(lab["lf_has_frame"]), device=pae_logits.device)
+            if self.scored_pairs_only:
+                m = self._mask(pdb, feat["asym_id"], lab_hf)
+                if m is None:
+                    # PAELoss returns zero for an empty mask. Exclude these poses rather
+                    # than reporting that zero as a measured loss.
+                    self.n_unmasked += int(pae_logits.shape[0])
+                    return out
+                self._keep["m"] = m
             try:
                 # ONE LABEL DICT FOR THE UNIT, built once. minimal_loss_inputs moves arrays to the
                 # device, so rebuilding it per pose would repeat that transfer five times for an
