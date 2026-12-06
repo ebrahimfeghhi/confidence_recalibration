@@ -45,7 +45,7 @@ def read_pairs(path):
             if key in target:
                 raise ValueError(f"Multiple rows for {row['arm']}/{key}; plot the per-structure table")
             target[key] = row
-    base_rows = arms.get("shipped", {})
+    base_rows = next(iter(arms.values()), {})
     paired = sorted(base_rows)
     if not paired or any(rows.keys() != base_rows.keys() for rows in arms.values()):
         raise ValueError("All checkpoints must cover the same blueprints")
@@ -148,6 +148,73 @@ def plot(path, stem, draws, seed, reference):
         plt.close(fig)
 
 
+def plot_absolute(path, stem, draws, seed):
+    paired, values = read_pairs(path)
+    arms = [arm for arm in ARMS if arm in values]
+    labels = [ARMS[arm][0] for arm in arms]
+    colors = [ARMS[arm][1] for arm in arms]
+    titles = {"centred_corr": "Centred Pearson r", "centred_r2": "Centred R²",
+              "sd_ratio": "Predicted / true PAE SD",
+              "pae_loss_mean": "Standard PAE loss", "centred_pae": "Centred PAE loss"}
+    metrics = [(metric, titles.get(metric, label))
+               for _, _, entries in PANELS.values() for metric, label in entries]
+    actual = values[arms[0]][paired[0]]
+    if "n_blueprints" in actual:
+        n = sum(int(values[arms[0]][key]["n_blueprints"]) for key in paired)
+        cohort = f"{len(paired)} matched training structures   ·   {n:,} blueprints"
+    else:
+        cohort = f"{len(paired)} matched blueprints"
+
+    with plt.rc_context({"font.family": "DejaVu Sans", "text.color": "#132339", "pdf.fonttype": 42}):
+        fig, axes = plt.subplots(3, 3, figsize=(13, 8.5 if len(arms) > 3 else 8.1))
+        fig.subplots_adjust(left=.175 if "pair-drop20" in arms else .115, right=.98,
+                            bottom=.115, top=.79, wspace=.35, hspace=.78)
+        fig.suptitle("Epoch-10 confidence-head diagnostics", x=.05, y=.945, ha="left",
+                     fontsize=22, fontweight="bold")
+        fig.text(.05, .878, f"{cohort}   ·   30 uncropped poses each",
+                 fontsize=11.5, color="#475569")
+        y = np.arange(len(arms))[::-1]
+        min_pairs = len(paired)
+        for panel, (ax, (metric, title)) in enumerate(zip(axes.flat, metrics)):
+            matrix = np.asarray([[float(values[arm][key][metric]) for key in paired] for arm in arms])
+            matrix = matrix[:, np.isfinite(matrix).all(axis=0)]
+            count = matrix.shape[1]
+            if count == 0:
+                raise ValueError(f"No matched values for {metric}")
+            min_pairs = min(min_pairs, count)
+            rng = np.random.default_rng(seed)
+            sample = rng.integers(count, size=(draws, count))
+            centres = matrix.mean(axis=1)
+            bounds = np.quantile(matrix[:, sample].mean(axis=-1), (.025, .975), axis=1)
+            for j, (arm, mean, color, pos) in enumerate(zip(arms, centres, colors, y)):
+                lo, hi = bounds[:, j]
+                ax.hlines(pos, lo, hi, color=color, linewidth=2.1, zorder=3)
+                ax.scatter(mean, pos, color=color, s=31, edgecolor="white", linewidth=.5, zorder=4)
+                print(f"{arm:11} {metric:19} {mean:+.5f} [{lo:+.5f}, {hi:+.5f}] ({count} paired)")
+            lo, hi = bounds.min(), bounds.max()
+            margin = max(1e-4, .09 * (hi - lo))
+            ax.set_xlim(lo - margin, hi + margin)
+            ax.set_ylim(-.55, len(arms) - .45)
+            ax.set_yticks(y, labels if panel % 3 == 0 else [""] * len(arms))
+            ax.set_title(title, loc="left", fontweight="bold", fontsize=12, pad=8)
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+            if metric.startswith("acceptable_"):
+                ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+            ax.grid(axis="x", color="#e3e9f0")
+            ax.set_axisbelow(True)
+            ax.tick_params(axis="both", length=0, labelsize=9.5, colors="#334155")
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.spines["bottom"].set_color("#c8d2df")
+        note = "Bars show 95% structure-bootstrap intervals for each mean. Lower is better for both PAE losses."
+        if min_pairs < len(paired):
+            note += f" Spearman uses {min_pairs} structures with defined ranks."
+        fig.text(.05, .04, note, fontsize=9.8, color="#475569")
+        stem.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(stem.with_suffix(".pdf"), facecolor="white")
+        fig.savefig(stem.with_suffix(".png"), dpi=180, facecolor="white")
+        plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     data = parser.add_mutually_exclusive_group(required=True)
@@ -155,13 +222,17 @@ def main():
     data.add_argument("--by-structure", type=Path)
     parser.add_argument("--stem", required=True, type=Path, help="output filename without extension")
     parser.add_argument("--reference", choices=ARMS,
-                        help="comparison reference (defaults to shipped)")
+                        help="plot paired changes from this head (default: original metric units)")
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.draws < 1:
         parser.error("--draws must be positive")
-    plot(args.by_structure or args.by_blueprint, args.stem, args.draws, args.seed, args.reference)
+    source = args.by_structure or args.by_blueprint
+    if args.reference:
+        plot(source, args.stem, args.draws, args.seed, args.reference)
+    else:
+        plot_absolute(source, args.stem, args.draws, args.seed)
 
 
 if __name__ == "__main__":

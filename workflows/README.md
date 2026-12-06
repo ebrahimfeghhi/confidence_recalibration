@@ -41,10 +41,10 @@ Use `--arms` to distribute checkpoints across free cards. Then run the `summariz
 ```bash
 "$PY" -BI workflows/plot_diagnostics.py \
   --by-blueprint /tmp/confidence-diag200/by_blueprint.csv \
-  --stem /tmp/diagnostic-comparison --reference shipped
+  --stem /tmp/diagnostic-comparison
 ```
 
-The plot compares every trained head against the shipped head. Use `--reference lam0` to measure paired changes against ordinary PAE fine-tuning. The 365-structure result measures performance on training complexes at one seed per structure.
+The plot shows the mean and structure-bootstrap interval for each head in the original metric units. Use `--reference lam0` to measure paired changes against ordinary PAE fine-tuning. The 365-structure result measures performance on training complexes at one seed per structure.
 
 For repeated seeds, use `--plan workflows/manifests/diag1063_plan.csv --expected-blueprints 1063 --expected-structures 365`. The plan adds the next two eligible seeds in the same hash order for the 349 structures with multiple seeds in the original training manifest. The other 16 contribute their one training seed. Large inputs use smaller pose batches, with the centred metrics still computed over all 30 poses and the intersection of their validity masks.
 
