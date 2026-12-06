@@ -2804,7 +2804,11 @@ def main():
                 "STOP: --trunk-pair-drop needs ConfidenceHead.forward to take `use_embedding`, "
                 f"and this one takes {sorted(_sig.parameters)}. Protenix's own gate is what zeroes "
                 "the blueprint pair (confidence.py:186-190); without it nothing would be dropped.")
-        TPD.configure(float(a.trunk_pair_drop), int(a.seed))
+        # RANK IS PART OF THE SEED. step_plan gives every rank the same unit count per step, so a
+        # rank-independent stream makes rank r's k-th unit draw the same beta as rank 0's k-th unit:
+        # ~20% of OPTIMISER STEPS would be entirely blueprint-free instead of 20% of units within
+        # each step -- correlated gradient noise, not Algorithm 10's regulariser.
+        TPD.configure(float(a.trunk_pair_drop), int(a.seed), rank=rank)
         print(f"TRUNK PAIR DROP: blueprint pair features hidden for {a.trunk_pair_drop:g} of "
               f"units (ESMFold2 Algorithm 10, beta ~ Bernoulli({1.0 - float(a.trunk_pair_drop):g})). "
               f"One draw per unit, training only; z_init and the pose-distance terms are kept.")
@@ -7351,6 +7355,27 @@ def main():
             _gcc, _gcm = crop_labels
             crop_labels = (_gcc[_gsel], _gcm[_gsel])
         n_pose = poses.shape[0] if hasattr(poses, "shape") else len(poses)
+        # ESMFold2's beta, DRAWN ONCE FOR THE WHOLE UNIT (Algorithm 10 line 3, beta ~ Bernoulli(0.8),
+        # "Drop trunk pair 20% during training"). The head is called once per pose below with the
+        # SAME zt every time because a unit's poses share one blueprint, so drawing inside that loop
+        # would hide the blueprint for some of a structure's poses and let it leak back through the
+        # ones that kept it.
+        #
+        # THE FLAG IS confidence_head.training, NOT model.training. phase_j_rescore_cache calls
+        # model.eval() recursively and the ONLY thing ever put back into train mode is the subtree,
+        # at :2737 -- so the top-level module's .training is False for the whole run, and reading it
+        # would disable the drop on every unit while the banner still claimed 0.2. Review caught
+        # exactly that, after the first version of this wiring went into phases/trainer/unit.py,
+        # which is the DEAD copy: trainer/main.py:10 says no forward pass has ever executed from
+        # that package.
+        #
+        # score_only IS PASS A. On --rank-cross-seed arms run_unit is called twice per unit; a
+        # second draw there would score with the blueprint present and take the gradient with it
+        # absent on 2p(1-p) of units, and would desynchronise the stream between arms.
+        import trunk_pair_drop as _TPD
+        _use_emb = _TPD.new_unit(
+            bool(getattr(getattr(model, "confidence_head", None), "training", False))
+            and not score_only)
         # FROM THE HEAD'S FEATURES, which carry asym_id on both paths. feat_cache does not, on the
         # minimal path: the loss never reads it, so it is not in the nine.
         n_tok = int(feat_head["asym_id"].shape[-1]) if "asym_id" in feat_head else -1
@@ -7431,6 +7456,13 @@ def main():
                         z_trunk=zt, pair_mask=None, x_pred_coords=x,
                         triangle_multiplicative=configs.triangle_multiplicative,
                         triangle_attention=configs.triangle_attention, inplace_safe=False,
+                        # PROTENIX'S OWN GATE: False zeroes z_trunk at confidence.py:186-190,
+                        # BEFORE z_init is added at :202, so the OuterSum(f_inputs) term and
+                        # the pose-distance terms at :286-305 survive. Algorithm 10 line 4.
+                        # inplace_safe MUST stay False: :187 does `z_trunk *= 0` IN PLACE on
+                        # the unit's shared trunk tensor, which would drop the blueprint for
+                        # every remaining pose of the unit regardless of beta.
+                        use_embedding=_use_emb,
                         # CHUNKING WAS TRIED AND REMOVED: --chunk-size 64 cost 5.8x in speed for
                         # no measurable memory, and Protenix's own config says chunk_size "should
                         # set to null for normal training".
@@ -10774,6 +10806,17 @@ def main():
                 frac = a.epochs - (n_epochs - 1)
                 ep_units = ep_units[:max(1, int(len(ep_units) * frac))]
             print(f"  epoch {ep + 1}/{n_epochs}: {len(ep_units)} unit(s)")
+            # THE REALISED DROP RATE, EVERY EPOCH, AND A HARD STOP AT ZERO. Printed for the epochs
+            # ALREADY FINISHED, so a flag that never reaches the head is caught after one epoch
+            # (~30 min) instead of at the end of a 5-hour arm -- or never, which is what happened:
+            # the banner printed 0.2 while the wiring sat in the dead trainer copy and the training
+            # flag read a module that is never in train mode. run.log, args.json and the run spec all
+            # record the REQUESTED rate and agreed with each other while nothing was dropped.
+            if ep > 0:
+                import trunk_pair_drop as _TPDR
+                _tpdr = _TPDR.report(f"through epoch {ep}")
+                if _tpdr:
+                    print("  " + _tpdr, flush=True)
             # BEFORE _pf_start, NOT AFTER. The token draw is seeded from this cell and the
             # prefetch workers crop units in their own threads from the moment they start, so
             # setting it afterwards left those units drawn against the PREVIOUS epoch's value

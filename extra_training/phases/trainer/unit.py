@@ -149,7 +149,15 @@ def run_unit(rt, pdb, lab_p, trunk_p, score_only=False):
     # show it for others, and the blueprint would leak back through the ones that kept it. Drawn
     # here, held for every pose of this unit. A no-op returning True unless --trunk-pair-drop is
     # set, and always True outside training mode.
-    _use_emb = TPD.new_unit(bool(getattr(rt.model, "training", False)))
+    # confidence_head.training, NOT rt.model.training: only the subtree is ever put back into
+    # train mode (bootstrap.py:86), so the top-level module reads False for the whole run and the
+    # drop would silently never fire. score_only is pass A of the cross-seed two-pass scheme and
+    # must not draw. KEPT IN STEP WITH THE LIVE COPY in phases/phase_k_train.py -- this package
+    # has never executed a forward pass (trainer/main.py:10), and the first version of this
+    # feature was wired HERE and nowhere else, which is why it dropped nothing.
+    _use_emb = TPD.new_unit(
+        bool(getattr(getattr(rt.model, "confidence_head", None), "training", False))
+        and not score_only)
     # FROM THE HEAD'S FEATURES, which carry asym_id on both paths. feat_cache does not, on the
     # minimal path: the loss never reads it, so it is not in the nine.
     n_tok = int(feat_head["asym_id"].shape[-1]) if "asym_id" in feat_head else -1

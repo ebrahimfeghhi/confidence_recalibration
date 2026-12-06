@@ -1,6 +1,8 @@
 """Self-test for --trunk-pair-drop: the rate, the per-unit hold, and that the gate IS LIVE.
 
-RUN: LAYERNORM_TYPE=openfold python -I phases/trunk_pair_drop_selftest.py
+RUN: /home/ebrahim/Protenix/.venv/bin/python -I phases/trunk_pair_drop_selftest.py
+
+(That interpreter specifically: `python`/`python3` on PATH have no torch.)
 
 THE READOUTS ARE ZERO-INIT, so a freshly built ConfidenceHead emits all-zero PAE whatever its
 input, and a naive "does the output change" test passes vacuously -- it reports NO-OP for a gate
@@ -10,7 +12,11 @@ would have them, and only then compares.
 """
 import os, sys
 
-os.environ.setdefault("LAYERNORM_TYPE", "openfold")
+# NOT openfold: that is the fused CUDA LayerNorm and this test runs on CPU, where it
+# raises "input must be a CUDA tensor". The sibling CPU tests set torch; see
+# run_logging/test_lean_readouts.py. The earlier openfold line here passed only because the
+# variable never reached the kernel, and it would have misled the next person to copy it.
+os.environ.setdefault("LAYERNORM_TYPE", "torch")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import torch
 import trunk_pair_drop as TPD
@@ -83,6 +89,21 @@ def main():
     # which is the difference between Algorithm 10 and the wrong implementation that scales
     # z_pair at memory_efficient_forward, after z_init has already been folded in.
     check("touches ONLY the blueprint pair", dzero == 0.0, f"max|diff| {dzero:.3e}")
+
+    # THE WIRING, ASSERTED AGAINST THE LIVE FILE'S SOURCE. Every check above passes with the
+    # feature wired into a file no forward pass runs from, which is exactly what happened: the
+    # module was perfect and the arm dropped nothing. These three read phase_k_train.py itself.
+    live = os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase_k_train.py")
+    src = open(live).read()
+    check("LIVE trainer passes use_embedding to the head",
+          "use_embedding=_use_emb," in src,
+          "phase_k_train.py never passes it -- the arm would be the control")
+    check("LIVE trainer draws beta per unit", "_TPD.new_unit(" in src)
+    check("training flag read is confidence_head, not model",
+          'getattr(getattr(model, "confidence_head", None), "training", False)' in src
+          and 'TPD.new_unit(bool(getattr(model, "training"' not in src,
+          "model.training is False all run -- only the subtree is set to train mode")
+    check("beta is NOT drawn on score_only pass A", "and not score_only)" in src)
 
     print(f"\n  {len(fail)} failure(s)" + (": " + ", ".join(fail) if fail else ""))
     return 1 if fail else 0

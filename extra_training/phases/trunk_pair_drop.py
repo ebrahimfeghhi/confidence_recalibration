@@ -35,18 +35,28 @@ import random
 _state = {"p": 0.0, "beta": True, "rng": None, "units": 0, "dropped": 0}
 
 
-def configure(p: float, seed: int) -> None:
-    """Arm the drop at rate `p`. p <= 0 disables it and the module becomes a no-op."""
-    if p > 1.0:
+def configure(p: float, seed: int, rank: int = 0) -> None:
+    """Arm the drop at rate `p`. p == 0 disables it and the module becomes a no-op."""
+    p = float(p)
+    # SYMMETRIC GUARD. p=20 was refused from the start, but a negative or NaN p used to be clamped
+    # to 0 in silence -- the arm would run as a copy of the control with the banner still printed.
+    # Anything that is not a probability is a typo, and a typo here is an unfalsifiable arm.
+    if not (p == p):
+        raise SystemExit("STOP: --trunk-pair-drop is NaN.")
+    if p < 0.0 or p > 1.0:
         raise SystemExit(
-            f"STOP: --trunk-pair-drop {p} is a PROBABILITY, not a percentage. ESMFold2's value is "
-            f"0.2 (Algorithm 10: beta ~ Bernoulli(0.8), 'Drop trunk pair 20% during training').")
-    _state["p"] = max(0.0, float(p))
+            f"STOP: --trunk-pair-drop {p} is not a probability in [0, 1]. ESMFold2's value is 0.2 "
+            f"(Algorithm 10: beta ~ Bernoulli(0.8), 'Drop trunk pair 20% during training').")
+    _state["p"] = p
     _state["beta"] = True
-    # Its own stream, so arming this does not shift the unit ORDER that runtime.py draws from
-    # random.Random(a.seed). Two arms that differ only by this flag must see the same units in the
-    # same order, or the comparison is confounded by the shuffle rather than by the drop.
-    _state["rng"] = random.Random((seed * 1_000_003) ^ 0x7D4B9C1)
+    # ITS OWN STREAM, so arming this cannot shift the unit ORDER drawn from random.Random(a.seed)
+    # in runtime.py: two arms differing only in this flag must see the same units in the same
+    # order, or the comparison is confounded by the shuffle rather than by the drop.
+    #
+    # RANK IS IN THE SEED. Every rank gets the same unit count per step, so a rank-independent
+    # stream would make rank r's k-th unit draw the same beta as rank 0's k-th: whole optimiser
+    # steps would go blueprint-free together instead of 20% of units inside each step.
+    _state["rng"] = random.Random(((seed * 1_000_003) ^ 0x7D4B9C1) + 7919 * int(rank))
     _state["units"] = _state["dropped"] = 0
 
 
@@ -71,6 +81,31 @@ def use_embedding() -> bool:
 def stats() -> tuple[int, int, float]:
     u, d = _state["units"], _state["dropped"]
     return u, d, (d / u if u else 0.0)
+
+
+def report(where: str) -> str:
+    """The REALISED rate, and a refusal if the flag is armed but nothing was ever dropped.
+
+    THE BANNER IS NOT EVIDENCE. The first version of this feature printed
+    'blueprint pair features hidden for 0.2 of units' and dropped exactly zero, twice over: the
+    wiring went into phases/trainer/unit.py, which is the dead copy no forward pass runs from, and
+    it keyed on model.training, which is False for the whole run because only the confidence_head
+    subtree is ever put back into train mode. Both were invisible in run.log, args.json and the run
+    spec, all of which record what was REQUESTED. Nothing but the realised count can tell the two
+    apart, so it is printed every epoch and a zero is a hard stop rather than a line in a log.
+    """
+    if _state["p"] <= 0.0:
+        return ""
+    u, d, r = stats()
+    if u > 0 and d == 0:
+        raise SystemExit(
+            f"STOP: --trunk-pair-drop {_state['p']:g} was armed but {where} dropped the blueprint "
+            f"on 0 of {u} unit(s). The flag is not reaching the head, so this arm is the control "
+            f"under another name. Check that the LIVE trainer (phases/phase_k_train.py, not "
+            f"phases/trainer/) passes use_embedding, and that the training flag read is "
+            f"confidence_head.training and not model.training.")
+    return (f"TRUNK PAIR DROP {where}: blueprint hidden on {d:,}/{u:,} unit(s) = {r:.4f} "
+            f"(requested {_state['p']:g})")
 
 
 def enabled() -> bool:
