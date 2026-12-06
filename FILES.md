@@ -11,6 +11,8 @@
 | [archive/README.md](archive/README.md) | Links to the retired experiments in Git history |
 | [results/README.md](results/README.md) | Score table schema, coverage, and checksum |
 | [results/results459_chain_pair_iptm.csv](results/results459_chain_pair_iptm.csv) | Verified DockQ and shipped-head ipTM on the same model chains |
+| [results/figure1.pdf](results/figure1.pdf) | Seed and pose scaling using the verified score table |
+| [results/figure2.pdf](results/figure2.pdf) | Revised agreement analysis using the verified chains |
 
 ## Workflows
 

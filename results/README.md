@@ -11,3 +11,9 @@
 | `*_previous` | Original input values and provenance retained for comparison |
 
 The sequence audit corrected 274 DockQ mappings with exact evidence for both replacement chains. A repeat audit found zero contradictory mappings. SHA-256 `4ab09240353c2d600e34b6106eb9ef76682478d1b473bea2cb9f9fc7f6f3b3fd`.
+
+## Paper V2
+
+- [Figure 1](figure1.pdf) uses corrected ipTM and DockQ for 211,725 training rows. The 31,725 validation rows retain their original values.
+- [Figure 2](figure2.pdf) uses the verified pairs for all 211,635 training rows. Agreement was rebuilt for 101,220 training poses. The 31,725 validation rows retain their original values.
+- Figure 3's revised selection needs 32 new cross-blueprint scores across 17 cases. Its refreshed result is deferred.

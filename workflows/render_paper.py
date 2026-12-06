@@ -15,7 +15,7 @@ import tempfile
 REPO = Path(__file__).resolve().parents[1]
 INPUTS = {
     1: {"--grid": "paper_v2/controlled_grid_15x15_free15_fig1.csv.gz"},
-    2: {"--table": "paper_v2/pose_agreement_free15_fig2.csv.gz"},
+    2: {"--table": "paper_v2/pose_agreement_free15_verified.csv.gz"},
     3: {
         "--cases": "extra_training/docs/cross_blueprint_cases_xagree.csv",
         "--scores": "extra_training/docs/cross_blueprint_case_scores.csv",
@@ -107,8 +107,8 @@ def main():
                         help="checkout containing the corrected grids and case files")
     parser.add_argument("--output-dir", type=Path, required=True,
                         help="directory for rendered PNG and PDF files")
-    parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=list(INPUTS),
-                        help="figure numbers to render (default: all three)")
+    parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=[1, 2],
+                        help="figure numbers to render (default: 1 and 2)")
     parser.add_argument("--fig1-verified-scores", type=Path,
                         help="use the verified ipTM and DockQ CSV for Figure 1 training rows")
     parser.add_argument("--fig2-agreement", type=Path,
@@ -124,8 +124,9 @@ def main():
     overrides = {(2, "--table"): args.fig2_agreement.resolve()} if args.fig2_agreement else {}
     required = {overrides.get((figure, flag), source / path)
                 for figure in figures for flag, path in INPUTS[figure].items()}
-    score_path = args.fig1_verified_scores.resolve() if args.fig1_verified_scores else None
-    if score_path and 1 in figures:
+    score_path = (args.fig1_verified_scores or
+                  REPO / "results/results459_chain_pair_iptm.csv").resolve()
+    if 1 in figures:
         required.add(score_path)
     missing = [str(path) for path in sorted(required) if not path.is_file() or not path.stat().st_size]
     if missing:

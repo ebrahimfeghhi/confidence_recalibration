@@ -33,7 +33,7 @@ The shipped, λ=0.1, and λ=1.0 heads each score 30 uncropped poses on the same 
 ## Scores and Paper V2
 
 - The consolidated score table is `$DATA/analysis/results459_chain_pair_iptm.csv`. [Scoring and verification](SCORING.md) explains the chain mapping and how to rebuild the table.
-- Render the figures with the commands below. `--fig1-verified-scores` refreshes the Figure 1 training rows from the verified CSV. Figures 2 and 3 require the corresponding pose-agreement and cross-blueprint inputs.
+- Render the figures with the commands below. The default render uses the verified CSV for Figure 1 and the rebuilt agreement table for Figure 2. Figure 3 is selected explicitly with `--figures 3`.
 
 ```bash
 "$PY" -BI workflows/render_paper.py --source-root "$(dirname "$DATA")" \
