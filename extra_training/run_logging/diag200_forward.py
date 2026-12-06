@@ -93,7 +93,22 @@ def main():
     iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "interface", "seed", "pose", "iptm"])
     iw.writeheader()
 
-    n_done = n_skip = 0
+    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows):
+        """One forward for this unit; returns (centred_diag, per-pose losses, summaries)."""
+        if centres["t"] is None:
+            centres["t"] = CPAE.pae_bin_centres(device=xx.device)
+        # BOTH TERMS ARE BUILT INSIDE THE CLOSURE. pair_iptm_only returns the angstrom map, never
+        # the 64-bin logits, and its comment forbids changing that return shape; the closure is the
+        # only place the logits exist, so the centred term is computed there and read back off ctx.
+        ctx.centred_last = None
+        fn = ctx.unit_fn(pdb, seed, BC, pose_rows=rows, centred=(CPAE, centres["t"]))
+        summ = list(RC.pair_iptm_only(model, configs, feat, s_in, s_tr, z, xx, nc,
+                                      want_pae=False, pae_loss_fn=fn))
+        pl = summ[0].get("pae_loss_by_sample") if summ else None
+        losses = [float(v) for v in (pl or {}).values()] if pl else []
+        return ctx.centred_last, losses, summ
+
+    n_done = n_skip = n_oom = 0
     for ui, (pdb, seed) in enumerate(units, 1):
         tp = os.path.join(a.roots, "trunks", pdb, f"free_{seed}.npz")
         lp = os.path.join(a.labels, pdb, f"free_{seed}.npz")
@@ -125,18 +140,20 @@ def main():
             n_skip += 1
             continue
         xx = torch.stack(coords, 0)
-        if centres["t"] is None:
-            centres["t"] = CPAE.pae_bin_centres(device=xx.device)
-        # BOTH TERMS ARE BUILT INSIDE THE CLOSURE. pair_iptm_only returns the angstrom map, never
-        # the 64-bin logits, and its comment forbids changing that return shape; the closure is the
-        # only place the logits exist, so the centred term is computed there and read back off ctx.
-        ctx.centred_last = None
-        fn = ctx.unit_fn(pdb, seed, BC, pose_rows=rows, centred=(CPAE, centres["t"]))
-        summ = list(RC.pair_iptm_only(model, configs, feat, s_in, s_tr, z, xx, nc,
-                                      want_pae=False, pae_loss_fn=fn))
-        pl = summ[0].get("pae_loss_by_sample") if summ else None
-        losses = [float(v) for v in (pl or {}).values()] if pl else []
-        cd = ctx.centred_last
+        try:
+            _unit_rows = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows)
+        except torch.OutOfMemoryError:
+            # SKIPPED AND COUNTED, not fatal. The first run of this diagnostic lost 156 finished
+            # units because one oversized structure's allocation killed the process; a unit too
+            # big for the card is a gap in coverage to report, not a reason to discard the rest.
+            torch.cuda.empty_cache()
+            n_oom += 1
+            print(f"  OOM on {pdb}/{seed} ({int(xx.shape[0])} poses) -- skipped", flush=True)
+            continue
+        if _unit_rows is None:
+            n_skip += 1
+            continue
+        cd, losses, summ = _unit_rows
         # ipTM IS A MATRIX INDEXED BY THE MODEL-CHAIN PAIR, not keyed by interface name --
         # model_pair is "i j" into chain_pair_iptm, the same attribution cohort_iptm_forward does.
         for (ifc, mp) in sorted(ifaces[(pdb, seed)]):
@@ -166,7 +183,7 @@ def main():
         if n_done % 20 == 0:
             print(f"  {n_done}/{len(units)} units", flush=True)
     mf.close(); inf.close()
-    print(f"done: {n_done} unit(s), {n_skip} skipped. {ctx.report()}", flush=True)
+    print(f"done: {n_done} unit(s), {n_skip} skipped, {n_oom} OOM. {ctx.report()}", flush=True)
 
 
 if __name__ == "__main__":

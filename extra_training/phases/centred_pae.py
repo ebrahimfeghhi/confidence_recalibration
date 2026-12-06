@@ -55,10 +55,30 @@ def pae_bin_centres(device=None, dtype=torch.float32) -> torch.Tensor:
     return c.to(device=device, dtype=dtype)
 
 
-def expected_pae(logits: torch.Tensor, centres: torch.Tensor) -> torch.Tensor:
-    """[..., M] logits -> [...] expected aligned error, in fp32 regardless of autocast."""
-    p = torch.softmax(logits.float(), dim=-1)
-    return (p * centres.to(p.dtype)).sum(dim=-1)
+def expected_pae(logits: torch.Tensor, centres: torch.Tensor,
+                 chunk_elems: int = 1 << 28) -> torch.Tensor:
+    """[..., M] logits -> [...] expected aligned error, in fp32 regardless of autocast.
+
+    CHUNKED OVER THE LEADING DIM, and EXACT: the softmax is over the last axis and the contraction
+    with `centres` reduces that same axis, so no entry of the result depends on any other slice.
+    Slicing changes the peak allocation, never a number.
+
+    It is chunked because training only ever reached this with a group of 8 CROPPED poses, where
+    the fp32 softmax is small. The 30-pose uncropped diagnostic asks for [30, F, T, 64] in fp32 in
+    one piece -- a 16-19 GiB single allocation that OOM'd a 95 GiB card. Autograd is preserved:
+    the slices are concatenated, not written into a preallocated buffer in place.
+    """
+    if logits.dim() < 2 or logits.shape[0] <= 1 or logits.numel() <= chunk_elems:
+        p = torch.softmax(logits.float(), dim=-1)
+        return (p * centres.to(p.dtype)).sum(dim=-1)
+    per = max(1, int(logits.numel() // logits.shape[0]))
+    step = max(1, int(chunk_elems // per))
+    out = []
+    for i in range(0, int(logits.shape[0]), step):
+        q = torch.softmax(logits[i:i + step].float(), dim=-1)
+        out.append((q * centres.to(q.dtype)).sum(dim=-1))
+        del q
+    return torch.cat(out, dim=0)
 
 
 def common_valid_mask(masks: torch.Tensor) -> torch.Tensor:
