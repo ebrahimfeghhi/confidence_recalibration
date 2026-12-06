@@ -1,6 +1,6 @@
-"""All epoch-10 diagnostics for one checkpoint, from ONE forward per unit.
+"""All epoch-10 diagnostics for one checkpoint, from cached trunk features.
 
-One fixed blueprint per complex, all 30 sibling poses, uncropped. Per unit this emits
+Each planned blueprint contributes all 30 sibling poses uncropped. Per unit this emits
 standard PAE loss per pose, the centred term over the 30 siblings with its Pearson r, R^2 and
 sd ratio, and chain-pair ipTM per interface per pose -- the last feeding the within-seed Spearman,
 mean selected DockQ and fraction acceptable, which are computed offline against the DockQ already
@@ -44,7 +44,11 @@ def main():
     ap.add_argument("--model-name", default="protenix-v2")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--limit-units", type=int, default=0)
+    ap.add_argument("--max-pose-batch", type=int, default=30,
+                    help="maximum poses per forward while centring over all 30")
     a = ap.parse_args()
+    if a.max_pose_batch < 1:
+        ap.error("--max-pose-batch must be positive")
 
     import numpy as np
     import torch
@@ -103,22 +107,42 @@ def main():
                                         "model_chain_a", "model_chain_b", "iptm"])
     iw.writeheader()
 
-    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows):
-        """One forward for this unit; returns (centred_diag, per-pose losses, summaries)."""
+    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows, pose_batch):
         if centres["t"] is None:
             centres["t"] = CPAE.pae_bin_centres(device=xx.device)
-        # BOTH TERMS ARE BUILT INSIDE THE CLOSURE. pair_iptm_only returns the angstrom map, never
-        # the 64-bin logits, and its comment forbids changing that return shape; the closure is the
-        # only place the logits exist, so the centred term is computed there and read back off ctx.
+        ctr = centres["t"]
         ctx.centred_last = None
-        fn = ctx.unit_fn(pdb, seed, BC, pose_rows=rows, centred=(CPAE, centres["t"]))
-        summ = list(RC.pair_iptm_only(model, configs, feat, s_in, s_tr, z, xx, nc,
-                                      want_pae=False, pae_loss_fn=fn))
-        pl = summ[0].get("pae_loss_by_sample") if summ else None
-        losses = [float(v) for v in (pl or {}).values()] if pl else []
-        return ctx.centred_last, losses, summ
+        pred_maps, true_maps, masks = [], [], []
 
-    n_done = n_skip = n_oom = 0
+        def capture(logits, squared, valid, has_frame):
+            pred_maps.append(CPAE.expected_pae(logits[..., has_frame.bool(), :, :], ctr))
+            true_maps.append(CPAE.true_centred_target(squared, ctr))
+            masks.append(CPAE.common_valid_mask(valid))
+
+        summ, losses = [], []
+        batched = pose_batch < len(rows)
+        for start in range(0, len(rows), pose_batch):
+            stop = start + pose_batch
+            fn = ctx.unit_fn(pdb, seed, BC, pose_rows=rows[start:stop],
+                             centred=None if batched else (CPAE, ctr),
+                             capture=capture if batched else None)
+            batch = RC.pair_iptm_only(model, configs, feat, s_in, s_tr, z, xx[start:stop],
+                                      nc, want_pae=False, pae_loss_fn=fn)
+            per_pose = batch[0]["pae_loss_by_sample"]
+            if len(batch) != len(rows[start:stop]) or per_pose.keys() != set(range(len(batch))):
+                raise ValueError(f"Incomplete PAE loss or ipTM matrix batch for {pdb}/{seed}")
+            losses.extend(per_pose[i] for i in range(len(batch)))
+            summ.extend(batch)
+
+        if batched:
+            with torch.no_grad():
+                _, diag = CPAE.centred_from_expected(
+                    torch.cat(pred_maps), torch.cat(true_maps), torch.stack(masks).all(dim=0))
+        else:
+            diag = ctx.centred_last
+        return diag, losses, summ
+
+    n_done = n_skip = 0
     for ui, (pdb, seed) in enumerate(units, 1):
         tp = os.path.join(a.roots, "trunks", pdb, f"free_{seed}.npz")
         lp = os.path.join(a.labels, pdb, f"free_{seed}.npz")
@@ -154,16 +178,22 @@ def main():
             extra_coords[row - n_trunk], device=x_tr.device, dtype=x_tr.dtype)
             for row in rows]
         xx = torch.stack(coords, 0)
-        try:
-            cd, losses, summ = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows)
-        except torch.OutOfMemoryError:
-            # SKIPPED AND COUNTED, not fatal. The first run of this diagnostic lost 156 finished
-            # units because one oversized structure's allocation killed the process; a unit too
-            # big for the card is a gap in coverage to report, not a reason to discard the rest.
+        # Limit the number of pair logits live in the full-structure forward.
+        # A retry only changes the forward batch. Centring still uses all 30 siblings.
+        tokens = feat["asym_id"].numel()
+        pose_batch = min(len(kept), a.max_pose_batch, max(1, 24_000_000 // tokens**2))
+        previous_scored = ctx.n_scored
+        while True:
+            try:
+                cd, losses, summ = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows, pose_batch)
+                break
+            except torch.OutOfMemoryError:
+                if pose_batch == 1:
+                    raise
+            ctx.n_scored = previous_scored
             torch.cuda.empty_cache()
-            n_oom += 1
-            print(f"  OOM on {pdb}/{seed} ({int(xx.shape[0])} poses) -- skipped", flush=True)
-            continue
+            pose_batch = max(1, pose_batch // 2)
+            print(f"  Retrying {pdb}/{seed} at {pose_batch} poses per forward after OOM", flush=True)
         if cd is None or len(losses) != len(kept) or len(summ) != len(kept):
             raise SystemExit(f"STOP: {pdb}/{seed} has {len(losses)} losses and {len(summ)} ipTM "
                              f"matrices for {len(kept)} poses; centred result present: {cd is not None}.")
@@ -191,7 +221,7 @@ def main():
         if n_done % 20 == 0:
             print(f"  {n_done}/{len(units)} units", flush=True)
     mf.close(); inf.close()
-    print(f"done: {n_done} unit(s), {n_skip} skipped, {n_oom} OOM. {ctx.report()}", flush=True)
+    print(f"done: {n_done} unit(s), {n_skip} skipped. {ctx.report()}", flush=True)
     if n_done != len(units):
         raise SystemExit(f"STOP: incomplete diagnostic, {n_done} of {len(units)} planned units scored.")
 

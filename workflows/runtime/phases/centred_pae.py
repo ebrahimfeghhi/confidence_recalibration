@@ -121,14 +121,18 @@ def centred_pae_loss(
         raise ValueError(f"valid {tuple(valid.shape)} does not match [F, T] "
                          f"{tuple(logits.shape[1:3])}")
 
+    pred = expected_pae(logits, centres)
+    true = true_centred_target(squared_pae, centres)
+    return centred_from_expected(pred, true, valid)
+
+
+def centred_from_expected(pred, true, valid):
+    """Reduce a whole sibling group after its expected PAE maps have been computed."""
+    if pred.shape != true.shape or pred.ndim != 3 or pred.shape[1:] != valid.shape:
+        raise ValueError("Expected matched [pose, frame, token] maps and a [frame, token] mask")
     n_valid = int(valid.sum())
     if n_valid == 0:
-        # REFUSED, not silently zero: a zero loss here is indistinguishable from a perfect fit and
-        # would quietly contribute a zero-weight group to the batch mean.
         raise ValueError("no entries are valid in every sibling; refuse this group")
-
-    pred = expected_pae(logits, centres)                     # [K, F, T], fp32
-    true = true_centred_target(squared_pae, centres)         # [K, F, T], fp32, detached
 
     pred_c = pred - pred.mean(dim=0, keepdim=True)
     true_c = true - true.mean(dim=0, keepdim=True)

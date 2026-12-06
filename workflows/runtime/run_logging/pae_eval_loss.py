@@ -153,7 +153,7 @@ class PaeLossCtx:
                      | ((fa[:, None] == y) & (aa[None, :] == x)))
         return keep if bool(keep.any()) else None
 
-    def unit_fn(self, pdb, seed, build_cache_mod, pose_rows=None, centred=None):
+    def unit_fn(self, pdb, seed, build_cache_mod, pose_rows=None, centred=None, *, capture=None):
         """pose_rows: label row per forward pose. centred: (centred_pae_module, bin_centres) to
         also compute the centred term HERE, where the 64-bin logits are in hand.
 
@@ -161,6 +161,7 @@ class PaeLossCtx:
         never the logits, and its own comment forbids changing that return shape because a running
         trainer's phase_k_eval children re-read the file. This closure is handed the logits, so the
         term is built here and left on self.centred_last for the caller to read.
+        The capture callback can retain reduced maps for centring across several forward batches.
         """
         """A closure the confidence path calls with the LIVE logits: {pose_index: pae_loss}.
 
@@ -251,19 +252,25 @@ class PaeLossCtx:
                         )
                     out[i] = float(v)
                     self.n_scored += 1
-                if centred is not None and len(self._keep["sq"]) >= 2:
-                    _CP, _ctr = centred
+                if capture is not None or (centred is not None and len(self._keep["sq"]) >= 2):
                     sqs, pms = self._keep["sq"], self._keep["pm"]
                     def _st(lst):
                         q = [(x if x.dim() == 3 else x.unsqueeze(0)) for x in lst]
                         return q[0] if len(q) == 1 else t.cat(q, 0)
+                    squared, valid = _st(sqs), _st(pms)
                     with t.no_grad():
-                        _cl, _cd = _CP.centred_from_capture(
-                            pae_logits, _st(sqs), _st(pms), lab_hf, _ctr)
-                    self.centred_last = dict(_cd)
-                    self.centred_last["centred_pae"] = float(_cl)
+                        if capture is not None:
+                            capture(pae_logits, squared, valid, lab_hf)
+                        else:
+                            _CP, _ctr = centred
+                            _cl, _cd = _CP.centred_from_capture(
+                                pae_logits, squared, valid, lab_hf, _ctr)
+                            self.centred_last = dict(_cd)
+                            self.centred_last["centred_pae"] = float(_cl)
             finally:
                 self._keep["m"] = None
+                self._keep["sq"].clear()
+                self._keep["pm"].clear()
             return out
 
         return compute

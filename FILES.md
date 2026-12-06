@@ -66,8 +66,10 @@
 | [workflows/runtime/protenix_local.patch](workflows/runtime/protenix_local.patch) | Records the Protenix changes included in the cached-label fingerprint |
 | [workflows/manifests/diag200_plan.csv](workflows/manifests/diag200_plan.csv) | Original 200 matched blueprints, poses, and reference interfaces |
 | [workflows/manifests/diag365_plan.csv](workflows/manifests/diag365_plan.csv) | One fixed blueprint per training structure with its poses and interfaces |
+| [workflows/manifests/diag1063_plan.csv](workflows/manifests/diag1063_plan.csv) | Repeat-seed evaluation with 1,063 blueprints across 365 training structures |
 | [workflows/manifests/asym_index_map.csv](workflows/manifests/asym_index_map.csv) | Model CIF chain names and corresponding asym indices |
-| [workflows/manifests/centred_pae_train80.csv](workflows/manifests/centred_pae_train80.csv) | Frozen training structures and seed depths |
+| [workflows/manifests/centred_pae_train80.csv](workflows/manifests/centred_pae_train80.csv) | Original training structures and seed depths used by the epoch-10 heads |
+| [workflows/manifests/centred_pae_train80_full_seeds.csv](workflows/manifests/centred_pae_train80_full_seeds.csv) | All 15 verified cached seeds per structure for new training runs |
 | [workflows/manifests/cache_train_structures_extended.csv](workflows/manifests/cache_train_structures_extended.csv) | Manifest for crop regeneration |
 | [workflows/runtime/training/prep/rna_seq_index_empty.json](workflows/runtime/training/prep/rna_seq_index_empty.json) | Empty RNA index required by the Protenix dataset loader |
 | [workflows/runtime/shell_scripts/numa_rank_wrap.sh](workflows/runtime/shell_scripts/numa_rank_wrap.sh) | Optional CPU and memory binding per training rank |

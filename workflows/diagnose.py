@@ -20,6 +20,7 @@ ARMS = {
     "lam0.1": "training/runs/aew5x4/head_ep10_step6570.pt",
     "lam1.0": "training/runs/4atrhq/head_ep10_step6570.pt",
 }
+PAIR_DROPOUT_ARM = "pair-drop20"
 POSE_IDS = {*range(5), *range(100, 110), *range(200, 215)}
 PAE_COLUMNS = ("pae_loss_mean", "centred_pae", "centred_corr", "centred_r2", "sd_ratio")
 SELECTION_COLUMNS = ("spearman", "selected_dockq", "acceptable_023", "acceptable_049")
@@ -29,7 +30,9 @@ def key(row):
     return row["structure"], row["seed"], int(row["pose"]), row["interface"]
 
 
-def expected_labels(plan, scores, expected_blueprints=200):
+def expected_labels(plan, scores, expected_blueprints=200, expected_structures=None):
+    if expected_structures is None:
+        expected_structures = expected_blueprints
     groups = defaultdict(set)
     for row in csv_rows(plan):
         structure, seed, pose, interface = key(row)
@@ -38,9 +41,10 @@ def expected_labels(plan, scores, expected_blueprints=200):
             raise ValueError(f"Duplicate plan row: {key(row)}")
         groups[group].add(pose)
     units = {group[:2] for group in groups}
-    if (len(units) != expected_blueprints or len({pdb for pdb, _ in units}) != expected_blueprints
+    if (len(units) != expected_blueprints or len({pdb for pdb, _ in units}) != expected_structures
             or any(poses != POSE_IDS for poses in groups.values())):
-        raise ValueError(f"Expected {expected_blueprints} distinct structures with all 30 poses per interface")
+        raise ValueError(f"Expected {expected_blueprints} blueprints across {expected_structures} structures "
+                         "with all 30 poses per interface")
 
     remaining = {group[:2] + (pose, group[2]) for group in groups for pose in POSE_IDS}
     labels, absent = {}, defaultdict(set)
@@ -114,8 +118,24 @@ def selection_by_interface(path, arm, units, labels):
                    acceptable_023=int(dockq > .23), acceptable_049=int(dockq > .49))
 
 
+def mean_by_structure(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["structure"]].append(row)
+    return [dict(arm=blueprints[0]["arm"], structure=pdb, n_blueprints=len(blueprints),
+                 n_rank_blueprints=sum(math.isfinite(row["spearman"]) for row in blueprints),
+                 **{name: mean(row[name] for row in blueprints)
+                    for name in PAE_COLUMNS + SELECTION_COLUMNS})
+            for pdb, blueprints in sorted(groups.items())]
+
+
 def summarize(out, units, labels, excluded, arms):
-    unit_rows, interface_rows, means = [], [], []
+    selections = {arm: list(selection_by_interface(out / f"iptm_{arm}.csv", arm, units, labels))
+                  for arm in arms}
+    undefined_ranks = {(row["structure"], row["seed"], row["interface"])
+                       for rows in selections.values() for row in rows
+                       if not math.isfinite(row["spearman"])}
+    unit_rows, structure_rows, means = [], [], []
     for arm in arms:
         metrics = {}
         for row in csv_rows(out / f"pae_{arm}.csv"):
@@ -127,28 +147,36 @@ def summarize(out, units, labels, excluded, arms):
         if metrics.keys() != units or any(not math.isfinite(value) for row in metrics.values()
                                            for value in row.values()):
             raise ValueError(f"Incomplete or nonfinite PAE metrics for {arm}")
-        selections = list(selection_by_interface(out / f"iptm_{arm}.csv", arm, units, labels))
-        interface_rows.extend(selections)
         by_unit = defaultdict(list)
-        for row in selections:
+        for row in selections[arm]:
             by_unit[row["structure"], row["seed"]].append(row)
+        rows_for_arm = []
         for (pdb, seed), values in sorted(metrics.items()):
-            scores_for_unit = by_unit[pdb, seed]
-            unit_rows.append(dict(arm=arm, structure=pdb, seed=seed, **values,
-                                  n_interfaces=len(scores_for_unit),
-                                  **{name: mean(row[name] for row in scores_for_unit)
-                                     for name in SELECTION_COLUMNS}))
-        rows_for_arm = [r for r in unit_rows if r["arm"] == arm]
+            scores_for_unit = by_unit.get((pdb, seed), ())
+            ranks = [row["spearman"] for row in scores_for_unit
+                     if (pdb, seed, row["interface"]) not in undefined_ranks]
+            rows_for_arm.append(dict(arm=arm, structure=pdb, seed=seed, **values,
+                                     n_interfaces=len(scores_for_unit),
+                                     spearman=mean(ranks),
+                                     **{name: mean(row[name] for row in scores_for_unit)
+                                        for name in SELECTION_COLUMNS if name != "spearman"}))
+        structures = mean_by_structure(rows_for_arm)
+        unit_rows.extend(rows_for_arm)
+        structure_rows.extend(structures)
         means.append(dict(arm=arm, n_blueprints=len(rows_for_arm),
-                          n_selection_blueprints=len({(r["structure"], r["seed"]) for r in selections}),
-                          n_interfaces=len(selections), n_no_native_interface=len(excluded),
-                          **{name: mean(row[name] for row in rows_for_arm)
+                          n_selection_blueprints=len(by_unit),
+                          n_interfaces=len(selections[arm]), n_no_native_interface=len(excluded),
+                          **{name: mean(row[name] for row in structures)
                              for name in PAE_COLUMNS + SELECTION_COLUMNS}))
 
-    for filename, rows in (("by_blueprint.csv", unit_rows), ("by_interface.csv", interface_rows),
-                           ("summary.csv", means)):
+    products = [("by_blueprint.csv", unit_rows),
+                ("by_interface.csv", [row for arm in arms for row in selections[arm]]),
+                ("summary.csv", means)]
+    if len(structure_rows) < len(unit_rows):
+        products.append(("by_structure.csv", structure_rows))
+    for filename, rows in products:
         with (out / filename).open("x", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
     print((out / "summary.csv").read_text(), end="")
@@ -167,11 +195,15 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--plan", type=Path, default=MANIFESTS / "diag200_plan.csv")
     parser.add_argument("--expected-blueprints", type=int, default=200,
-                        help="required number of distinct structures (default: 200)")
+                        help="required number of structure–seed pairs (default: 200)")
+    parser.add_argument("--expected-structures", type=int,
+                        help="required number of distinct structures (defaults to --expected-blueprints)")
     parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
-                        help="checkpoints to run or summarize (default: all four)")
+    parser.add_argument("--arms", nargs="+", choices=[*ARMS, PAIR_DROPOUT_ARM],
+                        help="checkpoints to run or summarize (default: the four original heads)")
+    parser.add_argument("--pair-dropout-checkpoint", type=Path,
+                        help="epoch-10 head for the trunk-pair dropout arm")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
     out = args.output_dir.resolve()
@@ -180,21 +212,30 @@ def main():
     score_digest = digest(verified)
     if args.expected_blueprints < 1:
         parser.error("--expected-blueprints must be positive")
-    units, labels, excluded = expected_labels(plan, verified, args.expected_blueprints)
+    if args.expected_structures is not None and not 1 <= args.expected_structures <= args.expected_blueprints:
+        parser.error("--expected-structures must be between 1 and --expected-blueprints")
+    units, labels, excluded = expected_labels(plan, verified, args.expected_blueprints, args.expected_structures)
     if digest(verified) != score_digest:
         raise ValueError("Verified DockQ file changed during input validation")
     print(f"DockQ CSV SHA-256: {score_digest}", flush=True)
-    print(f"{len(units)} blueprints, {len(labels)} verified DockQ rows, "
+    print(f"{len(units)} blueprints across {len({pdb for pdb, _ in units})} structures, "
+          f"{len(labels)} verified DockQ rows, "
           f"{len(excluded)} no-native-interface groups", flush=True)
     if args.stage == "check":
         return
-    if len(set(args.arms)) != len(args.arms):
+    checkpoints = dict(ARMS)
+    if args.pair_dropout_checkpoint is not None:
+        checkpoints[PAIR_DROPOUT_ARM] = args.pair_dropout_checkpoint.resolve(strict=True)
+    arms = args.arms or list(checkpoints)
+    if len(set(arms)) != len(arms):
         parser.error("--arms must name distinct checkpoints")
     if args.stage == "run":
+        if PAIR_DROPOUT_ARM in arms and PAIR_DROPOUT_ARM not in checkpoints:
+            parser.error("running pair-drop20 requires --pair-dropout-checkpoint")
         if args.gpu is None:
             parser.error("run requires --gpu")
-        for arm in args.arms:
-            ckpt = ARMS[arm]
+        for arm in arms:
+            ckpt = checkpoints[arm]
             if ckpt:
                 (data / ckpt).resolve(strict=True)
             products = (f"pae_{arm}.csv", f"iptm_{arm}.csv", f"{arm}.log")
@@ -203,8 +244,8 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(args.gpu), LAYERNORM_TYPE="openfold",
                    PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
-        for arm in args.arms:
-            ckpt = ARMS[arm]
+        for arm in arms:
+            ckpt = checkpoints[arm]
             busy = subprocess.check_output([
                 sys.executable, "-BI", HERE / "runtime/run_logging/cards_busy.py",
                 str(args.gpu), "--holder-file", data / "training/runs/gpu_holder_pids"
@@ -221,9 +262,9 @@ def main():
             with log.open("x") as fh:
                 subprocess.run(command, cwd=data, env=env, stdout=fh, stderr=subprocess.STDOUT,
                                check=True)
-        if set(args.arms) != set(ARMS):
+        if set(arms) != set(checkpoints):
             return
-    summarize(out, units, labels, excluded, args.arms)
+    summarize(out, units, labels, excluded, arms)
 
 
 if __name__ == "__main__":

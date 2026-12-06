@@ -21,6 +21,10 @@ These commands preview the run. Add `--execute` once the named cards are free. C
 - **Ranking** adds centred DockQ regression over all 30 siblings per blueprint. It uses the pose-specific model chains and checks that the selected crop retains every scored chain. Set the ranking weight explicitly. Use `--grad-norm-every 1` to check both gradients in a smoke test.
 - **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
 
+New runs use [the full-seed training manifest](manifests/centred_pae_train80_full_seeds.csv), which lists 15 cached seeds for each of the 365 included structures after the standard exclusions. Resuming a run uses the manifest recorded beside its checkpoint. Use `--manifest` to supply the original file if the checkpoint has moved.
+
+*The three epoch-10 runs used the [original training manifest](manifests/centred_pae_train80.csv). It listed 15 seeds for 349 structures and one seed for 16 structures, for 5,251 blueprints. The other cached seeds for those 16 were available for evaluation and were outside the training population.*
+
 ## Compare saved heads
 
 ```bash
@@ -41,6 +45,12 @@ Use `--arms` to distribute checkpoints across free cards. Then run the `summariz
 ```
 
 The plot compares paired per-structure metrics against the trained λ = 0 control. The 365-structure result measures performance on training complexes at one seed per structure.
+
+For repeated seeds, use `--plan workflows/manifests/diag1063_plan.csv --expected-blueprints 1063 --expected-structures 365`. The plan adds the next two eligible seeds in the same hash order for the 349 structures with multiple seeds in the original training manifest. The other 16 contribute their one training seed. Large inputs use smaller pose batches, with the centred metrics still computed over all 30 poses and the intersection of their validity masks.
+
+The multi-seed summary first averages interfaces within a blueprint and then blueprints within a structure. Each of the 365 structures receives equal weight. Spearman uses only interface groups with defined ranks for every included head. Plot `by_structure.csv` with `plot_diagnostics.py --by-structure` to bootstrap over structures.
+
+To add the 20% trunk-pair-dropout head, run the same plan with `--arms pair-drop20 --pair-dropout-checkpoint <epoch-10-head>`. Include `pair-drop20` with the original four names in the summary command. Use the same output directory, plan, and λ = 0 reference.
 
 ## Scores and Paper V2
 

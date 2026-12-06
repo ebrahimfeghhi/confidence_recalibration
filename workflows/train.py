@@ -19,10 +19,29 @@ sys.path[:0] = [str(HERE), str(PHASES)]
 from diagnose import POSE_IDS
 from recompute_results459_iptm import ASYM_MAP, EXTRAS, MANIFESTS, VERIFIED_SCORES, csv_rows
 
-MANIFEST = MANIFESTS / "centred_pae_train80.csv"
+ORIGINAL_MANIFEST = MANIFESTS / "centred_pae_train80.csv"
+MANIFEST = MANIFESTS / "centred_pae_train80_full_seeds.csv"
 POOL = "training/fold/pool_centred_train80.csv"
 CROP_POOL = "training/crop_pool_abag256"
 SKIP = ("9mx1", "4zto", "9q5m")
+
+
+def training_manifest(data, manifest, resume):
+    if manifest is not None:
+        return manifest.resolve(strict=True)
+    if resume is None:
+        return MANIFEST
+    settings = resume.resolve(strict=True).with_name("args.json")
+    if settings.is_file():
+        recorded = json.loads(settings.read_text()).get("manifest_selection")
+        if recorded:
+            path = data / recorded
+            if path.is_file():
+                return path.resolve(strict=True)
+            if path.name in {ORIGINAL_MANIFEST.name, MANIFEST.name}:
+                return MANIFESTS / path.name
+            raise FileNotFoundError(f"Resume manifest {path} is missing. Specify its copy with --manifest.")
+    return ORIGINAL_MANIFEST
 
 
 def ranking_inputs(data, manifest, scores, asym_map):
@@ -86,7 +105,8 @@ def main():
     parser.add_argument("objective", choices=("pae", "ranking"))
     parser.add_argument("--data-root", required=True, type=Path, help="cached extra_training directory")
     parser.add_argument("--cards", required=True, help="comma-separated physical GPU indices")
-    parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    parser.add_argument("--manifest", type=Path,
+                        help="default: all cached training seeds for a new run, or the resume manifest")
     parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
     parser.add_argument("--asym-map", type=Path, default=ASYM_MAP)
     parser.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
@@ -100,7 +120,7 @@ def main():
     parser.add_argument("--execute", action="store_true", help="launch after checking card occupancy")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
-    manifest = args.manifest.resolve(strict=True)
+    manifest = training_manifest(data, args.manifest, args.resume)
     cards = [int(card) for card in args.cards.split(",")]
     if len(set(cards)) != len(cards) or min(cards) < 0:
         parser.error("--cards must name distinct nonnegative GPU indices")
