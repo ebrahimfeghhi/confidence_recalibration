@@ -127,8 +127,16 @@ def main():
         for p in want:
             if p not in row_of:
                 continue
-            if p < x_tr.shape[0]:
-                coords.append(x_tr[p])
+            # THE TRUNK IS IN sample_index ORDER, NOT SAMPLE-ID ORDER. Trunk row i holds sample
+            # sample_index[i]; sample_index[:5] is a permutation of 0-4 in 199 of these 200 units,
+            # so indexing the trunk by the sample id pairs a pose's LABEL with another pose's
+            # COORDINATES. That was 820 of 1,000 original poses, and because the centred term
+            # reduces across all 30 siblings it corrupted every unit's centred number, not just
+            # the original poses'. Verified against the prediction CIFs: sample s equals trunk row
+            # row_of[s] at max|diff| 0.00e+00, with the next-nearest row 64-111 A away.
+            r = row_of[p]
+            if r < x_tr.shape[0]:
+                coords.append(x_tr[r])
             elif p in bank:
                 coords.append(torch.as_tensor(np.asarray(bank[p], dtype=np.float32),
                                               device=x_tr.device, dtype=x_tr.dtype))

@@ -68,9 +68,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iptm", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--require-poses", type=int, default=30,
+                    help="a unit needs this many poses with DockQ to be scored at all; "
+                         "0 scores whatever is present and is NOT the intended setting")
     a = ap.parse_args()
 
     dq = load_dockq()
+    iface_of = collections.defaultdict(set)
+    for (s_, sd_, p_, i_) in dq:
+        if i_:
+            iface_of[(s_, sd_)].add(i_)
+    n_required = a.require_poses
+    short = []
     rows = []
     for f in a.iptm:
         rows += list(csv.DictReader(open(f)))
@@ -85,10 +94,20 @@ def main():
         for p, iv in pm.items():
             v = dq.get((s, sd, p, ifc))
             if v is None:
-                v = dq.get((s, sd, p, ""))
+                # THE INTERFACE-LESS KEY IS ONLY SAFE WHEN THERE IS ONE INTERFACE. 82% of these
+                # structures have more than one, and falling back blindly gave both interfaces the
+                # SAME DockQ -- a silent wrong join that looks like full coverage. Used only where
+                # the structure/seed has exactly one interface anywhere in the DockQ sources.
+                if len(iface_of.get((s, sd), ())) == 1:
+                    v = dq.get((s, sd, p, ""))
             if v is not None:
                 pairs.append((p, iv, v))
-        if len(pairs) < 3:
+        # ALL 30 OR NOTHING, AND IT IS COUNTED. The whole point of 30 siblings is a clean
+        # within-seed estimate; a rho over whichever subset happened to have DockQ on disk is a
+        # different quantity per unit, and silently dropping the rest makes a short run and a
+        # complete one look alike. The incomplete units are reported, not quietly skipped.
+        if len(pairs) < n_required:
+            short.append((arm, s, sd, ifc, len(pairs), len(pm)))
             continue
         ip = [x[1] for x in pairs]
         dv = [x[2] for x in pairs]
@@ -102,6 +121,20 @@ def main():
         w.writeheader()
         w.writerows(out)
     print(f"  {len(out)} (arm,structure,seed,interface) row(s) -> {a.out}")
+    if short:
+        import collections as _c
+        byn = _c.Counter(x[4] for x in short)
+        print(f"  INCOMPLETE, EXCLUDED: {len(short)} (arm,structure,seed,interface) group(s) had "
+              f"fewer than {n_required} poses with DockQ. Pose counts present: "
+              f"{dict(sorted(byn.items()))}")
+        for x in short[:8]:
+            print(f"    {x[0]} {x[1]}/{x[2]} {x[3]}: {x[4]} of {x[5]} ipTM poses had DockQ")
+        _sp = a.out + ".incomplete.csv"
+        with open(_sp, "w", newline="") as fh:
+            _w = csv.writer(fh)
+            _w.writerow(["arm", "structure", "seed", "interface", "n_dockq", "n_iptm"])
+            _w.writerows(short)
+        print(f"    full list -> {_sp}")
     for arm in sorted({r["arm"] for r in out}):
         g = [r for r in out if r["arm"] == arm]
         sp = [float(r["spearman"]) for r in g if float(r["spearman"]) == float(r["spearman"])]
