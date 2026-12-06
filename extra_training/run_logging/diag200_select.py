@@ -37,6 +37,44 @@ def spearman(xs, ys):
     return (sum(x * y for x, y in zip(da, db)) / den) if den > 0 else float("nan")
 
 
+def plan_pairs(plan_csv, roles_csv="training/fold/chain_roles_all.csv"):
+    """(structure, interface) -> the frozenset of MODEL chains the GPU actually scored.
+
+    THE PLAN IS THE AUTHORITY, NOT THE ROLES TABLE. model_pair is what cohort/diag forward code
+    indexes chain_pair_iptm with, so it defines the pair that produced every ipTM value in the
+    input. Validating DockQ against a ref_chain lookup instead disagreed with the plan on 1,230
+    rows across 41 interfaces, which let 240 records through that name a different pair from the
+    one scored -- e.g. 7stf_AB sample 205 took DockQ for A+D while the plan scores B+D.
+
+    model_pair holds indices into the structure's SORTED model chains; verified to resolve for all
+    402 interfaces of this diagnostic with none unmappable.
+    """
+    chains = collections.defaultdict(set)
+    if os.path.exists(roles_csv):
+        for r in csv.DictReader(open(roles_csv)):
+            chains[r["pdb"]].add(r["model_chain"])
+    out, bad = {}, []
+    for r in csv.DictReader(open(plan_csv)):
+        k = (r["structure"], r["interface"])
+        if k in out:
+            continue
+        ch = sorted(chains.get(r["structure"], ()))
+        try:
+            i, j = (int(t) for t in str(r.get("model_pair", "")).split())
+        except ValueError:
+            bad.append(k)
+            continue
+        if max(i, j) >= len(ch):
+            bad.append(k)
+            continue
+        out[k] = frozenset((ch[i], ch[j]))
+    if bad:
+        raise SystemExit(f"STOP: {len(bad)} plan interface(s) have no resolvable model_pair, e.g. "
+                         f"{bad[:4]}. Without it a DockQ record cannot be checked against the pair "
+                         f"the GPU scored, which is the join this selector exists to get right.")
+    return out
+
+
 def _role_map(path="training/fold/chain_roles_all.csv"):
     """pdb -> {ref_chain: model_chain}. The interface name is in REFERENCE chains, DockQ records
     MODEL chains, so one of these is needed to compare them. Read as ref_chain because that
@@ -60,7 +98,7 @@ def _pair(v):
     return frozenset(v) if len(v) == 2 else None
 
 
-def load_dockq(roles=None):
+def load_dockq(want_pair=None):
     """Keyed by (structure, seed, pose, interface), REFUSING rows whose model_chains names a
     different chain pair than the interface does.
 
@@ -75,10 +113,14 @@ def load_dockq(roles=None):
     and are taken as filed. That source covers the original poses, which is where this matters
     most, so the count of unverifiable rows is reported rather than left implicit.
     """
-    roles = roles if roles is not None else _role_map()
+    want_pair = want_pair or {}
     n_bad = n_ok = n_unver = 0
     bad_if = collections.Counter()
-    d = {}
+    # TWO TIERS, VERIFIED FIRST. abag_all_results.csv has no model_chains and loads early, so with
+    # one dict its 7,095 extra-pose and 1,990 original-pose metadata-free records took precedence
+    # over records that DO carry a chain pair. A verified record now always wins; unverifiable ones
+    # only fill keys nothing verified could.
+    d, d_unver = {}, {}
     srcs = ["training/fold/abag_all_results.csv",
             "training/fold/poses_extra/dockq_extra.csv",
             "training/fold/poses_pinned/dockq_pinned.csv",
@@ -102,31 +144,28 @@ def load_dockq(roles=None):
             except (ValueError, TypeError):
                 continue
             iface = (x.get(ic) or "").strip()
-            ok = True
-            if mc and iface:
-                tag = iface.split("_", 1)[1] if "_" in iface else iface
-                mm = roles.get(x[kc], {})
-                exp = None
-                if len(tag) == 2 and mm.get(tag[0]) and mm.get(tag[1]):
-                    exp = frozenset((mm[tag[0]], mm[tag[1]]))
-                got = _pair(x[mc])
-                if exp is not None and got is not None:
-                    ok = (exp == got)
-                    if ok:
-                        n_ok += 1
-                    else:
-                        n_bad += 1
-                        bad_if[(x[kc], iface)] += 1
+            key = (x[kc], str(x["seed"]), p, iface)
+            exp = want_pair.get((x[kc], iface))
+            got = _pair(x[mc]) if mc else None
+            if exp is not None and got is not None:
+                if exp == got:
+                    n_ok += 1
+                    d.setdefault(key, v)
                 else:
-                    n_unver += 1
-            else:
-                n_unver += 1
-            if not ok:
-                continue          # never stored, so it cannot even act as a fallback
-            d.setdefault((x[kc], str(x["seed"]), p, iface), v)
-    print(f"  DockQ join: {n_ok:,} row(s) with a verified chain pair, {n_bad:,} REFUSED for naming "
-          f"a different pair ({len(bad_if)} interface(s)), {n_unver:,} with no model_chains to "
-          f"check (abag_all_results has no such column)")
+                    n_bad += 1
+                    bad_if[(x[kc], iface)] += 1
+                continue          # refused: never stored, so it cannot act as a fallback either
+            n_unver += 1
+            d_unver.setdefault(key, v)
+    filled = 0
+    for k, v in d_unver.items():
+        if k not in d:
+            d[k] = v
+            filled += 1
+    print(f"  DockQ join vs the PLAN's model_pair: {n_ok:,} verified, {n_bad:,} REFUSED for naming "
+          f"a different pair than the GPU scored ({len(bad_if)} interface(s)), "
+          f"{n_unver:,} unverifiable of which {filled:,} were used only where nothing verified "
+          f"existed (abag_all_results carries no model_chains)")
     for k, n in bad_if.most_common(6):
         print(f"    refused: {k[0]} {k[1]} ({n} row(s))")
     return d
@@ -139,12 +178,16 @@ def main():
     ap.add_argument("--plan", default="analysis/diag200/plan_diag200.csv",
                     help="the FIXED plan the diagnostic is defined on; the input is checked "
                          "against it so a wholly missing blueprint cannot pass as success")
+    ap.add_argument("--expect-arms", default="",
+                    help="comma-separated arm names that MUST be present, e.g. lam0.1,lam1.0; "
+                         "absent ones are a hard stop rather than a smaller table")
     ap.add_argument("--require-poses", type=int, default=30,
                     help="a unit needs this many poses with DockQ to be scored at all; "
                          "0 scores whatever is present and is NOT the intended setting")
     a = ap.parse_args()
 
-    dq = load_dockq()
+    want_pair = plan_pairs(a.plan) if (a.plan and os.path.exists(a.plan)) else {}
+    dq = load_dockq(want_pair)
     iface_of = collections.defaultdict(set)
     for (s_, sd_, p_, i_) in dq:
         if i_:
@@ -165,27 +208,48 @@ def main():
     # OOM-skipped run looked exactly like a complete one. The plan is the only statement of what
     # the diagnostic is supposed to contain.
     missing_plan = []
+    if not rows:
+        # EMPTY IS A FAILURE, NOT A CLEAN RUN. With nothing to iterate, every per-arm loop below is
+        # a no-op and the coverage check printed COMPLETE over zero groups.
+        raise SystemExit("STOP: the ipTM input is empty. Nothing was scored, so there is no "
+                         "coverage to report and no metric to compute.")
     if a.plan and os.path.exists(a.plan):
         pw = collections.defaultdict(set)
         for r in csv.DictReader(open(a.plan)):
             pw[(r["structure"], str(r["seed"]), r["interface"])].add(int(r["pose"]))
-        for arm in sorted({r["arm"] for r in rows}):
+        seen_arms = sorted({r["arm"] for r in rows})
+        exp_arms = [x for x in (a.expect_arms or "").split(",") if x.strip()] or seen_arms
+        if set(exp_arms) - set(seen_arms):
+            raise SystemExit(f"STOP: expected arm(s) {sorted(set(exp_arms) - set(seen_arms))} are "
+                             f"absent from the input, which holds {seen_arms}. A missing arm makes "
+                             f"the comparison this table exists for impossible, and counting "
+                             f"coverage only over the arms that happen to be present hides it.")
+        for arm in exp_arms:
             for (st, sd, ifc), ps in sorted(pw.items()):
-                have = by.get((arm, st, sd, ifc), {})
-                if not have:
-                    missing_plan.append((arm, st, sd, ifc, 0, len(ps)))
-                elif len(have) < len(ps):
-                    missing_plan.append((arm, st, sd, ifc, len(have), len(ps)))
+                have = set(by.get((arm, st, sd, ifc), {}))
+                if have == ps:
+                    continue
+                # EXACT POSE-ID SETS, not counts. A group of 30 with one planned pose replaced by
+                # an unexpected id has the right size and the wrong contents, and a count check
+                # calls that complete.
+                extra = sorted(have - ps)
+                miss = sorted(ps - have)
+                missing_plan.append((arm, st, sd, ifc, len(have), len(ps),
+                                     ";".join(str(x) for x in miss[:6]),
+                                     ";".join(str(x) for x in extra[:6])))
         if missing_plan:
             print(f"  PLAN COVERAGE GAP: {len(missing_plan)} (arm,structure,seed,interface) "
                   f"group(s) in {a.plan} have fewer ipTM poses than planned "
                   f"({sum(1 for x in missing_plan if x[4] == 0)} entirely absent)")
             for x in missing_plan[:8]:
-                print(f"    {x[0]} {x[1]}/{x[2]} {x[3]}: {x[4]} of {x[5]} planned poses present")
+                det = f"missing {x[6]}" if x[6] else ""
+                det += (("  " if det else "") + f"UNPLANNED {x[7]}") if x[7] else ""
+                print(f"    {x[0]} {x[1]}/{x[2]} {x[3]}: {x[4]} of {x[5]} planned poses  {det}")
             _mp = a.out + ".plan_gap.csv"
             with open(_mp, "w", newline="") as fh:
                 w = csv.writer(fh)
-                w.writerow(["arm", "structure", "seed", "interface", "n_iptm", "n_planned"])
+                w.writerow(["arm", "structure", "seed", "interface", "n_iptm",
+                            "n_planned", "missing_poses", "unplanned_poses"])
                 w.writerows(missing_plan)
             print(f"    full list -> {_mp}")
         else:
