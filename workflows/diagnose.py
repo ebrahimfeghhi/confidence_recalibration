@@ -199,7 +199,7 @@ def main():
         for arm in args.arms:
             ckpt = ARMS[arm]
             busy = subprocess.check_output([
-                sys.executable, "-BI", HERE.parent / "extra_training/run_logging/cards_busy.py",
+                sys.executable, "-BI", HERE / "runtime/run_logging/cards_busy.py",
                 str(args.gpu), "--holder-file", data / "training/runs/gpu_holder_pids"
             ], text=True).strip()
             if busy != "0":

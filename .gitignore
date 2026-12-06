@@ -8,7 +8,7 @@ __pycache__/
 *.npz
 /outputs/
 /work/
-/extra_training/training/runs/
-/extra_training/training/fold/
-/extra_training/training/crop_pool*/
-/extra_training/building_msa/work/
+/workflows/runtime/training/runs/
+/workflows/runtime/training/fold/
+/workflows/runtime/training/crop_pool*/
+/workflows/runtime/building_msa/work/

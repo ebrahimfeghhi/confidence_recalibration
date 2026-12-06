@@ -15,7 +15,7 @@ DATA=/home/ebrahim/confidence_recalibration/extra_training
   --rank-weight "$RANK_WEIGHT" --inputs-dir /tmp/confidence-ranking-inputs
 ```
 
-These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `extra_training/training/runs/` in this checkout.
+These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `workflows/runtime/training/runs/` in this checkout.
 
 - **PAE** uses stock PAE over all valid pairs in a shared 256-token crop. Set λ to 0, 0.1, or 1. The existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`. The original λ=0.1 run resumed after an epoch with TF32 disabled. New launches enable TF32 from step one.
 - **Ranking** adds centred DockQ regression over all 30 siblings per blueprint. It uses the pose-specific model chains and checks that the selected crop retains every scored chain. Set the ranking weight explicitly. Use `--grad-norm-every 1` to check both gradients in a smoke test.
@@ -54,4 +54,4 @@ Rebuild Figure 2's agreement inputs on CPU, then point the renderer at the new t
 
 Figure 3's existing render uses the saved cross-blueprint cases and checks their exact model pairs. Rebuild case selection and cross-blueprint scores when the agreement inputs change.
 
-Shared cache and training code lives in [extra_training](../extra_training). Paper scripts are in [paper](paper). Older renders are in [paper_v2/archive](../paper_v2/archive). Retired tracked code is recoverable at `f9c84551`.
+The [runtime](runtime) contains the shared Python modules. [Manifests](manifests) holds the frozen cohort snapshots. Figure generation and its geometry helpers live in [paper](paper). The [archive index](../archive/README.md) points to past experiments.

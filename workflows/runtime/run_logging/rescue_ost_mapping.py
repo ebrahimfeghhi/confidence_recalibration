@@ -63,7 +63,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                       # extra_training
 REPO = os.path.dirname(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "phases"))
-sys.path.insert(0, os.path.join(REPO, "eval"))
+sys.path.insert(0, os.path.join(ROOT, "eval"))
 import phase_j_build_cache as BC                                    # noqa: E402
 import ost_dockq                                                    # noqa: E402
 

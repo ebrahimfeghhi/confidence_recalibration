@@ -49,39 +49,40 @@
 
 | File | Purpose |
 | --- | --- |
-| [eval/ost_dockq.py](eval/ost_dockq.py) | Calls OpenStructure and reads the reference-to-model mapping |
-| [run_model/protenix_local.patch](run_model/protenix_local.patch) | Records the Protenix changes included in the cached-label fingerprint |
-| [extra_training/analysis/diag200/plan_diag200.csv](extra_training/analysis/diag200/plan_diag200.csv) | Fixed evaluation blueprints, poses, and reference interfaces |
-| [extra_training/analysis/asym_index_map.csv](extra_training/analysis/asym_index_map.csv) | Model CIF chain names and corresponding asym indices |
-| [extra_training/train_val_splits/centred_pae_train80.csv](extra_training/train_val_splits/centred_pae_train80.csv) | Frozen training structures and seed depths |
-| [extra_training/train_val_splits/cache_train_structures_extended.csv](extra_training/train_val_splits/cache_train_structures_extended.csv) | Manifest for crop regeneration |
-| [extra_training/training/prep/rna_seq_index_empty.json](extra_training/training/prep/rna_seq_index_empty.json) | Empty RNA index required by the Protenix dataset loader |
-| [extra_training/shell_scripts/numa_rank_wrap.sh](extra_training/shell_scripts/numa_rank_wrap.sh) | Optional CPU and memory binding per training rank |
-| [extra_training/run_logging/launch.py](extra_training/run_logging/launch.py) | Records the run and launches its workers after preflight |
-| [extra_training/run_logging/cards_busy.py](extra_training/run_logging/cards_busy.py) | Checks card occupancy while recognizing registered holders |
-| [extra_training/run_logging/crop_itm_rank.py](extra_training/run_logging/crop_itm_rank.py) | Shared crop geometry and deterministic anchor sampling |
-| [extra_training/run_logging/dockq_poses_extra.py](extra_training/run_logging/dockq_poses_extra.py) | Materializes extra coordinates on their original CIF template |
-| [extra_training/run_logging/label_index.py](extra_training/run_logging/label_index.py) | Maps real sample IDs to label rows |
-| [extra_training/run_logging/pae_eval_loss.py](extra_training/run_logging/pae_eval_loss.py) | Captures standard and centred PAE during evaluation |
-| [extra_training/run_logging/rescue_ost_mapping.py](extra_training/run_logging/rescue_ost_mapping.py) | Supports explicit chain mapping for the cache resolver |
-| [extra_training/run_logging/test_within_seed_quality.py](extra_training/run_logging/test_within_seed_quality.py) | Checks pose-pair attribution and the combined training gradient |
-| [extra_training/phases/phase_k_train.py](extra_training/phases/phase_k_train.py) | Shared training engine for the active objectives |
-| [extra_training/phases/phase_k_eval.py](extra_training/phases/phase_k_eval.py) | Shared pose-ID parsing, chain-pair resolution, and head evaluation |
-| [extra_training/phases/phase_k_alignment_preflight.py](extra_training/phases/phase_k_alignment_preflight.py) | Verifies cached atom order against the dataset |
-| [extra_training/phases/phase_k_preflight_cover.py](extra_training/phases/phase_k_preflight_cover.py) | Verifies what an alignment marker covers |
-| [extra_training/phases/phase_k_fingerprint_scan.py](extra_training/phases/phase_k_fingerprint_scan.py) | Checks cached label inputs before training |
-| [extra_training/phases/centred_pae.py](extra_training/phases/centred_pae.py) | Centred PAE loss and diagnostics |
-| [extra_training/phases/rank_loss.py](extra_training/phases/rank_loss.py) | Within-seed DockQ coefficients and differentiable ipTM |
-| [extra_training/phases/epoch_plan.py](extra_training/phases/epoch_plan.py) | Reproducible optimizer-step and epoch packing |
-| [extra_training/phases/lr_schedule.py](extra_training/phases/lr_schedule.py) | Learning-rate and warmup schedules |
-| [extra_training/phases/lean_readouts.py](extra_training/phases/lean_readouts.py) | Restricts confidence work to the active readouts |
-| [extra_training/phases/tm_centered_loss.py](extra_training/phases/tm_centered_loss.py) | Supplies pair token normalization used by the ranking path |
-| [extra_training/phases/pae_row_weight.py](extra_training/phases/pae_row_weight.py) | Shared PAE masking and row-weight helpers |
-| [extra_training/phases/pose_axes.py](extra_training/phases/pose_axes.py) | Normalizes pose configuration and checkpoint metadata |
-| [extra_training/phases/copy_resolver.py](extra_training/phases/copy_resolver.py) | Resolves equivalent chain copies for pose-specific PAE labels |
-| [extra_training/phases/phase_j_build_cache.py](extra_training/phases/phase_j_build_cache.py) | Builds and validates pose and label caches |
-| [extra_training/phases/phase_j_dataset.py](extra_training/phases/phase_j_dataset.py) | Builds the Protenix dataset configuration |
-| [extra_training/phases/phase_j_fill_scores.py](extra_training/phases/phase_j_fill_scores.py) | Supplies sequence, CIF subset, and DockQ helpers |
-| [extra_training/phases/phase_j_job_cifs.py](extra_training/phases/phase_j_job_cifs.py) | Records the reference CIF builder used by the label fingerprint |
-| [extra_training/phases/phase_j_replay.py](extra_training/phases/phase_j_replay.py) | Replays cached poses for the loss-parity gate |
-| [extra_training/phases/phase_j_rescore_cache.py](extra_training/phases/phase_j_rescore_cache.py) | Reads cached trunk features and scores the pairwise ipTM matrix |
+| [workflows/runtime/README.md](workflows/runtime/README.md) | Explains the shared runtime folders |
+| [workflows/runtime/eval/ost_dockq.py](workflows/runtime/eval/ost_dockq.py) | Calls OpenStructure and reads the reference-to-model mapping |
+| [workflows/runtime/protenix_local.patch](workflows/runtime/protenix_local.patch) | Records the Protenix changes included in the cached-label fingerprint |
+| [workflows/manifests/diag200_plan.csv](workflows/manifests/diag200_plan.csv) | Fixed evaluation blueprints, poses, and reference interfaces |
+| [workflows/manifests/asym_index_map.csv](workflows/manifests/asym_index_map.csv) | Model CIF chain names and corresponding asym indices |
+| [workflows/manifests/centred_pae_train80.csv](workflows/manifests/centred_pae_train80.csv) | Frozen training structures and seed depths |
+| [workflows/manifests/cache_train_structures_extended.csv](workflows/manifests/cache_train_structures_extended.csv) | Manifest for crop regeneration |
+| [workflows/runtime/training/prep/rna_seq_index_empty.json](workflows/runtime/training/prep/rna_seq_index_empty.json) | Empty RNA index required by the Protenix dataset loader |
+| [workflows/runtime/shell_scripts/numa_rank_wrap.sh](workflows/runtime/shell_scripts/numa_rank_wrap.sh) | Optional CPU and memory binding per training rank |
+| [workflows/runtime/run_logging/launch.py](workflows/runtime/run_logging/launch.py) | Records the run and launches its workers after preflight |
+| [workflows/runtime/run_logging/cards_busy.py](workflows/runtime/run_logging/cards_busy.py) | Checks card occupancy while recognizing registered holders |
+| [workflows/runtime/run_logging/crop_itm_rank.py](workflows/runtime/run_logging/crop_itm_rank.py) | Shared crop geometry and deterministic anchor sampling |
+| [workflows/runtime/run_logging/dockq_poses_extra.py](workflows/runtime/run_logging/dockq_poses_extra.py) | Materializes extra coordinates on their original CIF template |
+| [workflows/runtime/run_logging/label_index.py](workflows/runtime/run_logging/label_index.py) | Maps real sample IDs to label rows |
+| [workflows/runtime/run_logging/pae_eval_loss.py](workflows/runtime/run_logging/pae_eval_loss.py) | Captures standard and centred PAE during evaluation |
+| [workflows/runtime/run_logging/rescue_ost_mapping.py](workflows/runtime/run_logging/rescue_ost_mapping.py) | Supports explicit chain mapping for the cache resolver |
+| [workflows/runtime/run_logging/test_within_seed_quality.py](workflows/runtime/run_logging/test_within_seed_quality.py) | Checks pose-pair attribution and the combined training gradient |
+| [workflows/runtime/phases/phase_k_train.py](workflows/runtime/phases/phase_k_train.py) | Shared training engine for the active objectives |
+| [workflows/runtime/phases/phase_k_eval.py](workflows/runtime/phases/phase_k_eval.py) | Shared pose-ID parsing, chain-pair resolution, and head evaluation |
+| [workflows/runtime/phases/phase_k_alignment_preflight.py](workflows/runtime/phases/phase_k_alignment_preflight.py) | Verifies cached atom order against the dataset |
+| [workflows/runtime/phases/phase_k_preflight_cover.py](workflows/runtime/phases/phase_k_preflight_cover.py) | Verifies what an alignment marker covers |
+| [workflows/runtime/phases/phase_k_fingerprint_scan.py](workflows/runtime/phases/phase_k_fingerprint_scan.py) | Checks cached label inputs before training |
+| [workflows/runtime/phases/centred_pae.py](workflows/runtime/phases/centred_pae.py) | Centred PAE loss and diagnostics |
+| [workflows/runtime/phases/rank_loss.py](workflows/runtime/phases/rank_loss.py) | Within-seed DockQ coefficients and differentiable ipTM |
+| [workflows/runtime/phases/epoch_plan.py](workflows/runtime/phases/epoch_plan.py) | Reproducible optimizer-step and epoch packing |
+| [workflows/runtime/phases/lr_schedule.py](workflows/runtime/phases/lr_schedule.py) | Learning-rate and warmup schedules |
+| [workflows/runtime/phases/lean_readouts.py](workflows/runtime/phases/lean_readouts.py) | Restricts confidence work to the active readouts |
+| [workflows/runtime/phases/tm_centered_loss.py](workflows/runtime/phases/tm_centered_loss.py) | Supplies pair token normalization used by the ranking path |
+| [workflows/runtime/phases/pae_row_weight.py](workflows/runtime/phases/pae_row_weight.py) | Shared PAE masking and row-weight helpers |
+| [workflows/runtime/phases/pose_axes.py](workflows/runtime/phases/pose_axes.py) | Normalizes pose configuration and checkpoint metadata |
+| [workflows/runtime/phases/copy_resolver.py](workflows/runtime/phases/copy_resolver.py) | Resolves equivalent chain copies for pose-specific PAE labels |
+| [workflows/runtime/phases/phase_j_build_cache.py](workflows/runtime/phases/phase_j_build_cache.py) | Builds and validates pose and label caches |
+| [workflows/runtime/phases/phase_j_dataset.py](workflows/runtime/phases/phase_j_dataset.py) | Builds the Protenix dataset configuration |
+| [workflows/runtime/phases/phase_j_fill_scores.py](workflows/runtime/phases/phase_j_fill_scores.py) | Supplies sequence, CIF subset, and DockQ helpers |
+| [workflows/runtime/phases/phase_j_job_cifs.py](workflows/runtime/phases/phase_j_job_cifs.py) | Records the reference CIF builder used by the label fingerprint |
+| [workflows/runtime/phases/phase_j_replay.py](workflows/runtime/phases/phase_j_replay.py) | Replays cached poses for the loss-parity gate |
+| [workflows/runtime/phases/phase_j_rescore_cache.py](workflows/runtime/phases/phase_j_rescore_cache.py) | Reads cached trunk features and scores the pairwise ipTM matrix |

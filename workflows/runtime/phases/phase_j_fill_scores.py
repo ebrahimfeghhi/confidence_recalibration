@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(ROOT)
 sys.path.insert(0, REPO)
-sys.path.insert(0, os.path.join(REPO, "eval"))
+sys.path.insert(0, os.path.join(ROOT, "eval"))
 import ost_dockq                                                     # noqa: E402
 
 AA = set("ACDEFGHIKLMNPQRSTVWY")

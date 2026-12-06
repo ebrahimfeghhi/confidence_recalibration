@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-TRAINING = HERE.parent / "extra_training"
+TRAINING = HERE / "runtime"
 sys.path[:0] = [str(TRAINING / "run_logging"), str(TRAINING / "phases")]
 os.environ.setdefault("LAYERNORM_TYPE", "openfold")
 

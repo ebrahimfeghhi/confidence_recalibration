@@ -26,7 +26,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "phases"))
-sys.path.insert(0, os.path.join(ROOT, "..", "eval"))
+sys.path.insert(0, os.path.join(ROOT, "eval"))
 
 
 def substitute(template_cif, coords, out_cif):

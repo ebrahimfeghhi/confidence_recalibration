@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAINING = ROOT / "extra_training"
+TRAINING = ROOT / "workflows/runtime"
 sys.path[:0] = [str(TRAINING / "run_logging"), str(TRAINING / "phases")]
 
 import numpy as np                                                  # noqa: E402

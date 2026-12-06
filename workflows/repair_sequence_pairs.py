@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "eval")]
+sys.path[:0] = [str(HERE), str(HERE / "runtime/eval")]
 from recompute_results459_iptm import (
     EXTRAS, FOLD, WORK, csv_rows, digest, model_chain_axis, model_pair, number, row_key,
     write_json,

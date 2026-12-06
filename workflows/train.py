@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-PHASES = HERE.parent / "extra_training/phases"
+PHASES = HERE / "runtime/phases"
 LOGGER = PHASES.parent / "run_logging"
 sys.path[:0] = [str(HERE), str(PHASES)]
 from diagnose import POSE_IDS

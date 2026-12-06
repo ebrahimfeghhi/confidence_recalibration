@@ -65,7 +65,7 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # The renderer uses isolated Python and explicit source directories.
-sys.path.insert(0, str(ROOT / "extra_training" / "phases"))
+sys.path.insert(0, str(HERE.parent / "runtime" / "phases"))
 sys.path.insert(0, str(HERE))
 import rank_loss as RKL                                                   # noqa: E402
 

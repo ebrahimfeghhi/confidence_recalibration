@@ -52,7 +52,7 @@ Use Protenix's SpatialInterfaceCropping as closely as possible, changing only th
 
 Cropping is enriched for antibody-antigen contacts; neither loss is restricted to those contacts or chain pairs.
 
-Relevant code: Protenix `protenix/utils/cropping.py` and this repo's `extra_training/phases/phase_j_build_cache.py` (cached slicing/reindexing). Inspect the actually installed code, including local patches.
+Relevant code: Protenix `protenix/utils/cropping.py` and this repo's [cached pose builder](runtime/phases/phase_j_build_cache.py) (cached slicing/reindexing). Inspect the actually installed code, including local patches.
 
 ## 4. Losses
 

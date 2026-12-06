@@ -720,7 +720,7 @@ def fingerprint_context(cfg, verbose=True):
     # THE REPO ROOT IS ROOT's PARENT, not its grandparent. One level too high resolved outside the
     # checkout, the file never existed, and the patch was silently dropped from the fingerprint --
     # the very thing it was added to cover.
-    _patch = os.path.join(os.path.dirname(ROOT), "run_model", "protenix_local.patch")
+    _patch = os.path.join(ROOT, "protenix_local.patch")
     code_fp = hashlib.sha256(b"".join(
         open(f, "rb").read() for f in _local + _ext + [_patch]
         if os.path.exists(f))).hexdigest()[:16]
