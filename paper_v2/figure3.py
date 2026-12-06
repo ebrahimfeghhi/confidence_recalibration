@@ -73,7 +73,7 @@ import correction_head as CH                                              # noqa
 GOOD, BAD, GREY = "#3B2A6B", "#6FA8D6", "#555555"
 
 
-def load_four(cases_csv, scores_csv, roles_csv):
+def load_four(cases_csv, scores_csv, roles_csv, dockq_stores=CH.DOCKQ_STORES):
     """Everything the three panels need, over the cases whose H and W both pass the label check.
 
     The label-pair check is the trainer's own (--require-label-pair): a case whose quality was
@@ -81,7 +81,7 @@ def load_four(cases_csv, scores_csv, roles_csv):
     candidate and a bad one, so it is dropped rather than plotted.
     """
     roles = RKL.load_roles(roles_csv)
-    pairs = CH.load_label_pairs(CH.DOCKQ_STORES)
+    pairs = CH.load_label_pairs(dockq_stores)
     cases = {c["example"]: c for c in csv.DictReader(open(cases_csv))}
     clean, dropped = set(), []
     for ex, c in cases.items():
@@ -226,10 +226,21 @@ def main():
     ap.add_argument("--roles",
                     default=str(ROOT / "extra_training" / "training" / "fold" /
                                 "chain_roles_all.csv"))
+    ap.add_argument("--dockq-store", type=Path, action="append",
+                    help="DockQ CSV for verifying model chain pairs. Repeat for additional stores.")
     ap.add_argument("--stem", default="figure3")
     a = ap.parse_args()
 
-    D, ex, dropped = load_four(a.cases, a.scores, a.roles)
+    stores = CH.DOCKQ_STORES
+    if a.dockq_store:
+        stores = [path.resolve() for path in a.dockq_store]
+        missing = [str(path) for path in stores if not path.is_file() or not path.stat().st_size]
+        if missing:
+            ap.error("missing or empty DockQ store(s): " + ", ".join(missing))
+    D, ex, dropped = load_four(a.cases, a.scores, a.roles, stores)
+    if not ex:
+        raise SystemExit(f"No complete Figure 3 cases passed the DockQ model-pair check. "
+                         f"Rejected {len(dropped)} case(s).")
     med, (rH, rW) = draw(D, str(HERE / a.stem))
     w = D[("W", "better")]
     print(f"{len(ex)} example(s) plotted, {len(dropped)} dropped by the label-pair check "
