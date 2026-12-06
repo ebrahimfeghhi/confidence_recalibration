@@ -2,7 +2,7 @@
 """Render manuscript Figures 1–3 from the corrected paper_v2 inputs."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import gzip
 import os
@@ -44,6 +44,7 @@ def verified_figure1_grid(grid, scores, out):
                 verified[k] = row
 
     seen, counts = set(), Counter()
+    grids = defaultdict(lambda: defaultdict(set))
     with gzip.open(grid, "rt", newline="") as src, gzip.open(out, "wt", newline="") as dst:
         writer = csv.DictWriter(dst, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
@@ -55,7 +56,9 @@ def verified_figure1_grid(grid, scores, out):
             seen.add(record_key)
             if row["split"] == "train":
                 structure, _, seed, sample = k
-                fixed = verified[k]
+                fixed = verified.get(k)
+                if fixed is None:
+                    raise ValueError(f"Figure 1 training pose is missing from the verified CSV: {k}")
                 pose = int(sample)
                 path = Path(row["pose_path"])
                 if pose < 5:
@@ -85,10 +88,14 @@ def verified_figure1_grid(grid, scores, out):
                 counts["verified training"] += 1
             else:
                 counts["original validation"] += 1
-            counts[row["split"], row["interface"]] += 1
+            grids[row["split"], row["interface"]][row["seed"]].add(int(row["pose"]))
             writer.writerow(row)
-    if any(value != 225 for group, value in counts.items() if isinstance(group, tuple)):
-        raise ValueError("Each Figure 1 interface must retain a complete 15-by-15 grid")
+    expected_poses = {*range(5), *range(100, 110)}
+    if not counts["verified training"]:
+        raise ValueError("Figure 1 grid has no training rows")
+    for key, seeds in grids.items():
+        if len(seeds) != 15 or any(poses != expected_poses for poses in seeds.values()):
+            raise ValueError(f"{key} must retain a complete 15-by-15 pose grid")
     print(f"Figure 1: {counts['verified training']:,} verified training rows, "
           f"{counts['original validation']:,} validation rows, "
           f"{counts['excluded']:,} no-native-interface rows excluded", flush=True)
