@@ -40,7 +40,9 @@ def training_manifest(data, manifest, resume):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Fresh runs freeze and skip the ten shipped dead operations.")
     parser.add_argument("objective", choices=("pae",))
     parser.add_argument("--data-root", required=True, type=Path, help="cached extra_training directory")
     parser.add_argument("--cards", required=True, help="comma-separated physical GPU indices")

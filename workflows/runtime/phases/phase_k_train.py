@@ -201,6 +201,8 @@ def main():
     ap.add_argument('--sample-ids', default='')
     ap.add_argument('--nsample', type=int, default=5)
     ap.add_argument('--allow-code-drift', action='store_true')
+    ap.add_argument('--skip-dead-ops', action='store_true', default=None,
+                    help='freeze and bypass all ten shipped dead operations (default for new runs)')
     ap.add_argument('--resume', default='')
     ap.add_argument('--minimal-items', action='store_true')
     ap.add_argument('--alignment-preflight', default='')
@@ -575,7 +577,33 @@ def main():
     _lr_horizon = [0]
     # STEPS PER EPOCH THE HORIZON WAS CALIBRATED FROM, 0 when cross-seed packing is not in use.
     # build_epoch_cross_seed compares its own packing against it every epoch.
+    _b = None
+    prior_dead_ops = []
+    if a.resume:
+        if not os.path.isfile(a.resume):
+            raise SystemExit(f"STOP: no resume bundle at {a.resume}")
+        _b = torch.load(a.resume, map_location="cpu", weights_only=False)
+        if not isinstance(_b, dict) or not {"head", "opt", "epoch", "step"} <= _b.keys():
+            raise SystemExit(f"STOP: {a.resume} is not an optimizer resume bundle.")
+        prior_dead_ops = (_b.get("guard") or {}).get("dead_ops", [])
+        if a.skip_dead_ops and not prior_dead_ops:
+            raise SystemExit("The checkpoint trained these operations. Start a new run to freeze them.")
+    # Fresh runs skip all ten. A resume rebuilds the parameter set saved with AdamW.
+    a.skip_dead_ops = not a.resume or bool(prior_dead_ops)
+    zero_modules = {}
+    zero_calls = {}
+
     prefixes, trainable = head_param_names(model)
+    if a.skip_dead_ops:
+        import dead_ops
+
+        zero_modules = dead_ops.verified_modules(
+            model.confidence_head, configs.triangle_multiplicative, configs.triangle_attention)
+        if a.resume and sorted(zero_modules) != sorted(prior_dead_ops):
+            raise SystemExit("The verified dead operations differ from the resume checkpoint.")
+        zero_prefixes = tuple(f"{prefixes[0]}.{name}." for name in zero_modules)
+        trainable = [name for name in trainable if not name.startswith(zero_prefixes)]
+        print(f"Frozen dead ops ({len(zero_modules)}): {', '.join(sorted(zero_modules))}")
 
 
     if _dead_head:
@@ -603,6 +631,9 @@ def main():
     for n, p in model.named_parameters():
         p.requires_grad_(id(p) in head_ids)
 
+
+    if zero_modules:
+        zero_calls = dead_ops.skip_verified(zero_modules)
 
     _head_names = {n for n, _p in model.named_parameters()
                    if any(n == pr or n.startswith(pr + ".") for pr in prefixes)}
@@ -932,6 +963,7 @@ def main():
     # log is ~25k lines and the reader of a result opens args.json and metric_*.json, not the log.
     _resume_drift = None
     checkpoint_settings = {
+        'dead_ops': sorted(zero_modules),
         'trunk_pair_drop': a.trunk_pair_drop,
         'world': world,
         'seed': a.seed,
@@ -963,25 +995,6 @@ def main():
         'lean_readouts': a.lean_readouts,
     }
     if a.resume:
-        if not os.path.exists(a.resume):
-            raise SystemExit(f"STOP: no resume bundle at {a.resume}")
-        _b = torch.load(a.resume, map_location="cpu", weights_only=False)
-        # IS THIS A RESUME BUNDLE AT ALL? Say so here, not three hundred lines later as a bare
-        # KeyError: 'epoch'. Pointing --resume at head_ep10_step1450.pt -- a weights-only
-        # checkpoint, which is what every save-every write produces and what sits in the same
-        # directory under a very similar name -- cost a launch on Arm B, because the traceback named
-        # a dict key instead of naming the file as the wrong kind of file. A weights-only head can
-        # NOT be resumed: it carries no AdamW moments and no step counter, so the warmup position
-        # and the per-parameter adaptive scales would restart from zero while the log said RESUMED.
-        if not isinstance(_b, dict) or "head" not in _b or "epoch" not in _b or "step" not in _b:
-            _keys = (sorted(_b.keys())[:6] if isinstance(_b, dict) else type(_b).__name__)
-            raise SystemExit(
-                f"STOP: {a.resume} is not a resume bundle.\n"
-                f"  A resume bundle carries 'head', 'opt', 'epoch' and 'step'; this file's top "
-                f"level holds {_keys}.\n"
-                f"  head_ep<N>_step<M>.pt and head_final.pt are WEIGHTS ONLY -- no AdamW moments, "
-                f"no step counter -- so they cannot be resumed from.\n"
-                f"  Resume from resume_ep<N>.pt in the same directory.")
         _g = _b.get("guard", {})
         # INHERITED ON EVERY RESUME, NOT ONLY A DRIFTING ONE. A clean continuation of a run that
         # was itself a fork is still a fork's descendant, and a chain that dropped its history at
@@ -1020,6 +1033,7 @@ def main():
             raise SystemExit(f"Resume checkpoint requires retired settings: {', '.join(retired)}")
         _bad, _from_args, _unknown, _migrated = {}, [], [], []
         _PRE_CROP = {
+            'dead_ops': [],
             'trunk_pair_drop': 0.0,
             'epoch_cover_all': False,
             'pose_batch': 1,
@@ -3149,6 +3163,8 @@ def main():
             # re-allocation on the next epoch's first poses, at an epoch boundary, once per epoch.
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
+            if zero_modules:
+                dead_ops.check_training(zero_modules, zero_calls)
             if is_main and write_traj:
                 _save_resume(ep + 1, step)
                 # THE EPOCH'S HEAD, WRITTEN HERE AND NOT BY THE EVALUATOR.
@@ -3275,7 +3291,7 @@ def main():
           f"({_full} full + {_part} partial per epoch); no step cap, the epoch loop decides")
     print(f"  lr schedule: {_sched}")
     print(f"trajectory -> {traj_p}")
-    _args_rec = dict(vars(a))
+    _args_rec = dict(vars(a), dead_ops=sorted(zero_modules))
     # REALISED, NOT REQUESTED. `seeds` above is the fallback range; this is the per-structure
     # depth histogram the manifest actually declared ({depth: n_structures}), so args.json and
     # run.log cannot disagree about what the run trained on.

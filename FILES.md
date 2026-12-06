@@ -89,6 +89,7 @@
 | [workflows/runtime/phases/phase_k_alignment_preflight.py](workflows/runtime/phases/phase_k_alignment_preflight.py) | Verifies cached atom order against the dataset |
 | [workflows/runtime/phases/phase_k_preflight_cover.py](workflows/runtime/phases/phase_k_preflight_cover.py) | Verifies what an alignment marker covers |
 | [workflows/runtime/phases/phase_k_fingerprint_scan.py](workflows/runtime/phases/phase_k_fingerprint_scan.py) | Checks cached label inputs before training |
+| [workflows/runtime/phases/dead_ops.py](workflows/runtime/phases/dead_ops.py) | Verifies and skips the shipped head's ten frozen operations |
 | [workflows/runtime/phases/trunk_pair_drop.py](workflows/runtime/phases/trunk_pair_drop.py) | Draws one trunk-pair mask per training blueprint |
 | [workflows/runtime/phases/centred_pae.py](workflows/runtime/phases/centred_pae.py) | Centred PAE loss and diagnostics |
 | [workflows/runtime/phases/epoch_plan.py](workflows/runtime/phases/epoch_plan.py) | Reproducible optimizer-step and epoch packing |
