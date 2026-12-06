@@ -127,6 +127,15 @@ def centred_pae_loss(
         # UNDEFINED IS REPORTED, NOT PAPERED OVER WITH AN EPSILON: a constant prediction or a
         # constant target makes the correlation undefined, and that is a finding about the head.
         corr = float((a @ b) / den) if float(den) > 0 else float("nan")
+        # R^2 = 1 - SSres/SStot, NOT corr^2. `loss` already IS SSres/N over the valid entries and
+        # tv is centred across poses by construction, so (tv**2).mean() is SStot/N and the ratio
+        # needs nothing new computed. The scale-free corr^2 cannot see under-dispersion, which is
+        # the whole point of reporting sd_ratio beside it: a head predicting the right pattern at a
+        # tenth of the amplitude scores corr^2 near 1 and this near 0, and this is the honest one.
+        # It goes NEGATIVE when the prediction is worse than predicting no variation at all, and
+        # that is reported rather than clamped.
+        _sstot = float((tv ** 2).mean())
+        r2 = float(1.0 - float(loss) / _sstot) if _sstot > 0 else float("nan")
         diag = {
             "centred_pae": float(loss),
             "n_valid": n_valid,
@@ -135,6 +144,7 @@ def centred_pae_loss(
             "true_sd_across_poses": float(t_sd),
             "sd_ratio": float(p_sd / t_sd) if float(t_sd) > 0 else float("nan"),
             "centred_corr": corr,
+            "centred_r2": r2,
         }
     return loss, diag
 

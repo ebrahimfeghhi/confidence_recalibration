@@ -2139,8 +2139,7 @@ def main():
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                         "..", "run_logging"))
         import pae_eval_loss as _PEL
-        _PAE_CTX = _PEL.PaeLossCtx(configs, a.pool, a.roles, _pl_labels, torch,
-                                   split_accept=0.23)
+        _PAE_CTX = _PEL.PaeLossCtx(configs, a.pool, a.roles, _pl_labels, torch)
         print(f"PAE LOSS IN THIS PASS: labels {_pl_labels}, mask from {a.pool} + {a.roles}, "
               f"written to {a.pae_loss_out or (a.rows_out + '.pae.csv')}", flush=True)
     _CROPPOOL = {}

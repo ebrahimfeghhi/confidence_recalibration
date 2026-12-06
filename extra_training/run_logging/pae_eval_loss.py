@@ -49,13 +49,13 @@ class PaeLossCtx:
     """Built once per eval process; `unit_fn` returns a per-unit closure over the live logits."""
 
     def __init__(self, configs, pool_csv, roles_csv, labels_dir, torch_mod,
-                 split_accept=0.23, device=None):
+                 device=None):
         self.torch = torch_mod
         self.labels_dir = labels_dir
-        self.split_accept = float(split_accept)
         self.device = device
         self.n_unmasked = 0
         self.n_scored = 0
+        self.centred_last = None
         self.n_no_label = 0
         self.n_no_row = 0
 
@@ -103,18 +103,28 @@ class PaeLossCtx:
         # THE MASK IS INSTALLED ONCE, and the per-unit value is swapped through this dict. The
         # trainer does the same thing for the same reason: calculate_label is called from inside
         # Protenix, so there is no argument to pass it through.
-        self._keep = {"m": None}
+        # m: the per-unit scored-pair mask. sq/pm: calculate_label's output PER POSE, appended in
+        # call order, which is what the centred term needs -- it measures variation of the error
+        # ACROSS siblings and so cannot be built from one pose's label.
+        self._keep = {"m": None, "sq": [], "pm": []}
         _orig = self.loss_fn.pae_loss.calculate_label
 
         def _masked_calc(*args, **kw):
             sq, bins, pm = _orig(*args, **kw)
             m = self._keep["m"]
+            _cap = True
             if m is not None:
                 # BOOL AND, NOT A FLOAT MULTIPLY. The float path exists in the trainer only for
                 # --pae-row-frac, which is off here; keeping the mask boolean means PAELoss's
                 # sum(loss * pair_mask) / sum(pair_mask) is the plain masked mean.
                 pm = pm & m.to(pm.device) if pm.dtype == self.torch.bool else \
                     pm * m.to(pm.dtype).to(pm.device)
+            if _cap:
+                # AFTER THE MASK, so the centred term reduces over exactly the pairs the standard
+                # term scored. Taking the raw geometric mask would put the two on different
+                # domains -- the same requirement centred_from_capture's docstring states.
+                self._keep["sq"].append(sq)
+                self._keep["pm"].append(pm)
             return sq, bins, pm
 
         self.loss_fn.pae_loss.calculate_label = _masked_calc
@@ -139,7 +149,15 @@ class PaeLossCtx:
                      | ((fa[:, None] == y) & (aa[None, :] == x)))
         return keep if bool(keep.any()) else None
 
-    def unit_fn(self, pdb, seed, build_cache_mod):
+    def unit_fn(self, pdb, seed, build_cache_mod, pose_rows=None, centred=None):
+        """pose_rows: label row per forward pose. centred: (centred_pae_module, bin_centres) to
+        also compute the centred term HERE, where the 64-bin logits are in hand.
+
+        THE CENTRED TERM CANNOT BE DONE BY THE CALLER. pair_iptm_only returns the angstrom map,
+        never the logits, and its own comment forbids changing that return shape because a running
+        trainer's phase_k_eval children re-read the file. This closure is handed the logits, so the
+        term is built here and left on self.centred_last for the caller to read.
+        """
         """A closure the confidence path calls with the LIVE logits: {pose_index: pae_loss}.
 
         KEYED BY POSE INDEX because the evaluator's pose-to-sample join is resolved after the
@@ -157,7 +175,24 @@ class PaeLossCtx:
         lab = np.load(lab_p, allow_pickle=True)
 
         def compute(pae_logits, feat, x_pred):
+            """Scores each forward pose against pose_rows[i] from the ENCLOSING unit_fn.
+
+            `pose_rows` is deliberately NOT a parameter here. It was one, defaulting to None, which
+            shadowed the closure variable -- and pair_iptm_only calls this with exactly three
+            arguments, so the default always won and per-pose labels would have silently never
+            applied while every number still looked plausible.
+
+            pose_rows[i] = the label ROW to score forward-pose i against.
+
+            None keeps the historical behaviour, one row for every pose, which this module
+            justified by re-measuring 2,490 validation labels at 0.000000 A worst displacement.
+            That holds for the standard term, but the centred term is a measure of variation
+            ACROSS poses and the trained objective used each sibling's OWN label (Option A), so a
+            diagnostic meant to be comparable with the training curve must pass pose_rows.
+            """
             out = {}
+            self._keep["sq"] = []
+            self._keep["pm"] = []
             lab_hf = t.as_tensor(np.asarray(lab["lf_has_frame"])).to(feat["asym_id"].device)
             m = self._mask(pdb, feat["asym_id"], lab_hf)
             if m is None:
@@ -178,9 +213,21 @@ class PaeLossCtx:
                 # so reading frame_atom_index off it raised KeyError. The mask below is still
                 # built from the evaluator's asym_id, because that is the vector whose chain
                 # numbering the logits are in.
-                lfeat, ld = build_cache_mod.minimal_loss_inputs(
-                    lab, LI.pae_target_row(lab), pae_logits.device, t)
+                _row_cache = {}
+
+                def _inputs_for(row):
+                    # CACHED BY ROW. minimal_loss_inputs moves arrays to the device, and with
+                    # per-pose rows this would otherwise repeat that transfer 30 times per unit.
+                    if row not in _row_cache:
+                        _row_cache[row] = build_cache_mod.minimal_loss_inputs(
+                            lab, row, pae_logits.device, t)
+                    return _row_cache[row]
+
+                _default_row = LI.pae_target_row(lab)
+                lfeat, ld = _inputs_for(_default_row)
                 for i in range(int(pae_logits.shape[0])):
+                    _r = _default_row if pose_rows is None else int(pose_rows[i])
+                    lfeat, ld = _inputs_for(_r)
                     # THE PAE TERM DIRECTLY, NOT calculate_losses. The aggregate entry point
                     # computes the diffusion weighting from pred_dict["noise_level"] -- a
                     # quantity that exists during training and that this path has no business
@@ -200,6 +247,17 @@ class PaeLossCtx:
                         )
                     out[i] = float(v)
                     self.n_scored += 1
+                if centred is not None and len(self._keep["sq"]) >= 2:
+                    _CP, _ctr = centred
+                    sqs, pms = self._keep["sq"], self._keep["pm"]
+                    def _st(lst):
+                        q = [(x if x.dim() == 3 else x.unsqueeze(0)) for x in lst]
+                        return q[0] if len(q) == 1 else t.cat(q, 0)
+                    with t.no_grad():
+                        _cl, _cd = _CP.centred_from_capture(
+                            pae_logits, _st(sqs), _st(pms), lab_hf, _ctr)
+                    self.centred_last = dict(_cd)
+                    self.centred_last["centred_pae"] = float(_cl)
             finally:
                 self._keep["m"] = None
             return out
