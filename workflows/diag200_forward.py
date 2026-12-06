@@ -22,7 +22,7 @@ import argparse, collections, csv, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "phases"))
+from recompute_results459_iptm import model_chain_axis
 
 
 def main():
@@ -70,11 +70,11 @@ def main():
 
     model, configs = RC.build_model(a.ckpt_dir, a.model_name, a.device)
     if a.ckpt:
-        sd = torch.load(a.ckpt, map_location="cpu")
+        sd = torch.load(a.ckpt, map_location="cpu", weights_only=True)
         have = dict(model.named_parameters())
         pref = [n for n, _m in model.named_modules() if n.endswith("confidence_head")]
         head = {n for n in have if any(n == p or n.startswith(p + ".") for p in pref)}
-        extra, absent = sorted(set(sd) - set(have)), sorted(head - set(sd))
+        extra, absent = sorted(set(sd) - head), sorted(head - set(sd))
         if extra or absent:
             raise SystemExit(f"STOP: {a.ckpt} does not match this model's head. "
                              f"{len(extra)} unexpected, {len(absent)} missing; head has "
@@ -92,15 +92,15 @@ def main():
     specs = [x for x in a.extra_rel.split(",") if x.strip()]
     centres = {"t": None}
 
-    mf = open(a.out_metrics, "w", newline="")
+    mf = open(a.out_metrics, "x", newline="")
     mw = csv.DictWriter(mf, fieldnames=[
         "arm", "structure", "seed", "n_pose", "pae_loss_mean", "centred_pae",
         "centred_corr", "centred_r2", "pred_sd", "true_sd", "sd_ratio", "valid_frac",
         "pae_pair_scope"])
     mw.writeheader()
-    inf = open(a.out_iptm, "w", newline="")
+    inf = open(a.out_iptm, "x", newline="")
     iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "seed", "pose",
-                                        "chain_i", "chain_j", "n_chain", "iptm"])
+                                        "model_chain_a", "model_chain_b", "iptm"])
     iw.writeheader()
 
     def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows):
@@ -126,7 +126,10 @@ def main():
             n_skip += 1
             print(f"  Missing trunk or labels for {pdb}/{seed}", flush=True)
             continue
-        feat, s_in, s_tr, z, x_tr, nc = RC.load_unit(tp, a.device)
+        feat, s_in, s_tr, z, x_tr, nc = RC.load_unit(tp, a.device, memmap=True)
+        unit, trunk_ids = BC.resolve_seed_dir(
+            a.roots, pdb, int(seed), x_tr.cpu().numpy(), .01, .5)
+        chains = model_chain_axis(feat, BC.sample_cifs(unit, pdb)[0])
         kept = sorted(poses_of[(pdb, seed)])
         with np.load(lp, allow_pickle=True) as lab:
             sidx = LI.sample_index_array(lab)
@@ -137,6 +140,8 @@ def main():
                                  f"{len(sidx) - len(row_of)} duplicate and missing poses {missing}.")
             rows = [row_of[p] for p in kept]
             n_trunk = int(x_tr.shape[0])
+            if list(sidx[:n_trunk]) != list(trunk_ids):
+                raise SystemExit(f"STOP: label and trunk pose order differs for {pdb}/{seed}.")
             extra_coords = None
             if max(rows) >= n_trunk:
                 with np.load(tp, allow_pickle=True) as trunk:
@@ -162,20 +167,15 @@ def main():
         if cd is None or len(losses) != len(kept) or len(summ) != len(kept):
             raise SystemExit(f"STOP: {pdb}/{seed} has {len(losses)} losses and {len(summ)} ipTM "
                              f"matrices for {len(kept)} poses; centred result present: {cd is not None}.")
-        # EVERY CHAIN PAIR, NOT ONE CELL PER INTERFACE. The pair a pose belongs to is decided by
-        # OST, which re-solves the chain assignment FOR EACH POSE -- on 239 of 1,688 interfaces it
-        # lands differently across poses of the same interface. Reading one fixed cell for all 30
-        # therefore compared an ipTM for one chain pair against a DockQ for another. Dumping the
-        # whole upper triangle makes the pair selection an offline join against the DockQ file's
-        # own per-pose model_chains, and means a change of mapping never needs a GPU again.
-        for j, p in enumerate(kept):
-            m = summ[j]["chain_pair_iptm"]
-            nch = int(m.shape[0])
-            for ci in range(nch):
-                for cj in range(ci + 1, nch):
-                    iw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, pose=p,
-                                     chain_i=ci, chain_j=cj, n_chain=nch,
-                                     iptm=repr(float(m[ci][cj]))))
+        for pose, item in zip(kept, summ):
+            matrix = item["chain_pair_iptm"].float().cpu().numpy()
+            if (matrix.shape != (len(chains), len(chains)) or not np.isfinite(matrix).all()
+                    or not np.allclose(matrix, matrix.T, atol=1e-6)):
+                raise SystemExit(f"STOP: invalid chain-pair matrix for {pdb}/{seed}/{pose}.")
+            for i, left in enumerate(chains):
+                for j, right in enumerate(chains[i + 1:], i + 1):
+                    iw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, pose=pose,
+                                     model_chain_a=left, model_chain_b=right, iptm=float(matrix[i, j])))
         mw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, n_pose=len(kept),
                          pae_loss_mean=(repr(sum(losses) / len(losses)) if losses else ""),
                          centred_pae=(repr(cd["centred_pae"]) if cd else ""),

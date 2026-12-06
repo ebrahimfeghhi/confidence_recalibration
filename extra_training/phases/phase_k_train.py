@@ -284,6 +284,8 @@ def main():
                          "per structure, because a structure holds several and reading one "
                          "interface's ipTM against another's DockQ is the error phase_k_eval "
                          "refuses to run.")
+    ap.add_argument("--rank-interfaces", default="",
+                    help="reference-interface CSV for within-seed DockQ ranking with stock PAE")
     ap.add_argument("--rank-pool", choices=("max", "mean"), default="max",
                     help="HOW A POSE'S ipTM IS POOLED OVER ANCHOR ROWS, in BOTH pass A and the "
                          "pass-B term, so the quantity trained is the quantity scored. max is "
@@ -2528,7 +2530,14 @@ def main():
     # over the wrong candidate set, and rel+itm's cache is keyed for the cross-seed group.
     _within_ok = (a.rank_form == "rel" and a.rel_target == "quality")
     _within_rank = a.rank_loss and _within_ok and not (a.rank_cross_seed or a.loss_only)
+    if a.rank_interfaces and not (_within_rank or a.loss_only):
+        raise SystemExit("STOP: --rank-interfaces requires within-seed DockQ ranking.")
     if _within_rank:
+        if a.rank_interfaces and a.pae_scored_pairs:
+            raise SystemExit("STOP: choose --rank-interfaces for stock PAE or "
+                             "--pae-scored-pairs for interface-restricted PAE.")
+        if not (a.rank_interfaces or a.pae_scored_pairs):
+            raise SystemExit("STOP: within-seed DockQ ranking needs reference interfaces.")
         if not a.rank_labels or not os.path.isfile(a.rank_labels):
             raise SystemExit("STOP: within-seed DockQ ranking needs --rank-labels pointing "
                              "to an existing consolidated per-pose DockQ CSV.")
@@ -3334,8 +3343,9 @@ def main():
     # THE SAME ROLES FILE THE PAE MASK USES. Defined here rather than reaching for _roles_p
     # because that name is bound inside `if a.pae_scored_pairs:` and this must be safe either way.
     _rel_roles_p = a.pae_scored_roles or os.path.join(a.fold, "chain_roles.csv")
-    _rel_refs = (_PKE.pool_ref_pairs(a.pae_scored_pairs)
-                 if (a.rank_form in _RANK_IFACE_FORMS and a.pae_scored_pairs) else {})
+    _rank_ref_pool = a.rank_interfaces or a.pae_scored_pairs
+    _rel_refs = (_PKE.pool_ref_pairs(_rank_ref_pool)
+                 if (a.rank_form in _RANK_IFACE_FORMS and _rank_ref_pool) else {})
     # _roles_p, NOT <fold>/chain_roles.csv. Raised in review and correct: --pae-scored-roles
     # already steered the PAE mask and RKL.load_labels at line 1769, but these two calls still
     # hardcoded the default file. chain_roles.csv names 501 structures and interface_chain_pairs
@@ -3645,8 +3655,7 @@ def main():
             raise SystemExit(f"STOP: --rank-loss found no DockQ labels at {_rl_p}. Pass "
                              f"--rank-labels explicitly.")
         if _within_rank:
-            _asym_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                   "analysis", "asym_index_map.csv")
+            _asym_p = os.path.join(a.fold, "..", "..", "analysis", "asym_index_map.csv")
             try:
                 _rank_lab, _within_pairs, _rl_bad = RKL.load_pose_quality(
                     _rl_p, _asym_p, _within_ifaces)
@@ -5140,6 +5149,7 @@ def main():
                  "drop_pde": a.drop_pde, "clip_norm": a.clip_norm,
                  "rank_loss": a.rank_loss, "alpha_rank": a.alpha_rank,
                  "rank_pool": a.rank_pool, "rel_labels": a.rel_labels,
+                 "rank_interfaces": a.rank_interfaces,
                  "rel_standardize": a.rel_standardize,
                  "rel_sd_weight": a.rel_sd_weight,
                  "rel_g_weight": a.rel_g_weight,
@@ -5370,6 +5380,7 @@ def main():
                      "pose_block_init": "zero", "pose_readout_init": "zero",
                      "rank_loss": False, "alpha_rank": 1.0,
                      "rank_pool": "max", "rel_labels": "", "rel_standardize": False,
+                     "rank_interfaces": "",
                      "rel_sd_weight": False, "rel_std_floor": -1.0,
                      "rel_g_weight": 0.0, "rel_g_sigmoid": "",
                      "pose_readout_prenorm": False,
@@ -7548,7 +7559,7 @@ def main():
                 _samp_i = int(np.asarray(_sv_i).reshape(-1)[i])
             # PAE IS MASKED TO THE SAME PAIRS rel RANKS, per pose, under --rank-form rel.
             _po = None
-            if _samp_i is not None:
+            if _samp_i is not None and not a.rank_interfaces:
                 _po = {(min(_x, _y), max(_x, _y))
                        for _ifc, _x, _y in _pose_pairs(pdb, lab_p, _samp_i)}
             if not (_within_rank and score_only):
@@ -10691,6 +10702,7 @@ def main():
                                   "pae_row_floor": a.pae_row_floor,
                                   "rank_loss": a.rank_loss, "alpha_rank": a.alpha_rank,
                  "rank_pool": a.rank_pool, "rel_labels": a.rel_labels,
+                 "rank_interfaces": a.rank_interfaces,
                  "rel_standardize": a.rel_standardize,
                  "rel_sd_weight": a.rel_sd_weight,
                  "rel_g_weight": a.rel_g_weight,
