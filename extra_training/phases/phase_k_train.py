@@ -472,7 +472,8 @@ def main():
     ap.add_argument("--rel-target", choices=("itm", "quality"), default="itm",
                     help="WHAT rel REGRESSES ON. itm (the default, and every arm to date) uses the "
                          "true-iTM cache from --rel-labels. quality uses the DockQ labels already "
-                         "loaded for --rank-labels, so it needs no auxiliary cache at all.\n"
+                         "loaded for --rank-labels. Without --rank-cross-seed, pass the "
+                         "consolidated DockQ CSV with per-pose model chain mappings.\n"
                          "NO NEW ARITHMETIC. rank_loss.rel_coeffs takes its target as a plain "
                          "{(seed, sample): float} dict and never asks what the number means, so "
                          "this selects which dict is built and changes nothing else: the loss is "
@@ -2360,7 +2361,8 @@ def main():
         # not of the token set the forward happened to crop to, so there is nothing here that a
         # crop could silently mismatch -- the same argument the paragraph above makes for a
         # PAE-only arm. Demanding cropped iTM labels would require an artefact it never reads.
-        _needs_rel = bool(a.rank_loss) and a.rank_form == "rel" and not a.loss_only
+        _needs_rel = (a.rank_loss and a.rank_form == "rel"
+                      and a.rel_target == "itm" and not a.loss_only)
         if _needs_rel and not a.rel_labels:
             raise SystemExit("STOP: --crop-pool needs --rel-labels pointing at labels built on "
                              "the same pool (run_logging/build_itm_labels_cropped.py).")
@@ -2525,6 +2527,13 @@ def main():
     # version of it. Every other form keeps the refusal: zsoftmax's softmax really would normalise
     # over the wrong candidate set, and rel+itm's cache is keyed for the cross-seed group.
     _within_ok = (a.rank_form == "rel" and a.rel_target == "quality")
+    _within_rank = a.rank_loss and _within_ok and not (a.rank_cross_seed or a.loss_only)
+    if _within_rank:
+        if not a.rank_labels or not os.path.isfile(a.rank_labels):
+            raise SystemExit("STOP: within-seed DockQ ranking needs --rank-labels pointing "
+                             "to an existing consolidated per-pose DockQ CSV.")
+        if a.nsample < 2:
+            raise SystemExit("STOP: within-seed DockQ ranking needs --nsample >= 2.")
     if a.rank_loss and a.rank_form in _RANK_IFACE_FORMS and not _within_ok:
         if not a.rank_cross_seed:
             raise SystemExit(
@@ -3290,7 +3299,7 @@ def main():
     # ranking experiment.
     # UNITS PER STEP, so the ranking term is a mean over units the way cum/accum_eff is a mean
     # over poses. accum_eff counts poses; each unit contributes --nsample of them.
-    _rank_lab = {}
+    _rank_lab, _within_pairs = {}, {}
     _rank_div = max(1, accum_eff // max(1, a.nsample))
     _rank_seen = {"loss": 0.0, "units": 0}
     # CROSS-SEED STATE. _xs_coef holds dL/ds for every pose of the CURRENT step, keyed
@@ -3334,6 +3343,8 @@ def main():
     # structure would have had no _rel_ifaces while pass A built _pose_pairs from the full pool --
     # surfacing as _exp != _got, or as silently incomplete rel diagnostics. chain_roles_all.csv
     # covers 853 of 853; the point of the flag is that both readers use it.
+    _within_ifaces = ({pdb: {row[0] for row in refs} for pdb, refs in _rel_refs.items()}
+                      if _within_rank else {})
     _rel_ifaces = {_p: [t[0] for t in _l] for _p, _l in
                    ((_PKE.interface_chain_pairs(a.pae_scored_pairs, _rel_roles_p)[0]).items()
                     if (a.rank_form in _RANK_IFACE_FORMS and a.pae_scored_pairs) else {}.items())}
@@ -3343,7 +3354,9 @@ def main():
     # so which asym representation indexes it is an internal detail and the static one is
     # correct here. This is NOT the same question as which pair to SCORE, which is per pose.
     _rel_dqkey = {}
-    if a.rank_form in _RANK_IFACE_FORMS and a.pae_scored_pairs:
+    if _within_rank:
+        _rel_dqkey = {iface: iface for names in _within_ifaces.values() for iface in names}
+    elif a.rank_form in _RANK_IFACE_FORMS and a.pae_scored_pairs:
         for _p2, _l2 in _PKE.interface_chain_pairs(
                 a.pae_scored_pairs, _rel_roles_p)[0].items():
             for _ifc2, _x2, _y2 in _l2:
@@ -3392,6 +3405,13 @@ def main():
 
         REFUSES rather than falling back. A fallback to the static pair is the defect itself.
         """
+        if _within_rank:
+            seed = _rank_key(pdb, os.path.basename(lab_p)[:-4], None)[1]
+            pairs = _within_pairs.get((pdb, seed, int(samp)), ())
+            if {pair[0] for pair in pairs} != _within_ifaces.get(pdb) or not pairs:
+                raise SystemExit(f"STOP: {pdb}/{seed} sample {samp} lacks a verified "
+                                 "DockQ chain pair for every scored interface.")
+            return pairs
         import phase_j_build_cache as _BC
         key = (pdb, os.path.basename(lab_p), int(samp))
         if key in _ost_cache:
@@ -3616,7 +3636,7 @@ def main():
         print("  --loss-only: ranking setup skipped (the term does not run in a measurement)")
     elif a.rank_loss:
         import rank_loss as RKL
-        if not _scored_asym:
+        if not (_within_ifaces if _within_rank else _scored_asym):
             raise SystemExit("STOP: --rank-loss needs --pae-scored-pairs. The ranking term reads "
                              "chain_pair_iptm for a NAMED interface; with no scored pair there is "
                              "nothing to rank and no join to the DockQ labels.")
@@ -3624,7 +3644,16 @@ def main():
         if not os.path.exists(_rl_p):
             raise SystemExit(f"STOP: --rank-loss found no DockQ labels at {_rl_p}. Pass "
                              f"--rank-labels explicitly.")
-        _rank_lab, _rl_bad = RKL.load_labels(_rl_p, _roles_p)
+        if _within_rank:
+            _asym_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                   "analysis", "asym_index_map.csv")
+            try:
+                _rank_lab, _within_pairs, _rl_bad = RKL.load_pose_quality(
+                    _rl_p, _asym_p, _within_ifaces)
+            except (OSError, KeyError, ValueError) as exc:
+                raise SystemExit(f"STOP: cannot load the within-seed DockQ table: {exc}") from exc
+        else:
+            _rank_lab, _rl_bad = RKL.load_labels(_rl_p, _roles_p)
         if not _rank_lab:
             raise SystemExit(f"STOP: {_rl_p} yielded no usable (pdb, seed, pair) -> DockQ groups.")
         # THE LABELS MUST COVER THE INTERFACES THIS RUN TRAINS, checked here and not at the first
@@ -3663,14 +3692,18 @@ def main():
                 _rl_declared = None
         except (OSError, ValueError, KeyError, AttributeError, TypeError):
             _rl_declared = None
-        _rl_scope = set(_scored_asym) if _rl_declared is None else (set(_scored_asym)
-                                                                    & _rl_declared)
-        if _rl_declared is not None and len(_rl_scope) != len(_scored_asym):
+        _rl_pooled = set(_within_ifaces if _within_rank else _scored_asym)
+        _rl_scope = _rl_pooled if _rl_declared is None else _rl_pooled & _rl_declared
+        if _rl_declared is not None and len(_rl_scope) != len(_rl_pooled):
             print(f"  --rank-loss label check scoped to the {len(_rl_scope)} structure(s) this "
-                  f"arm declares, of {len(_scored_asym)} the pool names "
-                  f"({len(set(_scored_asym) - _rl_scope)} pooled but not trained)", flush=True)
+                  f"arm declares, of {len(_rl_pooled)} the pool names "
+                  f"({len(_rl_pooled - _rl_scope)} pooled but not trained)", flush=True)
         _rl_missing = sorted(_rl_scope - _rl_pdbs)
-        if a.rank_form == "rel":
+        if _within_rank:
+            print("RELATIVE DockQ REGRESSION: mean-centred ipTM versus DockQ for each "
+                  f"reference interface within one seed, alpha {a.alpha_rank:g}, "
+                  "averaged over interfaces within each blueprint.")
+        elif a.rank_form == "rel" and a.rel_target == "itm":
             # The refusals for this form run EARLY, before any hardware -- see the block beside
             # the LAYERNORM_TYPE check. This is only the report.
             _man = os.path.join(a.rel_labels, "manifest.json")
@@ -3726,9 +3759,8 @@ def main():
         # forms; deleting it removes the only mechanism that ever filtered them out. A single-seed
         # structure gets a real 5-pose group on the same footing.
         #
-        # --rank-cross-seed is a STEP GROUPING, not a pair filter: it puts all of a structure's
-        # seeds in one optimiser step so pass A can score the whole interface before the first
-        # backward. rel refuses to run without it, checked before any hardware is touched.
+        # --rank-cross-seed puts all seeds of a structure into one optimiser step. The
+        # within-seed DockQ regression scores each blueprint independently.
         if a.rank_cross_seed:
             print(f"  CROSS-SEED GROUPS: {a.rank_structs_per_step} structure(s) x all seeds per "
                   f"step; a pose's coefficient uses every other pose of its interface, so pass A "
@@ -3785,8 +3817,9 @@ def main():
         # labels is therefore already caught here, before pass A ever runs.
         if not a.rank_loss or a.loss_only:
             return
+        scoped_ifaces = _within_ifaces if _within_rank else _scored_asym
         expected = {_rank_key(pdb, sd, pr) for pdb, sd in want_units
-                    for pr in (_scored_asym.get(pdb) or ())}
+                    for pr in scoped_ifaces.get(pdb, ())}
         if not expected:
             raise SystemExit("STOP: --rank-loss expected zero (pdb, seed, interface) groups. "
                              "Either the manifest or --pae-scored-pairs selects nothing.")
@@ -3799,10 +3832,16 @@ def main():
             # of this set's -- while reporting it as missing labels. The ids are a property
             # of how the fold was written and are stated by --sample-ids; the count is
             # asserted against them below, so the two cannot drift apart.
-            if sorted(m) != a.sample_id_list:
+            if (_within_rank and not set(a.sample_id_list).issubset(m)) or (
+                    not _within_rank and sorted(m) != a.sample_id_list):
                 short.append((k, sorted(m)))
             if not all(math.isfinite(v) for v in m.values()):
                 nonfinite.append(k)
+        if _within_rank:
+            unmapped = sorted({pdb for pdb, _ in want_units if pdb not in scoped_ifaces})
+            if unmapped:
+                raise SystemExit(f"STOP: training structures without reference interfaces: "
+                                 f"{unmapped[:6]}")
         if missing or short or nonfinite:
             raise SystemExit(
                 f"STOP: --rank-loss label coverage is incomplete for the {len(expected)} "
@@ -4162,7 +4201,8 @@ def main():
         if not _scored_asym:
             return
         want = sorted({t[0] for t in units})
-        gone = [p for p in want if not _scored_asym.get(p)]
+        mask_pairs = _within_ifaces if _within_rank else _scored_asym
+        gone = [p for p in want if not mask_pairs.get(p)]
         if not gone:
             print(f"  PAE mask: all {len(want)} training structure(s) are named by "
                   f"{a.pae_scored_pairs}")
@@ -7491,7 +7531,9 @@ def main():
             # pass B. Three readers previously resolved it separately, and the first version of
             # the rel wiring had one of them use the pose index instead.
             _samp_i = None
-            if a.rank_form in _RANK_IFACE_FORMS and a.rank_loss:
+            if _within_rank:
+                _samp_i = _rank_sample_ids[i]
+            elif a.rank_form in _RANK_IFACE_FORMS and a.rank_loss:
                 _sv_i = lab.get("sample_index") if hasattr(lab, "get") else None
                 if _sv_i is None:
                     try:
@@ -7509,8 +7551,9 @@ def main():
             if _samp_i is not None:
                 _po = {(min(_x, _y), max(_x, _y))
                        for _ifc, _x, _y in _pose_pairs(pdb, lab_p, _samp_i)}
-            _set_pae_mask(pdb, feat_head["asym_id"], feat_cache["has_frame"], arm_seed,
-                          pairs_override=_po)
+            if not (_within_rank and score_only):
+                _set_pae_mask(pdb, feat_head["asym_id"], feat_cache["has_frame"], arm_seed,
+                              pairs_override=_po)
             # PASS A STOPS HERE. The scoring sweep needs the pose's ipTM and nothing else: no loss,
             # no metrics, no backward. Returning before calculate_losses is not an optimisation, it
             # is the point -- pass A must not touch the loss state that pass B reports, and it runs
@@ -8011,8 +8054,8 @@ def main():
             # SCALED BY THE EFFECTIVE BATCH, so summing the ranks reconstructs the full-batch mean.
             # NOT UNDER --loss-only: there are no gradients to accumulate, and calling backward
             # would be the one way this mode could change the weights it is supposed to measure.
-            # TWO SOURCES OF c_i, AND ONLY ONE IS ACTIVE. Per-unit (_rank_c, from the labels
-            # alone) for the within-seed linear form; per-step (_xs_coef, from pass A) for
+            # TWO SOURCES OF c_i, AND ONLY ONE IS ACTIVE. Per-blueprint (_rank_c) for within-seed
+            # DockQ regression; per-step (_xs_coef, from pass A) for
             # --rank-cross-seed, where a pose's coefficient depends on every other pose of its
             # interface and the divisor is interface-groups per step rather than units -- every
             # group the step holds, so a skipped one is a zero in the mean.
@@ -8021,9 +8064,8 @@ def main():
                                     if _k[0] == pdb and _k[1] == _xs_sd and _k[2] == i})
                 _cs_src = [(_p, _xs_coef.get((pdb, _xs_sd, i, _p))) for _p in _cs_pairs]
                 _cs_div = float(_xs_div[0])
-            elif _rank_on:
-                _cs_src = [(_p, _rank_c.get((i, _p)))
-                           for _p in sorted({_k[1] for _k in _rank_c if _k[0] == i})]
+            elif _within_rank:
+                _cs_src = [(iface, _rank_c[i, iface]) for iface in labels]
                 _cs_div = float(_rank_div)
             else:
                 _cs_src = []
@@ -8046,10 +8088,7 @@ def main():
                 # per-pose contributions can cancel heavily and a mean of per-pose norms would
                 # overstate the ranking gradient at the step. Both are reported, and alpha is read
                 # off the accumulated pair.
-                # THE PROBE READS THE SAME COEFFICIENT SOURCE THE OBJECTIVE DOES. _rank_on is set
-                # only on the per-unit linear path, so gating on it alone made the probe silently
-                # measure nothing under --rank-cross-seed -- it would have reported a ranking
-                # gradient of zero and the parity alpha as infinite.
+                # The probe and the training objective share the same coefficient source.
                 # ONE RESOLUTION, ABOVE BOTH READERS. The first version resolved the per-pose
                 # chain pair only inside the backward block, so the --grad-probe block below --
                 # which has its own scoring loop -- passed the IFACE NAME straight to
@@ -8171,15 +8210,15 @@ def main():
                         _sr = RKL.iptm_pooled(pred["pae"], feat_head, configs,
                                               _pr_, pool=a.rank_pool,
                                               n_pair_tokens=_uncrop_npt(pdb, _pr_))
+                        if _within_rank:
+                            expected_score = _rank_scores[i]["iptm"][_p]
+                            if _sr is None or not math.isclose(float(_sr.detach()),
+                                                              expected_score, abs_tol=1e-6):
+                                raise SystemExit(f"STOP: ranking passes disagree for "
+                                                 f"{pdb}/{arm_seed} pose {i}, {_p}.")
                         if _sr is None:
                             continue
                         _obj = _obj + (a.alpha_rank * _cv / _cs_div) * _sr
-                        # RECONSTRUCTED FOR THE LINEAR FORM ONLY. L = sum_i c_i s_i holds exactly
-                        # there, so accumulating c_i * s_i gives the loss with no second
-                        # evaluation. The SOFTPLUS loss is NOT sum_i c_i s_i -- its value comes
-                        # from group_coeffs in pass A and is reported out of _xs_stat instead.
-                        if not a.rank_cross_seed:
-                            _rank_seen["loss"] += float(_cv) * float(_sr.detach())
                 if _par["on"]:
                     _par_grads(_obj, _par["cl"], _step_poses_g[0])
                     _par["cl"] = None
@@ -8192,41 +8231,37 @@ def main():
             del cum, met, pred, ld, x, plddt, pae, pde, resolved
             return out
 
-        # THE RANKING COEFFICIENTS, FROM THE LABELS ALONE. NO EXTRA FORWARD PASS.
-        #
-        # The loss is LINEAR in the scores, L = sum_i c_i * s_i, so dL/ds_i does not contain any
-        # score at all -- only DockQ:
-        #
-        #     c_i = dL/ds_i = - sum_{j valid} (d_i - d_j) / sum_{(i,j) valid} |d_i - d_j|
-        #
-        # Verified: the coefficients are byte-identical for score vectors as different as
-        # [0.70,0.69,0.69,0.69,0.66], [0.1,0.9,0.5,0.2,0.7] and all-zeros.
-        #
-        # THIS REPLACES A TWO-PASS SCHEME, and the correction is worth recording. The first version
-        # of this loss used softplus, whose derivative sigmoid(-m) DOES depend on every score, so a
-        # no-grad forward was needed to collect them before the real one -- a third more GPU time
-        # per pose, plus save/restore of the dropout RNG so the two passes evaluated the same
-        # function, plus a per-pose scalar equality check to catch it when they did not. Switching
-        # the loss to linear made every bit of that dead, and it was not removed at the time:
-        # the surrounding machinery was not re-derived when the function it served changed.
-        # Review of cd8e6ab7 caught it.
-        #
-        # Each pose's existing forward already yields its own s_i with a graph, so the ranking term
-        # rides along on the backward that was happening anyway. One graph at a time, exact
-        # gradient, zero extra forwards.
-        _rank_c, _rank_on = {}, False
-        # THE WITHIN-SEED PER-UNIT PATH IS GONE WITH THE PAIRWISE FORMS.
-        #
-        # It read `if a.rank_loss and not a.loss_only and not a.rank_cross_seed`, built linear
-        # coefficients from RKL.coeffs over the 5 poses of ONE seed, and was the fallback for
-        # every form that did not need pass A. rel is the only form left and it refuses to run
-        # without --rank-cross-seed, so this branch was unreachable; keeping it would leave a
-        # second, differently-shaped ranking objective in the file for no caller.
-        #
-        # THIS IS NOT THE REMOVAL OF WITHIN-SEED COMPARISONS. Under rel every pose of an
-        # interface is in one group across all its seeds, so poses sharing a seed are compared
-        # with each other there -- see the banner block beside the RANKING LOSS print.
-
+        _rank_c, _rank_scores = {}, []
+        if _within_rank and not score_only:
+            import rank_loss as RKL
+            _rank_sample_ids = _LI.sample_index_array(lab)
+            if len(_rank_sample_ids) != n_pose or sorted(_rank_sample_ids) != a.sample_id_list:
+                raise SystemExit(f"STOP: {pdb}/{arm_seed} sample IDs differ from --sample-ids.")
+            seed = _rank_key(pdb, arm_seed, None)[1]
+            labels = {iface: _rank_lab[pdb, seed, iface]
+                      for iface in sorted(_within_ifaces[pdb])}
+            # The replay must see the same confidence-head dropout stream as the scalar pass.
+            _t_rank_a = time.perf_counter()
+            score_only = True
+            try:
+                with torch.random.fork_rng(devices=[dev]), torch.no_grad():
+                    for i in range(n_pose):
+                        _t_pose_a = time.perf_counter()
+                        _rank_scores.append(_one_pose(i))
+                        _tick("pose_a_total", _t_pose_a)
+            finally:
+                score_only = False
+            _tick("rank_pass_a", _t_rank_a)
+            try:
+                _rank_c, _rank_loss_value = RKL.blueprint_quality_coeffs(
+                    _rank_scores, labels, accept_threshold=a.rel_balance_accept,
+                    standardize=a.rel_standardize, sd_weight=a.rel_sd_weight,
+                    g_weight=a.rel_g_weight, g_sigmoid=_G_SIG,
+                    **({} if a.rel_std_floor is None else {"std_floor": a.rel_std_floor}))
+            except ValueError as exc:
+                raise SystemExit(f"STOP: cannot rank {pdb}/{arm_seed}: {exc}") from exc
+            _rank_seen["loss"] += _rank_loss_value
+            _rank_seen["units"] += 1
 
         # HOW MANY POSES PER FORWARD, decided once per unit and refused wherever it would change
         # the objective rather than just the speed.
@@ -11414,9 +11449,8 @@ def main():
                 _xs_stat["loss"] = 0.0
             elif a.rank_loss and _rank_seen["units"]:
                 _rk_mean = _rank_seen["loss"] / _rank_seen["units"]
-                print(f"  [rank {rank}] epoch {ep + 1} rank-loss: {_rk_mean:+.5f} over "
-                      f"{_rank_seen['units']} unit(s) (0 = no alignment, negative is better; "
-                      f"NOT an inversion rate)", flush=True)
+                print(f"  [rank {rank}] epoch {ep + 1} within-seed centred DockQ loss: "
+                      f"{_rk_mean:.5f} over {_rank_seen['units']} blueprint(s)", flush=True)
                 _rank_seen["loss"] = 0.0
                 _rank_seen["units"] = 0
             # THE PAE LOSS, SPLIT BY POSE GROUP. OUTSIDE the ranking gate above, which is the

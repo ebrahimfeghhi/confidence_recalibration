@@ -235,6 +235,77 @@ def load_labels(path, roles_path):
     return dict(out), bad
 
 
+def load_pose_quality(path, asym_path, interfaces):
+    """Read the consolidated DockQ table and verified model-chain indices for a reference pool."""
+    asym = {}
+    with open(asym_path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            key = (row["structure"], row["model_chain"])
+            index = int(row["asym_index"])
+            if key in asym and asym[key] != index:
+                raise ValueError(f"{asym_path} has conflicting asym indices for {key}")
+            asym[key] = index
+
+    dockq, pairs, bad = collections.defaultdict(dict), collections.defaultdict(list), 0
+    seen = set()
+    with open(path, newline="") as fh:
+        rows = csv.DictReader(fh)
+        required = {"structure", "interface", "seed", "pose", "dockq",
+                    "dockq_chains", "dockq_chains_known"}
+        missing = required - set(rows.fieldnames or ())
+        if missing:
+            raise ValueError(f"{path} misses consolidated DockQ columns {sorted(missing)}")
+        for row in rows:
+            pdb, interface = row["structure"], row["interface"]
+            if interface not in interfaces.get(pdb, ()):
+                continue
+            seed, sample = int(row["seed"]), int(row["pose"])
+            key = (pdb, seed, interface)
+            if (*key, sample) in seen:
+                raise ValueError(f"{path} has duplicate DockQ rows for {key}, sample {sample}")
+            seen.add((*key, sample))
+            try:
+                score = float(row["dockq"])
+                chain_a, chain_b = row["dockq_chains"].split("+")
+                pair = sorted((asym[pdb, chain_a], asym[pdb, chain_b]))
+                if (row["dockq_chains_known"] != "1" or not 0.0 <= score <= 1.0
+                        or pair[0] == pair[1]):
+                    raise ValueError
+            except (ValueError, KeyError):
+                bad += 1
+                continue
+            dockq[key][sample] = score
+            pairs[pdb, seed, sample].append((interface, *pair))
+    return dict(dockq), dict(pairs), bad
+
+
+def blueprint_quality_coeffs(rows, labels, *, accept_threshold=0.0, **options):
+    """Differentiate each reference interface within one seed, then average its losses."""
+    if len(rows) < 2 or len({r["sample"] for r in rows}) != len(rows):
+        raise ValueError("A ranking blueprint needs at least two distinct samples")
+    if not labels:
+        raise ValueError("A ranking blueprint needs at least one reference interface")
+    for row in rows:
+        if row["iptm"].keys() != labels.keys():
+            raise ValueError(f"sample {row['sample']} has different scored and labelled interfaces")
+
+    coefficients, losses = {}, []
+    for interface, quality in labels.items():
+        scores = {r["pose"]: r["iptm"][interface] for r in rows}
+        if len(scores) != len(rows) or not all(math.isfinite(s) for s in scores.values()):
+            raise ValueError(f"{interface} contains duplicate positions or nonfinite ipTM")
+        try:
+            targets = {r["pose"]: quality[r["sample"]] for r in rows}
+        except KeyError as exc:
+            raise ValueError(f"{interface} has no DockQ for sample {exc.args[0]}") from exc
+        accept = ({k: v >= accept_threshold for k, v in targets.items()}
+                  if accept_threshold else None)
+        c, _, loss = rel_coeffs(scores, targets, accept_by=accept, **options)
+        coefficients.update({(pose, interface): value / len(labels) for pose, value in c.items()})
+        losses.append(loss)
+    return coefficients, sum(losses) / len(losses)
+
+
 def iptm(pae_logits, feat, configs, pair):
     """chain_pair_iptm[pair] for ONE pose, differentiable when pae_logits requires grad.
 
