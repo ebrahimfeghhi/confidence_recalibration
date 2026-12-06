@@ -66,15 +66,31 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # The renderer uses isolated Python and explicit source directories.
 sys.path.insert(0, str(ROOT / "extra_training" / "phases"))
-sys.path.insert(0, str(ROOT / "paper_v2"))
 sys.path.insert(0, str(HERE))
 import rank_loss as RKL                                                   # noqa: E402
-import correction_head as CH                                              # noqa: E402
 
 GOOD, BAD, GREY = "#3B2A6B", "#6FA8D6", "#555555"
 
 
-def load_four(cases_csv, scores_csv, roles_csv, dockq_stores=CH.DOCKQ_STORES):
+def load_label_pairs(stores):
+    pairs = collections.defaultdict(set)
+    for path in stores:
+        with path.open(newline="") as fh:
+            for row in csv.DictReader(fh):
+                chains = (row.get("model_chains") or "").split("+")
+                if len(chains) != 2 or any(len(chain) != 1 for chain in chains):
+                    continue
+                pair = tuple(sorted(ord(chain) - ord("A") for chain in chains))
+                try:
+                    key = row["iface"], int(row["seed"]), int(row["sample"])
+                    score = round(float(row["dockq"]), 4)
+                except (KeyError, TypeError, ValueError):
+                    continue
+                pairs[key].add((pair, score))
+    return pairs
+
+
+def load_four(cases_csv, scores_csv, roles_csv, dockq_stores):
     """Everything the three panels need, over the cases whose H and W both pass the label check.
 
     The label-pair check is the trainer's own (--require-label-pair): a case whose quality was
@@ -82,7 +98,7 @@ def load_four(cases_csv, scores_csv, roles_csv, dockq_stores=CH.DOCKQ_STORES):
     candidate and a bad one, so it is dropped rather than plotted.
     """
     roles = RKL.load_roles(roles_csv)
-    pairs = CH.load_label_pairs(dockq_stores)
+    pairs = load_label_pairs(dockq_stores)
     cases = {c["example"]: c for c in csv.DictReader(open(cases_csv))}
     clean, dropped = set(), []
     for ex, c in cases.items():
@@ -90,9 +106,10 @@ def load_four(cases_csv, scores_csv, roles_csv, dockq_stores=CH.DOCKQ_STORES):
         if pr is None:
             dropped.append(ex)
             continue
-        asym = (int(pr[1][0]), int(pr[1][1]))
-        if all(CH.label_pair_ok(pairs, c["group_pair"], int(c["S"]), int(c[r]), asym,
-                                float(c["quality_" + r])) for r in ("H", "W")):
+        asym = tuple(sorted(map(int, pr[1])))
+        if all(any(pair == asym and abs(quality - float(c["quality_" + role])) <= .002
+                   for pair, quality in pairs[c["group_pair"], int(c["S"]), int(c[role])])
+               for role in ("H", "W")):
             clean.add(ex)
         else:
             dropped.append(ex)
@@ -232,7 +249,8 @@ def main():
     ap.add_argument("--stem", default="figure3")
     a = ap.parse_args()
 
-    stores = CH.DOCKQ_STORES
+    default_store = ROOT / "extra_training/training/fold/dockq_components.csv"
+    stores = [default_store]
     if a.dockq_store:
         stores = [path.resolve() for path in a.dockq_store]
         missing = [str(path) for path in stores if not path.is_file() or not path.stat().st_size]

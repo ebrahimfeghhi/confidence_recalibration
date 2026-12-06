@@ -92,7 +92,11 @@ def one_structure(pdb, a):
     if got is None:
         return None, "no tensors"
     asym, hf, fai, rep, tr, lb = got
-    xyz, resolved = C.token_geometry(lb, rep)
+    try:
+        xyz, resolved = C.token_geometry(lb, rep)
+    finally:
+        tr.close()
+        lb.close()
     asym = asym.reshape(-1).long()
     N = int(asym.numel())
     pairs = abag_chain_pairs(pdb, asym, resolved)

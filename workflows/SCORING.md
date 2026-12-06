@@ -18,7 +18,8 @@ CODE="$PWD"
   "$PY" -BI "$SCORE" prepare --work-dir "$WORK"
   "$PY" -BI "$SCORE" recover --work-dir "$WORK"
   "$PY" -BI "$SCORE" recover7tr4 --work-dir "$WORK"
-  test "$("$PY" -BI run_logging/cards_busy.py 1)" = 0
+  test "$("$PY" -BI "$CODE/extra_training/run_logging/cards_busy.py" 1 \
+    --holder-file training/runs/gpu_holder_pids)" = 0
   CUDA_VISIBLE_DEVICES=1 "$PY" -BI "$SCORE" gpu \
     --shards 1 --with-supplement --work-dir "$WORK"
   "$PY" -BI "$SCORE" merge --work-dir "$WORK" --out "$WORK/reconciled.csv"

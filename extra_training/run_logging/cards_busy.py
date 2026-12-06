@@ -9,7 +9,7 @@ IT NOW TARGETS THE CARDS BY UUID, NOT BY WHERE THE HOLDERS HAPPEN TO BE. The pre
 derived the card set from the three holder pids:
 
     ours = {u for p, u in apps if p in HOLDERS}
-    intruders = [(p, u) for p, u in apps if p not in HOLDERS and u in ours]
+    intruders = [(p, u) for p, u in apps if p not in holders and u in ours]
 
 so if the holders were gone, `ours` was EMPTY, `intruders` was empty, and it printed 0 -- "cards
 free" -- no matter what was actually running on them. A dead holder is precisely the condition
@@ -24,6 +24,7 @@ refuses the launch rather than proceeding on an assumption.
 THE HOLDERS ARE STILL EXCLUDED, because they are ours and expected. The difference is that their
 absence no longer hides anyone else.
 """
+import argparse
 import subprocess
 import sys
 
@@ -31,12 +32,11 @@ import sys
 # READ FROM training/runs/gpu_holder_pids, NOT HARDCODED. A holder restarted at a smaller --gib
 # gets a NEW pid, and a holder pid this set does not know reads as an INTRUDER -- which makes this
 # print non-zero, which makes every launch script and the watchdog refuse cards that are in fact
-# ours. The literals below are the pids that ran from 2026-10-17, kept only as a fallback for a
-# missing file.
-def _holder_pids():
+# ours. A missing registry leaves every running process visible to the occupancy gate.
+def _holder_pids(path=None):
     import os
-    f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                     "training", "runs", "gpu_holder_pids")
+    f = path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "training", "runs", "gpu_holder_pids")
     try:
         with open(f) as fh:
             v = {int(x) for x in fh.read().split() if x.strip().isdigit()}
@@ -44,10 +44,7 @@ def _holder_pids():
             return v
     except Exception:
         pass
-    return {306042, 306045, 306050}
-
-
-HOLDERS = _holder_pids()
+    return set()
 DEFAULT_CARDS = "4,5,7"
 
 
@@ -70,7 +67,12 @@ def _smi(query):
 
 
 def main():
-    want = (sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CARDS)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cards", nargs="?", default=DEFAULT_CARDS)
+    parser.add_argument("--holder-file", help="PID list under the data checkout's training/runs")
+    args = parser.parse_args()
+    want = args.cards
+    holders = _holder_pids(args.holder_file)
     try:
         idx_want = [int(c.strip()) for c in want.split(",") if c.strip()]
     except ValueError:
@@ -107,7 +109,7 @@ def main():
         except ValueError:
             _fail(f"unparseable pid in {line!r}")
 
-    intruders = [(p, u) for p, u in apps if p not in HOLDERS and u in target]
+    intruders = [(p, u) for p, u in apps if p not in holders and u in target]
     for p, u in intruders:
         print(f"  occupying {u}: pid {p}", file=sys.stderr)
     print(len(intruders))

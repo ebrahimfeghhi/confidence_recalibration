@@ -1093,8 +1093,8 @@ def main():
     # project-wide; a second parser here is how two flags drift apart.
     import phase_k_eval as _PKE_PARSE
     _extra_specs = tuple(x.strip() for x in a.extra.split(",") if x.strip())
-    _extra_roots = (os.path.join(ROOT, "training", "fold"),
-                    os.path.join(ROOT, "validation", "fold"))
+    _extra_roots = tuple(dict.fromkeys(os.path.abspath(path) for path in (
+        a.fold, os.path.join(ROOT, "training", "fold"), os.path.join(ROOT, "validation", "fold"))))
     _want_ids = _PKE_PARSE.parse_sample_ids(a.pose_ids) if a.pose_ids else None
     if _want_ids is not None:
         _dupes = sorted({i for i in _want_ids if _want_ids.count(i) > 1})

@@ -12,7 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from recompute_results459_iptm import csv_rows
+from recompute_results459_iptm import csv_rows, digest
 
 ARMS = {
     "shipped": None,
@@ -172,7 +172,11 @@ def main():
     out = args.output_dir.resolve()
     plan = data / "analysis/diag200/plan_diag200.csv"
     verified = data / "analysis/results459_chain_pair_iptm.csv"
+    score_digest = digest(verified)
     units, labels, excluded = expected_labels(plan, verified)
+    if digest(verified) != score_digest:
+        raise ValueError("Verified DockQ file changed during input validation")
+    print(f"DockQ CSV SHA-256: {score_digest}", flush=True)
     print(f"{len(units)} blueprints, {len(labels)} verified DockQ rows, "
           f"{len(excluded)} no-native-interface groups", flush=True)
     if args.stage == "check":
@@ -195,7 +199,8 @@ def main():
         for arm in args.arms:
             ckpt = ARMS[arm]
             busy = subprocess.check_output([
-                sys.executable, "-BI", data / "run_logging/cards_busy.py", str(args.gpu)
+                sys.executable, "-BI", HERE.parent / "extra_training/run_logging/cards_busy.py",
+                str(args.gpu), "--holder-file", data / "training/runs/gpu_holder_pids"
             ], text=True).strip()
             if busy != "0":
                 raise SystemExit(f"GPU {args.gpu} has another job")

@@ -23,7 +23,7 @@ MANIFEST = "train_val_splits/centred_pae_train80.csv"
 POOL = "training/fold/pool_centred_train80.csv"
 CROP_POOL = "training/crop_pool_abag256"
 DOCKQ = "analysis/results459_chain_pair_iptm.csv"
-SKIP = {"9mx1", "4zto", "9q5m"}
+SKIP = ("9mx1", "4zto", "9q5m")
 
 
 def ranking_inputs(data):
@@ -110,7 +110,7 @@ def main():
     command.extend((
         "--", "--fold", "training/fold", "--labels", "training/fold/labels30_all857",
         "--indices", "training/prep/all857_indices.csv", "--manifest-selection", MANIFEST,
-        "--manifest-skip", ",".join(sorted(SKIP)), "--crop-pool", CROP_POOL,
+        "--manifest-skip", ",".join(SKIP), "--crop-pool", CROP_POOL,
         "--extra-poses", ",".join(EXTRAS), "--alignment-preflight",
         "training/alignment_preflight_sharded.json", "--require-replay",
         "training/extended_mixed_replay.log", "--allow-code-drift",
@@ -160,8 +160,9 @@ def main():
                         fh.write(contents)
     print(shlex.join(map(str, command)), flush=True)
     if args.execute:
-        busy = subprocess.check_output([sys.executable, "-BI", data / "run_logging/cards_busy.py",
-                                        args.cards], text=True).strip()
+        busy = subprocess.check_output([sys.executable, "-BI", LOGGER / "cards_busy.py",
+                                        args.cards, "--holder-file",
+                                        data / "training/runs/gpu_holder_pids"], text=True).strip()
         if busy != "0":
             raise SystemExit(f"GPU selection {args.cards} has another job")
         subprocess.run(command, cwd=data, env=dict(os.environ, LAYERNORM_TYPE="openfold"), check=True)

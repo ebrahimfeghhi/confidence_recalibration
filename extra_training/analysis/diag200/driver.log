@@ -1,8 +1,0 @@
-### 09:31 AM EST ARM lam0.1  training/runs/aew5x4/head_ep10_step6570.pt
-### 09:31 AM EST   shard 0 -> GPU 0 pid 2128506
-### 09:31 AM EST   shard 1 -> GPU 1 pid 2128508
-### 09:35 AM EST ARM lam0.1 rc=1  metrics rows: 44
-### 09:35 AM EST lam0.1 FAILED
-### 09:35 AM EST ARM lam1.0  training/runs/4atrhq/head_ep10_step6570.pt
-### 09:35 AM EST   shard 0 -> GPU 0 pid 2144814
-### 09:35 AM EST   shard 1 -> GPU 1 pid 2144816

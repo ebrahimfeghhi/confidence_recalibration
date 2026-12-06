@@ -1,2 +1,0 @@
-structure,interfaces,flag,reason
-9q5m,"9q5m_BG|9q5m_DG|9q5m_DH|9q5m_FG|9q5m_FH",prediction_chain_complement_differs,"The prediction does not contain a chain for reference chain E; it appears to carry a further copy of the F/D/B molecule in its place. These five interfaces map to chains OST accepts, so their scores stand, but they were predicted for a complex whose chain complement differs from the reference. State this in the paper or drop the structure."

@@ -41,4 +41,17 @@ The shipped, λ=0.1, and λ=1.0 heads each score 30 uncropped poses on the same 
   --fig1-verified-scores "$DATA/analysis/results459_chain_pair_iptm.csv"
 ```
 
+
+Rebuild Figure 2's agreement inputs on CPU, then point the renderer at the new table.
+
+```bash
+"$PY" -BI workflows/paper/rebuild_figure2.py --source-root "$(dirname "$DATA")" \
+  --corrected-scores results/results459_chain_pair_iptm.csv --output-dir /tmp/figure2-inputs
+"$PY" -BI workflows/render_paper.py --source-root "$(dirname "$DATA")" \
+  --output-dir /tmp/confidence-paper --figures 2 \
+  --fig2-agreement /tmp/figure2-inputs/pose_agreement_free15_fig2.csv.gz
+```
+
+Figure 3's existing render uses the saved cross-blueprint cases and checks their exact model pairs. Rebuild case selection and cross-blueprint scores when the agreement inputs change.
+
 Shared cache and training code lives in [extra_training](../extra_training). Paper scripts are in [paper](paper). Older renders are in [paper_v2/archive](../paper_v2/archive). Retired tracked code is recoverable at `f9c84551`.

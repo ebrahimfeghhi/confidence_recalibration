@@ -1,5 +1,0 @@
-route,hit,draws,median_count,median_rank,mean_good_beats_start,median_positive_quality,median_oracle,median_negative_quality
-diffusion,False,273753,2.0,5.0,0.5651737149912512,0.363,0.414,0.07125
-diffusion,True,122146,6.0,1.0,1.0,0.408,0.508,0.0944615384615384
-seeds,False,341155,2.0,5.0,0.5631311280796119,0.4029999999999999,0.462,0.0579230769230769
-seeds,True,341401,6.0,1.0,1.0,0.6699166666666666,0.804,0.0511818181818181

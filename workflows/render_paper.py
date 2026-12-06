@@ -111,6 +111,8 @@ def main():
                         help="figure numbers to render (default: all three)")
     parser.add_argument("--fig1-verified-scores", type=Path,
                         help="use the verified ipTM and DockQ CSV for Figure 1 training rows")
+    parser.add_argument("--fig2-agreement", type=Path,
+                        help="rebuilt Figure 2 pose agreement table")
     parser.add_argument("--draws", type=int, default=1000,
                         help="Figure 1 sampling draws (manuscript default: 1000)")
     args = parser.parse_args()
@@ -119,7 +121,9 @@ def main():
 
     source = args.source_root.resolve()
     figures = sorted(set(args.figures))
-    required = {source / path for figure in figures for path in INPUTS[figure].values()}
+    overrides = {(2, "--table"): args.fig2_agreement.resolve()} if args.fig2_agreement else {}
+    required = {overrides.get((figure, flag), source / path)
+                for figure in figures for flag, path in INPUTS[figure].items()}
     score_path = args.fig1_verified_scores.resolve() if args.fig1_verified_scores else None
     if score_path and 1 in figures:
         required.add(score_path)
@@ -138,7 +142,7 @@ def main():
             script = REPO / "workflows" / "paper" / f"{stem}.py"
             command = [sys.executable, "-I", "-B", str(script), "--stem", str(staging / stem)]
             for flag, path in INPUTS[figure].items():
-                input_path = source / path
+                input_path = overrides.get((figure, flag), source / path)
                 if figure == 1 and flag == "--grid" and score_path:
                     updated_grid = staging / "figure1_verified_grid.csv.gz"
                     verified_figure1_grid(input_path, score_path, updated_grid)

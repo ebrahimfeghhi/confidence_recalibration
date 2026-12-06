@@ -1,1 +1,0 @@
-arm lam1.0 | units 100 | poses/unit [30] | cuda:0

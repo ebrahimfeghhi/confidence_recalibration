@@ -20,8 +20,8 @@ import csv, os, sys, types
 from collections import defaultdict
 import numpy as np
 
-ROOT = "/home/ebrahim/confidence_recalibration/extra_training"
-sys.path.insert(0, os.path.join(ROOT, "phases"))
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, "/home/ebrahim/Protenix")
 import phase_j_build_cache as BC
 import phase_j_dataset as DS

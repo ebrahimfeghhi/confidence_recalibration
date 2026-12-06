@@ -1,39 +1,9 @@
-"""PHASE K -- the FT3 finetune: train the confidence head on our own pose distribution.
+"""Train the Protenix confidence head from cached sibling poses.
 
-WHAT THIS OPTIMISES, AND WHAT IT IS JUDGED ON. The head predicts pLDDT, PAE, PDE and resolved. Only
-PAE matters for the thing we are measured on: sample_confidence.py builds EVERY ipTM number out of
-the PAE logits (`pae_prob = logits_to_score(pae_logits, ...)`, then `calculate_iptm(pae_prob, ...)`
-and `calculate_chain_based_ptm(pae_prob, ...)`), and `chain_pair_iptm` is what selects a pose. So
-`alpha_pae` is not a tuning knob here -- at Protenix's shipped default of 0.0 the PAE term is
-multiplied by zero, ipTM cannot move, and the whole experiment is a no-op whose total loss still
-falls because pLDDT, PDE and resolved keep training. Their own comment says `# or 1 in finetuning
-stage 3`. This script REFUSES to start if any of the four weights is zero.
-
-The other three terms stay on as regularisers: they keep the head honest about per-atom and
-distance-error confidence instead of letting it distort everything to fit PAE.
-
-THE TARGET, measured 2026-10-15 over 92 validation interfaces at 100 seeds
-(analysis/val_selection_metric.py): selecting by max pair_iptm gives mean DockQ 0.5775 and
-frac-acceptable 0.7283, against an oracle of 0.7171 / 0.8696. So there is 0.1392 of mean DockQ
-available to a better ranker AT ZERO EXTRA COMPUTE, and that gap is the deliverable. Note ipTM
-selection PEAKS near 25 seeds and DECAYS to 100 while the oracle keeps climbing -- more sampling
-produces better poses and a greater chance confidence prefers a confidently wrong one.
-
-WHY THE FORWARD PASS IS IMPORTED, NOT WRITTEN. phase_j_replay.py already assembles the model, sets
-train_confidence_only, builds the loss, runs the head and backpropagates, and it is the GATE that
-proved a cached unit reproduces live FT3 exactly -- 0.00e+00 on the label and on every loss term over
-5 units and 25 poses. A trainer that rebuilt that path could drift from the thing that was verified,
-so this imports the same helpers the replay and the rescorer use.
-
-WHAT IS FROZEN, ASSERTED RATHER THAN ASSUMED. 19.8M of 464.4M parameters (4.3%) are the confidence
-head. protenix.py's train_confidence_only puts the trunk in eval mode, but it does NOT tell the
-optimiser what it may touch, so the optimiser is given the head's parameters by module-tree name and
---grad-check-every steps re-assert that no gradient has appeared outside it. The replay measured the
-expected answer: 165 head tensors with a gradient, 0 outside.
-
-ONE UNIT IS ONE (structure, seed) WITH ITS 5 POSES. The dataset item is per STRUCTURE and is
-expensive to build, so units are grouped by structure and the item is built once per structure --
-which also means the unit order is not shuffled freely; see --shuffle.
+The supported workflows use stock PAE with an optional centred term, or stock
+PAE combined with within-seed DockQ ranking. Crop indices apply to the trunk,
+pose coordinates, and labels together. The launcher records the run arguments
+and the trainer fingerprints the cached inputs before using them.
 """
 import argparse
 import collections
@@ -1884,6 +1854,19 @@ def main():
                          "Cached training is only FT3 if the cache reproduces it; see "
                          "phase_j_replay.py. Pass 'skip' to train without the gate and say why.")
     a = ap.parse_args()
+    retired = {
+        "--lora-rank": a.lora_rank,
+        "--pose-inblock": a.pose_inblock or a.pose_inblock_pae,
+        "--frame-direction": a.frame_direction,
+        "--pose-perblock": a.pose_perblock or a.pose_block_terms,
+        "--pose-readout": a.pose_readout or a.pose_readout_sites,
+        "--pose-mlp": a.pose_mlp,
+        "--prefix-cache-gb": a.prefix_cache_gb,
+        "--skip-dead-ops": a.skip_dead_ops,
+    }
+    if obsolete := [name for name, enabled in retired.items() if enabled]:
+        ap.error(f"Retired options {', '.join(obsolete)}. Use the archived experiment tree.")
+
     # THE INTENDED CANDIDATE IDS, resolved once, immediately after parsing, so every later check
     # reads one list. Parsed by phase_k_eval.parse_sample_ids -- the SAME function the evaluator
     # uses -- because the trainer and the evaluator disagreeing about which candidate is which is
