@@ -23,3 +23,9 @@ The sequence audit corrected 274 DockQ mappings with exact evidence for both rep
 [Metric comparison](diag200_paired_comparison.pdf) shows each head's mean and 95% structure-bootstrap interval with 10,000 draws. [Arm averages](diag200_summary.csv) and [paired blueprint rows](diag200_by_blueprint.csv) cover the shipped head and the three epoch-10 heads. Each blueprint contributes 30 uncropped poses. Selection averages eligible interfaces within each blueprint, then weights blueprints equally.
 
 *The epoch-10 training runs used the [original manifest](../workflows/manifests/centred_pae_train80.csv). It assigned one seed each to 16 structures and 15 seeds each to the other 349. The [full-seed manifest](../workflows/manifests/centred_pae_train80_full_seeds.csv) supplies all 15 cached seeds for new training runs.*
+
+## Repeat-seed training diagnostic
+
+[Metric comparison](diag1063_paired_comparison.pdf) compares the shipped head and the epoch-10 λ = 0, 0.1, and 1.0 heads in the original units of each metric. The [arm averages](diag1063_summary.csv), [per-structure metrics](diag1063_by_structure.csv), and [per-blueprint metrics](diag1063_by_blueprint.csv) use the [fixed plan](../workflows/manifests/diag1063_plan.csv).
+
+The 1,063 blueprints cover all 365 training structures. Of those, 349 contribute three seeds and 16 contribute their single seed from the original training manifest. Every blueprint has 30 uncropped poses. Selection uses the ipTM cell on the model chains selected by OpenStructure for that pose. The 25 blueprint-interface groups with no native contact contribute PAE but do not enter the selection statistics. The intervals bootstrap matched structures after averaging their seeds, so each structure has equal weight.

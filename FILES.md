@@ -19,6 +19,10 @@
 | [results/diag200_summary.csv](results/diag200_summary.csv) | Equal-blueprint averages for the four evaluated heads |
 | [results/diag200_by_blueprint.csv](results/diag200_by_blueprint.csv) | Paired metrics for each blueprint and head |
 | [results/diag200_paired_comparison.pdf](results/diag200_paired_comparison.pdf) | Paired diagnostic differences and bootstrap intervals |
+| [results/diag1063_summary.csv](results/diag1063_summary.csv) | Equal-structure averages across the full training cohort |
+| [results/diag1063_by_blueprint.csv](results/diag1063_by_blueprint.csv) | Matched measurements at each evaluated training seed |
+| [results/diag1063_by_structure.csv](results/diag1063_by_structure.csv) | Per-structure means used in the paired analysis |
+| [results/diag1063_paired_comparison.pdf](results/diag1063_paired_comparison.pdf) | Paired repeat-seed diagnostic and structure bootstrap intervals |
 
 ## Workflows
 
