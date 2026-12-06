@@ -51,18 +51,20 @@ def main():
     import phase_j_rescore_cache as RC
     import phase_j_build_cache as BC
     import centred_pae as CPAE
+    import label_index as LI
     import pae_eval_loss as PEL
 
     plan = list(csv.DictReader(open(a.plan)))
-    units, ifaces, poses_of = [], collections.defaultdict(set), collections.defaultdict(set)
+    units, poses_of = [], collections.defaultdict(set)
     for r in plan:
         k = (r["structure"], r["seed"])
         if k not in poses_of:
             units.append(k)
         poses_of[k].add(int(r["pose"]))
-        ifaces[k].add((r["interface"], r["model_pair"]))
     if a.limit_units:
         units = units[:a.limit_units]
+    if not units or any(len(poses_of[unit]) != 30 for unit in units):
+        raise SystemExit("STOP: the diagnostic plan must name 30 distinct poses per unit.")
     print(f"arm {a.arm} | units {len(units)} | poses/unit "
           f"{sorted({len(v) for v in poses_of.values()})} | {a.device}", flush=True)
 
@@ -101,7 +103,7 @@ def main():
                                         "chain_i", "chain_j", "n_chain", "iptm"])
     iw.writeheader()
 
-    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows):
+    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows):
         """One forward for this unit; returns (centred_diag, per-pose losses, summaries)."""
         if centres["t"] is None:
             centres["t"] = CPAE.pae_bin_centres(device=xx.device)
@@ -122,42 +124,33 @@ def main():
         lp = os.path.join(a.labels, pdb, f"free_{seed}.npz")
         if not (os.path.exists(tp) and os.path.exists(lp)):
             n_skip += 1
+            print(f"  Missing trunk or labels for {pdb}/{seed}", flush=True)
             continue
         feat, s_in, s_tr, z, x_tr, nc = RC.load_unit(tp, a.device)
-        lab = np.load(lp, allow_pickle=True)
-        sidx = [int(v) for v in np.asarray(lab["sample_index"])]
-        row_of = {s: i for i, s in enumerate(sidx)}
-        want = sorted(poses_of[(pdb, seed)])
-        bank = {}
-        if any(p >= x_tr.shape[0] for p in want):
-            bank, _l = BC.extra_pose_bank(specs, pdb, int(seed), roots=(a.roots,))
-        coords, kept, rows = [], [], []
-        for p in want:
-            if p not in row_of:
-                continue
-            # THE TRUNK IS IN sample_index ORDER, NOT SAMPLE-ID ORDER. Trunk row i holds sample
-            # sample_index[i]; sample_index[:5] is a permutation of 0-4 in 199 of these 200 units,
-            # so indexing the trunk by the sample id pairs a pose's LABEL with another pose's
-            # COORDINATES. That was 820 of 1,000 original poses, and because the centred term
-            # reduces across all 30 siblings it corrupted every unit's centred number, not just
-            # the original poses'. Verified against the prediction CIFs: sample s equals trunk row
-            # row_of[s] at max|diff| 0.00e+00, with the next-nearest row 64-111 A away.
-            r = row_of[p]
-            if r < x_tr.shape[0]:
-                coords.append(x_tr[r])
-            elif p in bank:
-                coords.append(torch.as_tensor(np.asarray(bank[p], dtype=np.float32),
-                                              device=x_tr.device, dtype=x_tr.dtype))
-            else:
-                continue
-            kept.append(p)
-            rows.append(row_of[p])
-        if len(kept) < 2:
-            n_skip += 1
-            continue
+        kept = sorted(poses_of[(pdb, seed)])
+        with np.load(lp, allow_pickle=True) as lab:
+            sidx = LI.sample_index_array(lab)
+            row_of = {pose: row for row, pose in enumerate(sidx)}
+            missing = sorted(set(kept) - row_of.keys())
+            if len(row_of) != len(sidx) or missing:
+                raise SystemExit(f"STOP: invalid label rows for {pdb}/{seed}; "
+                                 f"{len(sidx) - len(row_of)} duplicate and missing poses {missing}.")
+            rows = [row_of[p] for p in kept]
+            n_trunk = int(x_tr.shape[0])
+            extra_coords = None
+            if max(rows) >= n_trunk:
+                with np.load(tp, allow_pickle=True) as trunk:
+                    extra_coords = BC.label_ordered_extra_poses(
+                        pdb, int(seed), lab, n_trunk, specs, roots=(a.roots,), trunk_z=trunk)
+
+        # The trunk and extra coordinates are both in label-row order. The plan
+        # is in sample-ID order, so the same row mapping must select both inputs.
+        coords = [x_tr[row] if row < n_trunk else torch.as_tensor(
+            extra_coords[row - n_trunk], device=x_tr.device, dtype=x_tr.dtype)
+            for row in rows]
         xx = torch.stack(coords, 0)
         try:
-            _unit_rows = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows)
+            cd, losses, summ = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, rows)
         except torch.OutOfMemoryError:
             # SKIPPED AND COUNTED, not fatal. The first run of this diagnostic lost 156 finished
             # units because one oversized structure's allocation killed the process; a unit too
@@ -166,10 +159,9 @@ def main():
             n_oom += 1
             print(f"  OOM on {pdb}/{seed} ({int(xx.shape[0])} poses) -- skipped", flush=True)
             continue
-        if _unit_rows is None:
-            n_skip += 1
-            continue
-        cd, losses, summ = _unit_rows
+        if cd is None or len(losses) != len(kept) or len(summ) != len(kept):
+            raise SystemExit(f"STOP: {pdb}/{seed} has {len(losses)} losses and {len(summ)} ipTM "
+                             f"matrices for {len(kept)} poses; centred result present: {cd is not None}.")
         # EVERY CHAIN PAIR, NOT ONE CELL PER INTERFACE. The pair a pose belongs to is decided by
         # OST, which re-solves the chain assignment FOR EACH POSE -- on 239 of 1,688 interfaces it
         # lands differently across poses of the same interface. Reading one fixed cell for all 30
@@ -177,8 +169,6 @@ def main():
         # whole upper triangle makes the pair selection an offline join against the DockQ file's
         # own per-pose model_chains, and means a change of mapping never needs a GPU again.
         for j, p in enumerate(kept):
-            if j >= len(summ):
-                continue
             m = summ[j]["chain_pair_iptm"]
             nch = int(m.shape[0])
             for ci in range(nch):
@@ -202,6 +192,8 @@ def main():
             print(f"  {n_done}/{len(units)} units", flush=True)
     mf.close(); inf.close()
     print(f"done: {n_done} unit(s), {n_skip} skipped, {n_oom} OOM. {ctx.report()}", flush=True)
+    if n_done != len(units):
+        raise SystemExit(f"STOP: incomplete diagnostic, {n_done} of {len(units)} planned units scored.")
 
 
 if __name__ == "__main__":
