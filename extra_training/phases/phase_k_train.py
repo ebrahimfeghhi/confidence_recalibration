@@ -2960,7 +2960,18 @@ def main():
     # first group needs them on; _cstat accumulates the diagnostics --centred-log prints, so the
     # arm reports whether the term had signal rather than only that it had a value.
     _centres_c = {"t": None}
-    _cstat = {"n": 0, "loss": 0.0, "vfrac": 0.0, "sdp": 0.0, "sdt": 0.0, "corr": 0.0, "ncorr": 0}
+    _cstat = {"n": 0, "loss": 0.0, "vfrac": 0.0, "sdp": 0.0, "sdt": 0.0, "corr": 0.0, "ncorr": 0,
+              # EPOCH-BOUNDARY SNAPSHOTS. n/loss are cumulative over the whole run, so a per-epoch
+              # mean has to difference against where the epoch started.
+              "ep_n0": 0, "ep_loss0": 0.0,
+              # EVERY GROUP'S VALUE, not every 50th. --centred-log gates only the PRINT: the
+              # centred term is computed and trained on for every group, but the run.log lines were
+              # the only record of it, so an epoch of 2,626 groups per rank left 2,626/50 = 52
+              # samples per rank (104-106 across two ranks, against 5,252 standard-PAE rows). A
+              # median over 2% of groups swings with WHICH structures happened to land on the
+              # stride, and the term's magnitude tracks structure scale (corr +0.79 with sd_true),
+              # so that subsample was most of the epoch-to-epoch noise in the centred curve.
+              "fh": None, "w": None}
     # THE PARITY PROBE'S STATE. "cl" carries the current group's centred term from the point it is
     # built to the point it is differentiated; "std"/"ctr" are the two gradient accumulators, one
     # tensor per trainable parameter, summed over the blueprints of one optimiser batch exactly the
@@ -7777,6 +7788,27 @@ def main():
                     met["centred_pae"] = _cl.detach()
                     _cstat["n"] += 1
                     _cstat["loss"] += float(_cl.detach())
+                    if _cstat["w"] is None:
+                        # a.out IS the run directory, same as pae_rows_rank{rank}.csv above.
+                        _cs_p = os.path.join(a.out, f"centred_rank{rank}.csv")
+                        _cstat["fh"] = open(_cs_p, "a", newline="")
+                        _cstat["w"] = csv.writer(_cstat["fh"])
+                        if _cstat["fh"].tell() == 0:
+                            _cstat["w"].writerow(["epoch", "group", "pdb", "unit", "centred_loss",
+                                                  "valid_frac", "pred_sd", "true_sd", "corr"])
+                    _cstat["w"].writerow([
+                        # _crop_epoch, NOT `ep`: this runs inside _one_pose, and `ep` belongs to
+                        # train_loop, a SIBLING function -- not an ancestor -- so `ep` is not in
+                        # scope here and would have raised NameError on the very first group.
+                        # _crop_epoch is the existing cross-scope carrier (set in train_loop, read
+                        # by the group seed a few lines above) and holds the 0-based epoch, so +1
+                        # matches the trajectory's own `epoch` column.
+                        int(_crop_epoch[0]) + 1, _cstat["n"], pdb, arm_seed,
+                        repr(float(_cl.detach())), repr(float(_cd["valid_frac"])),
+                        repr(float(_cd["pred_sd_across_poses"])),
+                        repr(float(_cd["true_sd_across_poses"])),
+                        repr(float(_cd.get("centred_corr", float("nan"))))])
+                    _cstat["fh"].flush()
                     _cstat["vfrac"] += float(_cd["valid_frac"])
                     _cstat["sdp"] += float(_cd["pred_sd_across_poses"])
                     _cstat["sdt"] += float(_cd["true_sd_across_poses"])
@@ -10933,6 +10965,18 @@ def main():
                   f"{_ep_poses} optimiser step(s)"
                   + (f", {_ep_min * 60 / max(1, len(ep_units) * a.nsample):.2f} s/pose"
                      if ep_units else ""))
+            # THE EPOCH-WIDE MEAN CENTRED LOSS, OVER EVERY GROUP. The CENTRED lines in run.log are
+            # strided by --centred-log (50), which recorded 52 of 2,626 groups per rank -- about 2%
+            # -- while standard PAE got all 5,252 rows. There is no reason to subsample a scalar
+            # already being computed and trained on, and the stride was most of the apparent noise
+            # in the centred curve, since the term's size tracks structure scale rather than
+            # training progress. n/loss are cumulative, so this differences the epoch boundary.
+            if _cstat["n"] > _cstat["ep_n0"]:
+                _c_dn = _cstat["n"] - _cstat["ep_n0"]
+                _c_dl = _cstat["loss"] - _cstat["ep_loss0"]
+                print(f"  epoch {ep + 1} centred PAE: mean {_c_dl / _c_dn:.6f} over {_c_dn} "
+                      f"group(s) on this rank (every group, not the --centred-log stride)")
+            _cstat["ep_n0"], _cstat["ep_loss0"] = _cstat["n"], _cstat["loss"]
 
             # THE PARTIAL ACCUMULATION IS FLUSHED HERE, BEFORE THE EARLY-STOP CHECK AND BEFORE
             # THE EVALUATION, SO THE HEAD THAT IS SCORED IS THE HEAD THAT IS SAVED AND THE EPOCH
