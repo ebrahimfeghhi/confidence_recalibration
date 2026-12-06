@@ -90,7 +90,8 @@ def main():
         "centred_corr", "centred_r2", "pred_sd", "true_sd", "sd_ratio", "valid_frac"])
     mw.writeheader()
     inf = open(a.out_iptm, "w", newline="")
-    iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "interface", "seed", "pose", "iptm"])
+    iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "seed", "pose",
+                                        "chain_i", "chain_j", "n_chain", "iptm"])
     iw.writeheader()
 
     def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows):
@@ -162,21 +163,22 @@ def main():
             n_skip += 1
             continue
         cd, losses, summ = _unit_rows
-        # ipTM IS A MATRIX INDEXED BY THE MODEL-CHAIN PAIR, not keyed by interface name --
-        # model_pair is "i j" into chain_pair_iptm, the same attribution cohort_iptm_forward does.
-        for (ifc, mp) in sorted(ifaces[(pdb, seed)]):
-            try:
-                ci, cj = (int(t) for t in str(mp).split())
-            except ValueError:
+        # EVERY CHAIN PAIR, NOT ONE CELL PER INTERFACE. The pair a pose belongs to is decided by
+        # OST, which re-solves the chain assignment FOR EACH POSE -- on 239 of 1,688 interfaces it
+        # lands differently across poses of the same interface. Reading one fixed cell for all 30
+        # therefore compared an ipTM for one chain pair against a DockQ for another. Dumping the
+        # whole upper triangle makes the pair selection an offline join against the DockQ file's
+        # own per-pose model_chains, and means a change of mapping never needs a GPU again.
+        for j, p in enumerate(kept):
+            if j >= len(summ):
                 continue
-            for j, p in enumerate(kept):
-                if j >= len(summ):
-                    continue
-                m = summ[j]["chain_pair_iptm"]
-                if ci >= m.shape[0] or cj >= m.shape[1]:
-                    continue
-                iw.writerow(dict(arm=a.arm, structure=pdb, interface=ifc, seed=seed,
-                                 pose=p, iptm=repr(float(m[ci][cj]))))
+            m = summ[j]["chain_pair_iptm"]
+            nch = int(m.shape[0])
+            for ci in range(nch):
+                for cj in range(ci + 1, nch):
+                    iw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, pose=p,
+                                     chain_i=ci, chain_j=cj, n_chain=nch,
+                                     iptm=repr(float(m[ci][cj]))))
         mw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, n_pose=len(kept),
                          pae_loss_mean=(repr(sum(losses) / len(losses)) if losses else ""),
                          centred_pae=(repr(cd["centred_pae"]) if cd else ""),

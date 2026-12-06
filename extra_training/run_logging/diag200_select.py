@@ -37,7 +37,7 @@ def spearman(xs, ys):
     return (sum(x * y for x, y in zip(da, db)) / den) if den > 0 else float("nan")
 
 
-def load_dockq(path, allow=("verified", "consistent_source")):
+def load_dockq(path, allow=("verified", "consistent_source", "rekeyed")):
     """Read the ONE consolidated table. No join, no convention guessing, no fallbacks.
 
     THE CHAIN PAIR WAS RESOLVED AT WRITE TIME by run_logging/build_dockq30.py, against the same
@@ -87,7 +87,7 @@ def main():
                     help="additional exact-pair DockQ CSV, such as diag200_recover_dockq output")
     ap.add_argument("--dockq", default="analysis/dockq30_consolidated.csv",
                     help="the ONE consolidated DockQ table from build_dockq30.py")
-    ap.add_argument("--allow-status", default="verified,consistent_source",
+    ap.add_argument("--allow-status", default="verified,consistent_source,rekeyed",
                     help="which pair_status values to accept; 'untestable' is excluded by default")
     ap.add_argument("--expect-arms", default="",
                     help="comma-separated arm names that MUST be present, e.g. lam0.1,lam1.0; "
