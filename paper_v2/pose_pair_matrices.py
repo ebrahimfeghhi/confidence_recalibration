@@ -59,21 +59,21 @@ REPO = HERE.parent
 EXTRA = REPO / "extra_training"
 
 
-def template_cif(fold, pdb, seed):
+def template_cif(fold, pdb, seed, source_root=REPO):
     """sample_0's cif for this seed -- topology only; every coordinate is overwritten."""
-    hits = sorted((EXTRA / fold / "poses" / pdb).glob(f"{seed}-*"))
+    hits = sorted((source_root / "extra_training" / fold / "poses" / pdb).glob(f"{seed}-*"))
     if len(hits) != 1:
         return None
     p = hits[0] / "predictions" / f"{pdb}_sample_0.cif"
     return p if p.is_file() else None
 
 
-def write_pose(row, fold, scratch):
+def write_pose(row, fold, scratch, source_root=REPO):
     """-> a cif path for this pose. Samples 0-4 are already cifs; 100+ live in an npz."""
-    src = REPO / row.pose_path
+    src = source_root / row.pose_path
     if row.pose_kind == "original":
         return src if src.is_file() else None
-    tmpl = template_cif(fold, row.structure, int(row.seed))
+    tmpl = template_cif(fold, row.structure, int(row.seed), source_root=source_root)
     if tmpl is None or not src.is_file():
         return None
     import gemmi

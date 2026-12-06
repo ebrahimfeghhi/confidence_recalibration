@@ -57,7 +57,7 @@ IFACE_T2 = 10.0 ** 2
 
 
 # ---------------------------------------------------------------- loading
-def load_poses(items, device, skip=()):
+def load_poses(items, device, skip=(), check_layout=False):
     """in: [(pose path, chain 1, chain 2)] of ONE complex, a device, atom names to leave out (e.g.
     ("OXT",) to match OST's clean-up; default none, as the pipeline has always scored).
     out: (all1, all2, bb1, bb2, seg1, seg2) tensors, described below
@@ -78,16 +78,23 @@ def load_poses(items, device, skip=()):
     import gemmi
     A1 = A2 = B1 = B2 = None
     seg1 = seg2 = None
+    expected = None
     N = len(items)
     for n, (p, ch1, ch2) in enumerate(items):
         st = gemmi.read_structure(str(p))
         st.setup_entities()
         m = st[0]
-        out = []
+        out, layouts = [], []
         for ch in (ch1, ch2):
-            chain = m[ch]
+            chain = [res for part in m for res in part if res.subchain == ch] if check_layout else m[ch]
+            if check_layout and not chain:
+                raise ValueError(f"{p}: no residues with model label_asym_id {ch}")
             all_xyz, bb_xyz, seg = [], [], []
+            layout = []
             for ri, res in enumerate(chain):
+                if check_layout:
+                    layout.append((res.name, tuple((at.name, at.element.name) for at in res
+                                                   if at.name not in skip)))
                 bb = {}
                 for at in res:
                     if at.name in skip:
@@ -100,6 +107,12 @@ def load_poses(items, device, skip=()):
                 bb_xyz.append([bb.get(a, ca) for a in BACKBONE])
             out.append((np.asarray(all_xyz, np.float32), np.asarray(bb_xyz, np.float32),
                         np.asarray(seg, np.int64)))
+            layouts.append(layout)
+        if check_layout:
+            if expected is None:
+                expected = layouts
+            elif layouts != expected:
+                raise ValueError(f"{p}: residue and atom layout differs for model chains {ch1}/{ch2}")
         (a1, b1, s1), (a2, b2, s2) = out
         if A1 is None:
             A1 = torch.empty((N,) + a1.shape, dtype=torch.float32)
@@ -175,7 +188,8 @@ def kabsch_rt(P, Q):
 
 
 # ---------------------------------------------------------------- the matrix
-def dockq_matrix(items, device="cuda", verbose=True, timings=None, skip=(), components=False):
+def dockq_matrix(items, device="cuda", verbose=True, timings=None, skip=(), components=False,
+                 check_layout=False, distance_chunk=64):
     """in: [(pose path, chain 1, chain 2)], a device, verbosity, an optional dict for timings, atom
     names to leave out (see load_poses).
     out: the [N, N] DockQ matrix as numpy; entry [i, j] = DockQ(reference = pose i, model = pose j).
@@ -196,9 +210,10 @@ def dockq_matrix(items, device="cuda", verbose=True, timings=None, skip=(), comp
     mapping rather than of genuine dissimilarity.
 
     One chain pair PER POSE (see load_poses). Pass timings={} to get load and compute seconds back.
+    check_layout selects CIF label_asym_id and checks ordered atom and residue identities across poses.
     """
     t0 = time.time()
-    all1, all2, bb1, bb2, seg1, seg2 = load_poses(items, device, skip)
+    all1, all2, bb1, bb2, seg1, seg2 = load_poses(items, device, skip, check_layout=check_layout)
     t_load = time.time() - t0
     if timings is not None:
         timings["load_s"] = t_load
@@ -206,7 +221,7 @@ def dockq_matrix(items, device="cuda", verbose=True, timings=None, skip=(), comp
     if verbose:
         print(f"  loaded {N} poses | {n1} + {n2} residues | {t_load:.0f}s", flush=True)
 
-    D = residue_sqdist(all1, all2, seg1, seg2, n1, n2)          # [N, n1, n2] squared
+    D = residue_sqdist(all1, all2, seg1, seg2, n1, n2, chunk=distance_chunk)
     del all1, all2
     torch.cuda.empty_cache() if str(device).startswith("cuda") else None
 
