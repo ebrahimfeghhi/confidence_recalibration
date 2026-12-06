@@ -137,3 +137,31 @@ def centred_pae_loss(
             "centred_corr": corr,
         }
     return loss, diag
+
+
+def centred_from_capture(logits, squared_pae, pair_mask, has_frame, centres):
+    """The centred term for one batched sibling group, from the target the standard term used.
+
+    TAKES THE LABEL, DOES NOT RECOMPUTE IT. calculate_label does the frame alignment and the
+    permutation choice, and phase_k_train already captures its output through the _masked_calc
+    hook, which says why: "recomputing it in the pose loop would be a second alignment of the same
+    pose and a second chance for the two to disagree." The two terms of this objective must agree
+    about the target exactly -- a centred term built on its own alignment could be centring one
+    permutation against another -- so the caller hands both tensors in and this function owns
+    neither.
+
+    THE SAME pair_mask THE STANDARD TERM REDUCES OVER, after any scored-pair restriction and row
+    weighting the arm applies. Taking the raw geometric mask instead would put the two terms on
+    different domains, so the centred term would be pulling on pairs the standard one does not
+    score.
+
+    Shapes follow PAELoss: logits [..., K, N_token, N_token, no_bins] straight from the head,
+    squared_pae [K, N_frame, N_token], pair_mask [K, N_frame, N_token] per sibling or
+    [N_frame, N_token] shared. has_frame [N_token] selects the ROW axis, as PAELoss.forward does
+    with logits[..., has_frame, :, :]: rows are tokens with a valid frame, not all tokens.
+    """
+    hf = has_frame.bool()
+    lg = logits[..., hf, :, :]
+    pm = pair_mask > 0 if not pair_mask.dtype == torch.bool else pair_mask
+    valid = pm if pm.dim() == 2 else common_valid_mask(pm)
+    return centred_pae_loss(lg, squared_pae, valid, centres)

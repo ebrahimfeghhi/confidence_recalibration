@@ -64,6 +64,7 @@ sys.path.insert(0, os.path.join(ROOT, "phases"))
 sys.path.insert(0, os.path.join(ROOT, "run_logging"))
 import label_index as _LI
 sys.path.insert(0, os.path.join(ROOT, "phases"))
+import centred_pae as _CPAE      # the centred PAE term: loss, bin centres, group helper
 import tm_centered_loss as _TMW   # d0_for_pair: the same calculate_normalization ipTM uses   # the only sanctioned row<->pose-id map
 import phase_k_preflight_cover as _PFC   # which STRUCTURES an alignment marker vouches for
 import pose_axes as _PAX   # the three axes of pose injection, and the legacy-flag desugaring
@@ -90,6 +91,27 @@ _COMMIT_AT_START = None
 # form being sent to the LINEAR loss while every log line said otherwise, which is the failure
 # this name prevents rather than documents.
 _RANK_IFACE_FORMS = ("rel", "zsoftmax")
+
+
+def cache_dirs(fold, labels, cache_suffix):
+    """THE ONE RESOLUTION of --fold / --labels / --cache-suffix. Returns
+    (roots, trunk_subdir, label_subdir, label_dirs).
+
+    WHY IT IS A FUNCTION AND NOT THREE EXPRESSIONS. The trainer, phase_k_eval and the check that
+    the 15-candidate cache resolves at all each need the same answer, and the literal "trunks"
+    used to be written out at three sites in this file alone. A second spelling of this is how a
+    scoring pass ends up reading trunks/ while the training run reads trunks15/, which no number
+    either of them writes would reveal.
+
+    PER ROOT. --fold takes a comma-separated list, so the label default is built per root rather
+    than by joining the subdirectory onto the whole string -- which appended it to the LAST root
+    only and left the first one looking for its labels in itself.
+    """
+    roots = [r.strip() for r in str(fold).split(",") if r.strip()]
+    tsub, lsub = f"trunks{cache_suffix}", f"labels{cache_suffix}"
+    ldirs = ([x.strip() for x in str(labels).split(",") if x.strip()] if labels
+             else [os.path.join(r, lsub) for r in roots])
+    return roots, tsub, lsub, ldirs
 
 
 def _git_commit():
@@ -128,7 +150,22 @@ def head_param_names(model):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default=f"{ROOT}/training/fold")
-    ap.add_argument("--labels", default="", help="default <fold>/labels")
+    ap.add_argument("--labels", default="", help="default <fold>/labels<cache-suffix>, per root")
+    ap.add_argument("--cache-suffix", default="",
+                    help="READ THE CACHE FROM <root>/trunks<SUFFIX> AND <root>/labels<SUFFIX> "
+                         "INSTEAD OF trunks/ and labels/. Default \"\" is exactly today's "
+                         "behaviour. --cache-suffix 15 selects the 15-candidate caches built by "
+                         "run_logging/build_overfit20_cache15.py, whose units hold n_pose 15 "
+                         "where the originals beside them hold 5.\n"
+                         "THERE IS NO FALLBACK, BY CONSTRUCTION. The suffixed name is the only "
+                         "name this run will look under: a missing directory or a missing unit is "
+                         "a hard STOP naming the suffix, never a quiet retreat to the 5-slot "
+                         "cache. Training on 5 candidates while the log says 15 is the single "
+                         "failure the 15-candidate caches exist to rule out, and it would be "
+                         "invisible in every number the run reports.\n"
+                         "It is a RESUME-GUARDED POPULATION FIELD: moving it changes how many "
+                         "candidates each unit contributes, so a resume across a change of it is "
+                         "drift and is refused without --resume-allow-drift.")
     ap.add_argument("--out", default=f"{ROOT}/training/ft3", help="checkpoints and trajectory")
     ap.add_argument("--ckpt-dir", default="/home/ebrahim/checkpoint")
     ap.add_argument("--model-name", default="protenix-v2")
@@ -432,6 +469,19 @@ def main():
                          "deleting it removes the only mechanism that ever filtered those "
                          "comparisons out. The choice is kept as a one-value argument rather than "
                          "removed so a bundle's recorded rank_form still compares.")
+    ap.add_argument("--rel-target", choices=("itm", "quality"), default="itm",
+                    help="WHAT rel REGRESSES ON. itm (the default, and every arm to date) uses the "
+                         "true-iTM cache from --rel-labels. quality uses the DockQ labels already "
+                         "loaded for --rank-labels, so it needs no auxiliary cache at all.\n"
+                         "NO NEW ARITHMETIC. rank_loss.rel_coeffs takes its target as a plain "
+                         "{(seed, sample): float} dict and never asks what the number means, so "
+                         "this selects which dict is built and changes nothing else: the loss is "
+                         "the same mean-centred squared regression either way. The DockQ branch it "
+                         "routes to is the one that already existed for the deleted forms.\n"
+                         "WHY YOU WOULD WANT IT. The true-iTM cache holds 5 candidates per unit "
+                         "and the 15-candidate units have no entry in it, so itm cannot express a "
+                         "15-candidate group; and the sibling-ranking question is about quality, "
+                         "which makes DockQ the target the experiment is actually about.")
     ap.add_argument("--rank-accept", type=float, default=0.23, metavar="DOCKQ",
                     help="THE ACCEPTABILITY THRESHOLD --rank-form zsoftmax CLASSIFIES WITH. "
                          "y_i = 1 when the candidate's DockQ is >= this, else 0, and the loss is "
@@ -1045,23 +1095,20 @@ def main():
                          "which is exactly why the eval keeps its own self-check and why nothing "
                          "here replaces it yet.")
     ap.add_argument("--crop-all-poses", action="store_true",
-                    help="DEFINE THE CROP FROM THE UNION OVER ALL 5 POSES instead of pose 0. The "
-                         "union is what interface_crop_tokens has always done and it exists as "
-                         "insurance: Protenix permutes symmetric chains per pose, so in principle "
-                         "pose 1's interface can involve a copy pose 0's does not. In practice it "
-                         "never has -- the function's own docstring records the largest "
-                         "|d(pose i) - d(pose 0)| over token representative atoms as 0.000000 A "
-                         "across all 491 training structures x all 5 poses, with 77 of them having "
-                         "at least two chains of equal token count, i.e. the case that could "
-                         "differ. Re-checked on the current labels before this flag was added: "
-                         "masks identical on every unit sampled. The union costs 5x the work for "
-                         "that insurance -- a cKDTree build, a query_pairs iterated as a Python "
-                         "set, and a per-token Python loop, five times -- measured at 17 ms "
-                         "against 4 ms for pose 0 on a 128-token unit. So the default is pose 0 "
-                         "and this flag buys the insurance back. ANY LABEL REBUILD THAT COULD "
-                         "PERMUTE must be followed by phases/phase_k_crop_consistency.py, which "
-                         "is the gate that would catch a divergence; that gate still compares "
-                         "against the union regardless of this flag.")
+                    help="A LEFTOVER OF THE RETIRED CONTACT-PLUS-MARGIN CROP, AND IT NO LONGER "
+                         "CHOOSES ANYTHING. It used to define that crop from the union over all 5 "
+                         "poses instead of pose 0, as insurance against Protenix permuting "
+                         "symmetric chains per pose; the union never differed in practice "
+                         "(largest |d(pose i) - d(pose 0)| over token representative atoms "
+                         "0.000000 A across all 491 training structures x all 5 poses), and its "
+                         "gate phases/phase_k_crop_consistency.py went with the rule. THE ONE "
+                         "CROP RULE NOW IS THE PROTENIX PAIR-ANCHOR CROP, built offline by "
+                         "run_logging/crop_itm_rank.py::sample_crops_pair_anchor into the pool "
+                         "--crop-pool reads, and _crop_masks does not consult this flag at all: "
+                         "a pool entry is already a fixed token list, not a per-pose choice. What "
+                         "still reads it is the resume guard (it is a recorded field) and "
+                         "prefix_cache.install, which REFUSES when any crop is on. Passing it "
+                         "changes no mask; do not read it as a crop setting.")
     ap.add_argument("--manifest-shard", type=int, default=-1,
                     help="TAKE ONLY THIS SHARD of --manifest-selection, INTERLEAVED (i::n), with "
                          "--manifest-nshards. -1, the default, takes everything and is what every "
@@ -1173,6 +1220,55 @@ def main():
                          "token counts ran 263-3,400 so poses could not be stacked without "
                          "padding. Under a fixed-size crop that premise is gone -- poses of one "
                          "unit always share a token count by construction, whatever its size.")
+    ap.add_argument("--extra-poses", default="",
+                    help="WHERE THE REST OF A UNIT'S POSES LIVE, as <dir>:<first sample id> entries "
+                         "separated by commas -- the same spelling build_labels30.sh passes to "
+                         "phase_j_build_cache, e.g. "
+                         "'poses_extra:100,poses_extra2:105,poses_pinned:200,poses_pinned2:205'. "
+                         "Empty (default) is the historical behaviour. IT IS NOT OPTIONAL FOR A "
+                         "30-POSE LABEL: a trunk npz stores 5 poses in ci_coordinate and that was "
+                         "the trainer's only pose source, so a unit whose label describes 30 could "
+                         "only ever be trained against 5 of them. Rows are fetched BY ID in the "
+                         "LABEL's own row order and each one's generation set is checked against "
+                         "the label's pose_source, because ids repeat across batches.")
+    ap.add_argument("--group-k", type=int, default=0,
+                    help="SIBLINGS PER BLUEPRINT VISIT for the centred PAE objective. 0 (default) "
+                         "is off: every pose of the unit is walked exactly as before. With K set, K "
+                         "poses are drawn WITHOUT REPLACEMENT from the unit's cached poses and only "
+                         "those are scored, so the centred mean is over K siblings sharing one "
+                         "trunk and one crop. Must equal --pose-batch, because the point is that "
+                         "all K predictions come out of ONE forward: their mean is then available "
+                         "without the no-grad sweep --tm-centered needs, and no sibling's graph has "
+                         "to be rebuilt or held across forwards. The draw is a pure function of "
+                         "(--seed, epoch, pdb, unit), so it is identical across arms, resampled "
+                         "each epoch, and reproducible offline from the seed with nothing logged.")
+    ap.add_argument("--centred-pae-lambda", type=float, default=0.0,
+                    help="WEIGHT ON THE CENTRED PAE TERM, ADDED to the standard PAE loss: "
+                         "total = standard_pae + lambda * centred_pae. 0.0 (default) is the control "
+                         "arm and the term is not computed at all, rather than multiplied by zero. "
+                         "ADDS rather than REPLACES, which is the opposite of --tm-centered: the "
+                         "cross-entropy is still trained, so --pae-scored-pairs, "
+                         "--pae-balance-accept and --pae-row-frac all keep their meaning here.")
+    ap.add_argument("--centred-parity-probe", default="",
+                    help="GRADIENT PARITY PROBE (design step 2). Path to a CSV. Measures, per "
+                         "optimiser batch, ||g_std|| and ||g_ctr|| for the standard and centred PAE "
+                         "terms taken from THE SAME forward graphs, and writes lambda_parity = "
+                         "median over batches of ||g_std||/||g_ctr||. The two terms are "
+                         "differentiated separately with torch.autograd.grad (the first retains the "
+                         "graph, the second releases it), accumulated into their own buffers across "
+                         "blueprints with IDENTICAL normalisation, and reduced across ranks before "
+                         "anything is clipped. NO OPTIMISER OR SCHEDULER STEP IS TAKEN: the weights "
+                         "that produced the measurement are the weights the arms would start from, "
+                         "and a probe that trained as it measured would report the ratio of a "
+                         "trajectory nobody runs. Under this flag the centred term is NOT added to "
+                         "the total, so the standard gradient is measured uncontaminated; "
+                         "--centred-pae-lambda is still required non-zero because it is what makes "
+                         "the term be computed at all.")
+    ap.add_argument("--centred-log", type=int, default=0,
+                    help="PRINT THE CENTRED TERM'S DIAGNOSTICS every N scored groups: valid "
+                         "fraction, the across-sibling SDs of prediction and target, their ratio "
+                         "and the centred correlation. 0 is silent. These are the numbers that say "
+                         "whether the term has SIGNAL, as opposed to merely a finite value.")
     ap.add_argument("--epoch-cover-all", action="store_true",
                     help="EVERY UNIT ONCE PER EPOCH, dealt so the ranks hold DISJOINT structures "
                          "in each step. Without it, and without --rank-cross-seed, build_epoch "
@@ -1463,6 +1559,13 @@ def main():
                          "gradients are staged through host memory: measured 60 ms per 79 MB "
                          "all-reduce, about 6 s per epoch over ~98 steps, against an epoch of "
                          "hours. Switch to nccl if the driver/NCCL pairing is ever fixed.")
+    ap.add_argument("--sample-ids", default="",
+                    help="the candidate ids a unit holds, e.g. '0-4,100-109'. THE SAME SPELLING "
+                         "phase_k_eval.--sample-ids uses, parsed by the same function, because a "
+                         "second range syntax for one concept is how the evaluator and the trainer "
+                         "come to disagree about which candidate is which. Empty means 0..nsample-1, "
+                         "which is what every 5-candidate unit holds and what this defaulted to "
+                         "before 15-candidate units existed. Asserted against --nsample.")
     ap.add_argument("--nsample", type=int, default=5,
                     help="poses per unit, as the fold wrote them. Only asserted under multi-GPU, "
                          "where a unit with a different count would shift one rank's optimiser step "
@@ -1687,13 +1790,20 @@ def main():
                          "randomly at all. REQUIRES --rel-labels to point at an itm_labels_crop "
                          "directory built on the SAME pool: a cropped prediction against an "
                          "uncropped target trains toward something unreachable and nothing would "
-                         "refuse. Mutually exclusive with --crop-tokens and --crop-margin.")
+                         "refuse. THIS IS THE ONE CROP RULE IN THE PROJECT -- the Protenix "
+                         "pair-anchor crop, enumerated by "
+                         "run_logging/crop_itm_rank.py::sample_crops_pair_anchor. The old "
+                         "contact-plus-margin flags --crop-tokens, --crop-margin and "
+                         "--crop-predicted-margin were deleted 2026-11-13, so there is nothing "
+                         "left for it to be mutually exclusive with.")
     ap.add_argument("--token-keep-union", type=float, default=-1.0,
                     help="STOCHASTIC TOKEN DROPOUT, biased toward the interface. Instead of "
                          "training on the union mask as a fixed crop, draw a fresh token "
                          "subset every epoch: keep each token INSIDE the union with this "
                          "probability and each token outside it with --token-keep-other. "
-                         "Requires --crop-tokens, which supplies the union.\n"
+                         "REFUSED, AND HAS BEEN SINCE 2026-11-13: it conditioned its "
+                         "probabilities on the --crop-tokens union, and that flag and its "
+                         "builder are gone. See the refusal below.\n"
                          "WHY. The fixed crop is memorisable and the model NEVER sees distal "
                          "context, which is why o2qczq scored 0.6305 cropped and 0.5387 "
                          "uncropped in-sample. A varying subset cannot be memorised, and "
@@ -1719,11 +1829,16 @@ def main():
                     help="keep probability for tokens OUTSIDE the union; see "
                          "--token-keep-union. Lower than it, or the union is not a prior.")
     ap.add_argument("--crop-contact", type=float, default=5.0,
-                    help="a token is an interface token when any of its heavy atoms lies within "
-                         "this many angstroms of a heavy atom on a DIFFERENT CHAIN, by ground-truth "
-                         "coordinates. EVERY chain pair counts, the antibody's own heavy-light "
-                         "packing included; restricting to antibody-antigen pairs is a separate "
-                         "experiment needing role annotation this does not read.")
+                    help="A LEFTOVER OF THE RETIRED CONTACT-PLUS-MARGIN CROP, AND IT NO LONGER "
+                         "DEFINES ANY MASK THIS TRAINER APPLIES. It set the heavy-atom "
+                         "cross-chain distance at which a token counted as an interface token "
+                         "under that rule, by ground-truth coordinates, every chain pair "
+                         "counting. THE ONE CROP RULE NOW IS THE PROTENIX PAIR-ANCHOR CROP, and "
+                         "its contact radius is baked into the pool when "
+                         "run_logging/crop_itm_rank.py builds it, NOT read from here -- see "
+                         "--crop-pool and _crop_masks. This value survives only as a recorded "
+                         "resume-guard field and is passed to the held-out --loss-only child so "
+                         "its config record stays complete.")
     ap.add_argument("--crop-log", default="",
                     help="csv of per-unit crop sizes; defaults to <out>/crop_sizes.csv when cropping")
     ap.add_argument("--require-replay", default="",
@@ -1731,7 +1846,27 @@ def main():
                          "Cached training is only FT3 if the cache reproduces it; see "
                          "phase_j_replay.py. Pass 'skip' to train without the gate and say why.")
     a = ap.parse_args()
-    a.labels = a.labels or os.path.join(a.fold, "labels")
+    # THE INTENDED CANDIDATE IDS, resolved once, immediately after parsing, so every later check
+    # reads one list. Parsed by phase_k_eval.parse_sample_ids -- the SAME function the evaluator
+    # uses -- because the trainer and the evaluator disagreeing about which candidate is which is
+    # precisely the defect this replaces. Keyed to --nsample: --sample-ids says WHICH, --nsample
+    # says HOW MANY, and a run training 15 while calling its depth 5 is wrong everywhere it counts.
+    import phase_k_eval as _PKE_IDS
+    a.sample_id_list = (_PKE_IDS.parse_sample_ids(a.sample_ids) if a.sample_ids
+                        else list(range(a.nsample)))
+    if len(a.sample_id_list) != a.nsample:
+        raise SystemExit(f"STOP: --sample-ids names {len(a.sample_id_list)} candidate(s) "
+                         f"({a.sample_id_list[:4]}...) but --nsample is {a.nsample}. Pass "
+                         f"--nsample {len(a.sample_id_list)}.")
+    # THE CACHE DIRECTORIES, resolved ONCE through cache_dirs and then only read. Single-root
+    # runs -- which is every arm to date -- get the identical --labels string they got before.
+    _roots, a.trunk_subdir, a.label_subdir, _ldirs = cache_dirs(a.fold, a.labels, a.cache_suffix)
+    # ONE PARSE of --extra-poses, handed to every crop site. A trunk npz stores 5 poses; a 30-pose
+    # label describes 25 more in the regenerated batch directories, and slice_cached_unit widens the
+    # pose tensor with them because it is the only place that holds the crop's atom mask.
+    _xp_specs = tuple(t.strip() for t in str(getattr(a, "extra_poses", "") or "").split(",")
+                      if t.strip())
+    a.labels = ",".join(_ldirs)
 
     # THE ONE NORMALISATION POINT FOR POSE INJECTION, before anything reads a pose flag.
     #
@@ -1880,6 +2015,96 @@ def main():
                              f"{a.crop_pool!r}, crop_size={a.crop_size}). d0 is taken from the "
                              f"block's token count, which a crop shrinks, so every weight would "
                              f"be sharpened by an amount that depends on the crop.")
+    # THE CENTRED PAE ARM'S PREFLIGHT, before CUDA is touched, as --tm-centered's is: a
+    # misconfigured arm should not cost an allocation to discover. Every check here guards the same
+    # failure shape, the one --tm-centered-per-seed recorded on 2026-11-25 -- the term contributes
+    # nothing, grad_norm looks ordinary because the standard term is still there, and the run is a
+    # control arm wearing the centred arm's name.
+    _lam_c0 = float(getattr(a, "centred_pae_lambda", 0.0) or 0.0)
+    _gk0 = int(getattr(a, "group_k", 0) or 0)
+    if _lam_c0 != 0.0 or _gk0:
+        if _gk0 < 2:
+            raise SystemExit(
+                f"STOP: --centred-pae-lambda {_lam_c0} needs --group-k >= 2, got {_gk0}. The term "
+                f"centres each entry against the mean over its group, so with one sibling the "
+                f"residual is identically zero: zero loss everywhere, zero gradient, and the arm "
+                f"trains on the standard term alone.")
+        if int(a.pose_batch) != _gk0:
+            raise SystemExit(
+                f"STOP: --group-k {_gk0} with --pose-batch {int(a.pose_batch)}; they must be equal. "
+                f"The mean is over the whole group, and a smaller pose batch would split the group "
+                f"across separate forwards -- so the mean would be taken over a PART of it, which "
+                f"is a different objective, or the siblings' graphs would have to be held across "
+                f"forwards to avoid that. Equal is what lets ONE forward carry all K.")
+        if _gk0 > int(a.nsample):
+            raise SystemExit(
+                f"STOP: --group-k {_gk0} exceeds --nsample {int(a.nsample)}; there are not that "
+                f"many siblings to draw without replacement.")
+        # PAE ONLY, AND EVERY VALID PAIR IN THE CROP. The design is explicit: standard PAE
+        # coefficient 1.0, supervising all valid token pairs within the crop including intra-chain
+        # ones, and "do not enable historical --pae-scored-pairs, PAE row weighting, ranking
+        # losses, relative iTM or other confidence terms". Each is REFUSED rather than ignored,
+        # because every one of them silently changes the objective the arm is named for -- the
+        # failure the empty PAE-balance defaults already caused once.
+        _forbidden = []
+        if a.pae_scored_pairs:
+            _forbidden.append("--pae-scored-pairs (restricts the terms to cross-chain pairs; this "
+                              "design supervises every valid pair in the crop)")
+        if float(getattr(a, "pae_row_frac", 0.0) or 0.0) > 0.0:
+            _forbidden.append("--pae-row-frac (reweights the cross-entropy)")
+        if float(getattr(a, "pae_balance_accept", 0.0) or 0.0) > 0.0:
+            _forbidden.append("--pae-balance-accept (class balance reweights the cross-entropy; "
+                              "NOTE this contradicts the standing 'PAE balance always on' rule, so "
+                              "turning it off here is a deliberate choice of this experiment)")
+        if getattr(a, "rank_loss", False):
+            _forbidden.append("--rank-loss (a ranking term; this arm is PAE only)")
+        if float(getattr(a, "pae_entropy", 0.0) or 0.0) > 0.0:
+            _forbidden.append("--pae-entropy (replaces the labelled objective)")
+        _pp0 = str(getattr(a, "centred_parity_probe", "") or "")
+        if _pp0 and float(getattr(a, "lr", 0.0) or 0.0) != 0.0 and not a.loss_only:
+            # NOT A REFUSAL, A STATEMENT. The probe never calls opt.step(), so the learning rate is
+            # inert under it; saying so beats leaving the reader to infer from an lr in args.json
+            # that the measurement was taken along a trajectory.
+            print(f"PARITY PROBE: --lr {a.lr} is INERT -- no optimiser or scheduler step is taken "
+                  f"under --centred-parity-probe, so every batch is measured at the shipped "
+                  f"weights. Writing {_pp0}")
+        if _pp0 and _lam_c0 == 0.0:
+            raise SystemExit(
+                f"STOP: --centred-parity-probe {_pp0} needs --centred-pae-lambda non-zero. The "
+                f"lambda is NOT applied to the measured gradient -- the probe differentiates the "
+                f"bare centred term and reports ||g_std||/||g_ctr|| -- but a zero lambda is the "
+                f"control arm's switch for not BUILDING the term at all, so the probe would have "
+                f"nothing to measure against and every batch would refuse.")
+        if _forbidden:
+            raise SystemExit("STOP: --centred-pae-lambda with " + "; ".join(_forbidden) +
+                             ". The centred arm is PAE-only at coefficient 1.0 over every valid "
+                             "pair in the crop.")
+        if not a.crop_pool:
+            # NOT --tm-centered's REASON FOR REFUSING --crop-pool, and worth saying so. That refusal
+            # is about its per-block d0 coming from the cropped token count, and about its pass A
+            # reading a FULL-SIZE true error against a cropped prediction. Neither applies here:
+            # this term has no d0, and its target comes from the same forward's own calculate_label
+            # on the cropped labels. The reason is the reverse -- the crop is what gathers the
+            # labels WITH the poses. Cropped, the pose rows and the label rows are sliced from one
+            # crop, so drawing K rows keeps pose i and label i the same pose; uncropped, _one_pose
+            # builds ld from `lab` by ROW INDEX and a gathered pose would be scored against another
+            # pose's label. Silent, and every tensor the right shape.
+            raise SystemExit(
+                f"STOP: --group-k {_gk0} needs --crop-pool. The sibling draw gathers pose rows, and "
+                f"only the cropped path carries its label coordinates in the same gather; "
+                f"uncropped, each sibling would be scored against another pose's label.")
+        if a.tm_centered:
+            raise SystemExit(
+                "STOP: --centred-pae-lambda with --tm-centered. --tm-centered REPLACES the PAE "
+                "cross-entropy and this term ADDS to it, so together the objective is neither arm.")
+        if _lam_c0 == 0.0:
+            # THE CONTROL ARM, AND IT IS SAID OUT LOUD. Same draw, same crop, same batch
+            # composition as the centred arms with the term switched off, which is what makes the
+            # three comparable -- but grouping on with a zero weight otherwise reads as a mistake.
+            print(f"CONTROL ARM: --group-k {_gk0}, --centred-pae-lambda 0.0. Groups are drawn and "
+                  f"scored exactly as in the centred arms; the centred term is not computed.",
+                  flush=True)
+
     if a.tm_centered:
         # THE SAME TWO REQUIREMENTS rel HAS, AND FOR THE SAME REASONS. Checked here, before CUDA
         # is touched, because a misconfiguration should not cost a GPU allocation to discover.
@@ -1930,11 +2155,10 @@ def main():
     # label_dict, so cropping the prediction while the loss reads full-size masks would either
     # raise on a shape or line up by accident and score poses against the wrong residues. The
     # minimal path builds the loss inputs from the same cached label the crop slices, so both
-    # sides are cropped together or neither is.
-    if False:
-        raise SystemExit(
-            "unreachable: --crop-margin was deleted 2026-11-13. "
-            "residues. Pass --minimal-items with its --alignment-preflight marker.")
+    # sides are cropped together or neither is. THE REFUSAL THAT ENFORCES THIS is in the
+    # --crop-pool block below ("--crop-pool needs --minimal-items"); the --crop-margin version
+    # that used to stand here went with the flag on 2026-11-13, and the `if False:` husk it left
+    # behind -- with a half-deleted message -- is gone too.
     # EXTRA EVAL PASSES, parsed and validated HERE so a typo costs a second rather than surfacing
     # at the first epoch boundary hours in, on three ranks, after a full epoch of training.
     import re as _re_ee          # module scope has no `re`; the l2-sp block imports it locally too
@@ -2262,7 +2486,13 @@ def main():
     # rest of the ranking-loss setup, which runs after CUDA initialisation -- so a
     # misconfiguration cost a GPU allocation to discover, and the gate could not reach them
     # without a free card. A config error should never need hardware to be caught.
-    if a.rank_loss and a.rank_form in _RANK_IFACE_FORMS:
+    # WITHIN-BLUEPRINT IS THE OBJECTIVE FOR rel+quality, NOT A DEGRADED CROSS-SEED RUN. The
+    # sibling-ranking question is whether the head can order the 15 candidates of ONE blueprint,
+    # so a group that stops at the blueprint boundary is the experiment rather than a weaker
+    # version of it. Every other form keeps the refusal: zsoftmax's softmax really would normalise
+    # over the wrong candidate set, and rel+itm's cache is keyed for the cross-seed group.
+    _within_ok = (a.rank_form == "rel" and a.rel_target == "quality")
+    if a.rank_loss and a.rank_form in _RANK_IFACE_FORMS and not _within_ok:
         if not a.rank_cross_seed:
             raise SystemExit(
                 f"STOP: --rank-form {a.rank_form} needs --rank-cross-seed. The loss is taken over "
@@ -2278,10 +2508,14 @@ def main():
         if not (0.0 < a.rank_accept < 1.0):
             raise SystemExit(f"STOP: --rank-accept {a.rank_accept:g} is outside (0, 1), so every "
                              f"candidate falls in one class and the term is inert on every item.")
-    if a.rank_loss and a.rank_form == "rel":
+    if a.rank_loss and a.rank_form == "rel" and a.rel_target == "itm":
+        # ONLY THE itm TARGET READS THIS CACHE. --rel-target quality regresses on the DockQ labels
+        # --rank-labels already supplies, so requiring an auxiliary cache it never opens would
+        # refuse a correct run -- and the 15-candidate units have no entry in that cache at all.
         if not a.rel_labels:
-            raise SystemExit("STOP: --rank-form rel needs --rel-labels (see "
-                             "run_logging/build_itm_labels.py).")
+            raise SystemExit("STOP: --rank-form rel --rel-target itm needs --rel-labels (see "
+                             "run_logging/build_itm_labels.py). With --rel-target quality no "
+                             "auxiliary cache is needed.")
         if not os.path.isdir(a.rel_labels):
             raise SystemExit(f"STOP: --rel-labels {a.rel_labels} is not a directory.")
         _rm = os.path.join(a.rel_labels, "manifest.json")
@@ -2651,6 +2885,18 @@ def main():
     # "m" is the scored-cross-chain pair mask; "w" the per-anchor-row multiplier --pae-row-frac
     # installs; "bins"/"pm" are stashed by _masked_calc on diagnostic poses only, so the per-row
     # loss can be read back AFTER the forward without recomputing the label.
+    # THE CENTRED TERM'S STATE. _centres is the PAE bin centres, built once on the device the
+    # first group needs them on; _cstat accumulates the diagnostics --centred-log prints, so the
+    # arm reports whether the term had signal rather than only that it had a value.
+    _centres_c = {"t": None}
+    _cstat = {"n": 0, "loss": 0.0, "vfrac": 0.0, "sdp": 0.0, "sdt": 0.0, "corr": 0.0, "ncorr": 0}
+    # THE PARITY PROBE'S STATE. "cl" carries the current group's centred term from the point it is
+    # built to the point it is differentiated; "std"/"ctr" are the two gradient accumulators, one
+    # tensor per trainable parameter, summed over the blueprints of one optimiser batch exactly the
+    # way the real run sums into .grad. "rows" is written out incrementally so an interrupted probe
+    # still leaves its measured batches on disk.
+    _par = {"on": str(getattr(a, "centred_parity_probe", "") or ""), "cl": None,
+            "std": None, "ctr": None, "groups": 0, "rows": [], "wrote_header": False}
     _pae_keep = {"m": None, "wm": None, "blocks": None, "bins": None, "pm": None,
                  "stash": False, "pdb": None, "unit": None, "replay": None, "unw_label": None}
     _scored_asym = {}
@@ -2667,6 +2913,27 @@ def main():
     # rather than held to the end: a measurement pass that dies on its last unit should still
     # leave the rows it earned, the same reason the subprocess trajectories are the durable record.
     _iptm_fh = {"fh": None, "w": None, "n": 0}
+    if _lam_c0 != 0.0 and not a.pae_scored_pairs:
+        # THE CENTRED TERM'S TARGET, CAPTURED WITHOUT THE SCORED-PAIR MASK. The only existing
+        # capture of calculate_label's output lives inside the --pae-scored-pairs hook below, and
+        # this experiment must not enable that flag: the design supervises ALL valid token pairs in
+        # the crop, intra-chain and inter-chain alike, at standard PAE coefficient 1.0. So the
+        # capture is installed on its own here.
+        #
+        # A PURE CAPTURE. It returns calculate_label's three tensors untouched, so the standard PAE
+        # term computes exactly what it would with no hook at all -- which is what makes the
+        # lambda=0 arm a real regression control rather than a differently-wrapped objective.
+        _orig_calc_c = loss_fn.pae_loss.calculate_label
+
+        def _capture_calc(*args, **kw):
+            sq, bins, pm = _orig_calc_c(*args, **kw)
+            _pae_keep["sq"] = sq
+            _pae_keep["pm_c"] = pm
+            return sq, bins, pm
+
+        loss_fn.pae_loss.calculate_label = _capture_calc
+        print("CENTRED PAE: calculate_label capture installed (no scored-pair mask; the term's "
+              "domain is every valid pair in the crop).", flush=True)
     if a.pae_scored_pairs:
         import csv as _csv
         _roles_p = a.pae_scored_roles or os.path.join(a.fold, "chain_roles.csv")
@@ -2737,8 +3004,18 @@ def main():
             # second alignment of the same pose and a second chance for the two to disagree. sq is
             # the alignment error SQUARED, which is what the TM transform wants: f(sqrt(sq)) is
             # 1/(1 + sq/d0^2) with no square root taken.
-            if a.tm_centered:
+            if a.tm_centered or _lam_c0 != 0.0:
                 _pae_keep["sq"] = sq
+                # THE REDUCED MASK, NOT ONLY THE ERROR, for the centred term specifically. `pm` here
+                # is what PAELoss actually reduces over: the geometric pair mask after this
+                # hook's scored-pair restriction and any row weighting. (The centred arm does not
+                # take this path -- its preflight refuses --pae-scored-pairs and it installs its own
+                # pure capture above -- so for that arm the mask is the unrestricted one.) The centred term has to
+                # intersect over THAT, or it would centre and score pairs the standard term does
+                # not, and the two halves of one objective would disagree about their own domain.
+                # Its own key, so --tm-centered's `pm` stash -- written only under ["stash"] -- keeps
+                # its existing meaning.
+                _pae_keep["pm_c"] = pm
             return sq, bins, pm
 
         loss_fn.pae_loss.calculate_label = _masked_calc
@@ -3430,7 +3707,12 @@ def main():
         short, nonfinite = [], []
         for k in sorted(expected & set(_rank_lab)):
             m = _rank_lab[k]
-            if sorted(m) != list(range(a.nsample)):
+            # THE INTENDED ID SET, NOT range(nsample). A 15-candidate unit holds ids
+            # 0-4 plus 100-109, so comparing to [0..14] rejected every such group -- all 20
+            # of this set's -- while reporting it as missing labels. The ids are a property
+            # of how the fold was written and are stated by --sample-ids; the count is
+            # asserted against them below, so the two cannot drift apart.
+            if sorted(m) != a.sample_id_list:
                 short.append((k, sorted(m)))
             if not all(math.isfinite(v) for v in m.values()):
                 nonfinite.append(k)
@@ -3440,8 +3722,8 @@ def main():
                 f"(pdb, seed, interface) group(s) this run trains.\n"
                 + (f"  {len(missing)} group(s) have NO labels, e.g. {missing[:6]}\n"
                    if missing else "")
-                + (f"  {len(short)} group(s) lack samples 0..{a.nsample - 1}, e.g. {short[:4]}\n"
-                   if short else "")
+                + (f"  {len(short)} group(s) do not hold exactly the candidate id(s) "
+                   f"{a.sample_id_list}, e.g. {short[:4]}\n" if short else "")
                 + (f"  {len(nonfinite)} group(s) carry a non-finite DockQ, e.g. "
                    f"{nonfinite[:4]}\n" if nonfinite else "")
                 + "  Those poses would pay a forward and contribute no ranking gradient.")
@@ -3774,7 +4056,7 @@ def main():
                              f"from training. The evaluator hard-stops on a structure with no "
                              f"trunk, on rank 0, with the other ranks parked at a barrier.")
         notrunk = sorted(p for p in pool_pdbs
-                         if not os.path.isdir(os.path.join(_f, "trunks", p)))
+                         if not os.path.isdir(os.path.join(_f, a.trunk_subdir, p)))
         if notrunk:
             raise SystemExit(f"STOP: --train-eval-pool names {len(notrunk)} structure(s) with no "
                              f"trunk directory, e.g. {notrunk[:4]}.")
@@ -4308,11 +4590,31 @@ def main():
     # never written simply did not appear and the training set shrank with no error. Review round 8.
     # The population is now the selection csv times the seed range, minus named exclusions, and a
     # missing label is fatal.
-    roots = [r.strip() for r in a.fold.split(",") if r.strip()]
+    roots, _tsub, _lsub, label_dirs = cache_dirs(a.fold, a.labels, a.cache_suffix)
     for r in roots:
         if not os.path.isdir(r):
             raise SystemExit(f"STOP: --fold root {r} does not exist")
-    label_dirs = [x.strip() for x in a.labels.split(",") if x.strip()]
+    # THE REDIRECTED DIRECTORIES MUST EXIST, AND SAYING SO HERE IS THE WHOLE POINT OF THE FLAG.
+    # Without this the only symptom of a misspelled --cache-suffix is the per-unit completeness
+    # STOP further down, which names missing UNITS and reads as "the cache was never built" --
+    # sending the reader to rebuild a cache that is already there under another name. Worse, if a
+    # run were ever given several roots and only one carried the suffixed directory, the units in
+    # the others would resolve against whatever else matched and the arm would train on a mixture
+    # of 15- and 5-candidate units with nothing in the log to show it.
+    if a.cache_suffix:
+        _absent = [os.path.join(r, a.trunk_subdir) for r in roots
+                   if not os.path.isdir(os.path.join(r, a.trunk_subdir))]
+        _absent += [d for d in label_dirs if not os.path.isdir(d)]
+        if _absent:
+            raise SystemExit(
+                f"STOP: --cache-suffix {a.cache_suffix!r} selects trunks{a.cache_suffix}/ and "
+                f"labels{a.cache_suffix}/ under each --fold root, and {len(_absent)} of them do "
+                f"not exist: {_absent}.\n"
+                f"  This run will NOT fall back to trunks/ or labels/. Build the suffixed cache "
+                f"(run_logging/build_overfit20_cache15.py for suffix 15), name the root that "
+                f"carries it, or drop --cache-suffix to train on the original caches.")
+        print(f"cache: reading {a.trunk_subdir}/ and {a.label_subdir}/ under "
+              f"{len(roots)} root(s) -- NOT trunks/ or labels/")
     lo_s, hi_s = (int(x) for x in a.seeds.split("-"))
     skip = {x.strip().lower() for x in a.manifest_skip.split(",") if x.strip()}
     with open(a.manifest_selection) as fh:
@@ -4392,8 +4694,8 @@ def main():
                    if os.path.exists(os.path.join(d, pdb, f"{arm_seed}.npz"))), None)
         if lp is None:
             no_label.append(f"{pdb}/{arm_seed}"); continue
-        cands = [os.path.join(r, "trunks", pdb, f"{arm_seed}.npz") for r in roots
-                 if os.path.exists(os.path.join(r, "trunks", pdb, f"{arm_seed}.npz"))]
+        cands = [os.path.join(r, a.trunk_subdir, pdb, f"{arm_seed}.npz") for r in roots
+                 if os.path.exists(os.path.join(r, a.trunk_subdir, pdb, f"{arm_seed}.npz"))]
         if not cands:
             no_trunk.append(f"{pdb}/{arm_seed}"); continue
         manifest.append((pdb, lp, cands))        # ALL candidates; provenance picks below
@@ -4401,7 +4703,8 @@ def main():
         raise SystemExit(
             f"STOP: the training set is INCOMPLETE.\n"
             f"  {len(no_label)} intended unit(s) have no label, e.g. {no_label[:5]}\n"
-            f"  {len(no_trunk)} have no trunk under {roots}, e.g. {no_trunk[:5]}\n"
+            f"  {len(no_trunk)} have no trunk under {[os.path.join(r, a.trunk_subdir) for r in roots]}, "
+            f"e.g. {no_trunk[:5]}\n"
             f"  Build them, or name a deliberate exclusion in --manifest-skip and record it in "
             f"docs/build_cache_exclusions.md.")
 
@@ -4699,6 +5002,13 @@ def main():
                  # bundle written before it was saved, which is exactly when this one is the only
                  # evidence left.
                  "manifest_skip": a.manifest_skip,
+                 # WHICH CACHE THE UNITS CAME FROM, and it is a population field, not a path. The
+                 # same manifest read under suffix "" gives each unit 5 candidates and under "15"
+                 # gives it 15, so a resume that moved it would trisect the loss over a different
+                 # number of poses per unit while every id, digest and seed range still matched.
+                 # manifest_digest is a hash of the UNIT LIST, which does not change with the
+                 # suffix, so the digest cannot catch this one -- it has to be compared itself.
+                 "cache_suffix": a.cache_suffix,
                  "alpha_confidence": a.alpha_confidence, "alpha_pae": a.alpha_pae,
                  "drop_pde": a.drop_pde, "clip_norm": a.clip_norm,
                  "rank_loss": a.rank_loss, "alpha_rank": a.alpha_rank,
@@ -4888,6 +5198,13 @@ def main():
                      # defaults are inert at frac 0 but are migrated so a resume that only turns
                      # weighting ON still shows up as drift on the frac field.
                      "pae_row_frac": 0.0, "pae_row_mass": 0.8, "pae_row_floor": 10,
+                     # ABSENCE IS EVIDENCE, same reading again: every bundle written before
+                     # --cache-suffix existed read trunks/ and labels/, which is exactly what ""
+                     # means, so an existing arm resumes with no drift reported on this field. A
+                     # resume that TURNS IT ON still reads as drift, which is the point -- 5
+                     # candidates per unit becoming 15 with AdamW state restored unchanged is a
+                     # different experiment, not a continuation.
+                     "cache_suffix": "",
                  "train_only": "",
                      "crop_contact": 5.0, "pae_scored_pairs": "",
                      # ABSENCE IS EVIDENCE, as for the two above: a bundle written before
@@ -5136,6 +5453,9 @@ def main():
         # selection produces, and manifest_skip is compared beside it.
         _DRIFT_POPULATION = {"world", "accum", "seed", "nsample", "manifest_digest",
                              "manifest_skip", "crop_size",
+                             # THE CANDIDATE COUNT PER UNIT, which is population in the most
+                             # literal sense: same units, three times as many poses each.
+                             "cache_suffix",
                              # THE CROSS-SEED PACKING IS STEP SHAPE, not just objective: the
                              # builder puts S structures x their seeds in one step, so moving
                              # either field changes what a step IS, which the comparison dict's
@@ -6104,7 +6424,9 @@ def main():
             # --trunk-memmap while mapping nothing at all. Two counters, so the epoch line says
             # what fraction was actually mapped. Raised in external review of 03970def.
             _TN["trunk_mapped" if _zt_src is not None else "trunk_memmap_fallback"] += 1
-        sl = BC.slice_cached_unit(zc, lab_l, kt, ka, torch.device("cpu"), torch, zt_src=_zt_src)
+        sl = BC.slice_cached_unit(zc, lab_l, kt, ka, torch.device("cpu"), torch, zt_src=_zt_src,
+                                  pdb=pdb, seed=int(os.path.basename(lab_p)[:-4].split("_")[-1]),
+                                  extras=_xp_specs, roots=_roots)
         _tick("cpucrop_slice", _t)
         return ("ok", kt, sl)
 
@@ -6261,8 +6583,9 @@ def main():
         if not a.prefetch_units:
             return
         # NOT ON AN UNCROPPED ARM, where every result is thrown away. _pf_take is reached only
-        # inside `if a.crop_margin > 0 or a.crop_tokens`, so with the crop off these workers ran a
-        # full np.load plus interface_crop_tokens plus slice_cached_unit per unit and nobody ever
+        # inside `if _USE_CROP` (then `a.crop_margin > 0 or a.crop_tokens`, now bool(a.crop_pool)),
+        # so with the crop off these workers ran a full np.load plus a crop-mask build plus
+        # slice_cached_unit per unit and nobody ever
         # consumed one -- then blocked forever on a full put() once --prefetch-units x
         # --prefetch-workers results had piled up, holding those slices in RSS for the whole epoch.
         # The default arm passes --prefetch-units 2 --prefetch-workers 4, so that is 8 wasted
@@ -6737,9 +7060,10 @@ def main():
         # THE CROP, WHEN ASKED FOR. The head's tensors and the loss's features come out of
         # slice_cached_unit together, from one pair of masks, so there is no path on which one side
         # is cropped and the other is not -- the misalignment the re-indexing gate exists to catch.
-        # interface_crop_tokens returns (None, None) when a crop is not definable (fewer than two
-        # chains with usable coordinates, or no cross-chain contact), and this trains on the whole
-        # structure then, counted, rather than guessing at a window.
+        # _crop_masks REFUSES rather than returning no mask: under --crop-pool, the one crop rule,
+        # a structure with no pool entry stops the run instead of silently training on the whole
+        # structure. (The retired contact-plus-margin rule returned (None, None) when a crop was
+        # not definable and this path trained uncropped, counted; that rule is gone.)
         crop_slice = None
         if _USE_CROP:
             # THE PREFETCHED SLICE, IF THE WORKER GOT THERE FIRST. A hit skips straight to the
@@ -6810,7 +7134,9 @@ def main():
                             _zts = None
                         _TN["trunk_mapped" if _zts is not None
                             else "trunk_memmap_fallback"] += 1
-                    crop_slice = BC.slice_cached_unit(_zc, lab, _kt, _ka, dev, torch, zt_src=_zts)
+                    crop_slice = BC.slice_cached_unit(
+                        _zc, lab, _kt, _ka, dev, torch, zt_src=_zts, pdb=pdb,
+                        seed=int(str(arm_seed).split("_")[-1]), extras=_xp_specs, roots=_roots)
                     _tick("crop_slice", _t1)
                     # THE CROPPED TOKEN COUNT, which is the workload. Equal structure counts per
                     # rank do not mean equal compute, and this is what shows it: the pair track is
@@ -6867,6 +7193,40 @@ def main():
             # readers of one record diverging is how the reporting bug shipped twice.
             feat_cache, _ = BC.minimal_loss_inputs(lab, 0, dev, torch)
 
+        # K SIBLINGS, DRAWN WITHOUT REPLACEMENT, BEFORE ANYTHING READS n_pose. Everything below
+        # -- the pose loop, the nsample gate, the batched forward -- then sees a unit of exactly K
+        # poses and needs no notion of grouping at all.
+        #
+        # hashlib, NOT hash(), AND THE SAME KEY SHAPE _crop_masks USES. Python salts str hashing per
+        # process, so hash() would give each RANK a different draw for the same unit. Keyed by
+        # (--seed, epoch, pdb, unit) it is instead a pure function of the run: identical across the
+        # three arms, which is what makes them comparable, resampled every epoch, and reproducible
+        # offline from the seed alone -- so there is nothing to log and nothing that can drift from
+        # what was logged.
+        #
+        # THE LABELS COME WITH THE POSES. crop_labels holds this unit's label coordinates and masks
+        # with one row per pose, sliced from the same crop, so gathering the same rows keeps pose i
+        # and label i the same pose. The preflight refuses --group-k without --crop-pool because the
+        # uncropped path indexes `lab` by row instead and the gather would not reach it.
+        _gk = int(getattr(a, "group_k", 0) or 0)
+        if _gk:
+            _nfull = poses.shape[0] if hasattr(poses, "shape") else len(poses)
+            if _gk > _nfull:
+                raise SystemExit(
+                    f"STOP: --group-k {_gk} exceeds the {_nfull} pose(s) cached for {pdb}/{arm_seed}. "
+                    f"Drawing with replacement would put a sibling against itself, which pulls the "
+                    f"centred residual toward zero for reasons that have nothing to do with the head.")
+            if crop_labels is None:
+                raise SystemExit(
+                    f"STOP: --group-k {_gk} reached {pdb}/{arm_seed} with no cropped labels. The "
+                    f"gather would move the poses and leave the labels behind.")
+            _sdb = f"{int(a.seed)}|{int(_crop_epoch[0])}|{pdb}|{arm_seed}|group".encode()
+            _grng = np.random.default_rng(
+                int.from_bytes(hashlib.sha256(_sdb).digest()[:8], "big"))
+            _gsel = [int(v) for v in np.sort(_grng.choice(_nfull, size=_gk, replace=False))]
+            poses = poses[_gsel]
+            _gcc, _gcm = crop_labels
+            crop_labels = (_gcc[_gsel], _gcm[_gsel])
         n_pose = poses.shape[0] if hasattr(poses, "shape") else len(poses)
         # FROM THE HEAD'S FEATURES, which carry asym_id on both paths. feat_cache does not, on the
         # minimal path: the loss never reads it, so it is not in the nine.
@@ -7197,6 +7557,75 @@ def main():
                 _iptm_fh["fh"].flush()
             try:
                 cum, met = loss_fn.calculate_losses(feat_cache, pred, ld, mode="train")
+                if _lam_c0 != 0.0:
+                    # ADDS TO THE STANDARD TERM, which is the whole difference from --tm-centered
+                    # just below: the cross-entropy is still trained and still carries its mask and
+                    # balance, and this rides on top of it.
+                    #
+                    # THE TARGET IS THE ONE THE STANDARD TERM USED, taken from the capture rather
+                    # than recomputed. _masked_calc says why in its own comment: calculate_label
+                    # does the frame alignment and the permutation choice, so a second call here
+                    # would be a second alignment of the same poses and a second chance for the two
+                    # halves of this objective to disagree about what the truth is.
+                    _sqc = _pae_keep.get("sq")
+                    _pmc = _pae_keep.get("pm_c")
+                    if _sqc is None or _pmc is None:
+                        # REFUSES, NEVER SKIPS. An absent capture is exactly the shape of the
+                        # 2026-11-25 --tm-centered failure: the term silently contributes nothing,
+                        # grad_norm looks ordinary because the standard term is still there, and
+                        # the arm is a control run wearing the centred arm's name.
+                        raise SystemExit(
+                            f"STOP: --centred-pae-lambda {_lam_c0} but the PAE label capture is "
+                            f"empty at {pdb}/{arm_seed}. The term is defined on the error "
+                            f"calculate_label produces, and nothing captured it: the capture hook "
+                            f"installed for this arm did not run, so calculate_label was never "
+                            f"reached for this group or the hook was replaced after install.")
+                    if _centres_c["t"] is None:
+                        _centres_c["t"] = _CPAE.pae_bin_centres(device=pred["pae"].device)
+                    _cl, _cd = _CPAE.centred_from_capture(
+                        pred["pae"], _sqc, _pmc, feat_cache["has_frame"], _centres_c["t"])
+                    if _par["on"]:
+                        # NOT ADDED, ON PURPOSE. The probe wants ||g_std|| from the standard term
+                        # ALONE; summing the two and differentiating once would give the gradient of
+                        # the combination, which is the thing lambda is supposed to be chosen to
+                        # balance and so cannot be its own input.
+                        if _par["cl"] is not None:
+                            # A LEAK IS A WRONG MEASUREMENT, NOT A SLOW ONE. The stash is cleared
+                            # where it is differentiated; finding one here means a previous group
+                            # built a centred term and never reached the backward, so without this
+                            # the NEXT group's standard gradient would be paired with the PREVIOUS
+                            # group's centred gradient and the ratio would look unremarkable.
+                            raise SystemExit(
+                                "STOP: --centred-parity-probe found an undifferentiated centred "
+                                "term from an earlier group still in the stash. Some path between "
+                                "the loss and the backward returned early, and pairing across "
+                                "groups would be silently wrong.")
+                        _par["cl"] = _cl
+                    else:
+                        cum = cum + float(_lam_c0) * _cl
+                    # A READOUT IN met, which is keyed by TERMS when the row is written, so an extra
+                    # key is carried for the log without disturbing the trajectory columns.
+                    met["centred_pae"] = _cl.detach()
+                    _cstat["n"] += 1
+                    _cstat["loss"] += float(_cl.detach())
+                    _cstat["vfrac"] += float(_cd["valid_frac"])
+                    _cstat["sdp"] += float(_cd["pred_sd_across_poses"])
+                    _cstat["sdt"] += float(_cd["true_sd_across_poses"])
+                    if _cd["centred_corr"] == _cd["centred_corr"]:
+                        _cstat["corr"] += float(_cd["centred_corr"])
+                        _cstat["ncorr"] += 1
+                    if int(getattr(a, "centred_log", 0) or 0) and \
+                            _cstat["n"] % int(a.centred_log) == 0:
+                        print(f"CENTRED {pdb}/{arm_seed} group {_cstat['n']}: "
+                              f"loss {float(_cl.detach()):.4f}  valid {_cd['valid_frac']:.3f} "
+                              f"({int(_cd['n_valid'])} entries)  sd_pred {_cd['pred_sd_across_poses']:.3f}  "
+                              f"sd_true {_cd['true_sd_across_poses']:.3f}  ratio {_cd['sd_ratio']:.3f}  "
+                              f"corr {_cd['centred_corr']:.3f}", flush=True)
+                    # CLEARED AFTER USE, so a later group cannot be scored against this one's
+                    # target if the capture ever fails to fill -- the refusal above is only a
+                    # refusal if a stale tensor cannot stand in for a missing one.
+                    _pae_keep["sq"] = None
+                    _pae_keep["pm_c"] = None
                 if a.tm_centered:
                     # REPLACE, NOT ADD -- the same contract --pae-entropy has just below. `cum`
                     # from calculate_losses is the PAE cross-entropy; this arm does not train it,
@@ -7309,6 +7738,12 @@ def main():
                     # Scaling by nb restores sum(L_i) / accum_eff, which is what the unbatched
                     # path accumulated. Raised in adversarial review.
                     cum = cum * float(nb)
+                    if _par["on"] and _par["cl"] is not None:
+                        # THE SAME FACTOR AT THE SAME PLACE. "Identical normalisation" in the design
+                        # is the whole content of the measurement: any factor applied to one term
+                        # and not the other lands directly in lambda_parity and cannot be told apart
+                        # from a real difference in gradient scale.
+                        _par["cl"] = _par["cl"] * float(nb)
             except RuntimeError as _e:
                 if "same device" not in str(_e):
                     raise
@@ -7542,7 +7977,11 @@ def main():
                         # from group_coeffs in pass A and is reported out of _xs_stat instead.
                         if not a.rank_cross_seed:
                             _rank_seen["loss"] += float(_cv) * float(_sr.detach())
-                _obj.backward()
+                if _par["on"]:
+                    _par_grads(_obj, _par["cl"], _step_poses_g[0])
+                    _par["cl"] = None
+                else:
+                    _obj.backward()
                 if _be1 is not None:
                     _be1.record()
             # Explicit, though the return would free them anyway: this is the function's whole purpose,
@@ -7871,20 +8310,42 @@ def main():
         for (_pdb, _sd, _i, _pair), _v in allsc.items():
             groups.setdefault((_pdb, _pair), {})[(_sd, _i)] = _v
         n_groups = 0
+        # WHICH CANDIDATE A SCORE BELONGS TO IS NOT A PROPERTY OF THE LOSS.
+        #
+        # s_by is keyed by (seed, POSE POSITION) -- the row the forward pass wrote. Every label
+        # table on disk is keyed by (seed, CANDIDATE ID). Those two numbers are equal only when a
+        # unit's ids happen to be 0..n-1, which is true of every 5-candidate unit and FALSE of a
+        # 15-candidate one, whose ids are 0-4 and 100-109. So the translation is mandatory and it
+        # is the same translation for every form.
+        #
+        # It used to live inside the rel branch alone, which made the pairing depend on which loss
+        # was selected: rel translated, the DockQ branch did not, and nothing compared them. That
+        # is how "pose 1 against pose 4's label on 99.3% of units" happened once already. Resolved
+        # here, once, before any form-specific lookup; a form chooses WHICH TABLE to read and
+        # never how to key it.
+        def _cand_id(_pdb, _sd, _i):
+            _sx = allsamp.get((_pdb, _sd, int(_i)))
+            if _sx is None:
+                raise SystemExit(
+                    f"STOP: no sample_index recorded for {_pdb}/{_sd} pose position {_i}, so its "
+                    f"label cannot be keyed to a candidate. Pass A must emit one per pose.")
+            return int(_sx)
+
         for (_pdb, _pair), s_by in groups.items():
             dq_by = {}
-            if a.rank_form == "rel":
-                # THE LABEL IS THE TRUE iTM, NOT DockQ. Keyed (seed, sample) to match s_by.
+            if a.rank_form == "rel" and a.rel_target == "quality":
+                # THE QUALITY TARGET: the same DockQ labels the coverage contract validated,
+                # keyed through _cand_id like every other form.
+                for (_sd, _i) in s_by:
+                    _lab = _rank_lab.get(_rank_key(_pdb, _sd, _pair))
+                    _cid = _cand_id(_pdb, _sd, _i)
+                    if _lab is not None and _cid in _lab:
+                        dq_by[(_sd, _i)] = float(_lab[_cid])
+            elif a.rank_form == "rel":
+                # THE LABEL IS THE TRUE iTM, NOT DockQ.
                 _gl = _rel_labels(_pdb)
                 for (_sd, _i) in s_by:
-                    # SAMPLE INDEX FOR THE LABEL, POSE INDEX FOR THE KEY. The cache is keyed by
-                    # the sample; s_by and _xs_coef are keyed by the pose. Using _i on both sides
-                    # trained pose 1 against pose 4's label on 99.3% of units.
-                    _sx = allsamp.get((_pdb, _sd, int(_i)))
-                    if _sx is None:
-                        raise SystemExit(
-                            f"STOP: no sample_index recorded for {_pdb}/{_sd} pose {_i}, so its "
-                            f"true-iTM label cannot be keyed. Pass A must emit one per pose.")
+                    _sx = _cand_id(_pdb, _sd, _i)
                     # _pair IS THE IFACE NAME under rel, not an asym tuple -- see pass A.
                     _g = _gl.get((int(_sd), int(_sx), str(_pair)))
                     if _g is not None:
@@ -7897,10 +8358,13 @@ def main():
                 # coverage checks that guard it are skipped with it.
                 pass
             else:
+                # THROUGH _cand_id, like every other form. This branch keyed by pose position,
+                # which is the discrepancy that made the pairing depend on the loss.
                 for (_sd, _i) in s_by:
                     _lab = _rank_lab.get(_rank_key(_pdb, _sd, _pair))
-                    if _lab is not None and _i in _lab:
-                        dq_by[(_sd, _i)] = float(_lab[_i])
+                    _cid = _cand_id(_pdb, _sd, _i)
+                    if _lab is not None and _cid in _lab:
+                        dq_by[(_sd, _i)] = float(_lab[_cid])
             if a.rank_form == "rel" and len(dq_by) != len(s_by):
                 # EXACT COVERAGE REQUIRED. The completeness guard elsewhere validates DockQ
                 # labels, not this cache, so a partially covered group would quietly train on
@@ -7908,10 +8372,13 @@ def main():
                 # mean, so the surviving poses' targets would all be wrong, not merely fewer.
                 raise SystemExit(
                     f"STOP: {_pdb} interface {_pair} scored {len(s_by)} pose(s) but only "
-                    f"{len(dq_by)} have a true-iTM label. Centring on a subset changes the mean "
-                    f"for every surviving pose, so this is not a partial-data case. Rebuild the "
-                    f"cache with run_logging/build_itm_labels.py and check its manifest covers "
-                    f"this manifest-selection.")
+                    f"{len(dq_by)} have a {'quality' if a.rel_target == 'quality' else 'true-iTM'} "
+                    f"label. Centring on a subset changes the mean for every surviving pose, so "
+                    f"this is not a partial-data case. "
+                    + ("Check --rank-labels covers every candidate of this group."
+                       if a.rel_target == "quality" else
+                       "Rebuild the cache with run_logging/build_itm_labels.py and check its "
+                       "manifest covers this manifest-selection."))
             if a.rank_form != "zsoftmax" and len(dq_by) < 2:
                 _rel_stat["short_groups"] += 1
                 continue
@@ -8137,6 +8604,85 @@ def main():
     # raised NameError the first time it ran. Zipping two separately-built lists also risks
     # pairing a name with the wrong tensor. Found in review of a3086ef.
     trainable_params = [(n, pp) for n, pp in model.named_parameters() if n in set(trainable)]
+
+    def _par_grads(obj_std, cl_scaled, step_poses):
+        """Differentiate the standard and centred PAE terms from ONE forward graph.
+
+        retain_graph ON THE FIRST CALL AND NOT THE SECOND is the whole reason this is two
+        autograd.grad calls rather than two backward passes: both terms are functions of the same
+        pred["pae"], so a second forward would measure a second sample of the diffusion noise and
+        the ratio would carry that variance instead of the one being asked about. The first call
+        keeps the graph alive for the second; the second releases it, so peak memory is one graph.
+        """
+        _pl = [pp for _n, pp in trainable_params]
+        if cl_scaled is None:
+            raise SystemExit(
+                "STOP: --centred-parity-probe but this group produced no centred term. The probe's "
+                "whole output is a ratio against it; a batch missing it would silently measure the "
+                "standard term against the previous group's gradient.")
+        if _par["std"] is None:
+            _par["std"] = [torch.zeros_like(pp) for pp in _pl]
+            _par["ctr"] = [torch.zeros_like(pp) for pp in _pl]
+        obj_ctr = cl_scaled / step_poses
+        g_std = torch.autograd.grad(obj_std, _pl, retain_graph=True, allow_unused=True)
+        g_ctr = torch.autograd.grad(obj_ctr, _pl, retain_graph=False, allow_unused=True)
+        for _buf, _gg in (("std", g_std), ("ctr", g_ctr)):
+            for _k, _g in enumerate(_gg):
+                if _g is not None:
+                    _par[_buf][_k] += _g.detach()
+        _par["groups"] += 1
+
+    def _par_measure(step):
+        """Reduce, measure and record one optimiser batch. NO STEP IS TAKEN.
+
+        MEASURED AFTER THE CROSS-RANK SUM AND BEFORE ANY CLIP, which is what the design asks for and
+        is also the only point where the number means anything: clip_grad_norm_ rescales the whole
+        gradient toward a fixed norm, so a ratio taken after it would drift toward 1 by construction
+        and look like parity had been achieved.
+        """
+        import csv as _csv_p
+        if _par["std"] is None:
+            return float("nan"), -1, False
+        _fs = torch.cat([g.reshape(-1) for g in _par["std"]]).double()
+        _fc = torch.cat([g.reshape(-1) for g in _par["ctr"]]).double()
+        # `world`/`rank`, NOT dist's own accessors: this module sets `dist = None` outside a
+        # distributed run (line 2585), so dist.is_available() is an AttributeError on one card --
+        # which is exactly how the first probe run died.
+        _ws = world
+        if _ws > 1:
+            for _t in (_fs, _fc):
+                if a.dist_backend == "gloo":
+                    _h = _t.cpu()
+                    dist.all_reduce(_h, op=dist.ReduceOp.SUM)
+                    _t.copy_(_h.to(_t.device))
+                else:
+                    dist.all_reduce(_t, op=dist.ReduceOp.SUM)
+        _ns, _nc = float(_fs.norm()), float(_fc.norm())
+        _cos = (float((_fs @ _fc) / (_fs.norm() * _fc.norm())) if _ns > 0 and _nc > 0
+                else float("nan"))
+        _par["rows"].append(dict(step=int(step), groups=int(_par["groups"]),
+                                 n_param=int(_fs.numel()), world=int(_ws),
+                                 g_std=_ns, g_ctr=_nc, cosine=_cos,
+                                 parity=(_ns / _nc) if _nc > 0 else float("nan")))
+        _rk = rank
+        if _rk == 0:
+            _fin = [r["parity"] for r in _par["rows"]
+                    if r["g_ctr"] > 0 and r["g_std"] > 0 and np.isfinite(r["parity"])]
+            _lp = float(np.median(_fin)) if _fin else float("nan")
+            with open(_par["on"], "w", newline="") as _fh:
+                _w = _csv_p.DictWriter(_fh, fieldnames=["step", "groups", "n_param", "world",
+                                                        "g_std", "g_ctr", "cosine", "parity"])
+                _w.writeheader()
+                for _r in _par["rows"]:
+                    _w.writerow(_r)
+            print(f"PARITY step {step}: groups {_par['groups']}  |g_std| {_ns:.6e}  "
+                  f"|g_ctr| {_nc:.6e}  cos {_cos:+.4f}  ratio {_par['rows'][-1]['parity']:.4f}  "
+                  f"| lambda_parity (median of {len(_fin)} batch(es)) {_lp:.6f}", flush=True)
+        for _buf in ("std", "ctr"):
+            for _g in _par[_buf]:
+                _g.zero_()
+        _par["groups"] = 0
+        return float("nan"), -1, False
     if a.rank_loss and not trainable_params:
         raise SystemExit("STOP: no trainable tensors found for the ranking term.")
 
@@ -8425,6 +8971,8 @@ def main():
         exponential averages and never recover. The gradients are dropped and the run continues,
         counted, rather than the step being taken.
         """
+        if _par["on"]:
+            return _par_measure(step)
         if a.loss_only:
             # THE WINDOW STILL CLOSES, so the trajectory keeps its step_taken==1 rows and the
             # pose-weighted epoch PAE is computed from them exactly as for a training run. What is
@@ -8641,6 +9189,11 @@ def main():
         import json
         import subprocess
         out = os.path.join(a.out, f"val_loss_ep{epoch}")
+        # --cache-suffix IS DELIBERATELY NOT FORWARDED, and the child's own default of "" is what
+        # keeps this monitor reading the held-out fold's ORIGINAL caches. The suffix describes the
+        # TRAINING cache; the held-out number is only comparable to the curve it is plotted
+        # against if the pose set it is measured over does not move underneath it. A 15-candidate
+        # held-out monitor is a deliberate second decision and would need its own flag here.
         labels = a.val_loss_labels or os.path.join(a.val_loss_fold, "labels")
         cmd = [sys.executable, "-I", os.path.abspath(__file__),
                # A MEASUREMENT IS NOT A FORK, but it resumes the bundle with a different fold,
@@ -8660,9 +9213,11 @@ def main():
                # THE RUN'S OWN GEOMETRY AND WEIGHTS. A different crop or a different alpha would
                # make the held-out number incomparable to the training curve it is read against,
                # which is the only thing it is for.
-               # --crop-margin 0 IS WHAT "UNCROPPED" MEANS here; the argument's own help says 0
-               # is the whole structure. crop_contact and crop_size are still passed because they
-               # are inert at margin 0 and passing them keeps the recorded config complete.
+               # NO CROP RULE IS PASSED, so this child is ALWAYS uncropped. --crop-margin went
+               # on 2026-11-13 and --crop-pool is deliberately not forwarded. crop_contact and
+               # crop_size are still passed because they are inert and passing them keeps the
+               # recorded config complete; --crop-all-poses below is inert for the same reason,
+               # and the --val-loss-uncropped condition on it is now a formality.
                "--crop-contact", str(a.crop_contact),
                "--crop-size", str(a.crop_size), "--accum", str(a.accum),
                # THE PATH IS PER SHARD, and the sharded launcher below rewrites it the same way
@@ -9283,9 +9838,11 @@ def main():
             # is false for an arm with no ranking loss, so epoch 5 of axrorr reported only the max
             # column -- and I compared it against the shipped MEAN baseline by mistake.
             extra = extra + ["--pool-mean"]
-        # THE CROP, FORWARDED. phase_k_eval's --crop-tokens takes the same npz --crop-tokens does
-        # here, so a cropped reading of a pool is the evaluator's own code path and not a
-        # reimplementation. Absent, the pass is uncropped, which is what every pass has been.
+        # THE CROP IS NOT FORWARDED, so this pass is uncropped -- which is what every pass has
+        # been. It used to hand phase_k_eval the same --crop-tokens npz this run consumed; that
+        # flag went on 2026-11-13 with --eval-pool-crop-tokens. phase_k_eval has its own
+        # --crop-pool for a cropped reading, and nothing here passes it: a cropped eval number is
+        # a proxy and is not comparable with the uncropped numbers this project reports.
         # SHARDED OVER EVERY CARD THE RUN WAS GIVEN. The other ranks are parked at a barrier for
         # the whole evaluation, so their cards are idle: at 73 min a pass, evaluating on one card
         # wasted ~47% of the run's wall clock with two cards doing nothing. The driver puts one
@@ -9828,6 +10385,11 @@ def main():
                                   "warmup_steps": a.warmup_steps, "epochs": a.epochs,
                                   "manifest_skip": a.manifest_skip,
                                   "manifest_digest": _manifest_digest,
+                                  # SAVED BESIDE THE COMPARISON, in the same patch, because
+                                  # test_guard_fields.py gates exactly that and because a bundle
+                                  # moved away from its args.json would otherwise carry no record
+                                  # of how many candidates it was trained on.
+                                  "cache_suffix": a.cache_suffix,
                                   "crop_size": a.crop_size,
                                   "alpha_confidence": a.alpha_confidence,
                                   "pae_scored_pairs": a.pae_scored_pairs,

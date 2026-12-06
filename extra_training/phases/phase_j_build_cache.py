@@ -360,6 +360,136 @@ def resolve_unit_candidates(fold, pdb, seed, poses, tol, margin, extras=EXTRA_SP
     return ok[0][0], ok[0][1]
 
 
+def extra_pose_sources(extras, pdb, seed, roots=()):
+    """{sample id: (coords, "<dir>/sample_<id>", npz path)} for the regenerated batches.
+
+    extra_pose_bank's reading, kept beside the npz PATH and the directory tag, because a label has
+    to record WHICH generation set each pose came from and the verification below has to re-read
+    that file's tokenisation. extra_pose_bank itself is left alone: rescue_ost_mapping.py reads its
+    spelling and cross_trunk_iptm.pose_bank calls it, so its signature is not this change's to move.
+    """
+    out = {}
+    for spec in extras:
+        d, base = parse_extra_spec(spec)
+        cands = [d] if os.path.isabs(d) else [os.path.join(r, d) for r in (roots or ("",))]
+        for dd in cands:
+            path = os.path.join(dd, pdb, f"free_{seed}.npz")
+            if not os.path.exists(path):
+                continue
+            tag = os.path.basename(os.path.normpath(dd))
+            with np.load(path, allow_pickle=True) as z:
+                c = np.asarray(z["coords"])
+            for i in range(c.shape[0]):
+                cid = int(base) + i
+                if cid in out:
+                    raise ValueError(f"sample {cid} offered twice: {out[cid][1]} and "
+                                     f"{tag}[{i}] ({path})")
+                out[cid] = (c[i], f"{tag}/sample_{cid}", path)
+    return out
+
+
+def same_trunk(path, trunk_z, pdb, seed):
+    """Refuse a batch whose npz does not describe the SAME system as the trunk.
+
+    WHAT THIS REPLACES. Under resolve_unit_candidates the batches went through match_candidates,
+    whose equal-count-plus-two-sided-tolerance join was doing double duty: it checked the pose set
+    was complete AND, implicitly, that the poses belonged to this trunk. Appending by id drops
+    both, so the belonging question is asked here directly rather than left to a count.
+
+    WHAT IT CHECKS, and it is structural rather than nominal: the batch's `atom_to_token_idx` and
+    `asym_id` must be elementwise identical to the trunk's `ci_feat_` copies, and its recorded
+    `pdb` and `unit` must match. Those two arrays are the tokenisation and the chain decomposition,
+    so a batch of a different system, a different bioassembly, or a re-tokenised rebuild fails here
+    even when its atom count happens to agree.
+
+    WHAT IT CANNOT PROVE. Neither file records the trunk's own hash, so this establishes that the
+    two describe the same system -- not that this exact trunk file produced these coordinates. A
+    regeneration of the same unit from an identical system would pass. That is the residual risk of
+    appending by id, and it is named here rather than implied.
+    """
+    with np.load(path, allow_pickle=True) as z:
+        for k in ("atom_to_token_idx", "asym_id"):
+            if k not in z.files:
+                raise ValueError(f"{path}: no {k}; cannot confirm it came from this trunk")
+            got = np.asarray(z[k]).astype(np.int64)
+            want = np.asarray(trunk_z[f"ci_feat_{k}"]).astype(np.int64)
+            if got.shape != want.shape or not np.array_equal(got, want):
+                raise ValueError(f"{path}: {k} differs from the trunk's "
+                                 f"({got.shape} vs {want.shape}); the batch describes a different "
+                                 f"system and its poses would be permuted against wrong atoms")
+        for k, want in (("pdb", pdb), ("unit", f"free_{seed}")):
+            if k in z.files and str(np.asarray(z[k]).reshape(-1)[0]) != str(want):
+                raise ValueError(f"{path}: {k} is {np.asarray(z[k]).reshape(-1)[0]!r}, "
+                                 f"expected {want!r}")
+
+
+def append_extra_poses(pdb, seed, poses, ks, trunk_z, extras, roots=(), want_ids=None):
+    """Widen a unit's pose set to the regenerated batches, BY ID, against an explicit id list.
+
+    WHY THE COUNT CHECK IS REPLACED AND NOT REMOVED. resolve_unit_candidates offers the batches as
+    part of the join, and match_candidates requires the candidate count to EQUAL the trunk's. Every
+    trunk here stores 5 poses in `ci_coordinate`, so a unit holding 30 poses on disk could only
+    match "cifs alone" and the label came out with 5 -- measured: all 400 sampled labels of the
+    3,542 built on 2026-12-04 had n_pose 5 while all four batch directories existed for those same
+    units. No flag would have changed it; the equal-count contract decided it.
+
+    But that check was the only thing refusing an incomplete set, so dropping it outright would let
+    a seed caught mid-generation produce a 27-pose label in silence, and a COUNT check would not
+    help either: 27 of the wanted ids plus 3 strays totals 30 and passes. So the replacement is an
+    exact id-set match against `want_ids` -- no missing, no extra, no duplicates -- parsed by
+    phase_k_eval.parse_sample_ids, the same function phase_k_train uses for --sample-ids, so one
+    spelling describes a candidate set across the project.
+
+    EVERY POSE IS KEYED BY ID, NEVER BY POSITION. With 5 poses position and id coincide, which is
+    how a position-for-id substitution went unnoticed here once; with 30 they do not, so the ids
+    travel in `sample_index` and the per-pose source in `pose_source`, both in the label.
+
+    WHAT IS UNCHANGED, and it is the part that matters. The prediction directory is still resolved
+    by resolve_seed_dir against the trunk's own poses, cifs alone: the trunk is still the arbiter,
+    the join is still the identity contract, and zero or two qualifying directories is still a
+    refusal rather than a guess. This runs AFTER that decision and only adds to it.
+
+    Returns (poses, ks, src): poses [n_pose, atoms, 3] float32, ks the ids in the same order, src
+    the per-pose source label ("trunk/sample_<id>" for the trunk's own). The trunk's poses keep
+    their positions, so position i of an existing 5-pose label still reads the same pose here.
+    """
+    ks = np.asarray(ks).reshape(-1).astype(np.int64)
+    poses = np.asarray(poses, dtype=np.float32)
+    src = [f"trunk/sample_{int(c)}" for c in ks]
+    found = extra_pose_sources(extras, pdb, seed, roots=roots) if extras else {}
+    have = {int(c) for c in ks}
+    clash = sorted(set(found) & have)
+    if clash:
+        raise ValueError(f"{pdb}/{seed}: sample id(s) {clash} are both a prediction cif and a "
+                         f"regenerated batch ({', '.join(found[c][1] for c in clash)}); the batch "
+                         f"was written over the fold's own numbering")
+    add = sorted(found)
+    if add:
+        want_atoms = int(poses.shape[1])
+        for cid in add:
+            got = int(np.asarray(found[cid][0]).shape[0])
+            if got != want_atoms:
+                raise ValueError(f"{pdb}/{seed}: {found[cid][1]} has {got} atoms, the trunk has "
+                                 f"{want_atoms}")
+        for path in sorted({found[c][2] for c in add}):
+            same_trunk(path, trunk_z, pdb, seed)
+        poses = np.concatenate(
+            [poses, np.stack([np.asarray(found[c][0], dtype=np.float32) for c in add])], 0)
+        ks = np.concatenate([ks, np.asarray(add, dtype=np.int64)])
+        src += [found[c][1] for c in add]
+    if want_ids is not None:
+        got = [int(x) for x in ks]
+        dup = sorted({i for i in got if got.count(i) > 1})
+        missing = sorted(set(want_ids) - set(got))
+        extra = sorted(set(got) - set(want_ids))
+        if dup or missing or extra:
+            raise ValueError(
+                f"{pdb}/{seed}: pose ids do not match --pose-ids exactly -- "
+                f"missing {missing or 'none'}, unexpected {extra or 'none'}, "
+                f"duplicated {dup or 'none'} (on disk: {got})")
+    return poses, ks, src
+
+
 def load_trunk(path):
     z = np.load(path)
     feat = {k[len("ci_feat_"):]: z[k] for k in z.files if k.startswith("ci_feat_")}
@@ -523,7 +653,7 @@ def check_label(lc, lm, atoms, pdb, unit, tol=0.01, budget_atoms=0):
                         if budget_atoms else "; no deliberate drops are recorded for it"))
 
 
-SCHEMA = 2        # bump whenever the payload's meaning changes, so old labels stop being reused
+SCHEMA = 3        # bump whenever the payload's meaning changes, so old labels stop being reused
 
 
 def sha(path, n=1 << 20):
@@ -698,7 +828,8 @@ def unit_fingerprint(a, pdb, trunk_p, code_fp, loss_fp, content=None):
 # crop-then-fold would be, but it is a different thing, so their code does not apply here.
 
 
-def slice_cached_unit(z, lab, keep_tok, keep_atom, dev, torch, zt_src=None):
+def slice_cached_unit(z, lab, keep_tok, keep_atom, dev, torch, zt_src=None,
+                      pdb=None, seed=None, extras=(), roots=()):
     """Everything a cropped training unit needs, sliced and re-indexed. One implementation.
 
     Returns (feat_head, s_inputs, s_trunk, z_trunk, poses, n_cycle, feat_loss, label_full_coords,
@@ -764,6 +895,16 @@ def slice_cached_unit(z, lab, keep_tok, keep_atom, dev, torch, zt_src=None):
         else np.asarray(_zt)[np.ix_(kt, kt)]
     z_trunk = torch.from_numpy(np.ascontiguousarray(zt_u16)).to(dev).view(torch.bfloat16)
     poses = T(np.asarray(z["ci_coordinate"])[:, ka, :]).float()
+    # THE REST OF THE UNIT'S POSES, SLICED BY THE SAME MASK. ci_coordinate holds 5; a 30-pose label
+    # describes 25 more that live in the regenerated batch directories. This is the only place that
+    # knows `ka`, and both of the trainer's crop paths (the prefetch worker and the inline recrop)
+    # come through here -- widening in either caller instead meant reaching for a mask the prefetch
+    # path never computes, which is exactly the UnboundLocalError that sent it here.
+    if extras:
+        _x = label_ordered_extra_poses(pdb, seed, lab, int(poses.shape[0]), extras, roots=roots,
+                                       atom_mask=ka, trunk_z=z)
+        if _x is not None:
+            poses = torch.cat([poses, T(_x).float().to(poses.device)], 0)
 
     # THE NINE LOSS FEATURES, sliced on their own axis. resolution is a scalar; frame_atom_index
     # was remapped above; everything else is per-atom or per-token.
@@ -931,9 +1072,36 @@ def main():
                                           f"{ROOT}/validation/fold/pool.csv")
     ap.add_argument("--roles", default=f"{ROOT}/training/fold/chain_roles_all.csv,"
                                        f"{ROOT}/validation/fold/chain_roles_all83.csv")
+    # THE POSE SOURCES, AS "<dir>:<base>" SPECS. Defaults to EXTRA_SPECS, so every existing caller
+    # -- rescue_ost_mapping.py reads that constant's spelling -- keeps the behaviour it had.
+    ap.add_argument("--extra", default=",".join(EXTRA_SPECS),
+                    help="comma-separated <dir>:<base> pose sources appended to the trunk's own "
+                         "poses. Pose i of <dir>/<pdb>/free_<seed>.npz IS sample <base>+i, which "
+                         "is rediffuse_batch.py's --sample-base. Empty string disables.")
+    # AN ID LIST, NOT A COUNT. A count passes on 27 wanted ids plus 3 strays, which is exactly the
+    # state a seed caught mid-generation is in. Parsed by phase_k_eval.parse_sample_ids.
+    ap.add_argument("--pose-ids", default="",
+                    help="the sample ids a unit must hold EXACTLY, e.g. '0-4,100-109,200-214' for "
+                         "the 30-pose pool. Missing, unexpected or duplicated ids are a refusal. "
+                         "Empty = accept whatever is on disk (the old behaviour).")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--report", default=None, help="csv of what was built")
     a = ap.parse_args()
+    # THE POSE SPEC, DERIVED ONCE. --extra names the sources, --pose-ids the exact id set a unit
+    # must hold. The ids are parsed by phase_k_eval.parse_sample_ids, the same function
+    # phase_k_train uses for --sample-ids, so one range spelling describes a candidate set
+    # project-wide; a second parser here is how two flags drift apart.
+    import phase_k_eval as _PKE_PARSE
+    _extra_specs = tuple(x.strip() for x in a.extra.split(",") if x.strip())
+    _extra_roots = (os.path.join(ROOT, "training", "fold"),
+                    os.path.join(ROOT, "validation", "fold"))
+    _want_ids = _PKE_PARSE.parse_sample_ids(a.pose_ids) if a.pose_ids else None
+    if _want_ids is not None:
+        _dupes = sorted({i for i in _want_ids if _want_ids.count(i) > 1})
+        if _dupes:
+            raise SystemExit(f"--pose-ids lists {_dupes} more than once")
+        print(f"  pose spec: {len(_want_ids)} id(s) required exactly {_want_ids[:6]}"
+              f"{'...' if len(_want_ids) > 6 else ''} from sources {_extra_specs}", flush=True)
 
     import torch
     import phase_j_dataset as DS
@@ -1066,6 +1234,11 @@ def main():
                     if "ci_coordinate" in _z.files else None
         except Exception:
             _np_pose = None
+        # THE EXPECTED COUNT, NOT THE TRUNK'S. With --pose-ids the label is meant to hold the whole
+        # pool, so reusing a label built at the trunk's 5 is exactly the bug this change fixes:
+        # the 3,542 labels already on disk would all have read as fresh.
+        if _want_ids is not None:
+            _np_pose = len(_want_ids)
         if not a.overwrite and not stale(out, fprint, n_pose=_np_pose):
             reused += 1
             continue
@@ -1088,6 +1261,12 @@ def main():
             # the same work seed_dir + sample_indices did, so no training label changes.
             ud, ks = resolve_seed_dir(a.fold, pdb, arm_seed.split("_")[-1], poses,
                                       a.coord_tol, a.coord_margin)
+            # THEN WIDEN TO THE BATCHES ON DISK. The line above decided the directory against the
+            # trunk; this one adds the regenerated poses to it without a count requirement, which
+            # is the only way a 30-pose label can come off a 5-pose trunk. See append_extra_poses.
+            poses, ks, pose_src = append_extra_poses(
+                pdb, arm_seed.split("_")[-1], poses, ks, z, _extra_specs,
+                roots=_extra_roots, want_ids=_want_ids)
 
             # PER POSE. The chain and atom permutation is chosen to match THIS pose, so a label
             # permuted for one pose is the wrong label for another. permute_label_to_match_mini_
@@ -1183,7 +1362,13 @@ def main():
                        "label_coordinate": np.stack(lc), "label_coordinate_mask": np.stack(lm),
                        "copy_arrangement": np.array(carr),
                        "sample_index": ks, "pdb": pdb, "unit": arm_seed,
-                       "dataset_index": byp[pdb][0], "n_pose": len(poses)}
+                       "dataset_index": byp[pdb][0], "n_pose": len(poses),
+                       # WHICH GENERATION SET EACH POSE CAME FROM, and the trunk it was built on.
+                       # Needed so the fixed-noise poses are never pooled with the free ones as
+                       # ordinary siblings, and so a label can be traced to its structure file.
+                       "pose_source": np.array(pose_src),
+                       "trunk_sha": np.array(sha(up)),
+                       "trunk_path": np.array(os.path.relpath(up, ROOT))}
             # THE RESOLUTION GATE, CHECKED RATHER THAN DISCOVERED. loss.py:1735-1752 compares
             # feat["resolution"] against loss.resolution and ZEROES all four confidence terms when it
             # falls outside -- no error, no warning, a total loss of exactly 0.000000. Every prepared
@@ -1289,3 +1474,63 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def label_ordered_extra_poses(pdb, seed, lab, n_trunk, extras, roots=(), atom_mask=None,
+                              trunk_z=None):
+    """The pose coordinates for label rows `n_trunk`..end, IN THE LABEL'S OWN ROW ORDER.
+
+    WHY THE TRAINER NEEDS THIS AT ALL. Every trunk npz stores 5 poses in `ci_coordinate`, and that is
+    the only pose source the trainer ever had; the other 25 of a 30-pose unit live in the regenerated
+    batch directories. So a 30-pose label could be trained against at most 5 poses, and asking for
+    more drew from five rows while the label described thirty. append_extra_poses solves the same
+    problem at BUILD time; this is its read-time counterpart, and it deliberately reuses
+    extra_pose_sources and same_trunk rather than re-deriving where a pose lives.
+
+    THE LABEL IS THE ORDER, NOT sorted(ids). Row r of `label_coordinate` belongs to pose
+    `sample_index[r]`, and the trunk's own rows are NOT in id order -- a 5-pose unit's ids come back
+    [0, 4, 3, 2, 1]. So the rows here are built by walking the label's `sample_index` from n_trunk
+    onward and fetching that id, never by sorting. Position for id is the substitution this file
+    already records going unnoticed once, when 5 poses made the two coincide.
+
+    AND THE LABEL'S OWN PROVENANCE IS CHECKED, not just the id. `pose_source[r]` says which
+    directory the label took that pose from; if the bank offers the same id from a different
+    directory, the two disagree about what pose r IS and this refuses. That is the failure a bare id
+    lookup cannot see, because ids are reused across batches by construction.
+
+    Returns a float32 array [n_extra, n_atom_kept, 3], already sliced by `atom_mask` when given, so
+    it concatenates onto the cropped trunk poses the slicer returned.
+    """
+    ids = [int(x) for x in np.asarray(lab["sample_index"]).reshape(-1)]
+    if "pose_source" not in getattr(lab, "files", []):
+        raise ValueError(f"{pdb}/{seed}: the label stores no `pose_source`, so which generation set "
+                         f"each pose came from is unknown and rows cannot be verified. Rebuild it.")
+    srcs = [str(x) for x in np.asarray(lab["pose_source"]).reshape(-1)]
+    if len(srcs) != len(ids):
+        raise ValueError(f"{pdb}/{seed}: {len(ids)} sample_index but {len(srcs)} pose_source")
+    want = ids[int(n_trunk):]
+    want_src = srcs[int(n_trunk):]
+    if not want:
+        return None
+    bank = extra_pose_sources(extras, pdb, seed, roots=roots) if extras else {}
+    missing = [i for i in want if i not in bank]
+    if missing:
+        raise ValueError(
+            f"{pdb}/{seed}: {len(missing)} pose(s) the label describes are not in any batch "
+            f"directory, e.g. {missing[:6]}. The label was built from a pose set that is no longer "
+            f"on disk, or --extra-poses names fewer directories than the build did.")
+    bad = [(i, bank[i][1], s) for i, s in zip(want, want_src) if bank[i][1] != s]
+    if bad:
+        raise ValueError(
+            f"{pdb}/{seed}: {len(bad)} pose(s) resolve to a DIFFERENT generation set than the label "
+            f"recorded, e.g. {bad[:3]} (id, found, label). Ids repeat across batches, so this would "
+            f"train the head on one pose against another pose's label.")
+    # THE BATCHES MUST BELONG TO THIS TRUNK, asked once per distinct file rather than per pose.
+    if trunk_z is not None:
+        for path in sorted({bank[i][2] for i in want}):
+            same_trunk(path, trunk_z, pdb, seed)
+    rows = []
+    for i in want:
+        c = np.asarray(bank[i][0], dtype=np.float32)
+        rows.append(c if atom_mask is None else c[atom_mask, :])
+    return np.stack(rows, 0)
