@@ -592,9 +592,11 @@ Counts are STRUCTURES. Full report `docs/label_audit_results.md`; per-structure
 | the wrong COPY of a repeated chain | `9djw` has 61 chains, ~30 copies each. The mis-selected pair CONTACTED at 2.55 A over 180 atom pairs and still shared zero epitope residues with the real interface. A packing contact is a real contact, so no contact test separates them | `pick_instance_copies` in (2): SAbDab2's instance cif preserves the DEPOSITED frame, so the right copy matches at 0.0000 A and the runner-up at 25-33 A. An argmin, not a threshold |
 | a check that cannot fail | three checks here passed for exactly this reason -- an identity test walking difflib's matching blocks (substitutions invisible by construction), a coverage count tallying RMSD rows instead of `ok` verdicts, and a structure passing with BOTH antibody chains unpaired | (5), which exits non-zero if any planted defect goes unnoticed |
 
-### Superseded, kept for provenance — do not run
+### Superseded recipes
 
-| path | why |
+The files below are preserved at commit `f9c84551`. For the label rebuild, use [phase_j_labels_and_audit.sh](../phases/phase_j_labels_and_audit.sh). For refold lists, use [phase_j_refold_from_audit.py](../phases/phase_j_refold_from_audit.py).
+
+| historical path | why it was replaced |
 |---|---|
 | `shell_scripts/rebuild_labels.sh` | ONE-TIME migration for the 2026-10-14 geometry fix, already applied. (4) is the standing driver |
 | `phase_j_refold_list.py` | superseded by `phase_j_refold_from_audit.py`, which reads HMM domain boundaries instead of guessing the VH/VL splice from G/S composition |

@@ -83,7 +83,6 @@ stopped being a way to find anything.
 | `phase_j_rescore_unmapped.py` | Recovers interfaces OST dropped because it left a target chain unmapped. |
 | `phase_j_rescore_cache.py` | Rescores a cached fold from its trunk npz and checks it reproduces the stored scores. |
 | `phase_j_refold_from_audit.py` | Derives the refold list from the domain audit rather than from a composition guess. |
-| `phase_j_refold_list.py` | Turns `job_cifs`' native-gaps report into the committed refold list. |
 
 #### J — corrected queries and MSA remapping
 

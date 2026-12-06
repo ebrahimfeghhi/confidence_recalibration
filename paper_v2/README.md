@@ -214,5 +214,4 @@ units of the free axis. `--device cuda` still works and remains right for a larg
 iRMSD and LRMSD alongside DockQ — they are each already computed as a full N × N tensor on the way
 to DockQ, so returning them is a copy off the device, not a second pass. It is an exact
 reproduction of DockQ 2.1.3, not an approximation, and was validated against OST's DockQ when
-written. `pose_to_pose_dockq_ORIGINAL.py` is the untouched archive driver, kept for reference;
-`pose_pair_matrices.py` replaces it for this cohort. The archive copies are left in place.
+written. [pose_pair_matrices.py](pose_pair_matrices.py) builds the matrices for this cohort. The original driver is preserved at `f9c84551:paper_v2/pose_to_pose_dockq_ORIGINAL.py`.

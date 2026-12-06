@@ -73,8 +73,8 @@ CSV_DIR = _path("CSV_DIR", RESULTS_DIR / "csv_files")
 
 # --- ConforNet portable bundle ---------------------------------------------
 # Self-contained ~300 MB bundle (centroids + baseline rep + 7txw json + ground
-# truth + targets) produced by archive/confornet/prepare_data.py, so the steering +
-# decode->DockQ experiment runs on a fresh server without the 195 GB 7txw_reps.
+# truth + targets) built by archive/confornet/prepare_data.py at commit f9c84551,
+# for the historical steering and DockQ experiment.
 STEER_DATA = _path("STEER_DATA", REPO_ROOT / "steer" / "data")
 
 

@@ -16,6 +16,7 @@ antibody–antigen benchmarks.
 | `eval/` | DockQ scoring — `ost_dockq.py` (OpenStructure) and `pxm_dockq.py` (pxmeter) |
 | `tools/`, `envs/` | the downloaded binaries and virtualenvs the MSA pipeline shells out to |
 | `paths.py` | every location in one place; code reaches data through `paths.DATASETS`, never a literal |
-| `archive/` | superseded code and data, kept for provenance |
+| `workflows/` | entry points for confidence-head training, scoring, and the current paper figures |
+| `archive/` | benchmark and diffusion experiment provenance |
 
-Each folder has its own README. Start with `extra_training/README.md`.
+Start with the [workflow guide](workflows/README.md) or the [training data guide](extra_training/README.md).

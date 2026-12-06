@@ -58,12 +58,6 @@ ANARCI's Python API returns `None` for every chain here -- its Biopython 1.81 la
 HMMER 3.4 domain coordinates and discards the hits. `hmmscan --domtblout` on the identical `ALL.hmm`
 reports `mouse_H 1-118, E=1.1e-59`. The audit drives the HMMs directly for that reason.
 
-The superseded files were written by `phases/phase_j_refold_list.py` from
-`phases/phase_j_job_cifs.py --native-gaps`:
-
-    python phases/phase_j_job_cifs.py --native-gaps <gaps.csv>            # per-run report
-    python phases/phase_j_refold_list.py --gaps <gaps.csv> --out ... \
-        --linkers ... --seeds 10 --mb-per-unit 280                        # the list + its cost
-
-`--seeds` is 10 for training and 100 for validation; `--mb-per-unit` is the measured trunk size,
-280 MB for training folds and 136 MB for validation ones.
+The original generator and its invocation are preserved at commit `f9c84551` in
+`extra_training/phases/phase_j_refold_list.py` and this README. Use
+[phase_j_refold_from_audit.py](../phases/phase_j_refold_from_audit.py) to generate the current refold list.
