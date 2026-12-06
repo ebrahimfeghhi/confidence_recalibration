@@ -165,6 +165,8 @@ def main():
                         help="extra_training directory containing the cached poses and checkpoints")
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
+                        help="checkpoints to run on this card; summarize joins all three")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
     out = args.output_dir.resolve()
@@ -178,13 +180,20 @@ def main():
     if args.stage == "run":
         if args.gpu is None:
             parser.error("run requires --gpu")
-        for ckpt in ARMS.values():
+        if len(set(args.arms)) != len(args.arms):
+            parser.error("--arms must name distinct checkpoints")
+        for arm in args.arms:
+            ckpt = ARMS[arm]
             if ckpt:
                 (data / ckpt).resolve(strict=True)
-        out.mkdir(parents=True, exist_ok=False)
+            products = (f"pae_{arm}.csv", f"iptm_{arm}.csv", f"{arm}.log")
+            if any((out / filename).exists() for filename in products):
+                raise SystemExit(f"Output for {arm} already exists in {out}")
+        out.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(args.gpu), LAYERNORM_TYPE="openfold",
                    PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
-        for arm, ckpt in ARMS.items():
+        for arm in args.arms:
+            ckpt = ARMS[arm]
             busy = subprocess.check_output([
                 sys.executable, "-BI", data / "run_logging/cards_busy.py", str(args.gpu)
             ], text=True).strip()
@@ -200,6 +209,8 @@ def main():
             with log.open("x") as fh:
                 subprocess.run(command, cwd=data, env=env, stdout=fh, stderr=subprocess.STDOUT,
                                check=True)
+        if set(args.arms) != set(ARMS):
+            return
     summarize(out, units, labels, excluded)
 
 

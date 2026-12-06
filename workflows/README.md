@@ -1,16 +1,13 @@
 # Confidence-head workflows
 
-This folder runs cropped PAE training, within-seed DockQ ranking, chain-matched scoring, the 200-blueprint diagnostic, and Paper V2 figures. The Protenix runtime and shared cache and loss code live in [extra_training](../extra_training) and [eval](../eval). Alderaan holds the pose banks, reference structures, trained heads, and paper inputs.
-
-Run these commands from the root of the workflow checkout using the Alderaan Protenix environment.
+Run from this checkout on Alderaan. The workflow code lives here. The data checkout holds the pose banks, labels, checkpoints, and paper inputs.
 
 ```bash
 PY=/home/ebrahim/Protenix/.venv/bin/python
 DATA=/home/ebrahim/confidence_recalibration/extra_training
-CODE="$PWD"
 ```
 
-## Training
+## Train
 
 ```bash
 "$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 4,7 --lambda 0.1
@@ -18,60 +15,30 @@ CODE="$PWD"
   --rank-weight "$RANK_WEIGHT" --inputs-dir /tmp/confidence-ranking-inputs
 ```
 
-The commands print a preview. Add `--execute` to run on the named idle cards. Run records and checkpoints go to `extra_training/training/runs/` in the workflow checkout. Use `--resume` with an existing checkpoint for a continuation and `--numa-map 0:0,1:0` to reproduce the original binding on Alderaan.
+These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `extra_training/training/runs/` in this checkout.
 
-The PAE recipe uses the train80 manifest, eight sibling poses per blueprint per visit, the same 256-token crop for the whole blueprint, and stock cross-entropy on all valid token pairs. Set `--lambda 0`, `0.1`, or `1` to choose the centred term weight. Existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`, respectively. The shipped head is the untrained comparison. The original λ=0.1 run resumed after epoch 1, which had TF32 disabled. New launches enable TF32 from the first step.
+- **PAE** uses stock PAE over all valid pairs in a shared 256-token crop. Set λ to 0, 0.1, or 1. The existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`. The original λ=0.1 run resumed after an epoch with TF32 disabled. New launches enable TF32 from step one.
+- **Ranking** adds centred DockQ regression over all 30 siblings per blueprint. It uses the pose-specific model chains and checks that the selected crop retains every scored chain. Set the ranking weight explicitly. Use `--grad-norm-every 1` to check both gradients in a smoke test.
+- **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
 
-The ranking recipe compares all 30 siblings using centred DockQ regression per reference interface and adds stock PAE. Its preflight reads the verified pose-level chain mapping, checks complete labels for all native interface groups, and restricts crop choices where necessary to keep every scored chain. Choose and record the ranking weight for the experiment. `--grad-norm-every 1` records the separate PAE and ranking gradients during a smoke test.
-
-[build_crop_pool_abag.py](build_crop_pool_abag.py) builds the antibody–antigen anchored crop pool from the cached fold. Training and cache regeneration use the same pose and label ordering helpers in [phase_j_build_cache.py](../extra_training/phases/phase_j_build_cache.py).
-
-```bash
-(cd "$DATA" && "$PY" -BI "$CODE/workflows/build_crop_pool_abag.py" \
-  --skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool)
-```
-
-## ipTM and DockQ
-
-[result459 reconciliation](recompute_results459_iptm.py) rebuilds the shipped-head table from Alderaan's cached matrices, pose banks, and OpenStructure records. Run it from `$DATA`. Its stages are `prepare`, the two CPU recoveries `recover` and `recover7tr4`, the GPU shards, and `merge`. The merge checks the source digest and exact pose coverage and refuses to overwrite the final `analysis/results459_chain_pair_iptm.csv`. The output carries both scores, both model chain labels, and verification provenance. `no_native_interface` identifies reference chain pairs for which OST establishes no native contacts.
-
+## Evaluate 200 blueprints
 
 ```bash
-(
-  set -e
-  cd "$DATA"
-  WORK=/tmp/confidence-score-rebuild
-  SCORE="$CODE/workflows/recompute_results459_iptm.py"
-  "$PY" -BI "$SCORE" prepare --work-dir "$WORK"
-  "$PY" -BI "$SCORE" recover --work-dir "$WORK"
-  "$PY" -BI "$SCORE" recover7tr4 --work-dir "$WORK"
-  test "$("$PY" -BI run_logging/cards_busy.py 1)" = 0 || exit 1
-  CUDA_VISIBLE_DEVICES=1 "$PY" -BI "$SCORE" gpu --shards 1 --with-supplement --work-dir "$WORK"
-  "$PY" -BI "$SCORE" merge --work-dir "$WORK" --out /tmp/results459_chain_pair_iptm.csv
-)
+"$PY" -BI workflows/diagnose.py run --data-root "$DATA" \
+  --output-dir /tmp/confidence-diag200 --gpu 1
 ```
 
-[ost_dockq.py](../eval/ost_dockq.py) calls OpenStructure with a model CIF and a reference CIF and reads the per-pose mapping. [phase_j_rescore_cache.py](../extra_training/phases/phase_j_rescore_cache.py) computes the per-pose matrix using the existing Protenix head. The scoring code verifies the CIF chain labels against the matrix axis before reading the matching cell.
+The shipped, λ=0.1, and λ=1.0 heads each score 30 uncropped poses on the same 200 blueprints. Read `summary.csv` for equal-blueprint averages and `by_blueprint.csv` for paired comparisons. Use `--arms` to distribute checkpoints across free cards, then run the `summarize` stage with the same output directory. The `check` stage validates the plan and DockQ coverage on CPU.
 
-## Fixed 200-blueprint diagnostic
+## Scores and Paper V2
 
-```bash
-"$PY" -BI workflows/diagnose.py check --data-root "$DATA" --output-dir /tmp/confidence-diag200
-"$PY" -BI workflows/diagnose.py run --data-root "$DATA" --output-dir /tmp/confidence-diag200 --gpu 1
-```
-
-The run evaluates the shipped head plus the epoch-10 λ=0.1 and λ=1.0 checkpoints. It requires all 30 uncropped sibling poses in every blueprint and exports named chain-pair ipTM values for the offline DockQ join. The outputs include one table per interface, one table paired by blueprint, and a summary with equal weight per blueprint. Standard and centred PAE both report the all-valid-pair scope. Prior fixed-pair reports and launch recipes are available in Git history.
-
-## Paper V2
+- The consolidated score table is `$DATA/analysis/results459_chain_pair_iptm.csv`. [Scoring and verification](SCORING.md) explains the chain mapping and how to rebuild the table.
+- Render the figures with the commands below. `--fig1-verified-scores` refreshes the Figure 1 training rows from the verified CSV. Figures 2 and 3 require the corresponding pose-agreement and cross-blueprint inputs.
 
 ```bash
 "$PY" -BI workflows/render_paper.py --source-root "$(dirname "$DATA")" \
-  --output-dir /tmp/confidence-paper-figures
-"$PY" -BI workflows/render_paper.py --source-root "$(dirname "$DATA")" \
-  --output-dir /tmp/confidence-paper-verified --figures 1 \
+  --output-dir /tmp/confidence-paper --figures 1 \
   --fig1-verified-scores "$DATA/analysis/results459_chain_pair_iptm.csv"
 ```
 
-The first command reproduces the original panels from Alderaan's paper inputs. The second regenerates Figure 1 using verified training scores, preserving its separate validation rows. The input identities and complete 15-by-15 grids are checked before plotting. Figure 2 uses geometry-derived pose agreement, and Figure 3 uses cross-blueprint confidence-head scores. Their existing inputs are useful for reproduction and need independent verification before being used as updated scientific results.
-
-Retired tracked experiments are recoverable at `f9c84551`. Older paper renders are in [paper_v2/archive](../paper_v2/archive). The workflow checkout references the existing server caches and paper input files.
+Shared cache and training code lives in [extra_training](../extra_training). Paper scripts are in [paper](paper). Older renders are in [paper_v2/archive](../paper_v2/archive). Retired tracked code is recoverable at `f9c84551`.
