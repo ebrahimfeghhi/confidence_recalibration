@@ -17,10 +17,8 @@ INPUTS = {
     1: {"--grid": "paper_v2/controlled_grid_15x15_free15_fig1.csv.gz"},
     2: {"--table": "paper_v2/pose_agreement_free15_verified.csv.gz"},
     3: {
-        "--cases": "extra_training/docs/cross_blueprint_cases_xagree.csv",
-        "--scores": "extra_training/docs/cross_blueprint_case_scores.csv",
-        "--roles": "extra_training/training/fold/chain_roles_all.csv",
-        "--dockq-store": "extra_training/training/fold/dockq_components.csv",
+        "--cases": "results/figure3_cases.csv",
+        "--scores": "results/figure3_scores.csv",
     },
 }
 FORMATS = {"pdf": b"%PDF-", "png": b"\x89PNG\r\n\x1a\n"}
@@ -107,12 +105,14 @@ def main():
                         help="checkout containing the corrected grids and case files")
     parser.add_argument("--output-dir", type=Path, required=True,
                         help="directory for rendered PNG and PDF files")
-    parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=[1, 2],
-                        help="figure numbers to render (default: 1 and 2)")
+    parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=list(INPUTS),
+                        help="figure numbers to render (default: all three)")
     parser.add_argument("--fig1-verified-scores", type=Path,
                         help="use the verified ipTM and DockQ CSV for Figure 1 training rows")
     parser.add_argument("--fig2-agreement", type=Path,
                         help="rebuilt Figure 2 pose agreement table")
+    parser.add_argument("--fig3-cases", type=Path, help="checked cross-agreement case table")
+    parser.add_argument("--fig3-scores", type=Path, help="checked cross-blueprint ipTM table")
     parser.add_argument("--draws", type=int, default=1000,
                         help="Figure 1 sampling draws (manuscript default: 1000)")
     args = parser.parse_args()
@@ -121,12 +121,19 @@ def main():
 
     source = args.source_root.resolve()
     figures = sorted(set(args.figures))
-    overrides = {(2, "--table"): args.fig2_agreement.resolve()} if args.fig2_agreement else {}
+    overrides = {(3, flag): REPO / path for flag, path in INPUTS[3].items()}
+    if args.fig2_agreement:
+        overrides[2, "--table"] = args.fig2_agreement.resolve()
+    if bool(args.fig3_cases) != bool(args.fig3_scores):
+        parser.error("use both --fig3-cases and --fig3-scores together")
+    if args.fig3_cases:
+        overrides[3, "--cases"] = args.fig3_cases.resolve()
+        overrides[3, "--scores"] = args.fig3_scores.resolve()
     required = {overrides.get((figure, flag), source / path)
                 for figure in figures for flag, path in INPUTS[figure].items()}
     score_path = (args.fig1_verified_scores or
                   REPO / "results/results459_chain_pair_iptm.csv").resolve()
-    if 1 in figures:
+    if 1 in figures or 3 in figures:
         required.add(score_path)
     missing = [str(path) for path in sorted(required) if not path.is_file() or not path.stat().st_size]
     if missing:
@@ -151,6 +158,8 @@ def main():
                 command.extend([flag, str(input_path)])
             if figure == 1:
                 command.extend(["--draws", str(args.draws)])
+            if figure == 3:
+                command.extend(["--verified-scores", str(score_path)])
             result = subprocess.run(command, cwd=staging, env=env)
             if result.returncode:
                 raise SystemExit(f"Figure {figure} failed with exit status {result.returncode}")

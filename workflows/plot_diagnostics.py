@@ -1,0 +1,135 @@
+"""Plot paired changes from shipped with bootstrap intervals over blueprints."""
+
+import argparse
+import csv
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FormatStrFormatter, MaxNLocator, PercentFormatter
+import numpy as np
+
+ARMS = (("lam0.1", "λ = 0.1", "#23767b"), ("lam1.0", "λ = 1.0", "#b2582d"))
+PANELS = {
+    "rank": ("Ranking and selection", "Change from shipped  ·  higher is better", (
+        ("spearman", "Within-seed Spearman"),
+        ("selected_dockq", "Selected DockQ"),
+        ("acceptable_023", "Fraction above DockQ 0.23"),
+        ("acceptable_049", "Fraction above DockQ 0.49"),
+    )),
+    "centred": ("Centred PAE diagnostics", "Change from shipped", (
+        ("centred_corr", "Pearson r"), ("centred_r2", "R²"), ("sd_ratio", "Predicted / true SD"),
+    )),
+    "loss": ("PAE losses", "Percent change from shipped  ·  lower is better", (
+        ("pae_loss_mean", "Standard PAE"), ("centred_pae", "Centred PAE"),
+    )),
+}
+
+
+def read_blueprints(path):
+    arms = {"shipped": {}, **{arm: {} for arm, _, _ in ARMS}}
+    with path.open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            key = row["structure"], row["seed"]
+            target = arms[row["arm"]]
+            if key in target:
+                raise ValueError(f"Duplicate blueprint in {row['arm']}: {key}")
+            target[key] = row
+    paired = sorted(arms["shipped"])
+    if not paired or any(rows.keys() != arms["shipped"].keys() for rows in arms.values()):
+        raise ValueError("All checkpoints must cover the same blueprints")
+    if len({pdb for pdb, _ in paired}) != len(paired):
+        raise ValueError("The bootstrap expects one blueprint per structure")
+    return paired, arms
+
+
+def interval(paired, values, arm, metric, draws, seed):
+    difference = np.asarray([float(values[arm][key][metric]) -
+                             float(values["shipped"][key][metric]) for key in paired])
+    difference = difference[np.isfinite(difference)]
+    if not len(difference):
+        raise ValueError(f"No matched values for {arm}/{metric}")
+    rng = np.random.default_rng(seed)
+    sampled_means = difference[rng.integers(len(difference), size=(draws, len(difference)))].mean(1)
+    low, high = np.quantile(sampled_means, (.025, .975))
+    return difference.mean(), low, high, len(difference)
+
+
+def plot(path, stem, draws, seed):
+    paired, values = read_blueprints(path)
+    min_pairs = len(paired)
+    with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 11,
+                         "text.color": "#132339", "axes.labelcolor": "#334155",
+                         "xtick.color": "#334155", "ytick.color": "#334155",
+                         "pdf.fonttype": 42}):
+        fig, axes = plt.subplot_mosaic([["rank", "centred"], ["rank", "loss"]],
+                                       figsize=(13, 6.9))
+        fig.subplots_adjust(left=.20, right=.972, bottom=.15, top=.77, wspace=.69, hspace=.86)
+        fig.suptitle("How fine-tuning changed confidence-head performance",
+                     x=.05, y=.955, ha="left", fontsize=21, fontweight="bold")
+        fig.text(.05, .885, f"{len(paired)} matched blueprints   ·   30 uncropped poses each",
+                 ha="left", fontsize=11.5, color="#475569")
+        fig.legend([Line2D([0], [0], color=color, marker="o", lw=2)
+                    for _, _, color in ARMS], [label for _, label, _ in ARMS],
+                   loc="upper right", bbox_to_anchor=(.98, .92), frameon=False, ncol=2)
+        for panel, (title, xlabel, metrics) in PANELS.items():
+            ax = axes[panel]
+            y = np.arange(len(metrics))[::-1]
+            bounds = [0.]
+            ax.axvline(0, color="#778599", lw=1.2, zorder=1)
+            for index, (arm, _, color) in enumerate(ARMS):
+                for row, (metric, _) in enumerate(metrics):
+                    effect, lower, upper, n = interval(paired, values, arm, metric, draws, seed)
+                    min_pairs = min(min_pairs, n)
+                    if panel == "loss":
+                        baseline = np.mean([float(values["shipped"][key][metric]) for key in paired])
+                        effect, lower, upper = (100 * v / baseline for v in (effect, lower, upper))
+                    bounds.extend((lower, upper))
+                    y_at = y[row] + (.13 if index == 0 else -.13)
+                    ax.hlines(y_at, lower, upper, lw=2, color=color, zorder=3)
+                    ax.scatter(effect, y_at, s=36, color=color, edgecolor="white",
+                               linewidth=.55, zorder=4)
+                    print(f"{arm:8} {metric:19} {effect:+.5f} "
+                          f"[{lower:+.5f}, {upper:+.5f}] ({n} paired)")
+            pad = max(.003, .08 * (max(bounds) - min(bounds)))
+            ax.set_xlim(min(bounds) - pad, max(bounds) + pad)
+            ax.set_ylim(-.48, len(metrics) - .52)
+            ax.set_yticks(y, [label for _, label in metrics])
+            ax.set_title(title, loc="left", fontweight="bold", fontsize=14, pad=12)
+            ax.set_xlabel(xlabel, labelpad=8, fontsize=10.5)
+            if panel == "rank":
+                ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+                ax.xaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+            if panel == "loss":
+                ax.xaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
+            ax.grid(axis="x", color="#e3e9f0")
+            ax.set_axisbelow(True)
+            ax.tick_params(axis="both", length=0)
+            ax.spines[["top", "left", "right"]].set_visible(False)
+            ax.spines["bottom"].set_color("#c8d2df")
+        note = "Dots are mean paired changes. Bars show 95% paired bootstrap intervals."
+        if min_pairs < len(paired):
+            note += f" Spearman uses {min_pairs} blueprints with defined ranks."
+        fig.text(.05, .045, note, ha="left", fontsize=10.2, color="#475569")
+        stem.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(stem.with_suffix(".pdf"), facecolor="white")
+        fig.savefig(stem.with_suffix(".png"), dpi=180, facecolor="white")
+        plt.close(fig)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--by-blueprint", required=True, type=Path)
+    parser.add_argument("--stem", required=True, type=Path, help="output filename without extension")
+    parser.add_argument("--draws", type=int, default=10000)
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
+    if args.draws < 1:
+        parser.error("--draws must be positive")
+    plot(args.by_blueprint, args.stem, args.draws, args.seed)
+
+
+if __name__ == "__main__":
+    main()

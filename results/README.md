@@ -16,4 +16,8 @@ The sequence audit corrected 274 DockQ mappings with exact evidence for both rep
 
 - [Figure 1](figure1.pdf) uses corrected ipTM and DockQ for 211,725 training rows. The 31,725 validation rows retain their original values.
 - [Figure 2](figure2.pdf) uses the verified pairs for all 211,635 training rows. Agreement was rebuilt for 101,220 training poses. The 31,725 validation rows retain their original values.
-- Figure 3's revised selection needs 32 new cross-blueprint scores across 17 cases. Its refreshed result is deferred.
+- [Figure 3](figure3.pdf) uses [75 rebuilt cases](figure3_cases.csv) and their [checked ipTM scores](figure3_scores.csv). The 150 cross-blueprint scores include 118 exact archived cells and 32 new forwards. Eight additional forward controls matched the archive within `4.4e-7`.
+
+## 200-blueprint diagnostic
+
+[Paired comparison](diag200_paired_comparison.pdf) shows mean changes from the shipped head and 95% paired bootstrap intervals with 10,000 draws. [Arm averages](diag200_summary.csv) and [paired blueprint rows](diag200_by_blueprint.csv) include the shipped head and the two epoch-10 fine-tuned heads. All 200 blueprints have all 30 uncropped poses. Spearman comparisons use 199 blueprints with defined ranks. The selection metrics average interfaces within each blueprint, then weight blueprints equally.

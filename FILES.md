@@ -13,6 +13,12 @@
 | [results/results459_chain_pair_iptm.csv](results/results459_chain_pair_iptm.csv) | Verified DockQ and shipped-head ipTM on the same model chains |
 | [results/figure1.pdf](results/figure1.pdf) | Seed and pose scaling using the verified score table |
 | [results/figure2.pdf](results/figure2.pdf) | Revised agreement analysis using the verified chains |
+| [results/figure3.pdf](results/figure3.pdf) | Rebuilt comparison of poses under two blueprint contexts |
+| [results/figure3_cases.csv](results/figure3_cases.csv) | Exact source and target cases with checked cross-agreement |
+| [results/figure3_scores.csv](results/figure3_scores.csv) | Verified native and cross-blueprint scores for Figure 3 |
+| [results/diag200_summary.csv](results/diag200_summary.csv) | Equal-blueprint averages for the three evaluated heads |
+| [results/diag200_by_blueprint.csv](results/diag200_by_blueprint.csv) | Paired metrics for each blueprint and head |
+| [results/diag200_paired_comparison.pdf](results/diag200_paired_comparison.pdf) | Paired diagnostic differences and bootstrap intervals |
 
 ## Workflows
 
@@ -27,6 +33,7 @@
 | [workflows/diag200_forward.py](workflows/diag200_forward.py) | Scores one head on all poses and exports PAE and named ipTM cells |
 | [workflows/recompute_results459_iptm.py](workflows/recompute_results459_iptm.py) | Reconciles the pose and score sources into one table |
 | [workflows/repair_sequence_pairs.py](workflows/repair_sequence_pairs.py) | Audits chain identity and rescores contradicted pairs |
+| [workflows/plot_diagnostics.py](workflows/plot_diagnostics.py) | Bootstraps and plots paired changes across the fixed blueprints |
 | [workflows/render_paper.py](workflows/render_paper.py) | Renders the selected Paper V2 figures from checked inputs |
 
 ## Paper V2
@@ -37,6 +44,9 @@
 | [figure1_controlled.py](workflows/paper/figure1_controlled.py) | Implements the fixed 15-by-15 sampling comparison |
 | [figure2.py](workflows/paper/figure2.py) | Plots the relationship between agreement, DockQ, and ipTM |
 | [figure3.py](workflows/paper/figure3.py) | Plots cross-blueprint scores for pair-checked cases |
+| [rebuild_figure3.py](workflows/paper/rebuild_figure3.py) | Selects verified cases and computes cross-agreement on CPU |
+| [score_figure3.py](workflows/paper/score_figure3.py) | Scores matching model chain pairs under the alternative blueprint |
+| [test_rebuild_figure3.py](workflows/paper/test_rebuild_figure3.py) | Checks directional agreement and exact target sibling attribution |
 | [rebuild_figure2.py](workflows/paper/rebuild_figure2.py) | Rebuilds agreement where the verified chain pairs changed |
 | [test_rebuild_figure2.py](workflows/paper/test_rebuild_figure2.py) | Checks pose identity, ordered chain pairs, and matrix reuse |
 | [dockq_torch.py](workflows/paper/dockq_torch.py) | Computes directional pose-to-pose DockQ matrices |

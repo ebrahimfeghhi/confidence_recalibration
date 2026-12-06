@@ -1,59 +1,10 @@
-"""Figure 3: ipTM follows the seed, not the pose. THREE PANELS, ONE ARGUMENT.
+"""Plot the verified Figure 3 comparison of pose quality and blueprint context.
 
-VOCABULARY. A "seed" is one trunk and the 15 poses sampled from it; "agreement" is a pose's mean
-pose-to-pose DockQ with its own 14 siblings (paper_v2/iptm_vs_agreement.py), and "cross-seed
-agreement" is that same quantity measured against ANOTHER seed's 15 poses. Quality is DockQ
-against the deposited structure; the score is ipTM.
-
-    A  the four scores. The step between blueprints is four times the gap between a good pose
-       and its bad sibling inside either one.
-    B  score against cross-agreement with the host. Every bad sibling is genuinely mismatched
-       with the host -- all 64 below 0.11, against the good poses' 0.28 to 0.95 -- and 39 of them
-       still clear 0.49, so not fitting the host costs a pose almost nothing.
-    C  score against the host's own average. A transplanted pose lands at its host's level:
-       Spearman +0.998 for the good poses, +0.937 for the bad siblings.
-
-B AND C SHARE A VERTICAL AXIS and are read as a pair: B says the score ignores how well the pose
-fits the host, C says it tracks the host itself. The two colours are labelled once, in A, and
-carry through.
-
-THE 0.002 IN C IS NOT TOO GOOD TO BE TRUE, which was the obvious objection. The host's OWN 15
-poses sit a median 0.0008 from their own average -- tighter than the transplanted good pose's
-0.0017 -- because a high-agreement blueprint scores everything it is given at nearly one level.
-And the fed structure was never the host's own pose: the nearest host pose is 8.2 A away in the
-tightest of the 64 cases, median 24.3 A, and none is byte-identical.
-
-THE EXPERIMENT. Pick a SOURCE blueprint S whose candidates barely agree with each other (mean
-agreement < 0.23) and which happens to hold both a good candidate H (DockQ > 0.49) and a bad one
-W (DockQ <= 0.23). Pick a TARGET blueprint T of the same group pair whose candidates do agree and
-are good (mean agreement > 0.49, mean quality > 0.49). Then score H and W under BOTH blueprints.
-One case per example, 64 examples, 284 forward passes.
-
-WHY W IS THE WHOLE CONTROL. If the score read the pose, moving H onto T would lift H and leave W
-where it was. If the score reads the blueprint, T lifts both alike and the lift cancels in H minus
-W. Nothing else has to be matched between S and T for that to hold, which is why nothing else is.
-
-THE DIAGONAL IS NOT DECORATION. H and W are also rescored under their own blueprint S, reproducing
-a number the store already holds -- median |recomputed - stored| 2.6e-05 over 142 rows. A cross
-whose diagonal does not reproduce is a bug, not a finding.
-
-THE 64, AND THE SEVEN THAT ARE NOT HERE. Seven of the 71 selected cases carry a DockQ measured on
-a different model chain pair than the one their features describe, which is the defect
---require-label-pair exists for, so H and W there are not reliably the good and bad candidate.
-They are dropped rather than plotted, by the same check the trainer uses.
-
-"USUALLY" IS LOAD-BEARING IN THE TITLE. The pose effect is +0.13 at the median, but the bad
-siblings run from 0.069 to 0.947 under the better blueprint and 39 of 64 clear 0.49, so for some
-cases the pose moves the score a long way. The median is the claim; the spread is in the dots.
-
-THE LAYOUT IS ON A FIXED GRID, not placed by hand: pose names are axis labels under their own
-columns, each median number sits at the same offset right of its bar, and each effect label is
-centred on its arrow. Hand placement is what made the first three drafts collide.
+The same two source poses are scored under their own blueprint and under the
+selected alternative. The native model chain pair follows each source pose.
 """
 import argparse
-import collections
 import csv
-import os
 import sys
 from pathlib import Path
 
@@ -63,69 +14,49 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-# The renderer uses isolated Python and explicit source directories.
-sys.path.insert(0, str(HERE.parent / "runtime" / "phases"))
 sys.path.insert(0, str(HERE))
-import rank_loss as RKL                                                   # noqa: E402
+from score_figure3 import case_scores
 
 GOOD, BAD, GREY = "#3B2A6B", "#6FA8D6", "#555555"
 
 
-def load_label_pairs(stores):
-    pairs = collections.defaultdict(set)
-    for path in stores:
-        with path.open(newline="") as fh:
-            for row in csv.DictReader(fh):
-                chains = (row.get("model_chains") or "").split("+")
-                if len(chains) != 2 or any(len(chain) != 1 for chain in chains):
-                    continue
-                pair = tuple(sorted(ord(chain) - ord("A") for chain in chains))
-                try:
-                    key = row["iface"], int(row["seed"]), int(row["sample"])
-                    score = round(float(row["dockq"]), 4)
-                except (KeyError, TypeError, ValueError):
-                    continue
-                pairs[key].add((pair, score))
-    return pairs
+def load_four(cases_csv, scores_csv, verified_csv):
+    """Validate each of the four scores against the same pose and model chains."""
+    import math
 
-
-def load_four(cases_csv, scores_csv, roles_csv, dockq_stores):
-    """Everything the three panels need, over the cases whose H and W both pass the label check.
-
-    The label-pair check is the trainer's own (--require-label-pair): a case whose quality was
-    measured on a different model chain pair than its features describe is not reliably a good
-    candidate and a bad one, so it is dropped rather than plotted.
-    """
-    roles = RKL.load_roles(roles_csv)
-    pairs = load_label_pairs(dockq_stores)
     cases = {c["example"]: c for c in csv.DictReader(open(cases_csv))}
-    clean, dropped = set(), []
-    for ex, c in cases.items():
-        pr = RKL.parse_iface(c["group_pair"], roles)
-        if pr is None:
-            dropped.append(ex)
-            continue
-        asym = tuple(sorted(map(int, pr[1])))
-        if all(any(pair == asym and abs(quality - float(c["quality_" + role])) <= .002
-                   for pair, quality in pairs[c["group_pair"], int(c["S"]), int(c[role])])
-               for role in ("H", "W")):
-            clean.add(ex)
-        else:
-            dropped.append(ex)
-    sc = collections.defaultdict(dict)
-    for r in csv.DictReader(open(scores_csv)):
-        sc[r["example"]][(r["role"], "own" if r["diagonal"] == "1" else "better")] = \
-            float(r["iptm"])
-    ex = sorted(e for e in clean if len(sc.get(e, {})) == 4
-                and cases[e]["cross_agreement_H_T"].strip()
-                and cases[e]["mean_score_T"].strip())
-    D = {k: np.array([sc[e][k] for e in ex]) for k in
-         (("H", "own"), ("W", "own"), ("H", "better"), ("W", "better"))}
-    D["xH"] = np.array([float(cases[e]["cross_agreement_H_T"]) for e in ex])
-    D["xW"] = np.array([float(cases[e]["cross_agreement_W_T"]) for e in ex])
-    D["meanT"] = np.array([float(cases[e]["mean_score_T"]) for e in ex])
-    return D, ex, sorted(set(dropped))
+    expected, found = {}, {}
+    for pdb, interface, src, target, pose, role, pair, quality, own in case_scores(
+            Path(cases_csv), Path(verified_csv)):
+        for trunk in (src, target):
+            expected[pdb, role, trunk] = interface, src, pose, pair, quality, own
+    with open(scores_csv, newline="") as fh:
+        for row in csv.DictReader(fh):
+            key = row["example"], row["role"], row["trunk_blueprint"]
+            if key not in expected or key in found:
+                raise ValueError(f"Unexpected or duplicate Figure 3 score: {key}")
+            interface, src, pose, pair, quality, own = expected[key]
+            score = float(row["iptm"])
+            diagonal = key[2] == src
+            if (row["group_pair"] != interface or row["pose_blueprint"] != src
+                    or int(row["pose"]) != pose or tuple(row["model_chains"].split("+")) != pair
+                    or not math.isclose(float(row["quality"]), quality, abs_tol=1e-9)
+                    or int(row["diagonal"]) != int(diagonal) or not 0 <= score <= 1
+                    or (diagonal and not math.isclose(score, own, abs_tol=1e-8))):
+                raise ValueError(f"Score and verified source pose disagree: {key}")
+            found[key] = score
+    if set(expected) != set(found):
+        raise ValueError(f"Missing {len(expected.keys() - found.keys())} Figure 3 scores")
+    examples = sorted(cases)
+    panels = {(role, level): np.array([found[ex, role, cases[ex][seed]] for ex in examples])
+              for role in ("H", "W") for level, seed in (("own", "S"), ("better", "T"))}
+    for out, name in (("xH", "cross_agreement_H_T"), ("xW", "cross_agreement_W_T"),
+                      ("meanT", "mean_score_T")):
+        val = np.array([float(cases[ex][name]) for ex in examples])
+        if not ((val >= 0) & (val <= 1)).all():
+            raise ValueError(f"Invalid or missing case values in {name}")
+        panels[out] = val
+    return panels, examples
 
 
 def panel_a(ax, D):
@@ -236,34 +167,18 @@ def draw(D, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    d = ROOT / "extra_training" / "docs"
-    ap.add_argument("--cases", default=str(d / "cross_blueprint_cases_xagree.csv"),
-                    help="the case file WITH the cross-agreement columns filled; the bare "
-                         "cross_blueprint_cases.csv leaves panels B and C empty")
-    ap.add_argument("--scores", default=str(d / "cross_blueprint_case_scores.csv"))
-    ap.add_argument("--roles",
-                    default=str(ROOT / "extra_training" / "training" / "fold" /
-                                "chain_roles_all.csv"))
-    ap.add_argument("--dockq-store", type=Path, action="append",
-                    help="DockQ CSV for verifying model chain pairs. Repeat for additional stores.")
+    ap.add_argument("--cases", required=True)
+    ap.add_argument("--scores", required=True)
+    ap.add_argument("--verified-scores", required=True)
     ap.add_argument("--stem", default="figure3")
     a = ap.parse_args()
 
-    default_store = ROOT / "extra_training/training/fold/dockq_components.csv"
-    stores = [default_store]
-    if a.dockq_store:
-        stores = [path.resolve() for path in a.dockq_store]
-        missing = [str(path) for path in stores if not path.is_file() or not path.stat().st_size]
-        if missing:
-            ap.error("missing or empty DockQ store(s): " + ", ".join(missing))
-    D, ex, dropped = load_four(a.cases, a.scores, a.roles, stores)
+    D, ex = load_four(a.cases, a.scores, a.verified_scores)
     if not ex:
-        raise SystemExit(f"No complete Figure 3 cases passed the DockQ model-pair check. "
-                         f"Rejected {len(dropped)} case(s).")
+        raise SystemExit("No verified Figure 3 cases")
     med, (rH, rW) = draw(D, str(HERE / a.stem))
     w = D[("W", "better")]
-    print(f"{len(ex)} example(s) plotted, {len(dropped)} dropped by the label-pair check "
-          f"({', '.join(dropped)})")
+    print(f"{len(ex)} sequence-verified examples plotted")
     print(f"A  medians: good/own {med[0]:.3f}  bad/own {med[1]:.3f}  good/better {med[2]:.3f}  "
           f"bad/better {med[3]:.3f}")
     print(f"   blueprint effect {(med[2] + med[3]) / 2 - (med[0] + med[1]) / 2:+.3f}   "
