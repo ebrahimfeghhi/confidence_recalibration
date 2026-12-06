@@ -80,10 +80,10 @@ def plot(path, stem, draws, seed, reference):
     reference_label = ARMS[reference][0]
     min_pairs = len(paired)
     structure_table = "n_blueprints" in values[reference][paired[0]]
-    subtitle = f"{len(paired)} matched blueprints   ·   30 uncropped poses each"
+    subtitle = f"Epoch 10   ·   {len(paired)} matched blueprints   ·   30 uncropped poses each"
     if structure_table:
         blueprint_count = sum(int(values[reference][pdb]["n_blueprints"]) for pdb in paired)
-        subtitle = (f"{len(paired)} matched structures   ·   {blueprint_count:,} blueprints"
+        subtitle = (f"Epoch 10   ·   {len(paired)} matched structures   ·   {blueprint_count:,} blueprints"
                     "   ·   30 uncropped poses each")
     with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 11,
                          "text.color": "#132339", "axes.labelcolor": "#334155",

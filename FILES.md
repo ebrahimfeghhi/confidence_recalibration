@@ -16,7 +16,7 @@
 | [results/figure3.pdf](results/figure3.pdf) | Rebuilt comparison of poses under two blueprint contexts |
 | [results/figure3_cases.csv](results/figure3_cases.csv) | Exact source and target cases with checked cross-agreement |
 | [results/figure3_scores.csv](results/figure3_scores.csv) | Verified native and cross-blueprint scores for Figure 3 |
-| [results/diag200_summary.csv](results/diag200_summary.csv) | Equal-blueprint averages for the three evaluated heads |
+| [results/diag200_summary.csv](results/diag200_summary.csv) | Equal-blueprint averages for the four evaluated heads |
 | [results/diag200_by_blueprint.csv](results/diag200_by_blueprint.csv) | Paired metrics for each blueprint and head |
 | [results/diag200_paired_comparison.pdf](results/diag200_paired_comparison.pdf) | Paired diagnostic differences and bootstrap intervals |
 
