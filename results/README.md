@@ -20,6 +20,6 @@ The sequence audit corrected 274 DockQ mappings with exact evidence for both rep
 
 ## 200-blueprint diagnostic
 
-[Paired comparison](diag200_paired_comparison.pdf) shows mean changes from the trained λ = 0 control and 95% paired bootstrap intervals with 10,000 draws. [Arm averages](diag200_summary.csv) and [paired blueprint rows](diag200_by_blueprint.csv) cover the shipped head and the three epoch-10 heads. Each blueprint contributes 30 uncropped poses. Selection averages eligible interfaces within each blueprint, then weights blueprints equally.
+[Paired comparison](diag200_paired_comparison.pdf) shows mean changes from the shipped head and 95% paired bootstrap intervals with 10,000 draws. [Arm averages](diag200_summary.csv) and [paired blueprint rows](diag200_by_blueprint.csv) cover the shipped head and the three epoch-10 heads. Each blueprint contributes 30 uncropped poses. Selection averages eligible interfaces within each blueprint, then weights blueprints equally.
 
 *The epoch-10 training runs used the [original manifest](../workflows/manifests/centred_pae_train80.csv). It assigned one seed each to 16 structures and 15 seeds each to the other 349. The [full-seed manifest](../workflows/manifests/centred_pae_train80_full_seeds.csv) supplies all 15 cached seeds for new training runs.*

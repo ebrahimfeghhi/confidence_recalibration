@@ -71,7 +71,7 @@ def interval(paired, values, arm, reference, metric, draws, seed):
 
 def plot(path, stem, draws, seed, reference):
     paired, values = read_pairs(path)
-    reference = reference or ("lam0" if "lam0" in values else "shipped")
+    reference = reference or "shipped"
     if reference not in values:
         raise ValueError(f"Reference arm {reference} is missing")
     comparisons = [(arm, *ARMS[arm]) for arm in ARMS if arm in values and arm != reference]
@@ -155,7 +155,7 @@ def main():
     data.add_argument("--by-structure", type=Path)
     parser.add_argument("--stem", required=True, type=Path, help="output filename without extension")
     parser.add_argument("--reference", choices=ARMS,
-                        help="comparison reference (defaults to λ = 0 when present)")
+                        help="comparison reference (defaults to shipped)")
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()

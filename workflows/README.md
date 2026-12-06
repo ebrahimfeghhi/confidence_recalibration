@@ -41,16 +41,16 @@ Use `--arms` to distribute checkpoints across free cards. Then run the `summariz
 ```bash
 "$PY" -BI workflows/plot_diagnostics.py \
   --by-blueprint /tmp/confidence-diag200/by_blueprint.csv \
-  --stem /tmp/diagnostic-comparison --reference lam0
+  --stem /tmp/diagnostic-comparison --reference shipped
 ```
 
-The plot compares paired per-structure metrics against the trained λ = 0 control. The 365-structure result measures performance on training complexes at one seed per structure.
+The plot compares every trained head against the shipped head. Use `--reference lam0` to measure paired changes against ordinary PAE fine-tuning. The 365-structure result measures performance on training complexes at one seed per structure.
 
 For repeated seeds, use `--plan workflows/manifests/diag1063_plan.csv --expected-blueprints 1063 --expected-structures 365`. The plan adds the next two eligible seeds in the same hash order for the 349 structures with multiple seeds in the original training manifest. The other 16 contribute their one training seed. Large inputs use smaller pose batches, with the centred metrics still computed over all 30 poses and the intersection of their validity masks.
 
 The multi-seed summary first averages interfaces within a blueprint and then blueprints within a structure. Each of the 365 structures receives equal weight. Spearman uses only interface groups with defined ranks for every included head. Plot `by_structure.csv` with `plot_diagnostics.py --by-structure` to bootstrap over structures.
 
-To add the 20% trunk-pair-dropout head, run the same plan with `--arms pair-drop20 --pair-dropout-checkpoint <epoch-10-head>`. Include `pair-drop20` with the original four names in the summary command. Use the same output directory, plan, and λ = 0 reference.
+To add the 20% trunk-pair-dropout head, run the same plan with `--arms pair-drop20 --pair-dropout-checkpoint <epoch-10-head>`. Include `pair-drop20` with the original four names in the summary command. Use the same output directory and plan.
 
 ## Scores and Paper V2
 
