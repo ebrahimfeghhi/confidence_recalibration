@@ -184,6 +184,54 @@ def _cpi_index(asym_vec):
     return {int(o): i for i, o in enumerate(_np.unique(v.reshape(-1)))}
 
 
+def parse_sample_ids(spec):
+    """'0-4,100-109' -> [0,1,2,3,4,100,...,109].
+
+    THE SAME SPELLING run_logging/deeprank_features.py::parse_samples and the --samples flags of
+    afilter_features.py / deeprank_features.py already use, so one range syntax describes a
+    candidate set across the project. Not imported from there because that module sits in the
+    analysis layer and this one is imported BY it; the alternative to six lines here is a circular
+    dependency between the two layers.
+    """
+    out = []
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part.lstrip("-"):
+            lo, hi = part.split("-", 1)
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    if not out:
+        raise SystemExit(f"STOP: --sample-ids {spec!r} names no sample.")
+    if len(set(out)) != len(out):
+        raise SystemExit(f"STOP: --sample-ids {spec!r} names a sample twice.")
+    return sorted(out)
+
+
+def pose_search_roots(fold, trunk_path):
+    """The fold roots this unit's pose directory and regenerated pose batches may live under.
+
+    `fold` first, and then the root the TRUNK really lives in when the cache entry is a symlink
+    into another tree. 9vca is a VALIDATION structure whose trunks15/ and labels15/ entries were
+    symlinked under training/fold so that one --fold root reads the whole 15-candidate set, while
+    its poses/, poses_extra/ and poses_extra2/ stayed under validation/fold. Deriving the second
+    root from the trunk rather than taking it as a flag is what keeps the two halves of a unit from
+    being pointed at different trees: whatever tree answered for the trunk answers for its poses.
+
+    Returns one root when the trunk is a real file under --fold, which is every other unit, so
+    nothing about the ordinary case changes.
+    """
+    out = [fold]
+    rp = os.path.realpath(trunk_path)          # <root>/<trunks*>/<pdb>/free_<seed>.npz
+    alt = os.path.dirname(os.path.dirname(os.path.dirname(rp)))
+    if (os.path.realpath(alt) != os.path.realpath(fold)
+            and os.path.isdir(os.path.join(alt, "poses"))):
+        out.append(alt)
+    return out
+
+
 def ost_chain_pairs(unit_dir, pdb, k, refs):
     """Join 1 FOR ONE POSE: [(iface_id, asym_i, asym_j)] from OST's own chain mapping.
 
@@ -627,10 +675,16 @@ def aggregate(a, rows, selfchk, want_ifaces):
     # UNCROPPED value, so every row is expected to differ -- exactly as under --crop-margin. With
     # the condition keyed to crop_margin alone the shipped baseline pass would have hit the hard
     # STOP below and the experiment would have had no baseline at all.
-    # NO CROP RULE REACHES THE EVALUATOR ANY MORE. --crop-margin, --crop-tokens and
-    # --crop-predicted-margin were all deleted 2026-11-13; --crop-pool is applied by the TRAINER
-    # and never by this file. The self-check is therefore always enforced rather than downgraded
-    # to informational, which is what it was written for.
+    # THE FLAGS THIS DOWNGRADE WAS WRITTEN FOR ARE GONE. --crop-margin, --crop-tokens and
+    # --crop-predicted-margin were all deleted 2026-11-13, so _crop_mode is pinned to "" and the
+    # self-check is always hard-enforced, which is what it was written for.
+    #
+    # CAUTION, NOT A CLAIM THAT NOTHING CROPS HERE: --crop-pool (the pair-anchor rule) IS applied
+    # by this file, so a shipped-head pass (no --ckpt) given a --crop-pool would recompute ipTM on
+    # CROPPED inputs against UNCROPPED results.csv and hit the hard STOP below -- the very case
+    # the downgrade existed for. Nothing in the project does that today; it is called out rather
+    # than silently re-wired, because keying the downgrade on a.crop_pool changes what a pass
+    # enforces and that is not a comment's decision to make.
     _crop_mode = ""
     _crop_selfcheck_informational = bool(_crop_mode)
     if not a.ckpt and not a.no_self_check:
@@ -656,12 +710,24 @@ def aggregate(a, rows, selfchk, want_ifaces):
             print("  worst rows (iface, seed, sample: recomputed vs stored):")
             for d, ifc, sd2, k2, v2, sv in worst:
                 print(f"    {ifc} {sd2} s{k2}: {v2:.4f} vs {sv:.4f}  (|diff| {d:.4f})")
+            # WRITTEN HERE, BEFORE THE REFUSAL BELOW. The flag was declared and this message
+            # named the file, but nothing ever wrote it -- so the one artefact that makes a
+            # self-check failure diagnosable did not exist, and the message said it did. EVERY
+            # compared row is written, not only the offending ones, because the rows that AGREE
+            # are what localise the failure: 250 agreeing rows beside 20 that do not is join-
+            # shaped, and that is invisible from the offenders alone.
             if a.selfcheck_out:
-                with open(a.selfcheck_out, "w") as fh:
-                    fh.write("iface,seed,sample,recomputed_iptm,stored_iptm,abs_diff\n")
-                    for d, ifc, sd2, k2, v2, sv in sorted(bad, key=lambda t: -t[0]):
-                        fh.write(f"{ifc},{sd2},{k2},{v2:.6f},{sv:.6f},{d:.6f}\n")
-                print(f"  every offending row written to {a.selfcheck_out}")
+                os.makedirs(os.path.dirname(os.path.abspath(a.selfcheck_out)), exist_ok=True)
+                with open(a.selfcheck_out, "w", newline="") as _fh:
+                    _w = csv.writer(_fh)
+                    _w.writerow(["iface", "seed", "sample", "recomputed", "stored",
+                                 "abs_diff", "over_tol"])
+                    for _d, _ifc, _sd, _k, _v, _sv in sorted(selfchk, key=lambda t: -t[0]):
+                        _w.writerow([_ifc, _sd, _k, f"{_v:.6f}", f"{_sv:.6f}", f"{_d:.6f}",
+                                     int(_d > a.iptm_tol)])
+                print(f"  every compared row ({len(selfchk)}) -> {a.selfcheck_out}")
+            else:
+                print("  pass --selfcheck-out to get every compared row as a csv")
             if _crop_selfcheck_informational:
                 print(f"  NOT A FAILURE UNDER {_crop_mode}: results.csv holds "
                       f"the UNCROPPED shipped ipTM, and this pass scores the shipped head on "
@@ -749,9 +815,14 @@ def aggregate(a, rows, selfchk, want_ifaces):
     # each one. interface_chain_pairs builds the id as f"{pdb}_{c1}{c2}", so one rsplit recovers
     # the structure; a wrong derivation cannot pass silently, because intended_seeds hard-stops on
     # a pdb the manifest does not name.
+    # AND THE SAMPLE IDS ARE IDS, NOT A COUNT. `range(a.nsample)` was the whole contract while a
+    # unit's candidates were the fold's own 5, which are always 0..4. A 15-candidate unit carries
+    # 0-4 plus 100..109, so no --nsample reproduces its key set: all ten regenerated candidates
+    # fell outside `want` and the pass stopped with "lie OUTSIDE the intended set" -- the same
+    # 5-candidate assumption as the pose join, one check further down. --sample-ids states them.
     want = {(iface, sd_, k) for iface in want_ifaces
             for sd_ in intended_seeds(a, iface.rsplit("_", 1)[0])
-            for k in range(a.nsample)}
+            for k in a.sample_id_list}
     extra = sorted(have - want)
     absent = sorted(want - have)
     if extra:
@@ -1188,6 +1259,14 @@ def _dump_pose(a, pdb, seed, sample, tpp, feat, px, pose):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default=f"{ROOT}/validation/fold")
+    ap.add_argument("--cache-suffix", default="",
+                    help="READ THE CACHE FROM <fold>/trunks<SUFFIX> AND <fold>/labels<SUFFIX> "
+                         "INSTEAD OF trunks/ and labels/. Default \"\" is exactly today's "
+                         "behaviour. Same flag and same spelling as phase_k_train.py's, so the "
+                         "scoring pass and the training run cannot end up pointed at different "
+                         "candidate sets -- which, with one flag on one side only, is a "
+                         "divergence neither side's output would show. There is no fallback: a "
+                         "missing suffixed directory is a hard STOP naming the suffix.")
     ap.add_argument("--results", default=f"{ROOT}/validation/fold/results.csv")
     ap.add_argument("--pool", default=f"{ROOT}/validation/fold/pool.csv")
     ap.add_argument("--roles", default=f"{ROOT}/validation/fold/chain_roles.csv")
@@ -1221,6 +1300,15 @@ def main():
                     help="poses per unit, as the fold wrote them. Part of the coverage contract: "
                          "the intended key set is interfaces x seeds x THIS, so a budget label "
                          "asserts a specific number of rows rather than merely equal depth.")
+    ap.add_argument("--sample-ids", default="",
+                    help="WHICH sample ids a unit carries, e.g. \"0-4,100-109\" for the "
+                         "15-candidate cache, in deeprank_features.parse_samples' spelling. "
+                         "Default \"\" means 0..--nsample-1, exactly today's contract. IT IS NOT "
+                         "A COUNT: the coverage check compares the ids it SAW against the ids it "
+                         "INTENDED, and a 15-candidate unit's ids are 0-4 plus 100..109, which no "
+                         "value of --nsample can produce -- every regenerated candidate then "
+                         "lands outside the intended set and the pass stops. Must agree with "
+                         "--nsample, so a 15-candidate pass cannot label itself as 5.")
     ap.add_argument("--iptm-tol", type=float, default=2e-3,
                     help="how closely the recomputed ipTM must reproduce results.csv with the "
                          "SHIPPED head. bf16 trunk tensors are stored and reloaded and the head runs "
@@ -1239,33 +1327,49 @@ def main():
     # structures and NOT that the inputs were training inputs, and a head read off its training
     # distribution is not being given a fair reading.
     #
-    # THE SAME TWO FUNCTIONS THE TRAINER CALLS, not a reimplementation of them:
-    # BC.interface_crop_tokens then BC.slice_cached_unit. The crop has no RNG -- it is a function
-    # of the trunk, the label and (contact, margin, all_poses) -- so passing the arm's own values
-    # reproduces its crop exactly. Verified on 40 randomly sampled (pdb, seed) units against the
-    # trainer's own crop_sizes_rank*.csv: 40 of 40 kept_tok reproduced exactly.
+    # THE CROP RULE IS NOT HERE AND NOT IN THE TRAINER EITHER. It is the Protenix PAIR-ANCHOR
+    # crop, chosen OFFLINE by run_logging/crop_itm_rank.py::sample_crops_pair_anchor and written
+    # to a pool by run_logging/select_crop_pool.py; this evaluator reads that pool through
+    # --crop-pool (below) and slices with BC.slice_cached_unit, exactly as the trainer's
+    # _crop_masks does. Pass the arm's own pool and --crop-index and the crop is reproduced by
+    # construction -- a pool entry is a fixed token list, so there is no rule to re-derive and
+    # nothing to drift.
+    #
+    # THE CONTACT-PLUS-MARGIN RULE THIS BLOCK USED TO DESCRIBE IS GONE. --crop-margin,
+    # --crop-tokens and --crop-predicted-margin were deleted on 2026-11-13 and
+    # BC.interface_crop_tokens / BC.crop_tokens_from_coords with them; the (contact, margin,
+    # all_poses) triple below is a historical record, not a knob this evaluator turns.
     #
     # UNCROPPED IS STILL THE DEFAULT, and should stay the default: inference runs on whole
     # structures, so the uncropped number is the one that says whether a head is USEFUL. The
     # cropped number says whether it LEARNED something, which is a different question.
     ap.add_argument("--crop-contact", type=float, default=5.0,
-                    help="heavy-atom distance defining an interface token, matching "
-                         "phase_k_train --crop-contact. Read by --crop-margin and "
-                         "--crop-predicted-margin.")
+                    help="INERT. It was the heavy-atom distance defining an interface token for "
+                         "the retired contact-plus-margin crop, read by --crop-margin and "
+                         "--crop-predicted-margin; both flags were deleted 2026-11-13. The live "
+                         "crop is the pair-anchor pool --crop-pool reads, whose radius is baked "
+                         "in when run_logging/crop_itm_rank.py builds it. Accepted only so an "
+                         "old argv still parses.")
     ap.add_argument("--crop-all-poses", action="store_true",
-                    help="define the crop from the union over all poses rather than pose 0, "
-                         "matching phase_k_train --crop-all-poses. MUST match the arm being "
-                         "scored; the arms in this project do not pass it.")
+                    help="INERT, for the same reason as --crop-contact. It chose the retired "
+                         "margin crop from the union over all poses rather than pose 0; a "
+                         "--crop-pool entry is one fixed token list, so there is no per-pose "
+                         "choice left to make.")
     ap.add_argument("--pose-split-check", action="store_true",
                     help="score one pose per forward pass with NO crop. Scores must match the "
-                         "batched path exactly; this exists because --crop-predicted-margin has "
-                         "to score poses one at a time, and if splitting the pose dimension "
-                         "changed a score on its own, every per-pose crop number would be "
-                         "measuring the split rather than the crop.")
+                         "batched path exactly. It exists because the retired "
+                         "--crop-predicted-margin (deleted 2026-11-13) had to score poses one at "
+                         "a time, and if splitting the pose dimension changed a score on its "
+                         "own, every per-pose crop number would have been measuring the split "
+                         "rather than the crop. Kept as a standing check on the pose split, "
+                         "which --crop-pool does not need.")
     ap.add_argument("--labels", default="",
-                    help="label npz root for --crop-margin; defaults to <fold>/labels. The crop "
-                         "needs ground-truth coordinates, which is why this evaluator could "
-                         "previously avoid reading labels entirely.")
+                    help="label npz root; defaults to <fold>/labels. The retired --crop-margin "
+                         "needed it because that crop was DERIVED from ground-truth coordinates, "
+                         "which is why this evaluator could once avoid reading labels at all. "
+                         "--crop-pool still needs it, but only as bookkeeping: the crop comes "
+                         "from the pool and reads no ground truth, and the label arrays are "
+                         "re-indexed alongside the features by BC.slice_cached_unit.")
     ap.add_argument("--pose-perblock", action="store_true",
                     help="the checkpoint was trained with phase_k_train --pose-perblock, so the "
                          "head carries pose_perblock_proj tensors the stock model does not. "
@@ -1437,6 +1541,16 @@ def main():
     ap.add_argument("--crop-index", type=int, default=0,
                     help="which crop of each structure's pool to use. Fixed across units and "
                          "checkpoints on purpose; see --crop-pool.")
+    ap.add_argument("--extra-poses", default="",
+                    help="REGENERATED POSE STORES the pose->sample join may draw on, as "
+                         "\"<dir>:<base>,...\" in phase_j_build_cache's spelling, e.g. "
+                         "\"poses_extra:100,poses_extra2:105,poses_pinned:200,poses_pinned2:205\". "
+                         "Default \"\" keeps phase_j's EXTRA_SPECS, which is poses_extra:100 and "
+                         "poses_extra2:105 ONLY -- 15 sample ids, not the 30 the trainer sees. The "
+                         "trainer reaches 30 because it is passed --extra-poses explicitly; this "
+                         "script had no such flag, so an epoch-10 eval silently covered half the "
+                         "pose grid the baseline was built over. Note poses_pinned3 is deliberately "
+                         "absent from every default: those poses are excluded from the cohort.")
     ap.add_argument("--join-cache", default="",
                     help="cache the pose->sample join (unit_dir and sample indices) in this json "
                          "and reuse it. The join is derived from the trunk's coordinates and the "
@@ -1554,6 +1668,43 @@ def main():
                     help="comma-separated row csvs from --rows-out. Runs the self-check, the "
                          "coverage contract and the metric on their union, on CPU, with no model.")
     a = ap.parse_args()
+    # THE CACHE SUBDIRECTORY NAMES, from phase_k_train.cache_dirs -- the SAME function the trainer
+    # resolves them with, not a second spelling of it. That is what makes "the scoring pass and
+    # the training run cannot diverge" a property of the code rather than of whoever typed the
+    # argv. Every read of the cache below joins these onto --fold rather than the literals.
+    # THE INTENDED SAMPLE IDS, resolved once and used by the coverage contract below. Keyed to
+    # --nsample so the two cannot disagree: --sample-ids says WHICH candidates a unit carries and
+    # --nsample says HOW MANY, and a pass that scored 15 while labelling its depth 5 would be
+    # wrong in every per-interface count it prints.
+    a.sample_id_list = parse_sample_ids(a.sample_ids) if a.sample_ids else list(range(a.nsample))
+    if len(a.sample_id_list) != a.nsample:
+        raise SystemExit(f"STOP: --sample-ids names {len(a.sample_id_list)} sample(s) "
+                         f"({a.sample_id_list[:4]}...) but --nsample is {a.nsample}. Pass "
+                         f"--nsample {len(a.sample_id_list)}.")
+    import phase_k_train as _PKT
+    _, a.trunk_subdir, a.label_subdir, _ = _PKT.cache_dirs(a.fold, a.labels, a.cache_suffix)
+    if a.cache_suffix:
+        # LOUD, AND BEFORE THE MODEL LOADS. No fallback to trunks/ or labels/: a suffix that names
+        # nothing means the pass would otherwise score the ORIGINAL 5-candidate cache while its
+        # output claimed the suffixed one, and no number it writes would show the difference.
+        # RESOLVED THROUGH cache_dirs, NOT BY JOINING ONTO a.fold. --fold is a comma-separated
+        # LIST, so os.path.join(a.fold, ...) produces one bogus path with the subdirectory glued
+        # to the last root ("A,B/trunks15") and this guard then refuses a cache that is present
+        # under both roots. That is exactly the multi-root bug the shared resolver exists to
+        # prevent, so the guard has to ask it rather than re-derive the answer.
+        _roots, _tsub, _lsub, _ldirs = _PKT.cache_dirs(a.fold, a.labels, a.cache_suffix)
+        _miss = [os.path.join(r, _tsub) for r in _roots
+                 if not os.path.isdir(os.path.join(r, _tsub))]
+        _miss += [d for d in _ldirs if not os.path.isdir(d)]
+        if _miss:
+            raise SystemExit(
+                f"STOP: --cache-suffix {a.cache_suffix!r} selects {a.trunk_subdir}/ and "
+                f"{a.label_subdir}/ under --fold, and these do not exist: {_miss}.\n"
+                f"  This pass will NOT fall back to trunks/ or labels/. Build the suffixed cache "
+                f"(run_logging/build_overfit20_cache15.py for suffix 15), point --fold at the "
+                f"root that carries it, or drop --cache-suffix.")
+        print(f"cache: reading {a.trunk_subdir}/ and {a.label_subdir}/ under {a.fold} "
+              f"-- NOT trunks/ or labels/")
     # THE FLAG-VS-CHECKPOINT CHECK FIRST, because it is the cheapest refusal in this file and the
     # most expensive one to discover late: see refuse_shipped_with_pathways for the twelve GPU
     # minutes it is paying back.
@@ -1695,17 +1846,34 @@ def main():
     # happened to exist, so a "100-seed" metric could be computed from one seed and still print
     # "budget 100" -- review round 9 reproduced exactly that. The budget is a CLAIM about coverage,
     # so it is enforced rather than described.
+    # PER ROOT, THROUGH cache_dirs. --fold is a comma-separated LIST, so os.path.join(a.fold, ...)
+    # builds one bogus path with the subdirectory glued to the last root ("A,B/trunks15") and every
+    # unit then reads as missing -- which is how a set whose caches are present under both roots
+    # stopped with "20 of 20 intended unit(s) have no trunk". The resolver is asked rather than the
+    # answer re-derived, for the same reason the guard above asks it.
+    _troots, _tsub, _, _ = _PKT.cache_dirs(a.fold, a.labels, a.cache_suffix)
     units, missing_trunk, n_intended = [], [], 0
     for pdb in sorted(pairs_by_pdb):
         for sd_ in intended_seeds(a, pdb):
             n_intended += 1
-            tp = os.path.join(a.fold, "trunks", pdb, f"free_{sd_}.npz")
-            (units if os.path.exists(tp) else missing_trunk).append(
-                (pdb, sd_, tp) if os.path.exists(tp) else f"{pdb}/free_{sd_}")
+            # FIRST ROOT THAT CARRIES IT, and a unit present under two roots is an error rather
+            # than a silent first-wins: two roots offering the same unit means two different
+            # caches could be scored under one label.
+            _hits = [os.path.join(r, _tsub, pdb, f"free_{sd_}.npz") for r in _troots
+                     if os.path.exists(os.path.join(r, _tsub, pdb, f"free_{sd_}.npz"))]
+            _hits = list(dict.fromkeys(os.path.realpath(h) for h in _hits))
+            if len(_hits) > 1:
+                raise SystemExit(
+                    f"STOP: {pdb}/free_{sd_} resolves to {len(_hits)} distinct trunks across the "
+                    f"--fold roots: {_hits}. One unit must come from one cache; name the single "
+                    f"root that carries it.")
+            (units if _hits else missing_trunk).append(
+                (pdb, sd_, _hits[0]) if _hits else f"{pdb}/free_{sd_}")
     if missing_trunk and not a.allow_partial:
         raise SystemExit(
             f"STOP: {len(missing_trunk)} of {n_intended} intended unit(s) have no "
-            f"trunk under {a.fold}/trunks, e.g. {missing_trunk[:5]}.\n  "
+            f"trunk under {[os.path.join(r, _tsub) for r in _troots]}, "
+            f"e.g. {missing_trunk[:5]}.\n  "
             + (f"Under --mixed-budget every structure must still carry EVERY seed its manifest "
                f"keeps for it; a manifest listing a seed with no trunk is the manifest being "
                f"wrong about the fold, not a depth to be rounded down silently. Rebuild it from "
@@ -1896,6 +2064,7 @@ def main():
     # rather than silently reusing a mapping to superseded poses, which is the exact failure
     # resolve_seed_dir was written to prevent.
     join_cache, join_hits, join_new = {}, 0, 0
+    _alt_root = {}               # pdb -> the other fold root its poses were found under, printed once
     # ONE FILE PER SHARD. The sharded driver passes --extra to EVERY shard, so a single path would
     # have three processes writing one json and the last writer would win with a third of the
     # entries -- or catch a half-written file mid-read. Each shard owns its own, keyed by index.
@@ -1910,9 +2079,19 @@ def main():
             print(f"join cache: ignoring {a.join_cache} ({type(e).__name__}: {e})")
             join_cache = {}
 
+    _extra_specs = (tuple(x.strip() for x in a.extra_poses.split(",") if x.strip())
+                    if a.extra_poses else BC.EXTRA_SPECS)
+    _extra_tag = ",".join(_extra_specs)
+    print(f"EXTRA POSE STORES: {_extra_tag or '<none>'} "
+          f"({'--extra-poses' if a.extra_poses else 'phase_j default EXTRA_SPECS'})", flush=True)
+
     def _join_key(pdb, sd_, tp):
         st = os.stat(tp)
-        return f"{pdb}/{sd_}|{st.st_size}|{int(st.st_mtime)}"
+        # THE POSE SET IS PART OF THE KEY. Without it a --join-cache written by a 15-pose pass is
+        # reused verbatim by a 30-pose one: the cached entry returns its 15 sample ids, the extra
+        # stores are never consulted, and the pass quietly evaluates half the grid while reporting
+        # success. The join itself depends on which stores were searched, so the key must too.
+        return f"{pdb}/{sd_}|{st.st_size}|{int(st.st_mtime)}|{_extra_tag}"
 
     # PREFETCH READS BYTES, NOT TENSORS. The thread only pulls the npz off disk into the page cache;
     # load_unit still does the numpy-to-device work on the main thread, so no CUDA call is made from
@@ -1954,7 +2133,7 @@ def main():
                             "chain-pair mask. Unmasked, the loss would average every chain pair "
                             "including the intra-chain blocks, which is not the quantity the "
                             "training curve plots.")
-        _pl_labels = a.pae_loss_labels or os.path.join(a.fold, "labels")
+        _pl_labels = a.pae_loss_labels or os.path.join(a.fold, a.label_subdir)
         if not os.path.isdir(_pl_labels):
             raise SystemExit(f"STOP: --pae-loss found no label root at {_pl_labels}.")
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -1987,12 +2166,14 @@ def main():
               f"{min(_nn)}..{max(_nn)} crop(s) each, using index {a.crop_index} for all of them "
               f"-- a PROXY, not comparable with any uncropped number")
 
-    # _CROPTOK AND --crop-tokens ARE GONE. The only crop rule left is --crop-pool's,
-    # which the TRAINER applies; the evaluator is uncropped except for
-    # --crop-predicted-margin, which derives its window from predicted coordinates
-    # and so needs no mask file.
+    # _CROPTOK AND --crop-tokens ARE GONE, and so are --crop-margin and
+    # --crop-predicted-margin (all three deleted 2026-11-13). The only crop rule left is the
+    # pair-anchor pool, and this evaluator applies it ITSELF when --crop-pool is given -- see the
+    # branch below -- reading the pool's token list and slicing with BC.slice_cached_unit. With
+    # no --crop-pool every unit is scored uncropped, which is what every pass before this flag
+    # did and what every number reported against shipped still is.
     _n_cropped = _n_nocrop = _tok_full = _tok_kept = 0
-    _labels_root = a.labels or os.path.join(a.fold, "labels")
+    _labels_root = a.labels or os.path.join(a.fold, a.label_subdir)
     if a.pose_split_check:
         print("POSE-SPLIT CHECK: one pose per forward pass, NO crop. These scores must reproduce "
               "the batched path exactly, or every per-pose crop number is measuring the split.")
@@ -2125,9 +2306,18 @@ def main():
                       f"x.device={getattr(x, 'device', 'n/a')}", flush=True)
                 raise
             summ = summ if isinstance(summ, (list, tuple)) else [summ]
-        # join 2: pose -> sample, by coordinate identity. The pose DIRECTORY is itself resolved by
-        # the trunk, because a refold leaves two finished directories for one seed and neither
+        # join 2: candidate -> sample, by coordinate identity. The pose DIRECTORY is still resolved
+        # by the trunk, because a refold leaves two finished directories for one seed and neither
         # filesystem order nor poses/index.tsv says which run wrote this trunk.
+        #
+        # AND THE DIRECTORY IS NO LONGER THE WHOLE UNIT. A 15-candidate cache (--cache-suffix 15)
+        # holds samples 0-4 from that directory plus 100..109 from the REGENERATED batches under
+        # poses_extra/ and poses_extra2/, so matching against one directory joined zero of 20
+        # units. BC.resolve_unit_candidates matches against the directory AND the batches under the
+        # one contract -- equal counts, each cached candidate within 0.01 A of exactly one file and
+        # beyond 0.5 A of every other, 1:1, refuse otherwise -- and resolves a 5-candidate cache to
+        # the same directory and the same sample ids it always did, because the counts decide which
+        # candidate set can match at all.
         px = (_px_full if _px_full is not None else
               (x.detach().cpu().numpy() if hasattr(x, "detach") else np.asarray(x)))
         _jk = _join_key(pdb, sd_, tp) if a.join_cache else None
@@ -2136,7 +2326,14 @@ def main():
                 unit_dir, ks = join_cache[_jk][0], list(join_cache[_jk][1])
                 join_hits += 1
             else:
-                unit_dir, ks = BC.resolve_seed_dir(a.fold, pdb, sd_, px, 0.01, 0.5)
+                _proots = pose_search_roots(a.fold, tp)
+                if len(_proots) > 1 and pdb not in _alt_root:
+                    _alt_root[pdb] = _proots[1]
+                    print(f"  {pdb}: cache is a symlink into {_proots[1]}; its pose directory and "
+                          f"regenerated batches are searched there as well as under {a.fold}")
+                unit_dir, ks = BC.resolve_unit_candidates(a.fold, pdb, sd_, px, 0.01, 0.5,
+                                                          extras=_extra_specs,
+                                                          roots=_proots[1:])
                 if _jk is not None:
                     join_cache[_jk] = [unit_dir, [int(v) for v in ks]]
                     join_new += 1
@@ -2146,6 +2343,15 @@ def main():
                 print(f"  {pdb}/{sd_}: cannot join poses to samples ({type(e).__name__}: "
                       f"{str(e)[:90]})")
             continue
+        # THE JOIN IS ONTO THE WHOLE UNIT, ALWAYS. A join that returned fewer sample ids than the
+        # unit has candidates would mean some candidate was scored and then dropped from the
+        # output without anything saying so -- the partial join this file refuses on principle.
+        # match_candidates cannot return a short vector; this asserts it at the one place that
+        # would be harmed, because `ks` is what every row, dump and loss below is keyed by.
+        if len(ks) != px.shape[0] or len(summ) != len(ks):
+            raise SystemExit(f"STOP: {pdb}/{sd_}: {px.shape[0]} cached candidate(s), "
+                             f"{len(summ)} score(s) and {len(ks)} joined sample id(s). The rows "
+                             f"below pair summ[i] with ks[i], so these three must agree.")
         # WHICH asym_id VECTOR produced each pose's matrix. Under per-pose cropping every pose
         # has its own, so one per-unit vector would remap the wrong chains.
         _asym_for = ((lambda _i: _perpose[_i][1][0]["asym_id"]) if _perpose
@@ -2313,9 +2519,8 @@ def main():
         os.replace(tmp, a.join_cache)       # atomic: a half-written cache is the one a reader takes
         print(f"join cache -> {a.join_cache} ({len(join_cache)} entry(ies))")
 
-    # THE CROP IS REPORTED, NEVER ASSUMED. A --crop-margin that silently cropped nothing would
-    # produce an "uncropped" number under a cropped label, which is the whole failure this run is
-    # about.
+    # THE CROP IS REPORTED, NEVER ASSUMED. A crop that silently kept everything would produce an
+    # "uncropped" number under a cropped label, which is the whole failure this run is about.
     if a.crop_pool:
         _kf = (_tok_kept / _tok_full) if _tok_full else float("nan")
         print(f"\ncrop: {_n_cropped} unit(s) on --crop-pool index {a.crop_index}; kept "

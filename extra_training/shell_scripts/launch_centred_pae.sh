@@ -563,6 +563,34 @@ if [ "$INBLOCK" = "1" ]; then
   say "  ...: N of 248 head tensor(s)' line and the 'POSE IN-BLOCK:' line before walking away."
   say "  This is a DIFFERENT ARM and needs its own control. Expected 1.5-1.7x and UNVALIDATED."
 fi
+# SKIPLDDT=1 STOPS THE ALL-ATOM LDDT THAT NOTHING READS. Protenix runs
+# calculate_atom_bespoke_lddt under no_grad to feed plddt_loss, which --pae-only has already
+# dropped -- so it is computed and discarded on every pose, and under grouped training that is
+# GROUPK times per unit rather than once. The trainer replaces the function, not the pred dict,
+# because pae_loss is registered inside the SAME `all(x in pred_dict ...)` guard and dropping the
+# keys would silently delete the objective while still printing a finite loss.
+# TF32=1 LETS THE MATMULS USE THE TENSOR CORES. See the trainer's --tf32 help for the measurement
+# that motivated it (of a 29.8 min epoch on 68jt4n, ~21 min was matmul-heavy pair-track compute, and
+# PyTorch's defaults had every matmul in true fp32). NOT bit-identical: keep it identical across
+# every arm of a comparison.
+TF32="${TF32:-0}"
+if [ "$TF32" = "1" ]; then
+  ARGS+=(--tf32)
+  say "TF32=1: matmuls may use tensor cores. NOT bit-identical to fp32; all arms must match."
+fi
+# RESUME=<path> CONTINUES FROM AN EPOCH-BOUNDARY BUNDLE, restoring the head, AdamW's moments and the
+# step counter, so warmup position and adaptive scales continue. Training picks up at epoch N+1.
+RESUME="${RESUME:-}"
+if [ -n "$RESUME" ]; then
+  [ -f "$RESUME" ] || { say "STOP: RESUME=$RESUME does not exist"; exit 1; }
+  ARGS+=(--resume "$RESUME")
+  say "RESUME=$RESUME: continuing from that bundle (picks up at its epoch N+1)."
+fi
+SKIPLDDT="${SKIPLDDT:-0}"
+if [ "$SKIPLDDT" = "1" ]; then
+  ARGS+=(--skip-lddt-precompute)
+  say "SKIPLDDT=1: calculate_atom_bespoke_lddt is stubbed. pae_loss IS STILL REGISTERED."
+fi
 if [ "${LEAN_SINGLE:-0}" = "1" ]; then
   ARGS+=(--lean-single)
   say "LEAN_SINGLE=1: the pairformer's single track is NOT COMPUTED and 10.55M of 19.75M head"
@@ -664,4 +692,10 @@ fi
 say "LAUNCHING on cards $CARDS"
 LAYERNORM_TYPE=openfold $PY -I run_logging/launch.py --cards "$CARDS" \
   --numa-map 0:0,1:0,2:1 --note "$NOTE" -- "${ARGS[@]}"
-say "launch exit $?"
+_rc=$?
+say "launch exit $_rc"
+# PROPAGATE IT. This was `say "launch exit $?"` as the script's LAST line, so the exit status was
+# say's own, always 0, even when torchrun died. The three-arm driver's `|| exit 1` therefore never
+# fired: the lambda=0 arm crashed one minute in and the chain advanced to lambda=1 as if it had
+# passed, while the follower watcher reported PROGRESSING on the newest run for five more hours.
+exit $_rc

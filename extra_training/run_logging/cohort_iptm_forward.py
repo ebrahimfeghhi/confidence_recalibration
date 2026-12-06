@@ -47,6 +47,14 @@ def main():
                          "root is the per-root path bug that has now bitten this project twice.")
     ap.add_argument("--extra-rel", default="poses_extra:100,poses_extra2:105")
     ap.add_argument("--ckpt-dir", default="/home/ebrahim/checkpoint")
+    ap.add_argument("--ckpt", default="",
+                    help="A TRAINED CONFIDENCE HEAD to load over the shipped weights, e.g. a run's "
+                         "head_ep10_step6570.pt. Default \"\" scores the SHIPPED head, which is what "
+                         "the baseline grid was built with. This script is the only path that "
+                         "reaches all 30 poses -- phase_k_eval's join matches pose cifs to the "
+                         "trunk's ci_coordinate by identity and requires equal counts, and these "
+                         "trunks hold 5 candidates, so that route can only ever score poses 0-4 "
+                         "however its extras are configured.")
     ap.add_argument("--model-name", default="protenix-v2")
     ap.add_argument("--device", default="cuda:4")
     ap.add_argument("--out", required=True)
@@ -106,6 +114,42 @@ def main():
           f"| units {len(units):,} | roots {a.roots} | extras {specs} | {a.device}", flush=True)
 
     model, configs = RC.build_model(a.ckpt_dir, a.model_name, a.device)
+    if a.ckpt:
+        # THE SAME GUARD phase_k_eval USES, both directions. Checking only that every checkpoint
+        # key exists in the model would let a head with MORE trainable tensors than the checkpoint
+        # load cleanly and leave the extras at their zero init -- scoring an architecture it was
+        # never given. The checkpoint holds exactly the trainable head tensors, so set equality
+        # against the model's own head parameters is the right test.
+        # IMPORTED HERE, not at module scope: this file's only other torch use is inside the
+        # helpers it calls, so the top of the file never imported it. `torch` was undefined and
+        # --ckpt would have raised NameError on the first trained-head pass.
+        import torch
+        sd = torch.load(a.ckpt, map_location="cpu")
+        have = dict(model.named_parameters())
+        prefixes = [n for n, _m in model.named_modules() if n.endswith("confidence_head")]
+        if not prefixes:
+            raise SystemExit("STOP: the model has no module named *confidence_head, so the head "
+                             "parameter set cannot be established to check the checkpoint against.")
+        head_names = {n for n in have
+                      if any(n == pr or n.startswith(pr + ".") for pr in prefixes)}
+        extra = sorted(set(sd) - set(have))
+        absent = sorted(head_names - set(sd))
+        if extra or absent:
+            raise SystemExit(
+                f"STOP: {a.ckpt} does not match this model's head.\n"
+                + (f"  {len(extra)} checkpoint tensor(s) the model does not have, e.g. "
+                   f"{extra[:4]}\n" if extra else "")
+                + (f"  {len(absent)} head tensor(s) the checkpoint does not supply, e.g. "
+                   f"{absent[:4]}\n" if absent else "")
+                + f"  The head has {len(head_names)} trainable tensor(s); the checkpoint has "
+                  f"{len(sd)}.")
+        with torch.no_grad():
+            for k, v in sd.items():
+                have[k].data.copy_(v.to(have[k].device))
+        print(f"TRAINED HEAD: loaded {len(sd)} tensor(s) from {a.ckpt}, exact match against "
+              f"{len(head_names)} head parameter(s)", flush=True)
+    else:
+        print("SHIPPED HEAD (no --ckpt): this is the baseline configuration.", flush=True)
     # THE OUTPUT IS WRITTEN AS IT IS COMPUTED, one block per unit, flushed. It used to be
     # accumulated in memory and written once at the end, which is fine for 340 units and
     # indefensible for 8,130: a run of several hours would have had nothing on disk until the last

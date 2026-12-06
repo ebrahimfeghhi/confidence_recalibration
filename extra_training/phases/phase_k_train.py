@@ -1381,6 +1381,39 @@ def main():
                          "is gradient-exact; test_perblock_ckpt_equiv.py already gates "
                          "blocks_per_ckpt=1 against off at 0.000e+00 on every parameter, which is "
                          "exactly the equivalence this relies on.")
+    ap.add_argument("--tf32", action="store_true",
+                    help="LET THE MATMULS USE TF32 TENSOR CORES. PyTorch has defaulted "
+                         "torch.backends.cuda.matmul.allow_tf32 to False since 1.12 and "
+                         "float32_matmul_precision to 'highest', so on these Blackwell cards every "
+                         "pairformer matmul was running in true fp32 and leaving the tensor cores "
+                         "idle. Measured on run 68jt4n: of a 29.8 min epoch, gpu_backward was "
+                         "14.6 min and gpu_forward 6.7 min, i.e. ~21 min of the epoch is matmul-"
+                         "heavy pair-track compute -- while prefetch_wait was 0.8 min and "
+                         "grad_collective_plus_wait 0.3 min, so neither I/O nor the collectives "
+                         "were the limit.\n"
+                         "IT IS A NUMERICAL CHANGE, NOT A FREE SPEEDUP. TF32 keeps fp32's exponent "
+                         "range but truncates the mantissa to 10 bits. That is standard practice "
+                         "for training and far below the noise of lr 5e-4, but it is NOT bit-"
+                         "identical, so a run with this flag is not comparable at the last decimal "
+                         "to one without it. KEEP IT THE SAME ACROSS EVERY ARM OF A COMPARISON.")
+    ap.add_argument("--skip-lddt-precompute", action="store_true",
+                    help="SKIP THE ALL-ATOM LDDT THAT NOTHING READS. Protenix registers pae_loss "
+                         "and the plddt/pde/resolved losses inside ONE guard, "
+                         "`all(x in pred_dict for x in [\"plddt\",\"pde\",\"pae\",\"resolved\"])` "
+                         "(loss.py:1754), and immediately above it runs calculate_atom_bespoke_lddt "
+                         "under no_grad to feed plddt_loss. --pae-only DROPS plddt_loss and stubs "
+                         "forward_given_atom_lddt, so that lddt is computed and thrown away on "
+                         "EVERY pose -- and under grouped training that is K times per unit, not "
+                         "once.\n"
+                         "WHY NOT JUST DROP THE KEYS. Because pae_loss is registered inside the "
+                         "SAME guard: removing plddt/pde/resolved from `pred` makes the guard false "
+                         "and SILENTLY DELETES THE ENTIRE OBJECTIVE, with a finite loss still "
+                         "printed from whatever terms remain. This flag replaces the FUNCTION "
+                         "instead, so the guard still passes and pae_loss is still registered.\n"
+                         "IT CHANGES NO MATHEMATICS ON THE PAE PATH, because the two tensors it "
+                         "returns are read only by plddt_loss, which --pae-only has already "
+                         "dropped. REFUSES without --pae-only, where plddt_loss is live and the "
+                         "zeros would become a real training signal.")
     ap.add_argument("--lean-readouts", action="store_true",
                     help="STOP COMPUTING THE THREE READOUTS --pae-only ALREADY THROWS AWAY. "
                          "--pae-only stubs plddt_loss, pde_loss and resolved_loss and skips the "
@@ -2553,6 +2586,17 @@ def main():
         print(f"replay gate: PASS ({a.require_replay})")
 
     import torch
+    if getattr(a, "tf32", False):
+        # BOTH SWITCHES. allow_tf32 covers cuBLAS; set_float32_matmul_precision covers the ATen
+        # matmul path, and setting only one leaves half the matmuls in fp32 -- which would have
+        # looked like "tf32 did nothing" rather than like a half-applied flag.
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.set_float32_matmul_precision("high")
+        print(f"TF32: ON. matmul.allow_tf32={torch.backends.cuda.matmul.allow_tf32} "
+              f"cudnn.allow_tf32={torch.backends.cudnn.allow_tf32} "
+              f"float32_matmul_precision={torch.get_float32_matmul_precision()} "
+              f"-- NOT bit-identical to an fp32 run; every arm of a comparison must match.")
     import phase_j_dataset as DS
     import phase_j_build_cache as BC
     import phase_j_rescore_cache as RC
@@ -2733,6 +2777,33 @@ def main():
         _lr_sha = lean_readouts.install(model, pae_only=a.pae_only)
         print(f"LEAN READOUTS: pde, pLDDT and resolved are NOT COMPUTED. "
               f"memory_efficient_forward pinned at {_lr_sha[:16]}")
+    if a.skip_lddt_precompute:
+        # REPLACE THE FUNCTION, NOT THE DICT. See the flag's help: pae_loss lives inside the same
+        # guard as plddt_loss, so touching `pred`'s keys would delete the objective.
+        if not a.pae_only:
+            raise SystemExit(
+                "STOP: --skip-lddt-precompute requires --pae-only. Without it plddt_loss is LIVE "
+                "and reads these two tensors, so returning zeros would train the pLDDT head "
+                "against a constant instead of skipping dead work.")
+        import inspect as _inspect_l
+        import protenix.model.loss as _LDDTMOD
+        _orig_bespoke = _LDDTMOD.calculate_atom_bespoke_lddt
+        _lddt_calls = [0]
+
+        def _stub_bespoke(*args, **kw):
+            # SHAPED LIKE THE REAL RETURN so a live reader would fail loudly on values, not shapes.
+            _tc = kw.get("true_coordinate")
+            if _tc is None:
+                _tc = args[1]
+            _z = torch.zeros(_tc.shape[:-1], dtype=torch.float32, device=_tc.device)
+            _lddt_calls[0] += 1
+            return _z, _z
+
+        _LDDTMOD.calculate_atom_bespoke_lddt = _stub_bespoke
+        _sha_l = hashlib.sha256(_inspect_l.getsource(_orig_bespoke).encode()).hexdigest()
+        print(f"SKIP LDDT PRECOMPUTE: calculate_atom_bespoke_lddt stubbed (orig sha "
+              f"{_sha_l[:16]}). pae_loss IS STILL REGISTERED -- the guard still sees all four "
+              f"keys. plddt_loss is dropped by --pae-only, so nothing reads the zeros.")
     # THE COMPUTE THAT FED THE DEAD READOUTS, which --lean-readouts did not touch. See
     # lean_readouts.drop_single_pathway for why z never depends on s and why this is an attribute
     # flip rather than a rebuild. MUST run after install(), because install() refuses to be the top
@@ -2926,9 +2997,14 @@ def main():
         _orig_calc_c = loss_fn.pae_loss.calculate_label
 
         def _capture_calc(*args, **kw):
+            # ONE ENTRY PER POSE, APPENDED. The standard PAE loss is now evaluated once per sibling
+            # against that sibling's own label, so this hook fires K times per group and the centred
+            # term wants all K. Overwriting (the earlier single-slot version) would have left it
+            # holding only pose K-1's error and masked pairs -- and still produced a finite loss,
+            # which is the failure mode worth guarding against rather than a crash.
             sq, bins, pm = _orig_calc_c(*args, **kw)
-            _pae_keep["sq"] = sq
-            _pae_keep["pm_c"] = pm
+            _pae_keep.setdefault("sq_list", []).append(sq)
+            _pae_keep.setdefault("pm_list", []).append(pm)
             return sq, bins, pm
 
         loss_fn.pae_loss.calculate_label = _capture_calc
@@ -7341,25 +7417,58 @@ def main():
                 # THE SAME RANGE AS x, so label row k belongs to pose i+k. Slicing with [i] gave a
                 # (N_atom, 3) array and [i:i+nb] gives (nb, N_atom, 3), which is the shape the loss
                 # already expects for N_sample -- the single-pose path was the special case.
-                ld = {"coordinate": torch.as_tensor(_cc[i:i + nb], dtype=torch.float32, device=dev),
-                      "coordinate_mask": torch.as_tensor(_cm[i:i + nb].astype(np.float32),
-                                                         device=dev)}
-                # ONE LABEL FOR THE GROUP, WHICH IS WHAT PROTENIX DOES AND WHAT ITS LOSS
-                # SIGNATURE SAYS. protenix/model/protenix.py:1713 permutes the ground truth ONCE,
-                # against a single mini-rollout, then scores every sample against it; loss.py's
-                # docstrings accordingly take `true_coordinate [..., N_atom, 3]` and
-                # `coordinate_mask [N_atom]`. Our cache instead permutes PER POSE
-                # (phase_j_build_cache.py:1052), which is why five labels exist at all.
+                # PER-POSE COORDINATES, ONE SHARED MASK, AND THE MASK IS THE INTERSECTION.
                 #
-                # FOR A PAE-ONLY ARM THAT COSTS EXACTLY NOTHING, measured over the whole training
-                # set rather than argued: run_logging/check_pae_label_shared.py compared every
-                # pose against pose 0 on the PAE representative atoms across all 8,981 label
-                # files -- 8,981 identical, 0 moved, worst displacement 0.000000 A. The per-pose
-                # permutation only ever swaps symmetric SIDE-CHAIN atoms, and PAE is built from
-                # the per-token representative atoms, which it never touches. The losses that
-                # would have noticed -- pLDDT, PDE, resolved -- are stubbed out under --pae-only,
-                # and the startup guard refuses --pose-batch > 1 without it.
-                ld = {k: v[0] for k, v in ld.items()}
+                # The coordinates must be per pose -- see the block below for the 139 A chain swap
+                # that makes sharing pose 0's target wrong. The MASK cannot be per pose, and that is
+                # a Protenix constraint rather than a choice: calculate_losses runs the pLDDT
+                # precompute whenever pred_dict holds all four heads (loss.py:1754), and it indexes
+                # the 1-D feat_dict["is_rna"]/["is_ligand"]/["plddt_m_rep_atom_mask"] with
+                # `coordinate_mask` directly (loss.py:1762-1766). A [nb, N_atom] mask there raises
+                # "IndexError: too many indices for tensor of dimension 1" -- measured, on both
+                # ranks, before this comment existed. --pae-only stubs the pLDDT LOSS but does not
+                # stop that precompute, because our pred dict carries plddt/pde/resolved.
+                #
+                # TAKING THE INTERSECTION IS THE RIGHT REDUCTION, not a workaround for the above.
+                # An atom resolved in only some siblings cannot contribute a comparable target
+                # across the group, and the centred term is defined on pairs every sibling has
+                # (centred_pae.common_valid_mask does the same `all` over the pair mask). Using
+                # pose 0's mask instead would admit atoms that pose 3 never resolved.
+                # ONE LABEL DICT PER SIBLING, each carrying ITS OWN coordinates and ITS OWN
+                # coordinate mask. Protenix's PAELoss takes true_coordinate [..., N_atom, 3] with NO
+                # sample axis (loss.py:958), so handing it [K, N_atom, 3] does not give K targets --
+                # K is absorbed as a batch dim and the result is an 8x8 cross product of every
+                # prediction against every label, which would train pose i against pose j's truth.
+                # Measured: squared_pae came back (8, 8, 256, 256) against logits (8, 256, 256).
+                # So the loss is called once per pose instead, which costs no extra MODEL forward --
+                # the confidence head ran once for all K and only the loss is re-evaluated.
+                _ld_list = [{"coordinate": torch.as_tensor(_cc[i + _j], dtype=torch.float32,
+                                                           device=dev),
+                             "coordinate_mask": torch.as_tensor(_cm[i + _j].astype(np.float32),
+                                                                device=dev)}
+                            for _j in range(nb)]
+                ld = _ld_list[0]
+                # EVERY POSE KEEPS ITS OWN LABEL. This used to collapse to pose 0
+                # (`ld = {k: v[0] ...}`) on the strength of check_pae_label_shared.py, which
+                # compared poses on the PAE REPRESENTATIVE atoms over the old cache and found
+                # "8,981 identical, 0 moved". THAT VERDICT DOES NOT HOLD FOR THE 30-POSE CACHE, and
+                # the reason is not the regenerated poses: phase_j_build_cache permutes per pose, so
+                # a structure with chemically identical chains gets whichever COPY ARRANGEMENT fits
+                # each pose best. run_logging/check_group_label_shared.py measured it -- 475 of
+                # 6,885 label files carry more than one arrangement, over 46 structures, 35 of them
+                # in this arm's 367-structure training manifest (9.5%) -- and where two arrangements
+                # meet, a representative atom moves by up to 139.264 A, a whole-chain swap. 8jn4
+                # shows it inside the TRUNK's own five poses, so it predates the pose top-up.
+                # Sharing pose 0's label would have aligned ~9.5% of trained structures' siblings
+                # against the wrong chain assignment.
+                #
+                # NO SECOND FORWARD PASS, AND NONE IS NEEDED. (nb, N_atom, 3) is the shape the loss
+                # already wants for its N_sample axis, as the slice comment above says -- the
+                # single-pose path was the special case, not this one. calculate_label consumes the
+                # per-pose targets in the same call and returns a per-pose pair mask
+                # [K, N_frame, N_token]; centred_from_capture then reduces that to the cross-sibling
+                # INTERSECTION via common_valid_mask, so the centred term is defined only on pairs
+                # every sibling genuinely has. One forward, K correct targets.
             else:
                 if nb != 1:
                     raise SystemExit(
@@ -7556,7 +7665,50 @@ def main():
                     _iptm_fh["n"] += 1
                 _iptm_fh["fh"].flush()
             try:
-                cum, met = loss_fn.calculate_losses(feat_cache, pred, ld, mode="train")
+                if nb > 1:
+                    # EIGHT PAE LOSSES, ONE BATCHED FORWARD, ONE BACKWARD. The confidence head
+                    # already ran once for all nb siblings; this re-evaluates only the LOSS, once
+                    # per sibling, each against its own label and its own validity mask. The nb
+                    # scalars are AVERAGED, so `cum` is a mean over poses exactly as the single
+                    # batched call used to return -- the agreed normalisation (both terms means,
+                    # x nb applied to the combined objective below) is unchanged.
+                    _pae_keep["sq_list"] = []
+                    _pae_keep["pm_list"] = []
+                    _cums, _mets = [], []
+                    for _j in range(nb):
+                        # SLICE THE PREDICTION, KEEPING A LENGTH-1 SAMPLE AXIS, so each call is the
+                        # ordinary N_sample=1 case the upstream signature documents.
+                        _pred_j = {_k: (_v[_j:_j + 1] if hasattr(_v, "dim") and _v.dim() > 0
+                                        else _v) for _k, _v in pred.items()}
+                        _c_j, _m_j = loss_fn.calculate_losses(feat_cache, _pred_j, _ld_list[_j],
+                                                              mode="train")
+                        _cums.append(_c_j)
+                        _mets.append(_m_j)
+                    # ONLY WHEN THE CENTRED TERM WILL ACTUALLY RUN. The capture hook is installed
+                    # at lambda != 0 only, because the control arm deliberately does not compute the
+                    # centred term (see the CONTROL ARM banner). This loop, by contrast, is gated on
+                    # group size so that standard PAE gets identical per-pose masking and
+                    # normalisation in ALL THREE arms -- which is the requirement that made the two
+                    # gates differ. Checking the capture unconditionally killed the lambda=0 arm one
+                    # minute into a ten-epoch run: 0 captures against a group of 8.
+                    if _lam_c0 != 0.0 and len(_pae_keep["sq_list"]) != nb:
+                        raise SystemExit(
+                            f"STOP: the PAE label capture fired "
+                            f"{len(_pae_keep['sq_list'])} time(s) for a group of {nb}. The centred "
+                            f"term needs one aligned error per sibling; a short list would silently "
+                            f"centre over the wrong number of poses.")
+                    cum = sum(_cums) / float(nb)
+                    # THE READOUT IS AVERAGED TOO, so the trajectory's pae_loss column keeps meaning
+                    # "this group's mean PAE" rather than becoming one arbitrary sibling's.
+                    met = {}
+                    for _k in _mets[0]:
+                        _vs = [_m[_k] for _m in _mets if _k in _m]
+                        try:
+                            met[_k] = sum(_vs) / float(len(_vs))
+                        except TypeError:
+                            met[_k] = _vs[0]
+                else:
+                    cum, met = loss_fn.calculate_losses(feat_cache, pred, ld, mode="train")
                 if _lam_c0 != 0.0:
                     # ADDS TO THE STANDARD TERM, which is the whole difference from --tm-centered
                     # just below: the cross-entropy is still trained and still carries its mask and
@@ -7567,8 +7719,25 @@ def main():
                     # does the frame alignment and the permutation choice, so a second call here
                     # would be a second alignment of the same poses and a second chance for the two
                     # halves of this objective to disagree about what the truth is.
-                    _sqc = _pae_keep.get("sq")
-                    _pmc = _pae_keep.get("pm_c")
+                    # STACKED ACROSS THE SIBLINGS, from the very calculations the standard term
+                    # just reduced. Each per-pose call contributed one [1, N_frame, N_token] aligned
+                    # error and one pair mask, so concatenating gives [K, N_frame, N_token] -- the
+                    # shape centred_pae_loss wants, and the shape whose mask `common_valid_mask`
+                    # reduces to the cross-sibling INTERSECTION. Nothing is recomputed and no second
+                    # alignment happens: these ARE the standard term's targets.
+                    _sq_l = _pae_keep.get("sq_list") or ([] if _pae_keep.get("sq") is None
+                                                         else [_pae_keep["sq"]])
+                    _pm_l = _pae_keep.get("pm_list") or ([] if _pae_keep.get("pm_c") is None
+                                                         else [_pae_keep["pm_c"]])
+
+                    def _stack_c(_lst):
+                        if not _lst:
+                            return None
+                        _p = [(_t if _t.dim() == 3 else _t.unsqueeze(0)) for _t in _lst]
+                        return _p[0] if len(_p) == 1 else torch.cat(_p, dim=0)
+
+                    _sqc = _stack_c(_sq_l)
+                    _pmc = _stack_c(_pm_l)
                     if _sqc is None or _pmc is None:
                         # REFUSES, NEVER SKIPS. An absent capture is exactly the shape of the
                         # 2026-11-25 --tm-centered failure: the term silently contributes nothing,
@@ -7626,6 +7795,8 @@ def main():
                     # refusal if a stale tensor cannot stand in for a missing one.
                     _pae_keep["sq"] = None
                     _pae_keep["pm_c"] = None
+                    _pae_keep["sq_list"] = []
+                    _pae_keep["pm_list"] = []
                 if a.tm_centered:
                     # REPLACE, NOT ADD -- the same contract --pae-entropy has just below. `cum`
                     # from calculate_losses is the PAE cross-entropy; this arm does not train it,
