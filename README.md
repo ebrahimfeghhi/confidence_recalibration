@@ -1,6 +1,6 @@
 # Confidence recalibration
 
-Train and evaluate the Protenix confidence head on antibody–antigen poses. The active experiments are cropped PAE with an optional centred term and cropped PAE with within-seed DockQ ranking.
+Train and evaluate the Protenix confidence head on antibody–antigen poses. The active training workflows use standard PAE, centred PAE over eight sibling poses, or both.
 
 ## Repository layout
 

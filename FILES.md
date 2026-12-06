@@ -84,14 +84,13 @@
 | [workflows/runtime/run_logging/label_index.py](workflows/runtime/run_logging/label_index.py) | Maps real sample IDs to label rows |
 | [workflows/runtime/run_logging/pae_eval_loss.py](workflows/runtime/run_logging/pae_eval_loss.py) | Captures standard and centred PAE during evaluation |
 | [workflows/runtime/run_logging/rescue_ost_mapping.py](workflows/runtime/run_logging/rescue_ost_mapping.py) | Supports explicit chain mapping for the cache resolver |
-| [workflows/runtime/run_logging/test_within_seed_quality.py](workflows/runtime/run_logging/test_within_seed_quality.py) | Checks pose-pair attribution and the combined training gradient |
 | [workflows/runtime/phases/phase_k_train.py](workflows/runtime/phases/phase_k_train.py) | Shared training engine for the active objectives |
 | [workflows/runtime/phases/phase_k_eval.py](workflows/runtime/phases/phase_k_eval.py) | Shared pose-ID parsing, chain-pair resolution, and head evaluation |
 | [workflows/runtime/phases/phase_k_alignment_preflight.py](workflows/runtime/phases/phase_k_alignment_preflight.py) | Verifies cached atom order against the dataset |
 | [workflows/runtime/phases/phase_k_preflight_cover.py](workflows/runtime/phases/phase_k_preflight_cover.py) | Verifies what an alignment marker covers |
 | [workflows/runtime/phases/phase_k_fingerprint_scan.py](workflows/runtime/phases/phase_k_fingerprint_scan.py) | Checks cached label inputs before training |
 | [workflows/runtime/phases/centred_pae.py](workflows/runtime/phases/centred_pae.py) | Centred PAE loss and diagnostics |
-| [workflows/runtime/phases/rank_loss.py](workflows/runtime/phases/rank_loss.py) | Within-seed DockQ coefficients and differentiable ipTM |
+| [workflows/runtime/phases/rank_loss.py](workflows/runtime/phases/rank_loss.py) | Differentiable ipTM and shared label readers |
 | [workflows/runtime/phases/epoch_plan.py](workflows/runtime/phases/epoch_plan.py) | Reproducible optimizer-step and epoch packing |
 | [workflows/runtime/phases/lr_schedule.py](workflows/runtime/phases/lr_schedule.py) | Learning-rate and warmup schedules |
 | [workflows/runtime/phases/lean_readouts.py](workflows/runtime/phases/lean_readouts.py) | Restricts confidence work to the active readouts |
