@@ -16,6 +16,7 @@ from recompute_results459_iptm import MANIFESTS, VERIFIED_SCORES, csv_rows, dige
 
 ARMS = {
     "shipped": None,
+    "lam0": "training/runs/psuwh4/head_ep10_step6570.pt",
     "lam0.1": "training/runs/aew5x4/head_ep10_step6570.pt",
     "lam1.0": "training/runs/4atrhq/head_ep10_step6570.pt",
 }
@@ -113,9 +114,9 @@ def selection_by_interface(path, arm, units, labels):
                    acceptable_023=int(dockq > .23), acceptable_049=int(dockq > .49))
 
 
-def summarize(out, units, labels, excluded):
+def summarize(out, units, labels, excluded, arms):
     unit_rows, interface_rows, means = [], [], []
-    for arm in ARMS:
+    for arm in arms:
         metrics = {}
         for row in csv_rows(out / f"pae_{arm}.csv"):
             unit = row["structure"], row["seed"]
@@ -168,7 +169,7 @@ def main():
     parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
-                        help="checkpoints to run on this card; summarize joins all three")
+                        help="checkpoints to run or summarize (default: all four)")
     args = parser.parse_args()
     data = args.data_root.resolve(strict=True)
     out = args.output_dir.resolve()
@@ -183,11 +184,11 @@ def main():
           f"{len(excluded)} no-native-interface groups", flush=True)
     if args.stage == "check":
         return
+    if len(set(args.arms)) != len(args.arms):
+        parser.error("--arms must name distinct checkpoints")
     if args.stage == "run":
         if args.gpu is None:
             parser.error("run requires --gpu")
-        if len(set(args.arms)) != len(args.arms):
-            parser.error("--arms must name distinct checkpoints")
         for arm in args.arms:
             ckpt = ARMS[arm]
             if ckpt:
@@ -218,7 +219,7 @@ def main():
                                check=True)
         if set(args.arms) != set(ARMS):
             return
-    summarize(out, units, labels, excluded)
+    summarize(out, units, labels, excluded, args.arms)
 
 
 if __name__ == "__main__":
