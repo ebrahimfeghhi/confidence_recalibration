@@ -4,7 +4,7 @@ The top-level [workflow commands](../README.md) call these modules. Alderaan hol
 
 | Folder | Purpose |
 | --- | --- |
-| [phases/](phases) | Confidence-head training, PAE and ranking losses, pose cache loading, and label validation |
+| [phases/](phases) | Confidence-head training, standard and centred PAE, pose cache loading, and label validation |
 | [run_logging/](run_logging) | Launch records, GPU occupancy checks, pose ID lookup, and evaluation loss capture |
 | [eval/](eval) | OpenStructure invocation and model-chain mapping |
 | [shell_scripts/](shell_scripts) | Optional CPU and memory binding for each GPU worker |

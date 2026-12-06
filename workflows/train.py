@@ -49,6 +49,8 @@ def main():
     parser.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
     parser.add_argument("--centred-pae-only", action="store_true",
                         help="train on centred PAE with standard PAE weight zero")
+    parser.add_argument("--trunk-pair-drop", type=float, choices=(0, .2), default=0,
+                        help="probability of hiding cached trunk pair features during training")
     parser.add_argument("--epochs", type=float, default=10)
     parser.add_argument("--lr", type=float, default=.0005)
     parser.add_argument("--resume", type=Path)
@@ -76,7 +78,7 @@ def main():
         "--extra-poses", ",".join(EXTRAS), "--alignment-preflight",
         "training/alignment_preflight_sharded.json", "--require-replay",
         "training/extended_mixed_replay.log", "--allow-code-drift",
-        "--pae-only", "--lean-readouts", "--lean-single", "--skip-lddt-precompute",
+        "--pae-only", "--lean-readouts", "--lean-single",
         "--minimal-items", "--epoch-cover-all", "--local-fingerprint-cache", "--tf32",
         "--clip-norm", "25",
         "--epochs", str(args.epochs), "--lr", str(args.lr), "--warmup-steps", "20", "--seed", "0",
@@ -88,6 +90,8 @@ def main():
         "--msa-root", str(data / "building_msa/work/mmcif_msa"),
         "--seq-index", str(data / "building_msa/work/pdb_seqs/seq_to_pdb_index.json"),
     ))
+    if args.trunk_pair_drop:
+        command.extend(("--trunk-pair-drop", str(args.trunk_pair_drop)))
     if args.resume:
         command.extend(("--resume", args.resume.resolve(strict=True)))
     if 64 % (8 * len(cards)):

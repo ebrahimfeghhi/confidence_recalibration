@@ -85,18 +85,15 @@
 | [workflows/runtime/run_logging/pae_eval_loss.py](workflows/runtime/run_logging/pae_eval_loss.py) | Captures standard and centred PAE during evaluation |
 | [workflows/runtime/run_logging/rescue_ost_mapping.py](workflows/runtime/run_logging/rescue_ost_mapping.py) | Supports explicit chain mapping for the cache resolver |
 | [workflows/runtime/phases/phase_k_train.py](workflows/runtime/phases/phase_k_train.py) | Shared training engine for the active objectives |
-| [workflows/runtime/phases/phase_k_eval.py](workflows/runtime/phases/phase_k_eval.py) | Shared pose-ID parsing, chain-pair resolution, and head evaluation |
+| [workflows/runtime/phases/phase_k_eval.py](workflows/runtime/phases/phase_k_eval.py) | Parses pose IDs and resolves reference-chain metadata for the cache builder |
 | [workflows/runtime/phases/phase_k_alignment_preflight.py](workflows/runtime/phases/phase_k_alignment_preflight.py) | Verifies cached atom order against the dataset |
 | [workflows/runtime/phases/phase_k_preflight_cover.py](workflows/runtime/phases/phase_k_preflight_cover.py) | Verifies what an alignment marker covers |
 | [workflows/runtime/phases/phase_k_fingerprint_scan.py](workflows/runtime/phases/phase_k_fingerprint_scan.py) | Checks cached label inputs before training |
+| [workflows/runtime/phases/trunk_pair_drop.py](workflows/runtime/phases/trunk_pair_drop.py) | Draws one trunk-pair mask per training blueprint |
 | [workflows/runtime/phases/centred_pae.py](workflows/runtime/phases/centred_pae.py) | Centred PAE loss and diagnostics |
-| [workflows/runtime/phases/rank_loss.py](workflows/runtime/phases/rank_loss.py) | Differentiable ipTM and shared label readers |
 | [workflows/runtime/phases/epoch_plan.py](workflows/runtime/phases/epoch_plan.py) | Reproducible optimizer-step and epoch packing |
 | [workflows/runtime/phases/lr_schedule.py](workflows/runtime/phases/lr_schedule.py) | Learning-rate and warmup schedules |
 | [workflows/runtime/phases/lean_readouts.py](workflows/runtime/phases/lean_readouts.py) | Restricts confidence work to the active readouts |
-| [workflows/runtime/phases/tm_centered_loss.py](workflows/runtime/phases/tm_centered_loss.py) | Supplies pair token normalization used by the ranking path |
-| [workflows/runtime/phases/pae_row_weight.py](workflows/runtime/phases/pae_row_weight.py) | Shared PAE masking and row-weight helpers |
-| [workflows/runtime/phases/pose_axes.py](workflows/runtime/phases/pose_axes.py) | Normalizes pose configuration and checkpoint metadata |
 | [workflows/runtime/phases/copy_resolver.py](workflows/runtime/phases/copy_resolver.py) | Resolves equivalent chain copies for pose-specific PAE labels |
 | [workflows/runtime/phases/phase_j_build_cache.py](workflows/runtime/phases/phase_j_build_cache.py) | Builds and validates pose and label caches |
 | [workflows/runtime/phases/phase_j_dataset.py](workflows/runtime/phases/phase_j_dataset.py) | Builds the Protenix dataset configuration |

@@ -5,6 +5,7 @@ from collections import defaultdict
 import csv
 import math
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -45,18 +46,22 @@ def case_scores(case_path, verified_path):
 
 
 def archive(path):
-    from rank_loss import load_roles, parse_iface
-
-    roles = load_roles(str(FOLD / "chain_roles_all.csv"))
+    # The archived matrix rows use reference chain names. This legacy lookup is used only
+    # for the archive comparison; fresh Figure 3 scoring uses the verified per-pose mapping.
+    roles = defaultdict(dict)
+    for row in csv_rows(FOLD / "chain_roles_all.csv"):
+        roles[row["pdb"]][row["ref_chain"]] = row["model_chain"]
     cells = {}
     for row in csv_rows(path):
         if row["diagonal"] != "0":
             continue
-        parsed = parse_iface(row["group_pair"], roles)
-        if parsed is None:
+        match = re.fullmatch(r"([0-9a-zA-Z]+)_([A-Za-z])([A-Za-z])", row["group_pair"].strip())
+        if match is None:
             continue
-        pdb, indexes = parsed
-        pair = tuple(chr(ord("A") + index) for index in indexes)
+        pdb, first, second = match.groups()
+        if first not in roles[pdb] or second not in roles[pdb]:
+            continue
+        pair = tuple(sorted((roles[pdb][first], roles[pdb][second])))
         key = pdb, row["pose_blueprint"], row["trunk_blueprint"], int(row["pose"]), pair
         val = float(row["iptm"])
         if not 0 <= val <= 1:

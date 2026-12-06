@@ -8,3 +8,5 @@ Two retired branches had commits outside `main`. Their tips are preserved as tag
 
 - [Single-stream trainer](https://github.com/ebrahimfeghhi/confidence_recalibration/tree/archive/perf-single-stream)
 - [50-seed pool rule](https://github.com/ebrahimfeghhi/confidence_recalibration/tree/archive/selection-50seed-pool-rule)
+
+The [pre-cleanup trainer snapshot](https://github.com/ebrahimfeghhi/confidence_recalibration/tree/85e48627a1a3342150674a658aaea01d1fdb6249) preserves the retired loss variants and legacy evaluation command.
