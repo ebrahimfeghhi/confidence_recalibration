@@ -1,6 +1,6 @@
 """All epoch-10 diagnostics for one checkpoint, from ONE forward per unit.
 
-200 complexes, one fixed blueprint each, all 30 sibling poses, uncropped. Per unit this emits
+One fixed blueprint per complex, all 30 sibling poses, uncropped. Per unit this emits
 standard PAE loss per pose, the centred term over the 30 siblings with its Pearson r, R^2 and
 sd ratio, and chain-pair ipTM per interface per pose -- the last feeding the within-seed Spearman,
 mean selected DockQ and fraction acceptable, which are computed offline against the DockQ already

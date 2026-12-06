@@ -29,7 +29,7 @@
 | [workflows/centred_pae_design.md](workflows/centred_pae_design.md) | Experimental design and the original matched-arm settings |
 | [workflows/train.py](workflows/train.py) | Configures cropped PAE and within-seed ranking |
 | [workflows/build_crop_pool_abag.py](workflows/build_crop_pool_abag.py) | Builds reproducible antibody–antigen crops |
-| [workflows/diagnose.py](workflows/diagnose.py) | Runs and joins the fixed 200-blueprint evaluation |
+| [workflows/diagnose.py](workflows/diagnose.py) | Runs and joins the fixed training evaluations |
 | [workflows/diag200_forward.py](workflows/diag200_forward.py) | Scores one head on all poses and exports PAE and named ipTM cells |
 | [workflows/recompute_results459_iptm.py](workflows/recompute_results459_iptm.py) | Reconciles the pose and score sources into one table |
 | [workflows/repair_sequence_pairs.py](workflows/repair_sequence_pairs.py) | Audits chain identity and rescores contradicted pairs |
@@ -64,7 +64,8 @@
 | [workflows/runtime/README.md](workflows/runtime/README.md) | Explains the shared runtime folders |
 | [workflows/runtime/eval/ost_dockq.py](workflows/runtime/eval/ost_dockq.py) | Calls OpenStructure and reads the reference-to-model mapping |
 | [workflows/runtime/protenix_local.patch](workflows/runtime/protenix_local.patch) | Records the Protenix changes included in the cached-label fingerprint |
-| [workflows/manifests/diag200_plan.csv](workflows/manifests/diag200_plan.csv) | Fixed evaluation blueprints, poses, and reference interfaces |
+| [workflows/manifests/diag200_plan.csv](workflows/manifests/diag200_plan.csv) | Original 200 matched blueprints, poses, and reference interfaces |
+| [workflows/manifests/diag365_plan.csv](workflows/manifests/diag365_plan.csv) | One fixed blueprint per training structure with its poses and interfaces |
 | [workflows/manifests/asym_index_map.csv](workflows/manifests/asym_index_map.csv) | Model CIF chain names and corresponding asym indices |
 | [workflows/manifests/centred_pae_train80.csv](workflows/manifests/centred_pae_train80.csv) | Frozen training structures and seed depths |
 | [workflows/manifests/cache_train_structures_extended.csv](workflows/manifests/cache_train_structures_extended.csv) | Manifest for crop regeneration |

@@ -21,14 +21,26 @@ These commands preview the run. Add `--execute` once the named cards are free. C
 - **Ranking** adds centred DockQ regression over all 30 siblings per blueprint. It uses the pose-specific model chains and checks that the selected crop retains every scored chain. Set the ranking weight explicitly. Use `--grad-norm-every 1` to check both gradients in a smoke test.
 - **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
 
-## Evaluate 200 blueprints
+## Compare saved heads
 
 ```bash
 "$PY" -BI workflows/diagnose.py run --data-root "$DATA" \
   --output-dir /tmp/confidence-diag200 --gpu 1
 ```
 
-The shipped, λ=0.1, and λ=1.0 heads each score 30 uncropped poses on the same 200 blueprints. Read `summary.csv` for equal-blueprint averages and `by_blueprint.csv` for paired comparisons. Use `--arms` to distribute checkpoints across free cards, then run the `summarize` stage with the same output directory. The `check` stage validates the plan and DockQ coverage on CPU. To visualize paired changes and their bootstrap intervals, run `plot_diagnostics.py --by-blueprint /tmp/confidence-diag200/by_blueprint.csv --stem /tmp/diagnostic-comparison`.
+The shipped head and the three epoch-10 heads (λ = 0, 0.1, and 1.0) each score the same 30 uncropped poses per blueprint. The default plan reproduces the original 200-structure comparison. To cover the whole training structure set, add `--plan workflows/manifests/diag365_plan.csv --expected-blueprints 365` and use a fresh output directory.
+
+The full plan preserves the original 200 seeds. For each other structure, it takes the first eligible training seed in ascending SHA-256 order of `structure/seed`. Eligibility requires cached trunk and label files and complete pose IDs in the verified score table. The plan includes every recorded reference interface for each chosen blueprint. The diagnostic reports interfaces with no native contact separately.
+
+Use `--arms` to distribute checkpoints across free cards. Then run the `summarize` stage with the same plan and output directory. The `check` stage validates the plan and DockQ coverage on CPU. The summary weights structures equally. Within each structure, selection metrics average over its eligible reference interfaces. The ipTM cell for each pose comes from the same model chain pair as its verified DockQ.
+
+```bash
+"$PY" -BI workflows/plot_diagnostics.py \
+  --by-blueprint /tmp/confidence-diag200/by_blueprint.csv \
+  --stem /tmp/diagnostic-comparison --reference lam0
+```
+
+The plot compares paired per-structure metrics against the trained λ = 0 control. The 365-structure result measures performance on training complexes at one seed per structure.
 
 ## Scores and Paper V2
 

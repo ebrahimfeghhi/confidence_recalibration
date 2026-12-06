@@ -1,4 +1,4 @@
-"""Evaluate saved heads on the fixed 200 blueprints and join by the OST model chains."""
+"""Evaluate saved heads on fixed blueprints and join by the OST model chains."""
 
 import argparse
 from collections import defaultdict
@@ -29,7 +29,7 @@ def key(row):
     return row["structure"], row["seed"], int(row["pose"]), row["interface"]
 
 
-def expected_labels(plan, scores):
+def expected_labels(plan, scores, expected_blueprints=200):
     groups = defaultdict(set)
     for row in csv_rows(plan):
         structure, seed, pose, interface = key(row)
@@ -38,9 +38,9 @@ def expected_labels(plan, scores):
             raise ValueError(f"Duplicate plan row: {key(row)}")
         groups[group].add(pose)
     units = {group[:2] for group in groups}
-    if (len(units) != 200 or len({pdb for pdb, _ in units}) != 200
+    if (len(units) != expected_blueprints or len({pdb for pdb, _ in units}) != expected_blueprints
             or any(poses != POSE_IDS for poses in groups.values())):
-        raise ValueError("Expected 200 distinct structures with all 30 poses per interface")
+        raise ValueError(f"Expected {expected_blueprints} distinct structures with all 30 poses per interface")
 
     remaining = {group[:2] + (pose, group[2]) for group in groups for pose in POSE_IDS}
     labels, absent = {}, defaultdict(set)
@@ -166,6 +166,8 @@ def main():
                         help="extra_training directory containing the cached poses and checkpoints")
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--plan", type=Path, default=MANIFESTS / "diag200_plan.csv")
+    parser.add_argument("--expected-blueprints", type=int, default=200,
+                        help="required number of distinct structures (default: 200)")
     parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
@@ -176,7 +178,9 @@ def main():
     plan = args.plan.resolve(strict=True)
     verified = args.verified_scores.resolve(strict=True)
     score_digest = digest(verified)
-    units, labels, excluded = expected_labels(plan, verified)
+    if args.expected_blueprints < 1:
+        parser.error("--expected-blueprints must be positive")
+    units, labels, excluded = expected_labels(plan, verified, args.expected_blueprints)
     if digest(verified) != score_digest:
         raise ValueError("Verified DockQ file changed during input validation")
     print(f"DockQ CSV SHA-256: {score_digest}", flush=True)
