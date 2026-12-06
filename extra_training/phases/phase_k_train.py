@@ -1541,6 +1541,24 @@ def main():
                          "dropped for EVERY i -- it zeroes whole COLUMNS of the [i,j] grid. "
                          "The 'rowwise' name refers to the mask being shared along rows, not "
                          "to rows being dropped. This matches openfold's DropoutRowwise.")
+    ap.add_argument("--trunk-pair-drop", type=float, default=0.0,
+                    help="PROBABILITY OF HIDING THE BLUEPRINT'S PAIR FEATURES for a whole unit, "
+                         "as ESMFold2's ConfidenceHead does. Algorithm 10 lines 3-4: "
+                         "beta ~ Bernoulli(0.8); z_c <- z_c + beta * Linear(z), captioned 'Drop "
+                         "trunk pair 20% during training', so --trunk-pair-drop 0.2 IS their "
+                         "setting. Their stated reason: the pair state is dropped 'to encourage "
+                         "the model to rely more on x_pred rather than learned features in z_ij "
+                         "which are agnostic to the final predicted coordinates'. NOTHING IS "
+                         "PATCHED: this rides Protenix's own use_embedding argument "
+                         "(confidence.py:142), which zeroes z_trunk at :186-190 BEFORE z_init is "
+                         "added at :202 -- so the blueprint pair goes to zero while the "
+                         "OuterSum(f_inputs) term and the pose-distance terms at :286-305 are "
+                         "untouched. That is Algorithm 10 term for term. DISTINCT FROM "
+                         "--pair-dropout, which is row-wise noise INSIDE the head's pairformer "
+                         "blocks and leaves the blueprint present; this withholds the blueprint "
+                         "entirely for the unit. One draw PER UNIT, not per pose: a unit's poses "
+                         "share one blueprint, so a per-pose draw would leak it through the "
+                         "unit's other poses. Training only. 0 (default) disables.")
     ap.add_argument("--alpha-confidence", type=float, default=1.0,
                     help="weight on the four confidence losses. Protenix ships 1e-4 because in full "
                          "AF3-style training these terms sit beside the diffusion and distogram "
@@ -2772,6 +2790,24 @@ def main():
               f"pairformer block(s), was {_was}. "
               f"confidence_head.training={model.confidence_head.training} "
               f"-- dropout is a NO-OP unless that is True")
+    if getattr(a, "trunk_pair_drop", 0.0) > 0.0:
+        import inspect as _insp
+        import trunk_pair_drop as TPD
+        # THE KWARG MUST BE A REAL PARAMETER, NOT SWALLOWED BY **kwargs. run_confidence_head is
+        # `(*args, **kwargs)` (protenix.py:1017), so a misspelled or removed `use_embedding` would
+        # ride all the way to ConfidenceHead.forward and be silently ignored -- every unit would
+        # keep its blueprint and the arm would be a copy of the control with a different name.
+        # Checked against the signature, not assumed.
+        _sig = _insp.signature(type(model.confidence_head).forward)
+        if "use_embedding" not in _sig.parameters:
+            raise SystemExit(
+                "STOP: --trunk-pair-drop needs ConfidenceHead.forward to take `use_embedding`, "
+                f"and this one takes {sorted(_sig.parameters)}. Protenix's own gate is what zeroes "
+                "the blueprint pair (confidence.py:186-190); without it nothing would be dropped.")
+        TPD.configure(float(a.trunk_pair_drop), int(a.seed))
+        print(f"TRUNK PAIR DROP: blueprint pair features hidden for {a.trunk_pair_drop:g} of "
+              f"units (ESMFold2 Algorithm 10, beta ~ Bernoulli({1.0 - float(a.trunk_pair_drop):g})). "
+              f"One draw per unit, training only; z_init and the pose-distance terms are kept.")
     if a.lean_readouts:
         import lean_readouts
         _lr_sha = lean_readouts.install(model, pae_only=a.pae_only)

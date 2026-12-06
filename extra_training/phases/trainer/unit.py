@@ -10,6 +10,7 @@ change there fails the test instead of drifting.
 """
 import numpy as np
 import phase_j_rescore_cache as RC
+import trunk_pair_drop as TPD
 # THE HELPERS main() DECLARED INLINE. Imported by name rather than with a star
 # so the dependency is visible and a missing one is an ImportError here.
 from helpers import (_gpu_span, _pose_pairs, _rank_key, _set_pae_mask, _tick, _tr_get, _tr_put, _unit_fp)
@@ -95,9 +96,11 @@ def run_unit(rt, pdb, lab_p, trunk_p, score_only=False):
     # THE CROP, WHEN ASKED FOR. The head's tensors and the loss's features come out of
     # slice_cached_unit together, from one pair of masks, so there is no path on which one side
     # is cropped and the other is not -- the misalignment the re-indexing gate exists to catch.
-    # interface_crop_tokens returns (None, None) when a crop is not definable (fewer than two
-    # chains with usable coordinates, or no cross-chain contact), and this trains on the whole
-    # structure then, counted, rather than guessing at a window.
+    # THIS COPY CANNOT CROP: trainer/cli.py carries no crop flag, so crop_slice is always None
+    # and the branch below is the uncropped one. In the live trainer the mask comes from
+    # _crop_masks under --crop-pool (the Protenix pair-anchor crop), which REFUSES rather than
+    # returning no mask. The retired contact-plus-margin rule returned (None, None) when a crop
+    # was not definable and trained on the whole structure then, counted; that rule is gone.
     crop_slice = None
     if crop_slice is not None:
         (feat_head, s_inputs, s_trunk, zt, poses, _nc,
@@ -139,6 +142,14 @@ def run_unit(rt, pdb, lab_p, trunk_p, score_only=False):
         feat_cache, _ = rt.BC.minimal_loss_inputs(lab, 0, rt.dev, torch)
 
     n_pose = poses.shape[0] if hasattr(poses, "shape") else len(poses)
+    # ESMFold2's beta, DRAWN ONCE FOR THE WHOLE UNIT. Algorithm 10 line 3 is
+    # beta ~ Bernoulli(0.8), "Drop trunk pair 20% during training". The head is called once per
+    # pose below with the SAME z_trunk every time, because a unit's poses share one blueprint --
+    # so drawing inside that loop would hide the blueprint for some of a structure's poses and
+    # show it for others, and the blueprint would leak back through the ones that kept it. Drawn
+    # here, held for every pose of this unit. A no-op returning True unless --trunk-pair-drop is
+    # set, and always True outside training mode.
+    _use_emb = TPD.new_unit(bool(getattr(rt.model, "training", False)))
     # FROM THE HEAD'S FEATURES, which carry asym_id on both paths. feat_cache does not, on the
     # minimal path: the loss never reads it, so it is not in the nine.
     n_tok = int(feat_head["asym_id"].shape[-1]) if "asym_id" in feat_head else -1
@@ -211,6 +222,11 @@ def run_unit(rt, pdb, lab_p, trunk_p, score_only=False):
                     z_trunk=zt, pair_mask=None, x_pred_coords=x,
                     triangle_multiplicative=rt.configs.triangle_multiplicative,
                     triangle_attention=rt.configs.triangle_attention, inplace_safe=False,
+                        # PROTENIX'S OWN GATE. False makes ConfidenceHead.forward zero z_trunk at
+                        # confidence.py:186-190, which happens BEFORE z_init is added at :202 --
+                        # so the blueprint's pair features go to zero while OuterSum(f_inputs) and
+                        # the pose-distance terms at :286-305 survive. Algorithm 10 line 4.
+                        use_embedding=_use_emb,
                     # CHUNKING WAS TRIED AND REMOVED: --chunk-size 64 cost 5.8x in speed for
                     # no measurable memory, and Protenix's own config says chunk_size "should
                     # set to null for normal training".
