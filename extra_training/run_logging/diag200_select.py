@@ -8,7 +8,7 @@ whether the head's ipTM ranks the 30 siblings the way DockQ does.
 SELECTED DockQ IS THE argmax-ipTM POSE'S DockQ, the quantity the method is ultimately judged on.
 Fraction acceptable uses both published thresholds (0.23 and 0.49) rather than one.
 """
-import argparse, collections, csv, glob, os
+import argparse, collections, csv, glob, math, os
 
 
 def spearman(xs, ys):
@@ -37,137 +37,42 @@ def spearman(xs, ys):
     return (sum(x * y for x, y in zip(da, db)) / den) if den > 0 else float("nan")
 
 
-def plan_pairs(plan_csv, roles_csv="training/fold/chain_roles_all.csv"):
-    """(structure, interface) -> the frozenset of MODEL chains the GPU actually scored.
+def load_dockq(path, allow=("verified", "consistent_source")):
+    """Read the ONE consolidated table. No join, no convention guessing, no fallbacks.
 
-    THE PLAN IS THE AUTHORITY, NOT THE ROLES TABLE. model_pair is what cohort/diag forward code
-    indexes chain_pair_iptm with, so it defines the pair that produced every ipTM value in the
-    input. Validating DockQ against a ref_chain lookup instead disagreed with the plan on 1,230
-    rows across 41 interfaces, which let 240 records through that name a different pair from the
-    one scored -- e.g. 7stf_AB sample 205 took DockQ for A+D while the plan scores B+D.
+    THE CHAIN PAIR WAS RESOLVED AT WRITE TIME by run_logging/build_dockq30.py, against the same
+    model_pair the forward uses to index chain_pair_iptm. This function therefore reads a column
+    where it used to rebuild a five-file join, which is where every DockQ bug in this diagnostic
+    came from: the pair ignored; then checked against a roles lookup that disagreed with the plan
+    on 1,230 rows; then refused correctly but backfilled from the one source that records no pair.
+    None of those states is reachable from a single pre-resolved table.
 
-    model_pair holds indices into the structure's SORTED model chains; verified to resolve for all
-    402 interfaces of this diagnostic with none unmappable.
+    `allow` gates pair_status. untestable rows are OUT by default -- they are rows whose source
+    named no chain pair and whose interface had no verified record to calibrate against, so
+    nothing establishes they belong to the pair that was scored.
     """
-    chains = collections.defaultdict(set)
-    if os.path.exists(roles_csv):
-        for r in csv.DictReader(open(roles_csv)):
-            chains[r["pdb"]].add(r["model_chain"])
-    out, bad = {}, []
-    for r in csv.DictReader(open(plan_csv)):
-        k = (r["structure"], r["interface"])
-        if k in out:
+    if not os.path.exists(path):
+        raise SystemExit(f"STOP: {path} does not exist. Build it with "
+                         f"run_logging/build_dockq30.py; this selector no longer reconstructs the "
+                         f"join from the five source files, on purpose.")
+    allow = set(allow)
+    d, stat, dropped = {}, collections.Counter(), collections.Counter()
+    for r in csv.DictReader(open(path)):
+        st = r.get("pair_status", "")
+        if st not in allow:
+            dropped[st] += 1
             continue
-        ch = sorted(chains.get(r["structure"], ()))
         try:
-            i, j = (int(t) for t in str(r.get("model_pair", "")).split())
-        except ValueError:
-            bad.append(k)
+            p, v = int(r["pose"]), float(r["dockq"])
+        except (ValueError, TypeError):
             continue
-        if max(i, j) >= len(ch):
-            bad.append(k)
-            continue
-        out[k] = frozenset((ch[i], ch[j]))
-    if bad:
-        raise SystemExit(f"STOP: {len(bad)} plan interface(s) have no resolvable model_pair, e.g. "
-                         f"{bad[:4]}. Without it a DockQ record cannot be checked against the pair "
-                         f"the GPU scored, which is the join this selector exists to get right.")
-    return out
-
-
-def _role_map(path="training/fold/chain_roles_all.csv"):
-    """pdb -> {ref_chain: model_chain}. The interface name is in REFERENCE chains, DockQ records
-    MODEL chains, so one of these is needed to compare them. Read as ref_chain because that
-    reconciles 94.15% of the 365,430 rows carrying model_chains against 81.85% for auth_chain,
-    with 3,430 unmappable instead of 258,535 -- the conventions are not ambiguous at that margin.
-    """
-    m = collections.defaultdict(dict)
-    if os.path.exists(path):
-        for r in csv.DictReader(open(path)):
-            m[r["pdb"]][r["ref_chain"]] = r["model_chain"]
-    return m
-
-
-def _pair(v):
-    v = (v or "").strip()
-    for sep in ("+", ",", "_", "-", " "):
-        if sep in v:
-            p = [x.strip() for x in v.split(sep) if x.strip()]
-            if len(p) == 2:
-                return frozenset(p)
-    return frozenset(v) if len(v) == 2 else None
-
-
-def load_dockq(want_pair=None):
-    """Keyed by (structure, seed, pose, interface), REFUSING rows whose model_chains names a
-    different chain pair than the interface does.
-
-    THE CHAIN PAIR IS PART OF THE IDENTITY, NOT METADATA. 774 rows inside this 200-complex cohort,
-    across 55 interfaces, carry a model_chains that disagrees with the interface they are filed
-    under; taking them would score the head's ipTM for one interface against DockQ measured on a
-    different pair of chains, and it would move Spearman, selected DockQ and fraction acceptable
-    without any sign that anything was wrong. A row that agrees always wins over one that does
-    not, and a disagreeing row is never used as a fallback.
-
-    abag_all_results.csv carries no model_chains column, so its rows cannot be checked this way
-    and are taken as filed. That source covers the original poses, which is where this matters
-    most, so the count of unverifiable rows is reported rather than left implicit.
-    """
-    want_pair = want_pair or {}
-    n_bad = n_ok = n_unver = 0
-    bad_if = collections.Counter()
-    # TWO TIERS, VERIFIED FIRST. abag_all_results.csv has no model_chains and loads early, so with
-    # one dict its 7,095 extra-pose and 1,990 original-pose metadata-free records took precedence
-    # over records that DO carry a chain pair. A verified record now always wins; unverifiable ones
-    # only fill keys nothing verified could.
-    d, d_unver = {}, {}
-    srcs = ["training/fold/abag_all_results.csv",
-            "training/fold/poses_extra/dockq_extra.csv",
-            "training/fold/poses_pinned/dockq_pinned.csv",
-            "training/fold/poses_pinned2/dockq_pinned.csv",
-            "training/fold/pinned_all_results.csv"] + sorted(glob.glob("analysis/dockq30/dockq_*.csv"))
-    for f in srcs:
-        if not os.path.exists(f):
-            continue
-        r = csv.DictReader(open(f))
-        fn = r.fieldnames or []
-        kc = "structure" if "structure" in fn else ("pdb" if "pdb" in fn else None)
-        pc = "pose" if "pose" in fn else ("sample" if "sample" in fn else None)
-        dc = next((c for c in fn if c.lower() == "dockq"), None)
-        ic = next((c for c in fn if c in ("interface", "iface")), None)
-        if not (kc and pc and dc and "seed" in fn):
-            continue
-        mc = "model_chains" if "model_chains" in fn else None
-        for x in r:
-            try:
-                p, v = int(x[pc]), float(x[dc])
-            except (ValueError, TypeError):
-                continue
-            iface = (x.get(ic) or "").strip()
-            key = (x[kc], str(x["seed"]), p, iface)
-            exp = want_pair.get((x[kc], iface))
-            got = _pair(x[mc]) if mc else None
-            if exp is not None and got is not None:
-                if exp == got:
-                    n_ok += 1
-                    d.setdefault(key, v)
-                else:
-                    n_bad += 1
-                    bad_if[(x[kc], iface)] += 1
-                continue          # refused: never stored, so it cannot act as a fallback either
-            n_unver += 1
-            d_unver.setdefault(key, v)
-    filled = 0
-    for k, v in d_unver.items():
-        if k not in d:
-            d[k] = v
-            filled += 1
-    print(f"  DockQ join vs the PLAN's model_pair: {n_ok:,} verified, {n_bad:,} REFUSED for naming "
-          f"a different pair than the GPU scored ({len(bad_if)} interface(s)), "
-          f"{n_unver:,} unverifiable of which {filled:,} were used only where nothing verified "
-          f"existed (abag_all_results carries no model_chains)")
-    for k, n in bad_if.most_common(6):
-        print(f"    refused: {k[0]} {k[1]} ({n} row(s))")
+        stat[st] += 1
+        d[(r["structure"], str(r["seed"]), p, r["interface"])] = v
+    print(f"  DockQ from {path}: {len(d):,} key(s)  "
+          f"[{', '.join(f'{k} {n:,}' for k, n in stat.most_common())}]")
+    if dropped:
+        print(f"    excluded by pair_status: "
+              f"{', '.join(f'{k or 'blank'} {n:,}' for k, n in dropped.most_common())}")
     return d
 
 
@@ -178,6 +83,12 @@ def main():
     ap.add_argument("--plan", default="analysis/diag200/plan_diag200.csv",
                     help="the FIXED plan the diagnostic is defined on; the input is checked "
                          "against it so a wholly missing blueprint cannot pass as success")
+    ap.add_argument("--extra-dockq", action="append", default=[],
+                    help="additional exact-pair DockQ CSV, such as diag200_recover_dockq output")
+    ap.add_argument("--dockq", default="analysis/dockq30_consolidated.csv",
+                    help="the ONE consolidated DockQ table from build_dockq30.py")
+    ap.add_argument("--allow-status", default="verified,consistent_source",
+                    help="which pair_status values to accept; 'untestable' is excluded by default")
     ap.add_argument("--expect-arms", default="",
                     help="comma-separated arm names that MUST be present, e.g. lam0.1,lam1.0; "
                          "absent ones are a hard stop rather than a smaller table")
@@ -186,12 +97,18 @@ def main():
                          "0 scores whatever is present and is NOT the intended setting")
     a = ap.parse_args()
 
-    want_pair = plan_pairs(a.plan) if (a.plan and os.path.exists(a.plan)) else {}
-    dq = load_dockq(want_pair)
-    iface_of = collections.defaultdict(set)
-    for (s_, sd_, p_, i_) in dq:
-        if i_:
-            iface_of[(s_, sd_)].add(i_)
+    if not os.path.isfile(a.plan):
+        raise SystemExit(f"STOP: plan file not found: {a.plan}")
+    for path in a.extra_dockq:
+        if not os.path.isfile(path):
+            raise SystemExit(f"STOP: additional DockQ file not found: {path}")
+    allow = tuple(x.strip() for x in a.allow_status.split(",") if x.strip())
+    dq = load_dockq(a.dockq, allow)
+    for extra in a.extra_dockq:
+        # SAME SCHEMA ONLY. These are additional consolidated tables, not the old raw sources --
+        # the pair must already be resolved, because reconstructing that join is exactly what this
+        # selector stopped doing.
+        dq.update(load_dockq(extra, allow))
     n_required = a.require_poses
     short = []
     rows = []
@@ -260,13 +177,6 @@ def main():
         pairs = []
         for p, iv in pm.items():
             v = dq.get((s, sd, p, ifc))
-            if v is None:
-                # THE INTERFACE-LESS KEY IS ONLY SAFE WHEN THERE IS ONE INTERFACE. 82% of these
-                # structures have more than one, and falling back blindly gave both interfaces the
-                # SAME DockQ -- a silent wrong join that looks like full coverage. Used only where
-                # the structure/seed has exactly one interface anywhere in the DockQ sources.
-                if len(iface_of.get((s, sd), ())) == 1:
-                    v = dq.get((s, sd, p, ""))
             if v is not None:
                 pairs.append((p, iv, v))
         # ALL 30 OR NOTHING, AND IT IS COUNTED. The whole point of 30 siblings is a clean
