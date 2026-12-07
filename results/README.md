@@ -29,3 +29,11 @@ The sequence audit corrected 274 DockQ mappings with exact evidence for both rep
 [Metric comparison](diag1063_paired_comparison.pdf) compares the shipped head and the epoch-10 λ = 0, 0.1, and 1.0 heads in the original units of each metric. The [arm averages](diag1063_summary.csv), [per-structure metrics](diag1063_by_structure.csv), and [per-blueprint metrics](diag1063_by_blueprint.csv) use the [fixed plan](../workflows/manifests/diag1063_plan.csv).
 
 The 1,063 blueprints cover all 365 training structures. Of those, 349 contribute three seeds and 16 contribute their single seed from the original training manifest. Every blueprint has 30 uncropped poses. Selection uses the ipTM cell on the model chains selected by OpenStructure for that pose. The 25 blueprint-interface groups with no native contact contribute PAE but do not enter the selection statistics. The intervals bootstrap matched structures after averaging their seeds, so each structure has equal weight.
+
+## Six-arm epoch-10 training diagnostic
+
+The [six-arm plot](diag1063_six_arm_comparison.pdf) and [arm averages](diag1063_six_arm_summary.csv)
+include the shipped head, the standard PAE arms at λ = 0, 0.1 and 1.0, the 20% trunk-pair-mask
+arm, and the centred-PAE-only arm. Every head uses the same [1,063 blueprints](../workflows/manifests/diag1063_plan.csv)
+from 365 training complexes with all 30 uncropped poses. The two supplemental heads skip only
+operations verified to have zero residuals in their loaded checkpoints.
