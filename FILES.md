@@ -23,6 +23,7 @@
 | [results/diag1063_by_blueprint.csv](results/diag1063_by_blueprint.csv) | Matched measurements at each evaluated training seed |
 | [results/diag1063_by_structure.csv](results/diag1063_by_structure.csv) | Per-structure means used in the paired analysis |
 | [results/diag1063_paired_comparison.pdf](results/diag1063_paired_comparison.pdf) | Paired repeat-seed diagnostic and structure bootstrap intervals |
+| [results/dockq-percentile/](results/dockq-percentile) | DockQ percentile checkpoint metrics, training loss, and plots |
 
 ## Workflows
 

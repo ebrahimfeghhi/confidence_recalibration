@@ -37,3 +37,7 @@ include the shipped head, the standard PAE arms at λ = 0, 0.1 and 1.0, the 20% 
 arm, and the centred-PAE-only arm. Every head uses the same [1,063 blueprints](../workflows/manifests/diag1063_plan.csv)
 from 365 training complexes with all 30 uncropped poses. The two supplemental heads skip only
 operations verified to have zero residuals in their loaded checkpoints.
+
+## DockQ percentile experiment
+
+The [DockQ percentile results](dockq-percentile/README.md) include uncropped train and validation comparisons with shipped iPTM and the per-epoch training loss against a constant-0.5 reference.
