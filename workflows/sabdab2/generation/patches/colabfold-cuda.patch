@@ -1,0 +1,127 @@
+diff --git a/af3/src/af3.cu b/af3/src/af3.cu
+index 03d46a8..b53a1ef 100644
+--- a/af3/src/af3.cu
++++ b/af3/src/af3.cu
+@@ -113,6 +113,15 @@ static bool applyRunDefaults(const std::string& family, bool setR, bool setS, bo
+   return true;
+ }
+ 
++static void writeTrainingCoordinates(const std::string& cif, const std::vector<float>& x,
++                                     const std::vector<size_t>& order) {
++  std::vector<float> atoms;
++  atoms.reserve(order.size() * 3);
++  for (size_t slot : order)
++    atoms.insert(atoms.end(), x.begin() + slot * 3, x.begin() + (slot + 1) * 3);
++  writeNpy(cif.substr(0, cif.size() - 4) + "_training_coordinates.npy", atoms, {order.size(), 3});
++}
++
+ static int foldMain(int argc, char** argv) {
+   if (argc < 2) { fprintf(stderr, "usage: af3 <data-dir> --bundle=<dir> --family=<model> [--exact] [--out=fold.pdb]\n"); return 1; }
+   // the big-input paths when 18x the f32 pair does not fit the room (common.cuh, shortPair)
+@@ -136,6 +145,7 @@ static int foldMain(int argc, char** argv) {
+   // --af3-defaults: AlphaFold 3's own run_alphafold.py settings - 10 recycles (11 trunk passes) and
+   // 5 diffusion samples - where the command does not set them; the plain defaults are the page's
+   bool af3Defaults = false, modelDefaults = false, saveEmbeddings = false, saveDistogram = false;
++  bool saveTrainingInputs = false;
+   uint64_t seed = 42; std::string out = "fold.pdb", bundleDir, family, seedsArg, framesDir, esmBundle;
+   bool waitInput = false;   // start up (CUDA, the weights on the device) while the input is still being exported
+   bool waitForever = false; // ...for as long as it takes: --wait-input=0, which the standalone mode passes - its featuriser
+@@ -166,6 +176,7 @@ static int foldMain(int argc, char** argv) {
+     else if (!strncmp(argv[i], "--sigma-max=", 12)) SAMPLER_SIGMA_MAX = atof(argv[i] + 12);   // where diffusion starts
+     else if (!strncmp(argv[i], "--frames=", 9)) framesDir = argv[i] + 9;   // each step's prediction, streamed (FrameStreamer)
+     else if (!strcmp(argv[i], "--save-embeddings")) saveEmbeddings = true;
++    else if (!strcmp(argv[i], "--save-training-inputs")) saveTrainingInputs = saveEmbeddings = true;
+     else if (!strcmp(argv[i], "--save-distogram")) saveDistogram = true;
+     else if (!strncmp(argv[i], "--seed=", 7)) seed = strtoull(argv[i] + 7, nullptr, 10);
+     else if (!strncmp(argv[i], "--seeds=", 8)) seedsArg = argv[i] + 8;
+@@ -314,6 +325,10 @@ static int foldMain(int argc, char** argv) {
+   } else {
+     seedList.push_back(seed);
+   }
++  if (saveTrainingInputs && (family != "protenix2" || seedList.size() != 1 || !cifPath(out))) {
++    fprintf(stderr, "training inputs require Protenix-v2, one seed, and a CIF output\n");
++    return 1;
++  }
+   setAdaMode(M.flag("trunk.dialect.chaiAtomStack"));     // (chai-1's adaptive LayerNorm form, for every atom and token stack)
+   printf("loaded %zu entries in %.1f s; %d tokens\n", M.index.size(),
+          std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(),
+@@ -735,6 +750,14 @@ static int foldMain(int argc, char** argv) {
+         writeNpy(base + "_single_embeddings.npy", download(t.single, n * t.Cs), { n, (size_t)t.Cs });
+         writeNpy(base + "_pair_embeddings.npy", download(t.pair, n * n * t.C), { n, n, (size_t)t.C });
+       }
++      if (saveTrainingInputs) {
++        if (t.F != 447 || contact.size() != n * n) {
++          fprintf(stderr, "unexpected Protenix-v2 training feature dimensions\n");
++          return 1;
++        }
++        writeNpy(base + "_training_target_features.npy", download(t.targetFeat, n * t.F), {n, (size_t)t.F});
++        writeNpy(base + "_training_contact_probs.npy", contact, {n, n});
++      }
+       if (saveDistogram) {
+         int bins = (int)M.meta("trunk.distogram.bins");
+         float* logits = scratch<float>("disto.logits", n * n * bins);
+@@ -1175,14 +1198,15 @@ static int foldMain(int argc, char** argv) {
+         d->path = out == "/dev/null" ? out : stem + tag + ext;
+       }
+       SampleDone* dp = d.get(); done.push_back(std::move(d));
+-      hostWork.push_back(std::async(std::launch::async, [dp, many, n = t.n, dense, &contact] {
++      hostWork.push_back(std::async(std::launch::async, [dp, many, n = t.n, dense, &contact, saveTrainingInputs] {
+         dp->ss = structureScores(dp->xk);              // AF3's clash and disorder terms, this sample's
+         dp->score = rankingScore(dp->ck.ptm, dp->ck.iptm, dp->ss);
+         if (!many) return;
+         auto order = writeStructure(dp->path, dp->xk, dp->ck.plddt.data());
++        if (saveTrainingInputs) writeTrainingCoordinates(dp->path, dp->xk, order);
+         if (dp->path != "/dev/null")
+           writeConfidences(dp->path, order, n, dense, dp->ck.plddt, dp->ck.pae, dp->ck.tmTerm, contact, dp->ck.ptm,
+-                           dp->ck.iptm, dp->score, dp->ck.meanPlddt, dp->ss.clash, dp->ss.disordered);
++                           dp->ck.iptm, dp->score, dp->ck.meanPlddt, dp->ss.clash, dp->ss.disordered, saveTrainingInputs);
+       }));
+     }
+     for (auto& w : hostWork) w.get();
+@@ -1220,9 +1244,10 @@ static int foldMain(int argc, char** argv) {
+     auto f2 = clock();
+     auto f3 = f2;
+     if (lastGroup) {      // (the fold's outputs, once its every seed has run)
+-    auto order = writeStructure(out, x, conf.plddt.data());     // per-atom pLDDT in the B-factor column
++    auto order = writeStructure(out, x, conf.plddt.data());
++    if (saveTrainingInputs && !many) writeTrainingCoordinates(out, x, order);     // per-atom pLDDT in the B-factor column
+     if (out != "/dev/null") writeConfidences(out, order, t.n, dense, conf.plddt, conf.pae, conf.tmTerm, bestContact, conf.ptm,
+-                                             conf.iptm, bestScore, conf.meanPlddt, bestSS.clash, bestSS.disordered);
++                                             conf.iptm, bestScore, conf.meanPlddt, bestSS.clash, bestSS.disordered, saveTrainingInputs);
+     if (many) printf("  best: seed %llu sample %d\n", (unsigned long long)bestSeed, best);
+     if (STAGES) {
+       double total = 0; for (auto& [k, v] : STAGE_MS) total += v;
+diff --git a/af3/src/sampler.cuh b/af3/src/sampler.cuh
+index 8cbf958..295b694 100644
+--- a/af3/src/sampler.cuh
++++ b/af3/src/sampler.cuh
+@@ -659,7 +659,7 @@ inline void writeConfidences(const std::string& pdbPath, const std::vector<size_
+                              const std::vector<float>& plddt, const std::vector<float>& pae,
+                              const std::vector<float>& tmTerm, const std::vector<float>& contact,
+                              double ptm, double iptm, double ranking, double meanPlddt,
+-                             bool hasClash, double fractionDisordered) {
++                             bool hasClash, double fractionDisordered, bool trainingInputs = false) {
+   std::string stem = pdbPath.size() > 4 && (pdbPath.substr(pdbPath.size() - 4) == ".pdb" ||
+                                             pdbPath.substr(pdbPath.size() - 4) == ".cif")
+     ? pdbPath.substr(0, pdbPath.size() - 4) : pdbPath;
+@@ -715,12 +715,19 @@ inline void writeConfidences(const std::string& pdbPath, const std::vector<size_
+   for (int i = 0; i < n; ++i) fprintf(f, "%s\"%s\"", i ? ", " : "", chainId(asym[i]).c_str());
+   fprintf(f, "],\n");
+   if (!tmTerm.empty()) {
++    if (trainingInputs) {
++      fprintf(f, "  \"chain_pair_iptm_chain_ids\": [");
++      for (int a = 0; a < nc; ++a) fprintf(f, "%s\"%s\"", a ? ", " : "", chainId(chains[a]).c_str());
++      fprintf(f, "],\n");
++    }
+     fprintf(f, "  \"chain_pair_iptm\": [");
+     for (int a = 0; a < nc; ++a) {
+       fprintf(f, "%s[", a ? ", " : "");
+       for (int b = 0; b < nc; ++b) {
+         if (b) fprintf(f, ", ");
+-        num(f, pairIptm[(size_t)a * nc + b]);
++        const double value = pairIptm[(size_t)a * nc + b];
++        if (trainingInputs && std::isfinite(value)) fprintf(f, "%.17g", value);
++        else num(f, value);
+       }
+       fprintf(f, "]");
+     }

@@ -1,0 +1,23 @@
+diff --git a/protenix/model/modules/confidence.py b/protenix/model/modules/confidence.py
+index 6f995ab..f929d1b 100644
+--- a/protenix/model/modules/confidence.py
++++ b/protenix/model/modules/confidence.py
+@@ -12,6 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++import os
+ from typing import Optional, Union
+ 
+ import torch
+@@ -226,7 +227,9 @@ class ConfidenceHead(nn.Module):
+                 inplace_safe=inplace_safe,
+                 chunk_size=chunk_size,
+             )
+-            if z_trunk.shape[-2] > 2000 and (not self.training):
++            # PROTENIX_CONF_OFFLOAD_TOKENS lowers the 2000-token threshold: many samples per fold
++            # (N_sample=50) overflow the GPU on mid-sized complexes when every pae/pde map stays on it
++            if z_trunk.shape[-2] > int(os.environ.get("PROTENIX_CONF_OFFLOAD_TOKENS", 2000)) and (not self.training):
+                 # cpu offload pae_preds/pde_preds
+                 pae_pred = pae_pred.cpu()
+                 pde_pred = pde_pred.cpu()

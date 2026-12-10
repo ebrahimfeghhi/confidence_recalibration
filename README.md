@@ -1,23 +1,8 @@
 # Confidence recalibration
 
-Train and evaluate the Protenix confidence head on antibody–antigen poses. The active training workflows use standard PAE, centred PAE over eight sibling poses, or both.
+The active experiment fine-tunes the Protenix-v2 PAE head on fixed SAbDab2 poses. The [SAbDab2 workflow](workflows/sabdab2/) covers dataset preparation, generation, mapped DockQ/iPTM scoring, training, and uncropped validation.
 
-## Repository layout
-
-| Folder | What you’ll find |
-| --- | --- |
-| [workflows/](workflows) | Commands for training, scoring, matched training diagnostics, and paper figures. Start with the [workflow README](workflows/README.md). |
-| [results/](results) | The [verified ipTM and DockQ CSV](results/results459_chain_pair_iptm.csv) and its [coverage and column guide](results/README.md). |
-| [archive/](archive) | Links to retired experiments in Git history. |
-
-## Inside `workflows/`
-
-| Folder | What it does |
-| --- | --- |
-| [paper/](workflows/paper) | Builds pose agreement and plots Figures 1–3 from the recorded inputs. |
-| [manifests/](workflows/manifests) | Records the training split, fixed evaluation cohorts, and model chain index. |
-| [runtime/](workflows/runtime) | Shared trainer, cache readers, loss functions, and OpenStructure adapter used by the commands above. |
-
-Use [train.py](workflows/train.py) for a new run, [diagnose.py](workflows/diagnose.py) to compare saved heads, and [render_paper.py](workflows/render_paper.py) for figures. To rebuild the score table, follow the [scoring guide](workflows/SCORING.md).
-
-The commands use the tracked manifests and verified score CSV from this checkout. Point `--data-root` to the Alderaan cache checkout for structures, poses, labels, and checkpoints. The [file guide](FILES.md) explains each tracked file.
+- [Workflows](workflows/) explains the active experiment and the Paper V2 figure renderer.
+- [Results](results/) holds the published score table, figures, and previous experiment results.
+- [Archive](archive/) links retired experiment code and run configurations in Git history.
+- [File guide](FILES.md) explains the repository layout.

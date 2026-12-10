@@ -1,0 +1,33 @@
+{
+  "status": "draft",
+  "target_examples": 500,
+  "seed": 20261209,
+  "max_input_tokens": 2000,
+  "independent_training_groups": 304,
+  "train": {
+    "examples": 3663,
+    "pdb_entries": 2505,
+    "inputs": 2136,
+    "oxford_clusters": 225,
+    "largest_cluster": 1113
+  },
+  "val": {
+    "examples": 502,
+    "pdb_entries": 279,
+    "inputs": 364,
+    "oxford_clusters": 82,
+    "largest_cluster": 103
+  },
+  "official_test": {
+    "examples": 822,
+    "pdb_entries": 279,
+    "inputs": 347,
+    "oxford_clusters": 96,
+    "largest_cluster": 308
+  },
+  "source_sha256": {
+    "fold_preflight/msa_only_jobs/instances.csv": "c1631588bf8f66c9aa1df371618c40b58e2eff2e5ae9a64b20560b67ebf9e5a6",
+    "fold_preflight/train_generation/run_scope.json": "cd5649bab868d5f2e178dc778aaec83677ea5a2e13440bc302282c9e6627669a",
+    "splits_final/abag_split.csv": "20116c7d523222adf3aedec1ff2b6efa7da55586675ddb8b2491bf9e8205fe6d"
+  }
+}
