@@ -36,3 +36,5 @@ python3 -u "$g/publish_interface_scores.py"
 ```
 
 Run the scorer on assigned CPU pairs and run one publisher. Each bundle uses 10 trunk passes and 200 diffusion steps. Scoring uses the chain mapping for the individual pose. Sequence-equivalent chains use a one-to-one assignment that maximizes total DockQ across native interfaces. The publisher verifies that iPTM comes from the same predicted pair. Rows without native contact retain their identity and have empty score fields.
+
+The master table is `$gen/sabdab2_train_interface_scores.csv`. It combines the scored pose bundles for all eligible SAbDab2 development examples. The split manifests assign those examples to Train or Val. The published Test set is separate. Individual paper figures use the inputs listed in the [paper guide](../../paper/).

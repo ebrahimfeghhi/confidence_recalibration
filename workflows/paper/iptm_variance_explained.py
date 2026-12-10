@@ -41,6 +41,7 @@ from matplotlib.patches import Patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from cohort import COHORT, read_paper_table  # noqa: E402
 from iptm_vs_agreement import KNOTS, cluster_ols, ns_basis  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
 from paper_style import FS, GRID, INK, TICK, panel, use  # noqa: E402
@@ -65,14 +66,14 @@ def main():
     ap.add_argument("--stem", default="iptm_variance_explained")
     a = ap.parse_args()
 
-    d = pd.read_csv(a.table, usecols=["structure", "split", "interface", "seed", "pose",
+    d = read_paper_table(a.table, usecols=["structure", COHORT, "interface", "seed", "pose",
                                       "dockq", "iptm", "agreement"])
     d = d.dropna(subset=["dockq", "iptm", "agreement"])
     y = d.iptm.to_numpy(float)
     Sx = ns_basis(d.dockq.to_numpy(float), KNOTS)
     Sz = ns_basis(d.agreement.to_numpy(float), KNOTS)
     grp = d.structure.to_numpy()
-    seed_id = (d.split + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
+    seed_id = (d[COHORT] + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
     print(f"{len(d):,} poses | {d.structure.nunique()} structures | "
           f"{len(np.unique(seed_id)):,} seeds | knots {KNOTS} on BOTH predictors\n")
 

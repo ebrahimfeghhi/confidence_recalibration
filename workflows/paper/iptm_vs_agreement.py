@@ -48,6 +48,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from cohort import COHORT, read_paper_table, source_cohort  # noqa: E402
 
 KNOTS = [0.0, 0.23, 0.49, 0.80, 1.0]
 
@@ -95,10 +96,10 @@ def agreement_column(matrix_dir, grid):
         diag = np.diag(M)
         agree = ((M.sum(1) - diag) + (M.sum(0) - diag)) / (2 * (n - 1))
         split, iface, seed = os.path.basename(p)[:-4].split("__")
-        rows.append(pd.DataFrame({"split": split, "interface": iface, "seed": int(seed),
+        rows.append(pd.DataFrame({COHORT: source_cohort(split), "interface": iface, "seed": int(seed),
                                   "pose": poses, "agreement": agree}))
     a = pd.concat(rows, ignore_index=True)
-    return grid.merge(a, on=["split", "interface", "seed", "pose"], how="inner")
+    return grid.merge(a, on=[COHORT, "interface", "seed", "pose"], how="inner")
 
 
 def report(name, beta, se, r2, idx, iqr):
@@ -114,12 +115,12 @@ def main():
     ap.add_argument("--matrices", default=HERE.parents[1] / "paper_v2" / "pose_pair_matrices_free15")
     a = ap.parse_args()
 
-    g = pd.read_csv(a.grid, usecols=["split", "structure", "interface", "seed", "pose",
+    g = read_paper_table(a.grid, usecols=[COHORT, "structure", "interface", "seed", "pose",
                                      "dockq", "iptm"])
     d = agreement_column(str(a.matrices), g).dropna(subset=["dockq", "iptm", "agreement"])
-    print(f"{len(d):,} poses | {d.groupby(['split','interface']).ngroups:,} interfaces | "
+    print(f"{len(d):,} poses | {d.groupby([COHORT,'interface']).ngroups:,} interfaces | "
           f"{d.structure.nunique()} structures | "
-          f"{d.groupby(['split','interface','seed']).ngroups:,} seeds\n")
+          f"{d.groupby([COHORT,'interface','seed']).ngroups:,} seeds\n")
 
     y = d.iptm.to_numpy(float)
     x = d.dockq.to_numpy(float)
@@ -160,7 +161,7 @@ def main():
     def demean(v, by):
         return v - pd.DataFrame(v).groupby(by).transform("mean").to_numpy().reshape(v.shape)
 
-    seed_id = (d.split + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
+    seed_id = (d[COHORT] + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
     for label, by in (("+ per-structure intercept", grp), ("+ per-seed intercept", seed_id)):
         Xw = np.column_stack([demean(S, by), demean(z, by)])
         bw, sew, r2w = cluster_ols(Xw, demean(y, by), grp)

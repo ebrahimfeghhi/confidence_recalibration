@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 
+from paper.cohort import COHORT, ORIGINAL, source_cohort
+
 
 REPO = Path(__file__).resolve().parents[1]
 INPUTS = {
@@ -25,9 +27,9 @@ FORMATS = {"pdf": b"%PDF-", "png": b"\x89PNG\r\n\x1a\n"}
 
 
 def verified_figure1_grid(grid, scores, out):
-    """Replace training scores for the same pose; keep the validation cohort from the paper grid."""
+    """Replace the original cohort scores with verified scores for the same poses."""
     index_cols = ("structure", "interface", "seed", "pose")
-    fields = ("split", *index_cols, "dockq", "iptm")
+    fields = (COHORT, *index_cols, "dockq", "iptm")
 
     def key(row):
         return tuple(row[column] for column in index_cols)
@@ -47,16 +49,17 @@ def verified_figure1_grid(grid, scores, out):
         writer = csv.DictWriter(dst, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         for row in csv.DictReader(src):
+            row[COHORT] = source_cohort(row.get(COHORT, row.get("split")))
             k = key(row)
-            record_key = (row["split"], *k)
+            record_key = (row[COHORT], *k)
             if record_key in seen:
                 raise ValueError(f"Duplicate Figure 1 grid row: {record_key}")
             seen.add(record_key)
-            if row["split"] == "train":
+            if row[COHORT] == ORIGINAL:
                 structure, _, seed, sample = k
                 fixed = verified.get(k)
                 if fixed is None:
-                    raise ValueError(f"Figure 1 training pose is missing from the verified CSV: {k}")
+                    raise ValueError(f"Figure 1 original-cohort pose is missing from the verified CSV: {k}")
                 pose = int(sample)
                 path = Path(row["pose_path"])
                 if pose < 5:
@@ -83,19 +86,19 @@ def verified_figure1_grid(grid, scores, out):
                     raise ValueError(f"Figure 1 has no verified score pair: {k}")
                 for name in ("dockq", "iptm"):
                     row[name] = fixed[name]
-                counts["verified training"] += 1
+                counts["verified original"] += 1
             else:
-                counts["original validation"] += 1
-            grids[row["split"], row["interface"]][row["seed"]].add(int(row["pose"]))
+                counts["additional"] += 1
+            grids[row[COHORT], row["interface"]][row["seed"]].add(int(row["pose"]))
             writer.writerow(row)
     expected_poses = {*range(5), *range(100, 110)}
-    if not counts["verified training"]:
-        raise ValueError("Figure 1 grid has no training rows")
+    if not counts["verified original"]:
+        raise ValueError("Figure 1 grid has no original-cohort rows")
     for key, seeds in grids.items():
         if len(seeds) != 15 or any(poses != expected_poses for poses in seeds.values()):
             raise ValueError(f"{key} must retain a complete 15-by-15 pose grid")
-    print(f"Figure 1: {counts['verified training']:,} verified training rows, "
-          f"{counts['original validation']:,} validation rows, "
+    print(f"Figure 1: {counts['verified original']:,} verified original rows, "
+          f"{counts['additional']:,} additional-cohort rows, "
           f"{counts['excluded']:,} no-native-interface rows excluded", flush=True)
 
 
@@ -108,7 +111,7 @@ def main():
     parser.add_argument("--figures", type=int, nargs="+", choices=INPUTS, default=list(INPUTS),
                         help="figure numbers to render (default: all three)")
     parser.add_argument("--fig1-verified-scores", type=Path,
-                        help="use the verified ipTM and DockQ CSV for Figure 1 training rows")
+                        help="use the verified ipTM and DockQ CSV for original-cohort Figure 1 rows")
     parser.add_argument("--fig2-agreement", type=Path,
                         help="rebuilt Figure 2 pose agreement table")
     parser.add_argument("--fig3-cases", type=Path, help="checked cross-agreement case table")

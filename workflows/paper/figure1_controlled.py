@@ -52,6 +52,7 @@ HERE = Path(__file__).resolve().parent
 # these scripts read downloaded and generated data. Put the directory back so sibling helpers
 # import, rather than dropping -I.
 sys.path.insert(0, str(HERE))
+from cohort import COHORT, read_paper_table  # noqa: E402
 from layout_check import assert_clean  # noqa: E402
 ORACLE, SELECTED, DEEPRANK = "Oracle", "ipTM-selected", "DeepRank-Ab-selected"
 # Oracle dark purple, ipTM light blue, DeepRank orange. The orange is the owner's choice and is
@@ -67,10 +68,10 @@ TITLES = ["Mean DockQ", "Acceptable or better (DockQ ≥ 0.23)", "Medium or bett
 
 def grids(path, with_deeprank=False):
     """(dockq, iptm) as (interface, seed, pose) arrays, plus the cohort counts."""
-    cols = ["structure", "split", "interface", "seed", "pose", "dockq", "iptm"]
+    cols = ["structure", COHORT, "interface", "seed", "pose", "dockq", "iptm"]
     if with_deeprank:
         cols.append("deeprank_dockq")
-    d = pd.read_csv(path, usecols=cols)
+    d = read_paper_table(path, usecols=cols)
     if with_deeprank:
         # ONLY INTERFACES WITH ALL 225 DeepRank SCORES. 161 of the 1,088 are short by a median of
         # 13 poses, and those gaps cannot be filled by ranking a missing score last: of the 5,254
@@ -78,14 +79,14 @@ def grids(path, with_deeprank=False):
         # 272 it truly never scored have a MEDIAN DockQ of 0.845. Placing those last would make
         # the best pose of its interface unselectable for 9 interfaces. Until the join is fixed,
         # the comparison runs on the subset where nothing has to be assumed.
-        full = d.groupby(["split", "interface"]).deeprank_dockq.transform(
+        full = d.groupby([COHORT, "interface"]).deeprank_dockq.transform(
             lambda x: x.notna().all())
-        kept = d.loc[full].groupby(["split", "interface"]).ngroups
+        kept = d.loc[full].groupby([COHORT, "interface"]).ngroups
         print(f"DeepRank-complete interfaces: {kept:,} of "
-              f"{d.groupby(['split','interface']).ngroups:,}")
+              f"{d.groupby([COHORT,'interface']).ngroups:,}")
         d = d[full]
-    d = d.sort_values(["split", "interface", "seed", "pose"])
-    key = d.split + "/" + d.interface
+    d = d.sort_values([COHORT, "interface", "seed", "pose"])
+    key = d[COHORT] + "/" + d.interface
     n_if, n_seed = key.nunique(), d.groupby([key, "seed"]).ngroups // key.nunique()
     n_pose = len(d) // (n_if * n_seed)
     shape = (n_if, n_seed, n_pose)

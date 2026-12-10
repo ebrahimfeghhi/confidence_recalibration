@@ -33,6 +33,7 @@ from matplotlib.patches import Patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from cohort import COHORT, read_paper_table  # noqa: E402
 from iptm_by_agreement_and_quality import BANDS, COLORS, MARKERS  # noqa: E402
 from iptm_variance_explained import EDGE, FILL, LEVELS, SETS  # noqa: E402
 from iptm_vs_agreement import KNOTS, cluster_ols, ns_basis  # noqa: E402
@@ -111,7 +112,7 @@ def panel_b(ax, d, V):
     y = d.iptm.to_numpy(float)
     Sx, Sz = ns_basis(d.dockq.to_numpy(float), KNOTS), ns_basis(d.agreement.to_numpy(float), KNOTS)
     grp = d.structure.to_numpy()
-    sid = (d.split + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
+    sid = (d[COHORT] + "/" + d.interface + "/" + d.seed.astype(str)).to_numpy()
 
     def dm(v, by):
         return v - pd.DataFrame(v).groupby(by).transform("mean").to_numpy().reshape(v.shape)
@@ -176,17 +177,17 @@ def main():
     stem = a.stem or ("figure2" + ("_deeprank" if a.score == "deeprank" else "")
                       + ("_neutral" if a.neutral else ""))
 
-    d = pd.read_csv(a.table, usecols=["structure", "split", "interface", "seed", "pose",
+    d = read_paper_table(a.table, usecols=["structure", COHORT, "interface", "seed", "pose",
                                       "dockq", "iptm", "agreement"]).dropna(
         subset=["dockq", "iptm", "agreement"])
     if a.score == "deeprank":
         # THE COLUMN IS RENAMED TO iptm ON PURPOSE. Every label the reader sees comes from V, so
         # the panels can keep indexing one column name and the figure still says DeepRank-Ab.
-        g = pd.read_csv(a.grid, usecols=["split", "structure", "interface", "seed", "pose",
+        g = read_paper_table(a.grid, usecols=[COHORT, "structure", "interface", "seed", "pose",
                                          "deeprank_dockq"])
         before = len(d)
         d = d.drop(columns=["iptm"]).merge(
-            g, on=["split", "structure", "interface", "seed", "pose"], how="inner")
+            g, on=[COHORT, "structure", "interface", "seed", "pose"], how="inner")
         d = d.dropna(subset=["deeprank_dockq"])
         if a.deeprank_max > 0:
             bad = d.deeprank_dockq > a.deeprank_max

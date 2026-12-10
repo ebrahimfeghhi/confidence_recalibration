@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cohort import ADDITIONAL, COHORT, ORIGINAL, read_paper_table
 from pose_files import template_cif, write_pose
 
 
@@ -133,7 +134,7 @@ def recover_matrix(job):
 
 
 def load_tables(source, scores_path, unit_filters):
-    paper = pd.read_csv(source / "paper_v2/pose_agreement_free15_fig2.csv.gz", float_precision="round_trip")
+    paper = read_paper_table(source / "paper_v2/pose_agreement_free15_fig2.csv.gz", float_precision="round_trip")
     if unit_filters:
         names = paper.interface + "/" + paper.seed.astype(str)
         missing = set(unit_filters) - set(names)
@@ -141,32 +142,32 @@ def load_tables(source, scores_path, unit_filters):
             raise ValueError(f"Unknown Figure 2 units: {sorted(missing)}")
         paper = paper[names.isin(unit_filters)].reset_index(drop=True)
 
-    grid = pd.read_csv(source / "paper_v2/controlled_grid_15x15_free15_final.csv.gz", usecols=[
-        *KEY, "split", "pose_kind", "pose_path", "pose_row",
+    grid = read_paper_table(source / "paper_v2/controlled_grid_15x15_free15_final.csv.gz", usecols=[
+        *KEY, COHORT, "pose_kind", "pose_path", "pose_row",
     ])
-    grid = grid[grid.split == "train"].drop(columns="split")
+    grid = grid[grid[COHORT] == ORIGINAL].drop(columns=COHORT)
     native = pd.read_csv(scores_path, usecols=[*KEY, *SCORE_COLUMNS], float_precision="round_trip")
     native = native.rename(columns={"dockq": "dockq_new", "iptm": "iptm_new"})
 
-    train = paper.loc[paper.split == "train", [*KEY, "agreement"]].reset_index(names="paper_row")
-    train = train.merge(native, on=KEY, how="left", validate="1:1")
-    train = train.merge(grid, on=KEY, how="left", validate="1:1")
-    missing = train[train.isna().any(axis=1)]
+    original = paper.loc[paper[COHORT] == ORIGINAL, [*KEY, "agreement"]].reset_index(names="paper_row")
+    original = original.merge(native, on=KEY, how="left", validate="1:1")
+    original = original.merge(grid, on=KEY, how="left", validate="1:1")
+    missing = original[original.isna().any(axis=1)]
     if len(missing):
-        raise ValueError(f"{len(missing)} training rows lack scores, model pairs or coordinates: "
+        raise ValueError(f"{len(missing)} original-cohort rows lack scores, model pairs or coordinates: "
                          f"{missing[KEY].head().to_dict('records')}")
-    if not np.isfinite(train[["dockq_new", "iptm_new"]].to_numpy()).all():
+    if not np.isfinite(original[["dockq_new", "iptm_new"]].to_numpy()).all():
         raise ValueError("Corrected Figure 2 scores must be finite")
-    return paper, train
+    return paper, original
 
 
 def rebuild(source, scores_path, out, workers, units):
     with scores_path.open("rb") as handle:
         scores_hash = file_digest(handle, "sha256").hexdigest()
-    paper, train = load_tables(source, scores_path, units)
-    paper.loc[train.paper_row, ["dockq", "iptm"]] = train[["dockq_new", "iptm_new"]].to_numpy()
+    paper, original = load_tables(source, scores_path, units)
+    paper.loc[original.paper_row, ["dockq", "iptm"]] = original[["dockq_new", "iptm_new"]].to_numpy()
     paper["model_chains"] = pd.Series(pd.NA, index=paper.index, dtype="string")
-    paper["agreement_source"] = np.where(paper.split == "train", "verified_cached_pair", "retained_validation")
+    paper["agreement_source"] = np.where(paper[COHORT] == ORIGINAL, "verified_cached_pair", "retained_additional")
 
     role_path = source / "extra_training" / FOLD / "chain_roles_all.csv"
     roles = {(pdb, chain): role.strip().lower() for pdb, chain, role in
@@ -177,7 +178,7 @@ def rebuild(source, scores_path, out, workers, units):
 
     jobs, row_indexes = [], []
     unchanged = 0
-    for (_, interface, seed), group in train.groupby(UNIT, sort=True):
+    for (_, interface, seed), group in original.groupby(UNIT, sort=True):
         name = matrix_name(interface, seed)
         rows = group.sort_values("pose")
         positions = rows.paper_row.to_numpy()
@@ -198,8 +199,8 @@ def rebuild(source, scores_path, out, workers, units):
         jobs.append((source, fresh / name, poses, pairs))
         row_indexes.append(positions)
 
-    print(f"{unchanged:,} training matrices reusable; {len(jobs):,} need checked CPU geometry; "
-          f"{int((paper.split == 'val83').sum()):,} validation rows retained", flush=True)
+    print(f"{unchanged:,} original-cohort matrices reusable; {len(jobs):,} need checked CPU geometry; "
+          f"{int((paper[COHORT] == ADDITIONAL).sum()):,} additional-cohort rows retained", flush=True)
     if jobs:
         batch = 16 * workers
         with ProcessPoolExecutor(max_workers=workers, initializer=cpu_worker) as pool:

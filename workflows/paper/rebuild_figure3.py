@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cohort import COHORT, ORIGINAL, read_paper_table
 from pose_files import write_pose
 from rebuild_figure2 import FOLD, KEY, POSES, Pose, agreement, cpu_worker, verify_pose_path
 
@@ -32,8 +33,8 @@ class Case:
 
 def select_cases(source, agreement_path):
     """Use one case per structure, maximizing the source siblings' native DockQ gap."""
-    data = pd.read_csv(agreement_path, float_precision="round_trip", dtype={"structure": str})
-    data = data[data.split.eq("train")]
+    data = read_paper_table(agreement_path, float_precision="round_trip", dtype={"structure": str})
+    data = data[data[COHORT].eq(ORIGINAL)]
     trunks = source / "extra_training" / FOLD / "trunks"
     cases = []
     for structure, target in data.groupby("structure", sort=True):
@@ -57,7 +58,7 @@ def select_cases(source, agreement_path):
                     continue
                 for target_seed, target_siblings, target_agreement, target_quality in candidate:
                     if target_seed != src and target_agreement > .49 and target_quality > .49:
-                        best = dict(example=structure, group_pair=interface, split="train",
+                        best = dict(example=structure, group_pair=interface, source_cohort=ORIGINAL,
                                     S=src, T=target_seed, H=int(h.pose), W=int(w.pose),
                                     quality_H=h.dockq, quality_W=w.dockq, quality_gap=gap,
                                     agreement_H_in_S=h.agreement, agreement_W_in_S=w.agreement,
@@ -74,16 +75,16 @@ def select_cases(source, agreement_path):
 
 
 def load_cases(source, case_path, agreement_path, chosen):
-    cases = pd.read_csv(case_path, dtype={"example": str}, float_precision="round_trip")
+    cases = read_paper_table(case_path, dtype={"example": str}, float_precision="round_trip")
     if chosen:
         cases = cases[cases.example.isin(chosen)].reset_index(drop=True)
-    if not len(cases) or cases.example.duplicated().any() or not cases.split.eq("train").all():
+    if not len(cases) or cases.example.duplicated().any() or not cases[COHORT].eq(ORIGINAL).all():
         raise ValueError("Figure 3 needs one case per example with verified training model pairs")
-    grid = pd.read_csv(source / "paper_v2/controlled_grid_15x15_free15_final.csv.gz", usecols=[
-        *KEY, "split", "pose_kind", "pose_path", "pose_row",
+    grid = read_paper_table(source / "paper_v2/controlled_grid_15x15_free15_final.csv.gz", usecols=[
+        *KEY, COHORT, "pose_kind", "pose_path", "pose_row",
     ])
-    scores = pd.read_csv(agreement_path, float_precision="round_trip")
-    idx = ["split", *KEY]
+    scores = read_paper_table(agreement_path, float_precision="round_trip")
+    idx = [COHORT, *KEY]
     table = scores.merge(grid, on=idx, how="left", validate="1:1").set_index(idx).sort_index()
 
     jobs = []
@@ -91,8 +92,8 @@ def load_cases(source, case_path, agreement_path, chosen):
         structure, interface, S, T, H, W = (rec[k] for k in ("example", "group_pair", "S", "T", "H", "W"))
         if S == T or H == W:
             raise ValueError(f"Figure 3 case has repeated source/target or H/W for {structure}/{interface}")
-        source_keys = [("train", structure, interface, S, p) for p in (H, W)]
-        target_keys = [("train", structure, interface, T, p) for p in POSES]
+        source_keys = [(ORIGINAL, structure, interface, S, p) for p in (H, W)]
+        target_keys = [(ORIGINAL, structure, interface, T, p) for p in POSES]
         rows = table.loc[source_keys + target_keys].reset_index()
         if rows[["pose_path", "model_chains", "agreement", "iptm"]].isna().any().any():
             raise ValueError(f"Missing verified pose input for {structure}/{interface}")
