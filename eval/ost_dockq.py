@@ -225,11 +225,18 @@ def parse(out, conf_json=None):
     except Exception:
         return {}
     dq = d.get("dockq") or []
+    # THE THREE DOCKQ COMPONENTS, carried alongside the scalar. OST emits them as arrays
+    # indexed exactly like `dockq`, so the same k selects the same interface. Additive: every
+    # existing caller reads `dockq`/`model_chains`/`pair_iptm` and ignores whatever else is in
+    # the dict, so adding these cannot change what any of them records.
+    comp = {c: (d.get(c) or []) for c in ("fnat", "irmsd", "lrmsd")}
     res = {}
     for k, t in enumerate(d.get("dockq_interfaces") or []):
         ref_pair = f"{t[0]},{t[1]}"
         res[ref_pair] = {"dockq": dq[k] if k < len(dq) else None,
                          "model_chains": (t[2], t[3])}
+        for c, arr in comp.items():
+            res[ref_pair][c] = arr[k] if k < len(arr) else None
     if conf_json:
         try:
             M = json.load(open(conf_json)).get("chain_pair_iptm")

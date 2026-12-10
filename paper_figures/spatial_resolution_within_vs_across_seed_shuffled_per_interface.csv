@@ -1,0 +1,1085 @@
+interface,selector,within_seed,across_seed
+12qc_GL,Ensemble centrality (Fv frame),-0.0151328,0.0605013
+12qc_GL,Ensemble centrality (own Ab chain),-0.0337232,0.0691972
+1g6v_AB,Ensemble centrality (Fv frame),-0.0391604,-0.0986372
+1g6v_AB,Ensemble centrality (own Ab chain),-0.0391604,-0.0986372
+29on_AC,Ensemble centrality (Fv frame),-0.00427911,0.0218263
+29on_AC,Ensemble centrality (own Ab chain),-0.00427911,0.0218263
+2osl_DF,Ensemble centrality (Fv frame),0.0744439,0.00178646
+2osl_DF,Ensemble centrality (own Ab chain),0.019148,-0.0167939
+2vyr_BG,Ensemble centrality (Fv frame),-0.00989404,0.0412921
+2vyr_BG,Ensemble centrality (own Ab chain),-0.00989404,0.0412921
+3g6j_AE,Ensemble centrality (Fv frame),0.0431191,-0.0366625
+3g6j_AE,Ensemble centrality (own Ab chain),0.038391,-0.0413287
+3liz_AC,Ensemble centrality (Fv frame),0.0591545,-0.0528117
+3liz_AC,Ensemble centrality (own Ab chain),0.0316539,-0.016225
+3qg6_CE,Ensemble centrality (Fv frame),0.125231,-0.0498108
+3qg6_CE,Ensemble centrality (own Ab chain),0.121061,-0.0605297
+3ru8_AC,Ensemble centrality (Fv frame),-0.108015,-0.0297697
+3ru8_AC,Ensemble centrality (own Ab chain),-0.0797928,-0.0260881
+4xhj_FG,Ensemble centrality (Fv frame),-0.0873443,-0.0103029
+4xhj_FG,Ensemble centrality (own Ab chain),-0.0880441,-0.000739541
+4ypg_DF,Ensemble centrality (Fv frame),-0.028135,-0.035884
+4ypg_DF,Ensemble centrality (own Ab chain),-0.0225072,-0.0504846
+5h35_EF,Ensemble centrality (Fv frame),-0.0367467,0.136087
+5h35_EF,Ensemble centrality (own Ab chain),-0.0312619,0.141443
+5jz7_AH,Ensemble centrality (Fv frame),-0.0458157,0.0434843
+5jz7_AH,Ensemble centrality (own Ab chain),-0.0501284,0.0397564
+5jz7_BH,Ensemble centrality (Fv frame),-0.103565,-0.126212
+5jz7_BH,Ensemble centrality (own Ab chain),-0.0941903,-0.170656
+5m94_AB,Ensemble centrality (Fv frame),0.0512802,-0.101736
+5m94_AB,Ensemble centrality (own Ab chain),0.0512802,-0.101736
+5xcv_AC,Ensemble centrality (Fv frame),-0.000554252,0.0929778
+5xcv_AC,Ensemble centrality (own Ab chain),0.072408,0.057136
+6ey6_HO,Ensemble centrality (Fv frame),-0.0841766,-0.0598084
+6ey6_HO,Ensemble centrality (own Ab chain),-0.0841766,-0.0598084
+6h02_AB,Ensemble centrality (Fv frame),0.082633,0.00557699
+6h02_AB,Ensemble centrality (own Ab chain),0.082633,0.00557699
+6ktr_AC,Ensemble centrality (Fv frame),0.0274011,0.00899233
+6ktr_AC,Ensemble centrality (own Ab chain),-0.000454483,0.0368661
+6pi7_DE,Ensemble centrality (Fv frame),-0.089959,-0.134705
+6pi7_DE,Ensemble centrality (own Ab chain),-0.0782683,-0.155779
+6xxv_AC,Ensemble centrality (Fv frame),0.000534622,-0.0161077
+6xxv_AC,Ensemble centrality (own Ab chain),0.0198463,-0.0128325
+7a6o_AB,Ensemble centrality (Fv frame),-0.0721752,-0.0717459
+7a6o_AB,Ensemble centrality (own Ab chain),-0.0721752,-0.0717459
+7fgr_AC,Ensemble centrality (Fv frame),0.0598882,0.0441898
+7fgr_AC,Ensemble centrality (own Ab chain),0.0925497,0.0295001
+7n0a_AB,Ensemble centrality (Fv frame),0.00364123,0.0578171
+7n0a_AB,Ensemble centrality (own Ab chain),0.00839499,0.043897
+7nw3_BC,Ensemble centrality (Fv frame),-0.06866,-0.0443655
+7nw3_BC,Ensemble centrality (own Ab chain),-0.0615675,-0.0759952
+7qia_AC,Ensemble centrality (Fv frame),0.0150493,0.0540225
+7qia_AC,Ensemble centrality (own Ab chain),0.0150493,0.0540225
+7rpu_BC,Ensemble centrality (Fv frame),0.119478,0.152082
+7rpu_BC,Ensemble centrality (own Ab chain),0.102567,0.150532
+7rt9_AE,Ensemble centrality (Fv frame),0.0448405,0.0317604
+7rt9_AE,Ensemble centrality (own Ab chain),0.0166911,0.015766
+7rt9_BE,Ensemble centrality (Fv frame),-0.080144,0.0416048
+7rt9_BE,Ensemble centrality (own Ab chain),-0.0556228,0.0388619
+7s13_CE,Ensemble centrality (Fv frame),-0.0958004,0.085849
+7s13_CE,Ensemble centrality (own Ab chain),-0.155342,0.0759461
+7sk8_AC,Ensemble centrality (Fv frame),0.00984772,-0.0510895
+7sk8_AC,Ensemble centrality (own Ab chain),0.0146623,-0.0435842
+7stf_CD,Ensemble centrality (Fv frame),-0.0704435,0.00282002
+7stf_CD,Ensemble centrality (own Ab chain),-0.073571,0.0112727
+7t0w_CG,Ensemble centrality (Fv frame),0.0803988,0.07105
+7t0w_CG,Ensemble centrality (own Ab chain),0.0787363,0.077027
+7t8w_AC,Ensemble centrality (Fv frame),0.105995,0.0321137
+7t8w_AC,Ensemble centrality (own Ab chain),0.116483,0.028781
+7u8c_AB,Ensemble centrality (Fv frame),0.0121162,0.0199004
+7u8c_AB,Ensemble centrality (own Ab chain),-0.0139596,0.0116741
+7u8c_AC,Ensemble centrality (Fv frame),0.0416398,0.0661237
+7u8c_AC,Ensemble centrality (own Ab chain),0.0366386,0.0514686
+7uie_HI,Ensemble centrality (Fv frame),-0.0938453,-0.121419
+7uie_HI,Ensemble centrality (own Ab chain),-0.0938453,-0.121419
+7yzj_BC,Ensemble centrality (Fv frame),-0.00652792,0.00783548
+7yzj_BC,Ensemble centrality (own Ab chain),-0.0242623,0.00567462
+8ce4_AF,Ensemble centrality (Fv frame),-0.206408,-0.0754613
+8ce4_AF,Ensemble centrality (own Ab chain),-0.206408,-0.0754613
+8ce4_BF,Ensemble centrality (Fv frame),0.0464193,-0.0351595
+8ce4_BF,Ensemble centrality (own Ab chain),0.0464193,-0.0351595
+8ds5_AB,Ensemble centrality (Fv frame),-0.0171537,-0.0789238
+8ds5_AB,Ensemble centrality (own Ab chain),-0.0140553,-0.0779712
+8dww_CD,Ensemble centrality (Fv frame),0.0800019,0.0566232
+8dww_CD,Ensemble centrality (own Ab chain),0.0772665,0.0391178
+8e6j_EG,Ensemble centrality (Fv frame),-0.0784256,0.0146932
+8e6j_EG,Ensemble centrality (own Ab chain),-0.077207,0.0121202
+8fja_AE,Ensemble centrality (Fv frame),0.0907618,0.140053
+8fja_AE,Ensemble centrality (own Ab chain),0.0705294,0.118978
+8g3q_DJ,Ensemble centrality (Fv frame),0.0191823,-0.0215677
+8g3q_DJ,Ensemble centrality (own Ab chain),0.0142968,-0.0207266
+8g3z_CL,Ensemble centrality (Fv frame),-0.0125672,0.123163
+8g3z_CL,Ensemble centrality (own Ab chain),-0.0157816,0.122437
+8gat_AB,Ensemble centrality (Fv frame),-0.0362939,0.127665
+8gat_AB,Ensemble centrality (own Ab chain),-0.0372492,0.117315
+8h3c_AC,Ensemble centrality (Fv frame),-0.052874,0.0259206
+8h3c_AC,Ensemble centrality (own Ab chain),-0.0518058,0.0187725
+8jkf_AF,Ensemble centrality (Fv frame),0.0297223,0.209834
+8jkf_AF,Ensemble centrality (own Ab chain),0.0358285,0.215647
+8jn1_CG,Ensemble centrality (Fv frame),-0.165953,-0.194113
+8jn1_CG,Ensemble centrality (own Ab chain),-0.160126,-0.221049
+8jn4_EG,Ensemble centrality (Fv frame),-0.0128004,-0.063671
+8jn4_EG,Ensemble centrality (own Ab chain),-0.0151824,-0.0749527
+8jqs_AC,Ensemble centrality (Fv frame),-0.0305101,-0.0507532
+8jqs_AC,Ensemble centrality (own Ab chain),-0.0218451,-0.0565737
+8k33_AB,Ensemble centrality (Fv frame),0.0498314,0.0614378
+8k33_AB,Ensemble centrality (own Ab chain),0.0498314,0.0614378
+8pnu_IJ,Ensemble centrality (Fv frame),0.00740451,-0.0532403
+8pnu_IJ,Ensemble centrality (own Ab chain),0.00740451,-0.0532403
+8rqf_BE,Ensemble centrality (Fv frame),0.0908894,0.191319
+8rqf_BE,Ensemble centrality (own Ab chain),0.08826,0.181076
+8sau_AD,Ensemble centrality (Fv frame),-0.159645,-0.0639353
+8sau_AD,Ensemble centrality (own Ab chain),-0.159411,0.0137005
+8thz_BC,Ensemble centrality (Fv frame),0.0111742,-0.0396289
+8thz_BC,Ensemble centrality (own Ab chain),0.00699984,-0.0384425
+8tq5_AD,Ensemble centrality (Fv frame),-0.0231656,0.177091
+8tq5_AD,Ensemble centrality (own Ab chain),-0.014197,0.159906
+8u4s_DF,Ensemble centrality (Fv frame),-0.0666807,-0.0186778
+8u4s_DF,Ensemble centrality (own Ab chain),-0.0608443,-0.0212947
+8ulf_AC,Ensemble centrality (Fv frame),-0.172026,-0.0560904
+8ulf_AC,Ensemble centrality (own Ab chain),-0.167498,-0.0510991
+8us8_CE,Ensemble centrality (Fv frame),-0.00666171,0.18185
+8us8_CE,Ensemble centrality (own Ab chain),-0.0016457,0.174702
+8v9d_BD,Ensemble centrality (Fv frame),0.000810247,-0.0214499
+8v9d_BD,Ensemble centrality (own Ab chain),0.00712862,-0.0165741
+8vr9_AE,Ensemble centrality (Fv frame),-0.0544324,-0.0607246
+8vr9_AE,Ensemble centrality (own Ab chain),-0.0585703,-0.0466866
+8vwe_BC,Ensemble centrality (Fv frame),0.0846918,-0.053228
+8vwe_BC,Ensemble centrality (own Ab chain),0.0904006,-0.0581112
+8w2e_BC,Ensemble centrality (Fv frame),0.0133676,0.0599921
+8w2e_BC,Ensemble centrality (own Ab chain),0.0128777,0.0582041
+8y0r_BE,Ensemble centrality (Fv frame),-0.121615,-0.0629677
+8y0r_BE,Ensemble centrality (own Ab chain),-0.14366,-0.0495747
+8y3u_AD,Ensemble centrality (Fv frame),0.0320529,-0.0266477
+8y3u_AD,Ensemble centrality (own Ab chain),0.0311761,-0.0385473
+8y4x_AB,Ensemble centrality (Fv frame),0.0646126,-0.126559
+8y4x_AB,Ensemble centrality (own Ab chain),0.0646126,-0.126559
+8yaf_AB,Ensemble centrality (Fv frame),0.21456,0.0694706
+8yaf_AB,Ensemble centrality (own Ab chain),0.21456,0.0694706
+9blx_CE,Ensemble centrality (Fv frame),-0.0457949,0.0729834
+9blx_CE,Ensemble centrality (own Ab chain),-0.0739123,0.0871694
+9ccs_AB,Ensemble centrality (Fv frame),-0.0126638,0.0518626
+9ccs_AB,Ensemble centrality (own Ab chain),-0.0059937,0.0565062
+9ccs_AC,Ensemble centrality (Fv frame),0.0306044,0.0879429
+9ccs_AC,Ensemble centrality (own Ab chain),0.036102,0.0905611
+9cct_AC,Ensemble centrality (Fv frame),-0.00590798,0.0241445
+9cct_AC,Ensemble centrality (own Ab chain),0.00700807,0.0227034
+9cq8_AD,Ensemble centrality (Fv frame),-0.0554652,0.0836027
+9cq8_AD,Ensemble centrality (own Ab chain),-0.0401694,0.0758301
+9cqa_CF,Ensemble centrality (Fv frame),-0.0278271,-0.00896389
+9cqa_CF,Ensemble centrality (own Ab chain),-0.04486,-0.0195685
+9e89_AC,Ensemble centrality (Fv frame),0.0272822,-0.0511693
+9e89_AC,Ensemble centrality (own Ab chain),0.0401503,-0.0579757
+9fzc_AC,Ensemble centrality (Fv frame),0.0642428,-0.0274958
+9fzc_AC,Ensemble centrality (own Ab chain),0.0642428,-0.0274958
+9g13_GH,Ensemble centrality (Fv frame),0.0038919,0.0354881
+9g13_GH,Ensemble centrality (own Ab chain),0.0038919,0.0354881
+9hls_AD,Ensemble centrality (Fv frame),0.00511964,-0.0691561
+9hls_AD,Ensemble centrality (own Ab chain),0.00511964,-0.0691561
+9hzk_AB,Ensemble centrality (Fv frame),-0.0614111,-0.0321802
+9hzk_AB,Ensemble centrality (own Ab chain),-0.0614111,-0.0321802
+9i5n_BC,Ensemble centrality (Fv frame),0.0734974,0.0674779
+9i5n_BC,Ensemble centrality (own Ab chain),0.0807778,0.0915294
+9j4c_AB,Ensemble centrality (Fv frame),0.0388979,-0.0942002
+9j4c_AB,Ensemble centrality (own Ab chain),0.0608407,-0.0890791
+9j4c_AC,Ensemble centrality (Fv frame),0.0144669,0.0359261
+9j4c_AC,Ensemble centrality (own Ab chain),0.0188116,0.070959
+9js7_AC,Ensemble centrality (Fv frame),0.115974,0.0121361
+9js7_AC,Ensemble centrality (own Ab chain),0.101983,0.0231128
+9l8z_AB,Ensemble centrality (Fv frame),-0.0384857,-0.185109
+9l8z_AB,Ensemble centrality (own Ab chain),-0.0818173,-0.205368
+9lbw_BC,Ensemble centrality (Fv frame),-0.0256661,0.066716
+9lbw_BC,Ensemble centrality (own Ab chain),-0.0314913,0.0630142
+9lsi_BC,Ensemble centrality (Fv frame),0.0377608,-0.0401158
+9lsi_BC,Ensemble centrality (own Ab chain),0.0264778,-0.0344407
+9md2_HJ,Ensemble centrality (Fv frame),0.0274487,-0.106036
+9md2_HJ,Ensemble centrality (own Ab chain),0.0185005,-0.0995066
+9me5_AF,Ensemble centrality (Fv frame),0.0309022,0.0767324
+9me5_AF,Ensemble centrality (own Ab chain),0.0367412,0.0767348
+9nw6_EF,Ensemble centrality (Fv frame),-0.0562462,0.11052
+9nw6_EF,Ensemble centrality (own Ab chain),-0.0634483,0.0865547
+9o4o_EF,Ensemble centrality (Fv frame),-0.00601291,-0.115593
+9o4o_EF,Ensemble centrality (own Ab chain),-0.00112032,-0.121086
+9ofp_BG,Ensemble centrality (Fv frame),-0.0556456,0.030943
+9ofp_BG,Ensemble centrality (own Ab chain),-0.0575486,0.0315405
+9p4c_BC,Ensemble centrality (Fv frame),-0.0394332,0.102038
+9p4c_BC,Ensemble centrality (own Ab chain),-0.0599162,0.0624021
+9pix_AB,Ensemble centrality (Fv frame),0.0762872,-0.0090751
+9pix_AB,Ensemble centrality (own Ab chain),0.0882116,-0.00548659
+9pix_AC,Ensemble centrality (Fv frame),-0.0840943,-0.174375
+9pix_AC,Ensemble centrality (own Ab chain),-0.0855984,-0.170789
+9q5m_FH,Ensemble centrality (Fv frame),2.67118e-06,0.00424471
+9q5m_FH,Ensemble centrality (own Ab chain),-3.35778e-05,0.00140869
+9qto_AF,Ensemble centrality (Fv frame),-0.0758956,0.0297353
+9qto_AF,Ensemble centrality (own Ab chain),-0.0758956,0.0297353
+9ub1_DG,Ensemble centrality (Fv frame),-0.0771652,-0.0545089
+9ub1_DG,Ensemble centrality (own Ab chain),-0.0709676,-0.0569158
+9vb4_AC,Ensemble centrality (Fv frame),-0.106719,-0.0518875
+9vb4_AC,Ensemble centrality (own Ab chain),-0.10386,-0.0276866
+9vb4_BC,Ensemble centrality (Fv frame),0.0737971,0.145537
+9vb4_BC,Ensemble centrality (own Ab chain),0.0932655,0.136948
+12qc_GL,iptm,-0.140163,-0.173548
+12qc_GL,deeprank_dockq,0.00725859,0.0459666
+12qc_GL,per-residue 48 ridge[within],0.143948,0.0333225
+12qc_GL,per-residue 48 ridge[raw],-0.0356995,0.147317
+12qc_GL,per-residue 48 gbm[within],0.0894192,0.05096
+12qc_GL,per-residue 48 gbm[raw],-0.0247511,0.09816
+12qc_GL,SUMMARY-4 ridge[within],0.064124,-0.11386
+12qc_GL,SUMMARY-4 ridge[raw],-0.115223,0.0730208
+12qc_GL,SUMMARY-4 gbm[within],0.052421,0.0192921
+1g6v_AB,iptm,-0.00318977,0.125985
+1g6v_AB,deeprank_dockq,0.0918411,0.173173
+1g6v_AB,per-residue 48 ridge[within],-0.0294069,-0.103549
+1g6v_AB,per-residue 48 ridge[raw],-0.012645,0.168082
+1g6v_AB,per-residue 48 gbm[within],-0.0930011,-0.0181543
+1g6v_AB,per-residue 48 gbm[raw],0.0446242,0.00240357
+1g6v_AB,SUMMARY-4 ridge[within],0.0447402,-0.167761
+1g6v_AB,SUMMARY-4 ridge[raw],-0.0269334,0.166575
+1g6v_AB,SUMMARY-4 gbm[within],0.101073,0.00340071
+29on_AC,iptm,-0.0986813,0.0379954
+29on_AC,deeprank_dockq,0.0086428,-0.0302984
+29on_AC,per-residue 48 ridge[within],0.156503,0.265958
+29on_AC,per-residue 48 ridge[raw],-0.0183678,-0.182282
+29on_AC,per-residue 48 gbm[within],-0.0452995,0.0174002
+29on_AC,per-residue 48 gbm[raw],-0.0315477,-0.0650657
+29on_AC,SUMMARY-4 ridge[within],0.0225093,0.138448
+29on_AC,SUMMARY-4 ridge[raw],-0.0563358,-0.110946
+29on_AC,SUMMARY-4 gbm[within],-0.0933623,-0.0794611
+2osl_DF,iptm,0.0606539,-0.0955289
+2osl_DF,deeprank_dockq,-0.170159,-0.271058
+2osl_DF,per-residue 48 ridge[within],-0.0675453,0.0598614
+2osl_DF,per-residue 48 ridge[raw],0.0827641,0.122651
+2osl_DF,per-residue 48 gbm[within],-0.0431592,-0.145123
+2osl_DF,per-residue 48 gbm[raw],0.0787442,0.0224664
+2osl_DF,SUMMARY-4 ridge[within],0.0541679,0.0324178
+2osl_DF,SUMMARY-4 ridge[raw],0.025397,-0.0734017
+2osl_DF,SUMMARY-4 gbm[within],-0.0617792,-0.0950858
+2vyr_BG,iptm,-0.122845,-0.175819
+2vyr_BG,deeprank_dockq,-0.0361656,0.0647758
+2vyr_BG,per-residue 48 ridge[within],-0.0898801,-0.0446347
+2vyr_BG,per-residue 48 ridge[raw],-0.0203474,0.033362
+2vyr_BG,per-residue 48 gbm[within],0.0547642,-0.0534456
+2vyr_BG,per-residue 48 gbm[raw],-0.0876664,-0.0374132
+2vyr_BG,SUMMARY-4 ridge[within],0.0280102,0.0403812
+2vyr_BG,SUMMARY-4 ridge[raw],-0.0638107,-0.0142684
+2vyr_BG,SUMMARY-4 gbm[within],0.0616897,-0.0426851
+3g6j_AE,iptm,-0.0244995,-0.0838977
+3g6j_AE,deeprank_dockq,0.04207,0.0212838
+3g6j_AE,per-residue 48 ridge[within],-0.0254933,-0.0687095
+3g6j_AE,per-residue 48 ridge[raw],0.086645,0.0370198
+3g6j_AE,per-residue 48 gbm[within],-0.0565825,-0.0836451
+3g6j_AE,per-residue 48 gbm[raw],0.0497462,0.0511497
+3g6j_AE,SUMMARY-4 ridge[within],0.0206007,0.0186853
+3g6j_AE,SUMMARY-4 ridge[raw],0.0162232,-0.0529472
+3g6j_AE,SUMMARY-4 gbm[within],-0.0104239,-0.0571759
+3liz_AC,iptm,-0.00583971,-0.11756
+3liz_AC,deeprank_dockq,0.0232597,0.0465869
+3liz_AC,per-residue 48 ridge[within],0.0678713,-0.0513859
+3liz_AC,per-residue 48 ridge[raw],-0.0761367,-0.000391965
+3liz_AC,per-residue 48 gbm[within],0.0321473,0.0515712
+3liz_AC,per-residue 48 gbm[raw],0.0439613,-0.0277457
+3liz_AC,SUMMARY-4 ridge[within],-0.116765,-0.0371507
+3liz_AC,SUMMARY-4 ridge[raw],-0.0626392,-0.0858848
+3liz_AC,SUMMARY-4 gbm[within],0.101205,0.153646
+3qg6_CE,iptm,0.0362186,0.0159452
+3qg6_CE,deeprank_dockq,-0.00233944,0.045285
+3qg6_CE,per-residue 48 ridge[within],0.0865858,-0.0189519
+3qg6_CE,per-residue 48 ridge[raw],-0.00987361,0.0133542
+3qg6_CE,per-residue 48 gbm[within],0.0416752,0.113863
+3qg6_CE,per-residue 48 gbm[raw],0.00513469,0.0286779
+3qg6_CE,SUMMARY-4 ridge[within],-0.112657,-0.0657487
+3qg6_CE,SUMMARY-4 ridge[raw],0.0699002,0.125557
+3qg6_CE,SUMMARY-4 gbm[within],-0.00246754,-0.0451792
+3ru8_AC,iptm,0.00730453,0.196138
+3ru8_AC,deeprank_dockq,-0.0141731,-0.124184
+3ru8_AC,per-residue 48 ridge[within],0.117439,0.0223222
+3ru8_AC,per-residue 48 ridge[raw],0.0417252,0.0890186
+3ru8_AC,per-residue 48 gbm[within],-0.0409752,-0.11633
+3ru8_AC,per-residue 48 gbm[raw],-0.0352211,-0.0640788
+3ru8_AC,SUMMARY-4 ridge[within],-0.0785574,-0.123087
+3ru8_AC,SUMMARY-4 ridge[raw],0.0639145,-0.0399807
+3ru8_AC,SUMMARY-4 gbm[within],0.0697855,0.00969576
+4xhj_FG,iptm,-0.0667939,-0.0626157
+4xhj_FG,deeprank_dockq,0.0238802,-0.00482187
+4xhj_FG,per-residue 48 ridge[within],0.0882524,0.0849424
+4xhj_FG,per-residue 48 ridge[raw],0.0156287,-0.0100352
+4xhj_FG,per-residue 48 gbm[within],0.0288371,-0.0804575
+4xhj_FG,per-residue 48 gbm[raw],-0.11847,-0.106217
+4xhj_FG,SUMMARY-4 ridge[within],-0.0542206,0.0314393
+4xhj_FG,SUMMARY-4 ridge[raw],-0.0193221,-0.0812005
+4xhj_FG,SUMMARY-4 gbm[within],-0.0199346,0.00267816
+4ypg_DF,iptm,0.0628485,0.00420489
+4ypg_DF,deeprank_dockq,-0.00332004,-0.0417026
+4ypg_DF,per-residue 48 ridge[within],-0.177519,-0.13604
+4ypg_DF,per-residue 48 ridge[raw],0.0508978,-0.0138575
+4ypg_DF,per-residue 48 gbm[within],0.0428169,0.0579235
+4ypg_DF,per-residue 48 gbm[raw],0.0558085,0.0350389
+4ypg_DF,SUMMARY-4 ridge[within],-0.0399904,-0.0513695
+4ypg_DF,SUMMARY-4 ridge[raw],0.0328466,-0.0382911
+4ypg_DF,SUMMARY-4 gbm[within],-0.0465058,-0.0678884
+5h35_EF,iptm,-0.0751439,-0.122228
+5h35_EF,deeprank_dockq,-0.0372851,-0.108855
+5h35_EF,per-residue 48 ridge[within],-0.0834405,-0.125487
+5h35_EF,per-residue 48 ridge[raw],-0.0362962,-0.0063957
+5h35_EF,per-residue 48 gbm[within],-0.0408765,-0.0459646
+5h35_EF,per-residue 48 gbm[raw],-0.0429745,-0.0182608
+5h35_EF,SUMMARY-4 ridge[within],0.00660254,-0.110051
+5h35_EF,SUMMARY-4 ridge[raw],-0.0705161,-0.0219866
+5h35_EF,SUMMARY-4 gbm[within],0.0523411,0.0201209
+5jz7_AH,iptm,-0.0108199,-0.0318755
+5jz7_AH,deeprank_dockq,-0.0605761,0.0300413
+5jz7_AH,per-residue 48 ridge[within],0.00959717,0.12
+5jz7_AH,per-residue 48 ridge[raw],0.0074641,-0.0463341
+5jz7_AH,per-residue 48 gbm[within],0.0523579,-0.0552068
+5jz7_AH,per-residue 48 gbm[raw],0.093704,-0.00484949
+5jz7_AH,SUMMARY-4 ridge[within],0.00560956,0.0531488
+5jz7_AH,SUMMARY-4 ridge[raw],-0.0541123,-0.0282393
+5jz7_AH,SUMMARY-4 gbm[within],-0.139307,-0.150765
+5jz7_BH,iptm,-0.0540942,-0.0175054
+5jz7_BH,deeprank_dockq,-0.0203328,-0.140768
+5jz7_BH,per-residue 48 ridge[within],-0.00840712,-0.179121
+5jz7_BH,per-residue 48 ridge[raw],0.0108114,0.0498468
+5jz7_BH,per-residue 48 gbm[within],0.037114,-0.0560546
+5jz7_BH,per-residue 48 gbm[raw],-0.0466462,-0.0452579
+5jz7_BH,SUMMARY-4 ridge[within],0.0358797,-0.0958464
+5jz7_BH,SUMMARY-4 ridge[raw],0.134704,-0.212998
+5jz7_BH,SUMMARY-4 gbm[within],0.0443445,0.119818
+5m94_AB,iptm,0.0507558,0.0146636
+5m94_AB,deeprank_dockq,-0.114075,-0.0171269
+5m94_AB,per-residue 48 ridge[within],0.0544015,0.0828402
+5m94_AB,per-residue 48 ridge[raw],0.0540691,-0.056932
+5m94_AB,per-residue 48 gbm[within],-0.0884576,-0.111917
+5m94_AB,per-residue 48 gbm[raw],0.139672,0.0329143
+5m94_AB,SUMMARY-4 ridge[within],0.0795765,1.81016e-05
+5m94_AB,SUMMARY-4 ridge[raw],0.0195108,0.0047788
+5m94_AB,SUMMARY-4 gbm[within],0.0670265,0.077339
+5xcv_AC,iptm,-0.0139797,-0.0614657
+5xcv_AC,deeprank_dockq,-0.0366197,-0.0795356
+5xcv_AC,per-residue 48 ridge[within],-0.0217317,-0.10571
+5xcv_AC,per-residue 48 ridge[raw],-0.075283,-0.10305
+5xcv_AC,per-residue 48 gbm[within],0.056233,0.164663
+5xcv_AC,per-residue 48 gbm[raw],0.0115023,-0.0827403
+5xcv_AC,SUMMARY-4 ridge[within],0.00775155,0.0741098
+5xcv_AC,SUMMARY-4 ridge[raw],0.0127555,0.0484231
+5xcv_AC,SUMMARY-4 gbm[within],0.0208308,-0.0486158
+6ey6_HO,iptm,0.0177379,0.0200711
+6ey6_HO,deeprank_dockq,-0.105747,-0.0873005
+6ey6_HO,per-residue 48 ridge[within],0.0378014,-0.0197318
+6ey6_HO,per-residue 48 ridge[raw],0.083008,0.0513816
+6ey6_HO,per-residue 48 gbm[within],-0.0709007,-0.077228
+6ey6_HO,per-residue 48 gbm[raw],-0.051848,-0.0983591
+6ey6_HO,SUMMARY-4 ridge[within],-0.0198579,-0.0966702
+6ey6_HO,SUMMARY-4 ridge[raw],0.0238991,0.0218026
+6ey6_HO,SUMMARY-4 gbm[within],0.036876,0.00330837
+6h02_AB,iptm,-0.110903,-0.181876
+6h02_AB,deeprank_dockq,0.0372051,-0.0252632
+6h02_AB,per-residue 48 ridge[within],-0.0715306,-0.0964127
+6h02_AB,per-residue 48 ridge[raw],-0.136548,-0.185444
+6h02_AB,per-residue 48 gbm[within],0.0275527,0.0970185
+6h02_AB,per-residue 48 gbm[raw],-0.0699788,-0.0764118
+6h02_AB,SUMMARY-4 ridge[within],-0.0382571,0.131282
+6h02_AB,SUMMARY-4 ridge[raw],-0.00187575,-0.109399
+6h02_AB,SUMMARY-4 gbm[within],0.0602204,0.132399
+6ktr_AC,iptm,-0.0266987,-0.00847992
+6ktr_AC,deeprank_dockq,-0.0518455,-0.0121248
+6ktr_AC,per-residue 48 ridge[within],0.00441681,0.0386734
+6ktr_AC,per-residue 48 ridge[raw],0.00173187,0.0100774
+6ktr_AC,per-residue 48 gbm[within],0.0584891,-0.0530006
+6ktr_AC,per-residue 48 gbm[raw],0.11065,0.115824
+6ktr_AC,SUMMARY-4 ridge[within],0.0139305,-0.00803108
+6ktr_AC,SUMMARY-4 ridge[raw],-0.0190367,0.0130526
+6ktr_AC,SUMMARY-4 gbm[within],-0.0747911,-0.0931125
+6pi7_DE,iptm,-0.0881549,-0.203655
+6pi7_DE,deeprank_dockq,-0.0201751,-0.0777301
+6pi7_DE,per-residue 48 ridge[within],-0.0424654,-0.122143
+6pi7_DE,per-residue 48 ridge[raw],-0.00348396,-0.070851
+6pi7_DE,per-residue 48 gbm[within],-0.025558,0.0167368
+6pi7_DE,per-residue 48 gbm[raw],-0.0909741,-0.107919
+6pi7_DE,SUMMARY-4 ridge[within],-0.101806,-0.122039
+6pi7_DE,SUMMARY-4 ridge[raw],0.0861393,0.203756
+6pi7_DE,SUMMARY-4 gbm[within],0.0235838,0.040867
+6xxv_AC,iptm,0.0312144,-0.081424
+6xxv_AC,deeprank_dockq,-0.00787546,-0.123224
+6xxv_AC,per-residue 48 ridge[within],-0.0899914,-0.0583044
+6xxv_AC,per-residue 48 ridge[raw],-0.0709768,-0.0665054
+6xxv_AC,per-residue 48 gbm[within],0.0107046,-0.140838
+6xxv_AC,per-residue 48 gbm[raw],0.0271921,-0.0163369
+6xxv_AC,SUMMARY-4 ridge[within],-0.0643499,0.0219141
+6xxv_AC,SUMMARY-4 ridge[raw],-0.0156296,0.0286997
+6xxv_AC,SUMMARY-4 gbm[within],0.0170573,-0.101838
+7a6o_AB,iptm,0.0133892,-0.0120097
+7a6o_AB,deeprank_dockq,0.0277204,-0.0592916
+7a6o_AB,per-residue 48 ridge[within],-0.0129363,-0.0220228
+7a6o_AB,per-residue 48 ridge[raw],0.0172788,0.0104344
+7a6o_AB,per-residue 48 gbm[within],0.0221229,0.114282
+7a6o_AB,per-residue 48 gbm[raw],0.0587989,0.0421971
+7a6o_AB,SUMMARY-4 ridge[within],-0.0195118,0.221344
+7a6o_AB,SUMMARY-4 ridge[raw],0.0684802,0.0636286
+7a6o_AB,SUMMARY-4 gbm[within],0.0180088,0.0132344
+7fgr_AC,iptm,-0.0758955,-0.112996
+7fgr_AC,deeprank_dockq,0.0639712,-0.128404
+7fgr_AC,per-residue 48 ridge[within],0.0332335,0.0919602
+7fgr_AC,per-residue 48 ridge[raw],0.0172307,-0.134651
+7fgr_AC,per-residue 48 gbm[within],0.0584596,-0.0403694
+7fgr_AC,per-residue 48 gbm[raw],-0.055225,-0.108773
+7fgr_AC,SUMMARY-4 ridge[within],-0.021017,0.106254
+7fgr_AC,SUMMARY-4 ridge[raw],0.0260976,-0.153052
+7fgr_AC,SUMMARY-4 gbm[within],-0.158364,-0.182894
+7n0a_AB,iptm,0.0569063,0.112187
+7n0a_AB,deeprank_dockq,0.00618619,0.0179158
+7n0a_AB,per-residue 48 ridge[within],0.0315372,-0.0410384
+7n0a_AB,per-residue 48 ridge[raw],0.051299,0.0904115
+7n0a_AB,per-residue 48 gbm[within],0.0523107,-0.0464161
+7n0a_AB,per-residue 48 gbm[raw],0.0919993,0.123013
+7n0a_AB,SUMMARY-4 ridge[within],0.0512389,0.000849035
+7n0a_AB,SUMMARY-4 ridge[raw],0.0345586,0.0274258
+7n0a_AB,SUMMARY-4 gbm[within],0.144419,0.0406091
+7nw3_BC,iptm,-0.0615671,-0.0524023
+7nw3_BC,deeprank_dockq,-0.0897189,-0.175348
+7nw3_BC,per-residue 48 ridge[within],0.117668,0.0735963
+7nw3_BC,per-residue 48 ridge[raw],-0.197455,-0.140918
+7nw3_BC,per-residue 48 gbm[within],-0.0347767,0.0491006
+7nw3_BC,per-residue 48 gbm[raw],-0.143012,-0.101826
+7nw3_BC,SUMMARY-4 ridge[within],0.172166,0.0751485
+7nw3_BC,SUMMARY-4 ridge[raw],0.0239005,-0.07647
+7nw3_BC,SUMMARY-4 gbm[within],-0.0254572,0.0987369
+7qia_AC,iptm,-0.018039,-0.073705
+7qia_AC,deeprank_dockq,-0.0554035,0.0309795
+7qia_AC,per-residue 48 ridge[within],0.00868202,0.0576287
+7qia_AC,per-residue 48 ridge[raw],0.0764457,0.0432769
+7qia_AC,per-residue 48 gbm[within],0.0353598,-0.0462113
+7qia_AC,per-residue 48 gbm[raw],-0.0407599,0.0379964
+7qia_AC,SUMMARY-4 ridge[within],-0.0115691,0.0648716
+7qia_AC,SUMMARY-4 ridge[raw],0.00307031,-0.110426
+7qia_AC,SUMMARY-4 gbm[within],0.081364,0.0506854
+7rpu_BC,iptm,0.0572582,0.0698329
+7rpu_BC,deeprank_dockq,-0.094478,-0.0565782
+7rpu_BC,per-residue 48 ridge[within],0.0284166,0.0401688
+7rpu_BC,per-residue 48 ridge[raw],0.0840413,0.103566
+7rpu_BC,per-residue 48 gbm[within],-0.00433276,0.0684006
+7rpu_BC,per-residue 48 gbm[raw],0.0197824,-0.023082
+7rpu_BC,SUMMARY-4 ridge[within],-0.0869746,-0.0655187
+7rpu_BC,SUMMARY-4 ridge[raw],0.0647205,0.00105001
+7rpu_BC,SUMMARY-4 gbm[within],0.0572633,0.0647574
+7rt9_AE,iptm,0.0783625,0.0725796
+7rt9_AE,deeprank_dockq,-0.0433859,0.00831514
+7rt9_AE,per-residue 48 ridge[within],-0.100542,-0.165075
+7rt9_AE,per-residue 48 ridge[raw],-0.069424,0.0313795
+7rt9_AE,per-residue 48 gbm[within],-0.0757929,0.0134948
+7rt9_AE,per-residue 48 gbm[raw],0.0926535,0.0730493
+7rt9_AE,SUMMARY-4 ridge[within],0.119542,0.0131145
+7rt9_AE,SUMMARY-4 ridge[raw],-0.049649,0.0673049
+7rt9_AE,SUMMARY-4 gbm[within],-0.139717,-0.0967506
+7rt9_BE,iptm,-0.0152727,-0.0920152
+7rt9_BE,deeprank_dockq,0.0482476,0.0797858
+7rt9_BE,per-residue 48 ridge[within],0.04472,0.0242801
+7rt9_BE,per-residue 48 ridge[raw],0.0402013,0.090755
+7rt9_BE,per-residue 48 gbm[within],0.0316077,0.0170091
+7rt9_BE,per-residue 48 gbm[raw],-0.0413987,0.0517687
+7rt9_BE,SUMMARY-4 ridge[within],-0.0104751,-0.0210983
+7rt9_BE,SUMMARY-4 ridge[raw],-0.0447499,-0.0364542
+7rt9_BE,SUMMARY-4 gbm[within],-0.188345,-0.179186
+7s13_CE,iptm,-0.000304406,-0.124601
+7s13_CE,deeprank_dockq,-0.0523785,-0.0851972
+7s13_CE,per-residue 48 ridge[within],0.0270097,-0.0522657
+7s13_CE,per-residue 48 ridge[raw],-0.0725616,-0.130181
+7s13_CE,per-residue 48 gbm[within],-0.0506366,-0.121818
+7s13_CE,per-residue 48 gbm[raw],-0.0884499,-0.0747395
+7s13_CE,SUMMARY-4 ridge[within],0.0670942,0.010791
+7s13_CE,SUMMARY-4 ridge[raw],0.00590268,-0.132093
+7s13_CE,SUMMARY-4 gbm[within],0.0269218,-0.00652374
+7sk8_AC,iptm,-0.00731618,-0.0120338
+7sk8_AC,deeprank_dockq,-0.0093268,-0.0261546
+7sk8_AC,per-residue 48 ridge[within],0.0330887,0.0837165
+7sk8_AC,per-residue 48 ridge[raw],0.00835298,-0.0341659
+7sk8_AC,per-residue 48 gbm[within],0.0117515,-0.0879068
+7sk8_AC,per-residue 48 gbm[raw],0.00229657,0.0232201
+7sk8_AC,SUMMARY-4 ridge[within],-0.0730197,-0.0482868
+7sk8_AC,SUMMARY-4 ridge[raw],0.0540346,-0.0164694
+7sk8_AC,SUMMARY-4 gbm[within],-0.0503331,0.0362588
+7stf_CD,iptm,0.0516382,-0.144295
+7stf_CD,per-residue 48 ridge[within],0.136878,0.128008
+7stf_CD,per-residue 48 ridge[raw],0.0641882,-0.0845821
+7stf_CD,per-residue 48 gbm[within],-0.0247834,-0.136084
+7stf_CD,per-residue 48 gbm[raw],0.120767,-0.0601298
+7stf_CD,SUMMARY-4 ridge[within],0.0443831,0.113483
+7stf_CD,SUMMARY-4 ridge[raw],-0.139697,-0.150077
+7stf_CD,SUMMARY-4 gbm[within],0.0625694,0.186691
+7t0w_CG,iptm,-0.0857013,-0.0137042
+7t0w_CG,per-residue 48 ridge[within],0.0175354,-0.0467843
+7t0w_CG,per-residue 48 ridge[raw],0.024285,-0.0325353
+7t0w_CG,per-residue 48 gbm[within],-0.000394211,0.000648373
+7t0w_CG,per-residue 48 gbm[raw],-0.031875,-0.0367427
+7t0w_CG,SUMMARY-4 ridge[within],-0.127241,-0.015552
+7t0w_CG,SUMMARY-4 ridge[raw],0.0370541,0.0426209
+7t0w_CG,SUMMARY-4 gbm[within],0.0416309,0.0433487
+7t8w_AC,iptm,-0.0206366,-0.0337766
+7t8w_AC,deeprank_dockq,0.0461648,-0.022621
+7t8w_AC,per-residue 48 ridge[within],0.0463669,0.0593869
+7t8w_AC,per-residue 48 ridge[raw],0.0557952,-0.0266199
+7t8w_AC,per-residue 48 gbm[within],0.116515,0.0469652
+7t8w_AC,per-residue 48 gbm[raw],-0.0440278,-0.0902382
+7t8w_AC,SUMMARY-4 ridge[within],0.0489939,0.0373467
+7t8w_AC,SUMMARY-4 ridge[raw],0.05812,-0.0359406
+7t8w_AC,SUMMARY-4 gbm[within],0.058562,0.201444
+7u8c_AB,iptm,0.0288237,0.0180991
+7u8c_AB,deeprank_dockq,0.0330589,0.0807594
+7u8c_AB,per-residue 48 ridge[within],0.0492484,0.0734452
+7u8c_AB,per-residue 48 ridge[raw],-0.0279235,-0.0196289
+7u8c_AB,per-residue 48 gbm[within],0.106093,0.117047
+7u8c_AB,per-residue 48 gbm[raw],0.0233653,0.102291
+7u8c_AB,SUMMARY-4 ridge[within],-0.00844254,-0.0548819
+7u8c_AB,SUMMARY-4 ridge[raw],-0.0421849,-0.00105046
+7u8c_AB,SUMMARY-4 gbm[within],-0.0434803,-0.0493268
+7u8c_AC,iptm,9.68027e-05,0.148741
+7u8c_AC,deeprank_dockq,0.103554,0.0466901
+7u8c_AC,per-residue 48 ridge[within],-0.0374746,-0.00474466
+7u8c_AC,per-residue 48 ridge[raw],0.0170288,0.0394902
+7u8c_AC,per-residue 48 gbm[within],0.0338123,0.102349
+7u8c_AC,per-residue 48 gbm[raw],-0.0401077,0.136105
+7u8c_AC,SUMMARY-4 ridge[within],0.0350428,0.0269142
+7u8c_AC,SUMMARY-4 ridge[raw],0.0150687,0.059542
+7u8c_AC,SUMMARY-4 gbm[within],0.126334,0.0497554
+7uie_HI,iptm,0.0379169,-0.110131
+7uie_HI,deeprank_dockq,-0.0050119,-9.00247e-05
+7uie_HI,per-residue 48 ridge[within],0.15061,0.147294
+7uie_HI,per-residue 48 ridge[raw],0.0166107,-0.0339282
+7uie_HI,per-residue 48 gbm[within],0.122693,0.0371328
+7uie_HI,per-residue 48 gbm[raw],0.0981754,0.114546
+7uie_HI,SUMMARY-4 ridge[within],0.181548,0.100411
+7uie_HI,SUMMARY-4 ridge[raw],-0.1598,-0.174003
+7uie_HI,SUMMARY-4 gbm[within],0.106701,0.220426
+7yzj_BC,iptm,0.0329212,-0.0927869
+7yzj_BC,deeprank_dockq,0.0760608,-0.0386885
+7yzj_BC,per-residue 48 ridge[within],0.00893051,-0.0198855
+7yzj_BC,per-residue 48 ridge[raw],0.0186889,-0.00999851
+7yzj_BC,per-residue 48 gbm[within],-0.0719299,-0.147884
+7yzj_BC,per-residue 48 gbm[raw],0.051732,-0.0610694
+7yzj_BC,SUMMARY-4 ridge[within],-0.029336,0.0746717
+7yzj_BC,SUMMARY-4 ridge[raw],0.026166,-0.0762052
+7yzj_BC,SUMMARY-4 gbm[within],0.0379725,0.115388
+8ce4_AF,iptm,-0.000896779,0.0259807
+8ce4_AF,per-residue 48 ridge[within],0.0268469,-0.0639114
+8ce4_AF,per-residue 48 ridge[raw],-0.0606625,0.0204801
+8ce4_AF,per-residue 48 gbm[within],-0.0529379,-0.0887334
+8ce4_AF,per-residue 48 gbm[raw],-0.0960399,-0.108419
+8ce4_AF,SUMMARY-4 ridge[within],0.049564,-0.0131971
+8ce4_AF,SUMMARY-4 ridge[raw],-0.0673863,0.0505801
+8ce4_AF,SUMMARY-4 gbm[within],-0.0906584,-0.0461772
+8ce4_BF,iptm,-0.039931,-0.00476466
+8ce4_BF,per-residue 48 ridge[within],0.0235338,-0.102863
+8ce4_BF,per-residue 48 ridge[raw],0.00175674,-0.0627758
+8ce4_BF,per-residue 48 gbm[within],0.0293595,0.0522803
+8ce4_BF,per-residue 48 gbm[raw],0.0903021,0.0426981
+8ce4_BF,SUMMARY-4 ridge[within],0.0935104,0.0105264
+8ce4_BF,SUMMARY-4 ridge[raw],0.0234688,-0.0193195
+8ce4_BF,SUMMARY-4 gbm[within],0.0245305,-0.0111318
+8ds5_AB,iptm,-0.00755366,0.0815333
+8ds5_AB,deeprank_dockq,-0.0322648,-0.0667977
+8ds5_AB,per-residue 48 ridge[within],0.0710675,-0.00489043
+8ds5_AB,per-residue 48 ridge[raw],0.0216863,0.129761
+8ds5_AB,per-residue 48 gbm[within],0.101802,-0.0570118
+8ds5_AB,per-residue 48 gbm[raw],-0.0594379,-0.00640388
+8ds5_AB,SUMMARY-4 ridge[within],0.0317492,-0.0355794
+8ds5_AB,SUMMARY-4 ridge[raw],-0.0668769,-0.0115737
+8ds5_AB,SUMMARY-4 gbm[within],0.0889455,0.109444
+8dww_CD,iptm,0.0219055,-0.154069
+8dww_CD,deeprank_dockq,0.201043,0.159075
+8dww_CD,per-residue 48 ridge[within],-0.0656889,-0.159283
+8dww_CD,per-residue 48 ridge[raw],0.035693,-0.000126508
+8dww_CD,per-residue 48 gbm[within],0.0119266,-0.0106206
+8dww_CD,per-residue 48 gbm[raw],0.0354314,-0.0357015
+8dww_CD,SUMMARY-4 ridge[within],-0.0306899,0.17645
+8dww_CD,SUMMARY-4 ridge[raw],-0.0260822,0.140244
+8dww_CD,SUMMARY-4 gbm[within],0.0509597,0.101446
+8e6j_EG,iptm,0.0402015,-0.173249
+8e6j_EG,per-residue 48 ridge[within],-0.0343072,-0.0593561
+8e6j_EG,per-residue 48 ridge[raw],0.0164841,-0.0978508
+8e6j_EG,per-residue 48 gbm[within],0.0321128,-0.0529148
+8e6j_EG,per-residue 48 gbm[raw],-0.0815504,-0.11011
+8e6j_EG,SUMMARY-4 ridge[within],0.0139343,0.0528496
+8e6j_EG,SUMMARY-4 ridge[raw],0.0337443,-0.129328
+8e6j_EG,SUMMARY-4 gbm[within],-0.081365,0.128804
+8fja_AE,iptm,0.0288151,-0.26619
+8fja_AE,deeprank_dockq,0.135183,0.0957119
+8fja_AE,per-residue 48 ridge[within],0.0776344,0.223976
+8fja_AE,per-residue 48 ridge[raw],-0.13719,-0.165529
+8fja_AE,per-residue 48 gbm[within],-0.105972,-0.0917152
+8fja_AE,per-residue 48 gbm[raw],0.0576233,0.0949226
+8fja_AE,SUMMARY-4 ridge[within],0.0168765,-0.0540311
+8fja_AE,SUMMARY-4 ridge[raw],0.0819905,0.0699485
+8fja_AE,SUMMARY-4 gbm[within],0.0426252,0.0981755
+8g3q_DJ,iptm,-0.040844,-0.038816
+8g3q_DJ,deeprank_dockq,-0.060014,-0.0145974
+8g3q_DJ,per-residue 48 ridge[within],0.0723792,-0.00889743
+8g3q_DJ,per-residue 48 ridge[raw],-0.0675112,-0.0520836
+8g3q_DJ,per-residue 48 gbm[within],0.0801447,0.0628138
+8g3q_DJ,per-residue 48 gbm[raw],0.0189255,0.0894256
+8g3q_DJ,SUMMARY-4 ridge[within],-0.0490883,-0.0259592
+8g3q_DJ,SUMMARY-4 ridge[raw],-0.00833504,0.0403188
+8g3q_DJ,SUMMARY-4 gbm[within],-0.00518999,0.0273828
+8g3z_CL,iptm,0.074289,-0.005846
+8g3z_CL,deeprank_dockq,0.0328202,0.0829119
+8g3z_CL,per-residue 48 ridge[within],-0.061164,0.0183453
+8g3z_CL,per-residue 48 ridge[raw],-0.0123933,0.0557441
+8g3z_CL,per-residue 48 gbm[within],0.049161,-0.00644709
+8g3z_CL,per-residue 48 gbm[raw],0.0272586,0.101488
+8g3z_CL,SUMMARY-4 ridge[within],-0.0973363,-0.00765481
+8g3z_CL,SUMMARY-4 ridge[raw],0.0269675,0.107926
+8g3z_CL,SUMMARY-4 gbm[within],0.0783782,0.0310264
+8gat_AB,iptm,-0.117126,0.0106225
+8gat_AB,deeprank_dockq,-0.0371384,-0.0671146
+8gat_AB,per-residue 48 ridge[within],-0.0177263,-0.10127
+8gat_AB,per-residue 48 ridge[raw],-0.0889171,-0.16152
+8gat_AB,per-residue 48 gbm[within],0.057655,-0.00610301
+8gat_AB,per-residue 48 gbm[raw],0.00478921,0.080461
+8gat_AB,SUMMARY-4 ridge[within],-0.054345,-0.0564903
+8gat_AB,SUMMARY-4 ridge[raw],0.0580432,0.0618132
+8gat_AB,SUMMARY-4 gbm[within],0.0164854,-0.0666132
+8h3c_AC,iptm,-0.0423188,-0.0901402
+8h3c_AC,deeprank_dockq,-0.0897402,-0.0773803
+8h3c_AC,per-residue 48 ridge[within],-0.0210273,0.00863601
+8h3c_AC,per-residue 48 ridge[raw],-0.0264201,-0.0466962
+8h3c_AC,per-residue 48 gbm[within],0.0988755,0.0610124
+8h3c_AC,per-residue 48 gbm[raw],0.0100411,0.0709184
+8h3c_AC,SUMMARY-4 ridge[within],0.0187968,0.00132737
+8h3c_AC,SUMMARY-4 ridge[raw],-0.0286695,0.021676
+8h3c_AC,SUMMARY-4 gbm[within],-0.00472252,0.068348
+8jkf_AF,iptm,-0.136544,0.0273283
+8jkf_AF,deeprank_dockq,-0.0591197,-0.154524
+8jkf_AF,per-residue 48 ridge[within],-0.0459818,-0.00418231
+8jkf_AF,per-residue 48 ridge[raw],0.158071,0.137079
+8jkf_AF,per-residue 48 gbm[within],0.0708939,0.158714
+8jkf_AF,per-residue 48 gbm[raw],0.0209075,0.107666
+8jkf_AF,SUMMARY-4 ridge[within],-0.0532855,-0.0406882
+8jkf_AF,SUMMARY-4 ridge[raw],0.10556,0.0854788
+8jkf_AF,SUMMARY-4 gbm[within],0.00840234,-0.0236897
+8jn1_CG,iptm,-0.0182484,-0.0990432
+8jn1_CG,per-residue 48 ridge[within],-0.00389663,-0.0391961
+8jn1_CG,per-residue 48 ridge[raw],-0.0337072,0.0120576
+8jn1_CG,per-residue 48 gbm[within],0.00168176,0.075699
+8jn1_CG,per-residue 48 gbm[raw],-0.0772509,-0.132019
+8jn1_CG,SUMMARY-4 ridge[within],-0.0510665,-0.0546924
+8jn1_CG,SUMMARY-4 ridge[raw],-0.0678082,-0.053577
+8jn1_CG,SUMMARY-4 gbm[within],0.0380345,0.0776745
+8jn4_EG,iptm,-0.0669605,-0.169595
+8jn4_EG,per-residue 48 ridge[within],-0.0964174,-0.102982
+8jn4_EG,per-residue 48 ridge[raw],0.00144255,0.158461
+8jn4_EG,per-residue 48 gbm[within],-0.038507,-0.072278
+8jn4_EG,per-residue 48 gbm[raw],0.0346587,0.100679
+8jn4_EG,SUMMARY-4 ridge[within],-0.0387098,-0.013533
+8jn4_EG,SUMMARY-4 ridge[raw],-0.0418643,-0.0264938
+8jn4_EG,SUMMARY-4 gbm[within],0.0297661,-0.156805
+8jqs_AC,iptm,0.142963,0.156722
+8jqs_AC,deeprank_dockq,-0.0710393,-0.0435303
+8jqs_AC,per-residue 48 ridge[within],-0.0163023,0.0246542
+8jqs_AC,per-residue 48 ridge[raw],0.00109212,0.0471395
+8jqs_AC,per-residue 48 gbm[within],-0.051014,-0.0491821
+8jqs_AC,per-residue 48 gbm[raw],-0.0441064,-0.0974061
+8jqs_AC,SUMMARY-4 ridge[within],0.157466,0.2467
+8jqs_AC,SUMMARY-4 ridge[raw],-0.0860465,-0.191813
+8jqs_AC,SUMMARY-4 gbm[within],0.12032,0.188525
+8k33_AB,iptm,-0.0443339,-0.0927463
+8k33_AB,deeprank_dockq,0.037211,-0.0914244
+8k33_AB,per-residue 48 ridge[within],0.0358831,0.0595145
+8k33_AB,per-residue 48 ridge[raw],0.0155933,-0.0616326
+8k33_AB,per-residue 48 gbm[within],0.0642898,0.0403664
+8k33_AB,per-residue 48 gbm[raw],-0.0232286,0.0350811
+8k33_AB,SUMMARY-4 ridge[within],0.04377,0.162909
+8k33_AB,SUMMARY-4 ridge[raw],-0.0253758,-0.176495
+8k33_AB,SUMMARY-4 gbm[within],-0.0582924,-0.137489
+8pnu_IJ,iptm,-0.00856074,-0.0542053
+8pnu_IJ,per-residue 48 ridge[within],-0.0803057,-0.054879
+8pnu_IJ,per-residue 48 ridge[raw],0.0309838,0.00212948
+8pnu_IJ,per-residue 48 gbm[within],0.0141707,-0.0348411
+8pnu_IJ,per-residue 48 gbm[raw],0.0184455,-0.0512721
+8pnu_IJ,SUMMARY-4 ridge[within],-0.0468352,-0.105569
+8pnu_IJ,SUMMARY-4 ridge[raw],0.00795293,-0.100086
+8pnu_IJ,SUMMARY-4 gbm[within],0.0297511,0.0737045
+8rqf_BE,iptm,0.020407,0.00395279
+8rqf_BE,deeprank_dockq,0.1199,0.070927
+8rqf_BE,per-residue 48 ridge[within],-0.122303,-0.0644293
+8rqf_BE,per-residue 48 ridge[raw],0.0251181,0.0653198
+8rqf_BE,per-residue 48 gbm[within],0.0563156,0.16711
+8rqf_BE,per-residue 48 gbm[raw],-0.00206627,-0.0785492
+8rqf_BE,SUMMARY-4 ridge[within],-0.0843079,-0.0901537
+8rqf_BE,SUMMARY-4 ridge[raw],0.0661247,0.141015
+8rqf_BE,SUMMARY-4 gbm[within],0.00327585,-0.0569359
+8sau_AD,iptm,-0.0300835,0.0519577
+8sau_AD,deeprank_dockq,-0.00608248,-0.00580925
+8sau_AD,per-residue 48 ridge[within],0.040079,0.0986902
+8sau_AD,per-residue 48 ridge[raw],-0.0738708,-0.0603089
+8sau_AD,per-residue 48 gbm[within],0.0827964,-0.0140287
+8sau_AD,per-residue 48 gbm[raw],-0.038708,0.0188928
+8sau_AD,SUMMARY-4 ridge[within],-0.0517624,-0.000708945
+8sau_AD,SUMMARY-4 ridge[raw],0.00472013,-0.0641602
+8sau_AD,SUMMARY-4 gbm[within],-0.00366057,-0.10525
+8thz_BC,iptm,-0.0240905,-0.145028
+8thz_BC,deeprank_dockq,0.131312,-0.0574571
+8thz_BC,per-residue 48 ridge[within],0.0815722,0.0213478
+8thz_BC,per-residue 48 ridge[raw],-0.0320684,-0.0665368
+8thz_BC,per-residue 48 gbm[within],0.0372895,-0.102832
+8thz_BC,per-residue 48 gbm[raw],-0.0721245,-0.113527
+8thz_BC,SUMMARY-4 ridge[within],0.000732506,0.0502724
+8thz_BC,SUMMARY-4 ridge[raw],-0.0569771,-0.0209494
+8thz_BC,SUMMARY-4 gbm[within],0.0336559,0.0147472
+8tq5_AD,iptm,-0.012481,0.0687265
+8tq5_AD,deeprank_dockq,0.119319,0.194905
+8tq5_AD,per-residue 48 ridge[within],-0.00332394,0.123934
+8tq5_AD,per-residue 48 ridge[raw],0.136044,0.0334848
+8tq5_AD,per-residue 48 gbm[within],-0.0154742,0.0297201
+8tq5_AD,per-residue 48 gbm[raw],0.103641,0.0835711
+8tq5_AD,SUMMARY-4 ridge[within],0.0667467,0.175801
+8tq5_AD,SUMMARY-4 ridge[raw],0.0414506,-0.0368099
+8tq5_AD,SUMMARY-4 gbm[within],0.000511739,0.0281511
+8u4s_DF,iptm,0.0402323,-0.016995
+8u4s_DF,per-residue 48 ridge[within],-0.0843849,-0.104906
+8u4s_DF,per-residue 48 ridge[raw],-0.128682,-0.0535948
+8u4s_DF,per-residue 48 gbm[within],0.0287136,0.0221973
+8u4s_DF,per-residue 48 gbm[raw],0.0646445,0.0431265
+8u4s_DF,SUMMARY-4 ridge[within],-0.000692786,-0.126546
+8u4s_DF,SUMMARY-4 ridge[raw],0.0300023,0.00558132
+8u4s_DF,SUMMARY-4 gbm[within],-0.106792,-0.1685
+8ulf_AC,iptm,0.0272967,-0.00584067
+8ulf_AC,deeprank_dockq,0.0018947,0.0240343
+8ulf_AC,per-residue 48 ridge[within],-0.0199844,-0.0169201
+8ulf_AC,per-residue 48 ridge[raw],-0.0647094,-0.0448023
+8ulf_AC,per-residue 48 gbm[within],-0.026059,-0.130137
+8ulf_AC,per-residue 48 gbm[raw],0.11399,0.0589082
+8ulf_AC,SUMMARY-4 ridge[within],-0.0670901,-0.0881353
+8ulf_AC,SUMMARY-4 ridge[raw],0.033507,0.0453435
+8ulf_AC,SUMMARY-4 gbm[within],-0.0467819,-0.114575
+8us8_CE,iptm,0.0727655,0.0273824
+8us8_CE,deeprank_dockq,0.0219257,-0.0345302
+8us8_CE,per-residue 48 ridge[within],-0.028603,0.145602
+8us8_CE,per-residue 48 ridge[raw],0.0775484,-0.0210707
+8us8_CE,per-residue 48 gbm[within],-0.052812,0.0309481
+8us8_CE,per-residue 48 gbm[raw],0.104226,-0.00584685
+8us8_CE,SUMMARY-4 ridge[within],-0.0777026,0.0791889
+8us8_CE,SUMMARY-4 ridge[raw],0.0659504,-0.0365652
+8us8_CE,SUMMARY-4 gbm[within],0.00695099,-0.0893098
+8v9d_BD,iptm,-0.0130726,0.0488702
+8v9d_BD,per-residue 48 ridge[within],0.09852,0.0997845
+8v9d_BD,per-residue 48 ridge[raw],-0.105411,-0.0289536
+8v9d_BD,per-residue 48 gbm[within],0.0213356,0.0060466
+8v9d_BD,per-residue 48 gbm[raw],-0.0722408,-0.114062
+8v9d_BD,SUMMARY-4 ridge[within],-0.0166885,-0.0232704
+8v9d_BD,SUMMARY-4 ridge[raw],0.0136131,0.0139887
+8v9d_BD,SUMMARY-4 gbm[within],0.1106,0.139623
+8vr9_AE,iptm,-0.052178,0.00237334
+8vr9_AE,deeprank_dockq,-0.0424045,0.0959135
+8vr9_AE,per-residue 48 ridge[within],-0.025629,0.00292938
+8vr9_AE,per-residue 48 ridge[raw],-0.0563098,-0.0324163
+8vr9_AE,per-residue 48 gbm[within],-0.0205301,-0.000779711
+8vr9_AE,per-residue 48 gbm[raw],-0.0857613,0.0429096
+8vr9_AE,SUMMARY-4 ridge[within],-0.0261013,0.0764423
+8vr9_AE,SUMMARY-4 ridge[raw],-0.132407,-0.030911
+8vr9_AE,SUMMARY-4 gbm[within],0.0589941,0.0749355
+8vwe_BC,iptm,-0.0477024,0.0343091
+8vwe_BC,deeprank_dockq,0.070703,0.0739621
+8vwe_BC,per-residue 48 ridge[within],0.00978686,0.098131
+8vwe_BC,per-residue 48 ridge[raw],0.0620975,0.0702383
+8vwe_BC,per-residue 48 gbm[within],0.0501282,-0.0089406
+8vwe_BC,per-residue 48 gbm[raw],0.0235535,0.149923
+8vwe_BC,SUMMARY-4 ridge[within],0.0550674,0.192286
+8vwe_BC,SUMMARY-4 ridge[raw],0.0314129,0.042984
+8vwe_BC,SUMMARY-4 gbm[within],0.0842579,0.0635833
+8w2e_BC,iptm,0.0225337,0.178272
+8w2e_BC,deeprank_dockq,-0.00862045,-0.0391458
+8w2e_BC,per-residue 48 ridge[within],0.100892,0.00280138
+8w2e_BC,per-residue 48 ridge[raw],-0.0358832,-0.10942
+8w2e_BC,per-residue 48 gbm[within],0.00570429,0.0254341
+8w2e_BC,per-residue 48 gbm[raw],-0.0700488,-0.0460746
+8w2e_BC,SUMMARY-4 ridge[within],0.0900435,0.0700675
+8w2e_BC,SUMMARY-4 ridge[raw],-0.0920679,-0.121497
+8w2e_BC,SUMMARY-4 gbm[within],0.0704499,0.0790576
+8y0r_BE,iptm,-0.208836,-0.118675
+8y0r_BE,deeprank_dockq,-0.00454255,-0.0440755
+8y0r_BE,per-residue 48 ridge[within],-0.0336915,-0.0776535
+8y0r_BE,per-residue 48 ridge[raw],0.0489396,-0.094903
+8y0r_BE,per-residue 48 gbm[within],-0.0232972,0.110257
+8y0r_BE,per-residue 48 gbm[raw],-0.0370081,-0.131972
+8y0r_BE,SUMMARY-4 ridge[within],0.0464012,-0.0168063
+8y0r_BE,SUMMARY-4 ridge[raw],-0.143759,-0.124134
+8y0r_BE,SUMMARY-4 gbm[within],-0.0677672,-0.0769632
+8y3u_AD,iptm,-0.135888,-0.0689894
+8y3u_AD,deeprank_dockq,-0.0947887,0.102162
+8y3u_AD,per-residue 48 ridge[within],0.0539212,0.11172
+8y3u_AD,per-residue 48 ridge[raw],-0.188904,-0.187648
+8y3u_AD,per-residue 48 gbm[within],-0.00722526,0.0721768
+8y3u_AD,per-residue 48 gbm[raw],-0.118204,-0.146193
+8y3u_AD,SUMMARY-4 ridge[within],0.094996,0.104073
+8y3u_AD,SUMMARY-4 ridge[raw],-0.166848,-0.1586
+8y3u_AD,SUMMARY-4 gbm[within],0.0255564,-0.00488363
+8y4x_AB,iptm,0.0432772,0.0151164
+8y4x_AB,per-residue 48 ridge[within],-0.051562,-0.0411758
+8y4x_AB,per-residue 48 ridge[raw],0.0525408,0.153253
+8y4x_AB,per-residue 48 gbm[within],0.115319,0.0523191
+8y4x_AB,per-residue 48 gbm[raw],0.024618,-0.0560539
+8y4x_AB,SUMMARY-4 ridge[within],0.00276109,-0.0725982
+8y4x_AB,SUMMARY-4 ridge[raw],0.0257469,0.104179
+8y4x_AB,SUMMARY-4 gbm[within],0.00298967,0.0527976
+8yaf_AB,iptm,0.145916,0.151538
+8yaf_AB,deeprank_dockq,0.0745901,0.0421492
+8yaf_AB,per-residue 48 ridge[within],-0.0800384,-0.24876
+8yaf_AB,per-residue 48 ridge[raw],0.241453,0.176041
+8yaf_AB,per-residue 48 gbm[within],-0.0179362,-0.0708949
+8yaf_AB,per-residue 48 gbm[raw],0.0421862,-0.0598147
+8yaf_AB,SUMMARY-4 ridge[within],-0.0436653,-0.191706
+8yaf_AB,SUMMARY-4 ridge[raw],0.17608,0.134852
+8yaf_AB,SUMMARY-4 gbm[within],-0.048448,0.0219789
+9blx_CE,iptm,-0.102605,0.0496915
+9blx_CE,deeprank_dockq,0.0039602,0.0373832
+9blx_CE,per-residue 48 ridge[within],0.0882246,0.140536
+9blx_CE,per-residue 48 ridge[raw],-0.0587799,-0.0762941
+9blx_CE,per-residue 48 gbm[within],-0.0567949,-0.00636175
+9blx_CE,per-residue 48 gbm[raw],-0.236593,-0.295178
+9blx_CE,SUMMARY-4 ridge[within],0.116106,0.160084
+9blx_CE,SUMMARY-4 ridge[raw],-0.070649,-0.0664977
+9blx_CE,SUMMARY-4 gbm[within],0.0429056,0.0184421
+9ccs_AB,iptm,-0.0354611,-0.0150071
+9ccs_AB,deeprank_dockq,-0.0537762,-0.0824216
+9ccs_AB,per-residue 48 ridge[within],-0.00868605,-0.0170243
+9ccs_AB,per-residue 48 ridge[raw],-0.0528293,-0.025739
+9ccs_AB,per-residue 48 gbm[within],-0.0453327,-0.0607828
+9ccs_AB,per-residue 48 gbm[raw],-0.0232989,-0.0359589
+9ccs_AB,SUMMARY-4 ridge[within],0.102414,0.113231
+9ccs_AB,SUMMARY-4 ridge[raw],-0.0341987,-0.0904641
+9ccs_AB,SUMMARY-4 gbm[within],0.0644093,0.0599192
+9ccs_AC,iptm,-0.0217882,-0.148906
+9ccs_AC,deeprank_dockq,0.046083,-0.0852366
+9ccs_AC,per-residue 48 ridge[within],-0.000190041,0.0315365
+9ccs_AC,per-residue 48 ridge[raw],0.0343115,-0.0454361
+9ccs_AC,per-residue 48 gbm[within],0.0949163,0.0769183
+9ccs_AC,per-residue 48 gbm[raw],0.0659861,-0.0298332
+9ccs_AC,SUMMARY-4 ridge[within],0.0204493,0.0538216
+9ccs_AC,SUMMARY-4 ridge[raw],0.0109019,-0.0467886
+9ccs_AC,SUMMARY-4 gbm[within],-0.0180597,-0.0286354
+9cct_AC,iptm,0.0562874,-0.171593
+9cct_AC,deeprank_dockq,0.0368918,0.029412
+9cct_AC,per-residue 48 ridge[within],-0.0386739,0.0770919
+9cct_AC,per-residue 48 ridge[raw],0.0652812,-0.114346
+9cct_AC,per-residue 48 gbm[within],0.0468522,-0.0934508
+9cct_AC,per-residue 48 gbm[raw],0.0123931,-0.100761
+9cct_AC,SUMMARY-4 ridge[within],0.0447636,0.180456
+9cct_AC,SUMMARY-4 ridge[raw],-0.110321,-0.147656
+9cct_AC,SUMMARY-4 gbm[within],0.046607,-0.0355907
+9cq8_AD,iptm,-0.0445361,-0.0189683
+9cq8_AD,deeprank_dockq,-0.11134,-0.129103
+9cq8_AD,per-residue 48 ridge[within],0.0911943,-0.0194861
+9cq8_AD,per-residue 48 ridge[raw],0.0248251,-0.0703684
+9cq8_AD,per-residue 48 gbm[within],0.0024645,-0.0487039
+9cq8_AD,per-residue 48 gbm[raw],0.0821372,0.0270127
+9cq8_AD,SUMMARY-4 ridge[within],0.051881,0.136239
+9cq8_AD,SUMMARY-4 ridge[raw],0.00613323,-0.0742923
+9cq8_AD,SUMMARY-4 gbm[within],-0.0315933,-0.0566491
+9cqa_CF,iptm,-0.057275,0.0302648
+9cqa_CF,deeprank_dockq,0.144527,0.0536373
+9cqa_CF,per-residue 48 ridge[within],-0.0755066,-0.171876
+9cqa_CF,per-residue 48 ridge[raw],-0.00605387,-0.061195
+9cqa_CF,per-residue 48 gbm[within],-0.0434691,0.0381066
+9cqa_CF,per-residue 48 gbm[raw],-0.0210326,-0.0294579
+9cqa_CF,SUMMARY-4 ridge[within],-0.0688321,-0.147031
+9cqa_CF,SUMMARY-4 ridge[raw],0.0390838,0.0429614
+9cqa_CF,SUMMARY-4 gbm[within],0.0405611,-0.0599984
+9e89_AC,iptm,-0.0885694,-0.00605503
+9e89_AC,deeprank_dockq,0.0674088,0.127754
+9e89_AC,per-residue 48 ridge[within],-0.0250846,0.0712038
+9e89_AC,per-residue 48 ridge[raw],0.0652993,0.0289119
+9e89_AC,per-residue 48 gbm[within],-0.058665,-0.0812568
+9e89_AC,per-residue 48 gbm[raw],-0.0169732,-0.0179309
+9e89_AC,SUMMARY-4 ridge[within],0.0682495,0.0967204
+9e89_AC,SUMMARY-4 ridge[raw],-0.0536128,-0.0465131
+9e89_AC,SUMMARY-4 gbm[within],0.0185097,0.00812579
+9fzc_AC,iptm,-0.118297,-0.023958
+9fzc_AC,deeprank_dockq,-0.108739,-0.114939
+9fzc_AC,per-residue 48 ridge[within],0.0906219,0.0920279
+9fzc_AC,per-residue 48 ridge[raw],0.055811,-0.0490348
+9fzc_AC,per-residue 48 gbm[within],0.0136372,-0.00785677
+9fzc_AC,per-residue 48 gbm[raw],0.00988777,0.0135765
+9fzc_AC,SUMMARY-4 ridge[within],-0.018314,0.0971898
+9fzc_AC,SUMMARY-4 ridge[raw],0.00630218,0.00659365
+9fzc_AC,SUMMARY-4 gbm[within],0.0131209,0.107685
+9g13_GH,iptm,0.0841338,0.0364424
+9g13_GH,deeprank_dockq,0.0189242,-0.0264947
+9g13_GH,per-residue 48 ridge[within],-0.131336,-0.0543046
+9g13_GH,per-residue 48 ridge[raw],0.128522,0.0787783
+9g13_GH,per-residue 48 gbm[within],-0.133864,0.0224175
+9g13_GH,per-residue 48 gbm[raw],-0.0384827,-0.0463617
+9g13_GH,SUMMARY-4 ridge[within],-0.0400383,0.0117742
+9g13_GH,SUMMARY-4 ridge[raw],0.058483,0.109437
+9g13_GH,SUMMARY-4 gbm[within],0.0569142,0.0718012
+9hls_AD,iptm,0.0753392,0.093039
+9hls_AD,per-residue 48 ridge[within],0.0228673,-0.0622832
+9hls_AD,per-residue 48 ridge[raw],-0.0688669,0.0181564
+9hls_AD,per-residue 48 gbm[within],-0.0471461,-0.0594115
+9hls_AD,per-residue 48 gbm[raw],0.090554,-0.0798747
+9hls_AD,SUMMARY-4 ridge[within],-0.0626597,0.0297236
+9hls_AD,SUMMARY-4 ridge[raw],0.087941,0.127491
+9hls_AD,SUMMARY-4 gbm[within],-0.0503349,-0.0654515
+9hzk_AB,iptm,-0.0100993,0.0808156
+9hzk_AB,deeprank_dockq,-0.093284,0.0576561
+9hzk_AB,per-residue 48 ridge[within],-0.00481017,0.0615904
+9hzk_AB,per-residue 48 ridge[raw],0.166766,0.108288
+9hzk_AB,per-residue 48 gbm[within],0.010086,0.130484
+9hzk_AB,per-residue 48 gbm[raw],0.140004,0.214305
+9hzk_AB,SUMMARY-4 ridge[within],0.0375172,-0.0617683
+9hzk_AB,SUMMARY-4 ridge[raw],-0.0198756,0.0117294
+9hzk_AB,SUMMARY-4 gbm[within],-0.0901083,-0.0839659
+9i5n_BC,iptm,0.088166,-0.0345677
+9i5n_BC,deeprank_dockq,0.0271481,0.046821
+9i5n_BC,per-residue 48 ridge[within],-0.0190608,-0.104285
+9i5n_BC,per-residue 48 ridge[raw],-0.00623092,-0.023848
+9i5n_BC,per-residue 48 gbm[within],-0.0114064,-0.110073
+9i5n_BC,per-residue 48 gbm[raw],0.0594397,0.0904414
+9i5n_BC,SUMMARY-4 ridge[within],0.189647,0.170381
+9i5n_BC,SUMMARY-4 ridge[raw],0.0014607,-0.041099
+9i5n_BC,SUMMARY-4 gbm[within],0.0437877,0.0671246
+9j4c_AB,iptm,0.0288558,-0.0678313
+9j4c_AB,deeprank_dockq,-0.01801,-0.0905394
+9j4c_AB,per-residue 48 ridge[within],-0.0895617,-0.107677
+9j4c_AB,per-residue 48 ridge[raw],-0.0593649,-0.118093
+9j4c_AB,per-residue 48 gbm[within],0.0633037,-0.0400503
+9j4c_AB,per-residue 48 gbm[raw],0.0316346,0.0483284
+9j4c_AB,SUMMARY-4 ridge[within],0.00905888,-0.0405034
+9j4c_AB,SUMMARY-4 ridge[raw],0.0693555,-0.0192545
+9j4c_AB,SUMMARY-4 gbm[within],-0.042868,0.0432962
+9j4c_AC,iptm,-0.0314767,-0.15809
+9j4c_AC,deeprank_dockq,-0.161441,-0.0930692
+9j4c_AC,per-residue 48 ridge[within],0.0150619,-0.0962947
+9j4c_AC,per-residue 48 ridge[raw],-0.014089,-0.0807896
+9j4c_AC,per-residue 48 gbm[within],0.0423032,-0.0584665
+9j4c_AC,per-residue 48 gbm[raw],0.0237983,-0.0523559
+9j4c_AC,SUMMARY-4 ridge[within],0.0451394,0.0179797
+9j4c_AC,SUMMARY-4 ridge[raw],0.0174085,-0.09209
+9j4c_AC,SUMMARY-4 gbm[within],0.0695749,0.0963985
+9js7_AC,iptm,0.0223169,0.0323188
+9js7_AC,deeprank_dockq,0.0808361,-0.005717
+9js7_AC,per-residue 48 ridge[within],-0.0925343,-0.0671481
+9js7_AC,per-residue 48 ridge[raw],-0.00596648,0.070928
+9js7_AC,per-residue 48 gbm[within],0.0563059,-0.0519416
+9js7_AC,per-residue 48 gbm[raw],-0.0349976,-0.00742552
+9js7_AC,SUMMARY-4 ridge[within],-0.098052,-0.141798
+9js7_AC,SUMMARY-4 ridge[raw],0.125616,0.0521077
+9js7_AC,SUMMARY-4 gbm[within],-0.00838197,-0.122082
+9l8z_AB,iptm,-0.119877,-0.0478493
+9l8z_AB,deeprank_dockq,-0.0405105,-0.00143666
+9l8z_AB,per-residue 48 ridge[within],0.17416,0.117026
+9l8z_AB,per-residue 48 ridge[raw],-0.0544164,-0.0941538
+9l8z_AB,per-residue 48 gbm[within],-0.0142604,-0.038461
+9l8z_AB,per-residue 48 gbm[raw],-0.0866941,-0.0293842
+9l8z_AB,SUMMARY-4 ridge[within],0.0269873,0.0103517
+9l8z_AB,SUMMARY-4 ridge[raw],-0.113839,-0.0784406
+9l8z_AB,SUMMARY-4 gbm[within],-0.118359,-0.0802426
+9lbw_BC,iptm,-0.00771576,-0.0331264
+9lbw_BC,deeprank_dockq,0.0685769,-0.0511458
+9lbw_BC,per-residue 48 ridge[within],-0.0505524,-0.15094
+9lbw_BC,per-residue 48 ridge[raw],0.0801926,0.018379
+9lbw_BC,per-residue 48 gbm[within],0.0160262,-0.0159909
+9lbw_BC,per-residue 48 gbm[raw],0.0260512,-0.131648
+9lbw_BC,SUMMARY-4 ridge[within],-0.0700699,-0.140636
+9lbw_BC,SUMMARY-4 ridge[raw],0.0356293,0.0510814
+9lbw_BC,SUMMARY-4 gbm[within],0.0775586,-0.00812557
+9lsi_BC,iptm,0.0302042,-0.109598
+9lsi_BC,deeprank_dockq,0.0907506,0.10126
+9lsi_BC,per-residue 48 ridge[within],0.000112641,0.0876364
+9lsi_BC,per-residue 48 ridge[raw],-0.0161326,-0.0452477
+9lsi_BC,per-residue 48 gbm[within],0.0273471,0.0399851
+9lsi_BC,per-residue 48 gbm[raw],-0.035867,-0.0186087
+9lsi_BC,SUMMARY-4 ridge[within],-0.0425688,0.139757
+9lsi_BC,SUMMARY-4 ridge[raw],0.0379454,-0.0578592
+9lsi_BC,SUMMARY-4 gbm[within],0.0873858,0.00891904
+9md2_HJ,iptm,0.100706,-0.0372494
+9md2_HJ,per-residue 48 ridge[within],0.0351628,0.126404
+9md2_HJ,per-residue 48 ridge[raw],-0.0939276,-0.067414
+9md2_HJ,per-residue 48 gbm[within],0.191497,0.199811
+9md2_HJ,per-residue 48 gbm[raw],0.0165004,-0.025962
+9md2_HJ,SUMMARY-4 ridge[within],0.0269115,0.0378504
+9md2_HJ,SUMMARY-4 ridge[raw],0.0814858,-0.00871026
+9md2_HJ,SUMMARY-4 gbm[within],0.0146945,0.0555171
+9me5_AF,iptm,-0.12089,-0.0292568
+9me5_AF,deeprank_dockq,-0.0392187,-0.00808268
+9me5_AF,per-residue 48 ridge[within],0.0584678,0.241105
+9me5_AF,per-residue 48 ridge[raw],-0.00636136,0.0415554
+9me5_AF,per-residue 48 gbm[within],-0.019151,-0.133873
+9me5_AF,per-residue 48 gbm[raw],-0.0968101,-0.120289
+9me5_AF,SUMMARY-4 ridge[within],-0.0675095,-0.116347
+9me5_AF,SUMMARY-4 ridge[raw],-0.0612762,-0.0265392
+9me5_AF,SUMMARY-4 gbm[within],-0.00499234,0.0475523
+9nw6_EF,iptm,-0.0336127,0.00904489
+9nw6_EF,deeprank_dockq,-0.0536392,-0.0366433
+9nw6_EF,per-residue 48 ridge[within],0.00176939,-0.0234052
+9nw6_EF,per-residue 48 ridge[raw],0.0290834,0.0917325
+9nw6_EF,per-residue 48 gbm[within],-0.00190424,0.0407868
+9nw6_EF,per-residue 48 gbm[raw],0.06641,0.123383
+9nw6_EF,SUMMARY-4 ridge[within],0.135717,0.00835857
+9nw6_EF,SUMMARY-4 ridge[raw],-0.0494908,0.0496613
+9nw6_EF,SUMMARY-4 gbm[within],0.0254132,0.0044223
+9o4o_EF,iptm,-4.12614e-05,-0.0173699
+9o4o_EF,per-residue 48 ridge[within],-0.00288099,0.0914119
+9o4o_EF,per-residue 48 ridge[raw],-0.0500014,-0.126869
+9o4o_EF,per-residue 48 gbm[within],0.00936446,0.0614471
+9o4o_EF,per-residue 48 gbm[raw],-0.11745,-0.116693
+9o4o_EF,SUMMARY-4 ridge[within],-0.0209321,0.0846514
+9o4o_EF,SUMMARY-4 ridge[raw],0.00254892,-0.0678281
+9o4o_EF,SUMMARY-4 gbm[within],-0.021812,-0.114353
+9ofp_BG,iptm,0.0382006,0.107551
+9ofp_BG,deeprank_dockq,0.0279191,-0.0454978
+9ofp_BG,per-residue 48 ridge[within],0.0117945,0.0160264
+9ofp_BG,per-residue 48 ridge[raw],0.0559577,0.0532907
+9ofp_BG,per-residue 48 gbm[within],0.0082691,0.0300488
+9ofp_BG,per-residue 48 gbm[raw],-0.0850505,-0.0882871
+9ofp_BG,SUMMARY-4 ridge[within],-0.0311645,-0.184076
+9ofp_BG,SUMMARY-4 ridge[raw],0.0398821,0.133636
+9ofp_BG,SUMMARY-4 gbm[within],0.0483904,0.14983
+9p4c_BC,iptm,0.0683413,-0.062977
+9p4c_BC,deeprank_dockq,-0.0193308,0.0427701
+9p4c_BC,per-residue 48 ridge[within],0.00934042,0.001163
+9p4c_BC,per-residue 48 ridge[raw],0.0415358,0.0563
+9p4c_BC,per-residue 48 gbm[within],0.0584974,0.13285
+9p4c_BC,per-residue 48 gbm[raw],0.0813258,0.181992
+9p4c_BC,SUMMARY-4 ridge[within],-0.056293,-0.0343964
+9p4c_BC,SUMMARY-4 ridge[raw],0.0151985,0.0251246
+9p4c_BC,SUMMARY-4 gbm[within],-0.0496247,0.0488088
+9pix_AB,iptm,-0.041493,-0.108048
+9pix_AB,deeprank_dockq,-0.114517,-0.0829081
+9pix_AB,per-residue 48 ridge[within],0.0278188,0.0432331
+9pix_AB,per-residue 48 ridge[raw],0.0349813,-0.169897
+9pix_AB,per-residue 48 gbm[within],0.0283542,-0.117595
+9pix_AB,per-residue 48 gbm[raw],-0.0847366,-0.0256126
+9pix_AB,SUMMARY-4 ridge[within],-0.0310036,0.0558341
+9pix_AB,SUMMARY-4 ridge[raw],0.0702264,-0.0968533
+9pix_AB,SUMMARY-4 gbm[within],0.00824449,-0.025381
+9pix_AC,iptm,-0.00147626,-0.010183
+9pix_AC,deeprank_dockq,0.0182525,-0.0619603
+9pix_AC,per-residue 48 ridge[within],0.057127,0.0642157
+9pix_AC,per-residue 48 ridge[raw],-0.0193076,0.122917
+9pix_AC,per-residue 48 gbm[within],0.0632417,0.0354183
+9pix_AC,per-residue 48 gbm[raw],-0.000494444,-0.0273769
+9pix_AC,SUMMARY-4 ridge[within],0.0944909,0.0524134
+9pix_AC,SUMMARY-4 ridge[raw],-0.029763,-0.0725186
+9pix_AC,SUMMARY-4 gbm[within],-0.0334737,-0.0353026
+9q5m_FH,iptm,-0.038711,0.0948205
+9q5m_FH,per-residue 48 ridge[within],0.147063,0.181013
+9q5m_FH,per-residue 48 ridge[raw],0.0650753,0.0694157
+9q5m_FH,per-residue 48 gbm[within],-0.0175392,-0.13736
+9q5m_FH,per-residue 48 gbm[raw],0.0263894,0.12014
+9q5m_FH,SUMMARY-4 ridge[within],0.0273136,0.142685
+9q5m_FH,SUMMARY-4 ridge[raw],-0.114487,-0.0390501
+9q5m_FH,SUMMARY-4 gbm[within],0.0786937,0.176257
+9qto_AF,iptm,-0.143071,-0.235582
+9qto_AF,per-residue 48 ridge[within],-0.0121569,-0.0398133
+9qto_AF,per-residue 48 ridge[raw],-0.0675782,-0.177199
+9qto_AF,per-residue 48 gbm[within],0.0400737,0.00932412
+9qto_AF,per-residue 48 gbm[raw],-0.059023,-0.164576
+9qto_AF,SUMMARY-4 ridge[within],0.030302,-0.0230307
+9qto_AF,SUMMARY-4 ridge[raw],-0.0011945,-0.131384
+9qto_AF,SUMMARY-4 gbm[within],-0.0341914,0.100527
+9ub1_DG,iptm,-0.0532829,-0.111156
+9ub1_DG,deeprank_dockq,-0.0610077,-0.203671
+9ub1_DG,per-residue 48 ridge[within],0.034823,-0.0687565
+9ub1_DG,per-residue 48 ridge[raw],0.0788271,-0.0978224
+9ub1_DG,per-residue 48 gbm[within],-0.0190018,-0.0223515
+9ub1_DG,per-residue 48 gbm[raw],0.117668,0.0658998
+9ub1_DG,SUMMARY-4 ridge[within],-0.141015,-0.209323
+9ub1_DG,SUMMARY-4 ridge[raw],0.17008,-0.0357799
+9ub1_DG,SUMMARY-4 gbm[within],-0.110882,-0.108675
+9vb4_AC,iptm,0.051079,-0.00017083
+9vb4_AC,deeprank_dockq,0.0300283,0.0679494
+9vb4_AC,per-residue 48 ridge[within],0.000919081,-0.0376146
+9vb4_AC,per-residue 48 ridge[raw],0.104924,0.0432737
+9vb4_AC,per-residue 48 gbm[within],0.0811066,0.0213036
+9vb4_AC,per-residue 48 gbm[raw],-0.00463978,0.0526855
+9vb4_AC,SUMMARY-4 ridge[within],0.0986124,0.0780354
+9vb4_AC,SUMMARY-4 ridge[raw],-0.0334144,-0.0425583
+9vb4_AC,SUMMARY-4 gbm[within],0.186478,0.195889
+9vb4_BC,iptm,0.020234,0.225551
+9vb4_BC,deeprank_dockq,0.030514,0.0633202
+9vb4_BC,per-residue 48 ridge[within],0.0249313,-0.0472491
+9vb4_BC,per-residue 48 ridge[raw],0.0590653,0.103198
+9vb4_BC,per-residue 48 gbm[within],0.00773891,0.0403375
+9vb4_BC,per-residue 48 gbm[raw],-0.0834054,-0.109085
+9vb4_BC,SUMMARY-4 ridge[within],-0.02375,-0.0175798
+9vb4_BC,SUMMARY-4 ridge[raw],-0.0160356,0.0294744
+9vb4_BC,SUMMARY-4 gbm[within],0.0329189,0.0674084
