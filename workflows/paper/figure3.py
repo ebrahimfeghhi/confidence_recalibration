@@ -5,7 +5,7 @@ selected alternative. The native model chain pair follows each source pose.
 """
 import argparse
 import csv
-import sys
+import math
 from pathlib import Path
 
 import numpy as np
@@ -14,17 +14,52 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from score_figure3 import case_scores
 
 GOOD, BAD, GREY = "#3B2A6B", "#6FA8D6", "#555555"
 
 
+def csv_rows(path):
+    with path.open(newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def model_pair(value):
+    return tuple(sorted(value.split("+"))) if value else ()
+
+
+def case_scores(case_path, verified_path):
+    """Join raw Figure 3 cases to their verified native-score rows."""
+    cases = list(csv_rows(case_path))
+    wanted = {}
+    for c in cases:
+        pdb, interface, src, target = (c[k] for k in ("example", "group_pair", "S", "T"))
+        if c["split"] != "train" or src == target:
+            raise ValueError(f"Expected a training case with two distinct blueprints for {pdb}")
+        for role in ("H", "W"):
+            k = pdb, interface, src, int(c[role])
+            if k in wanted:
+                raise ValueError(f"Duplicate case pose {k}")
+            wanted[k] = role, target, float(c[f"quality_{role}"])
+    result = []
+    for row in csv_rows(verified_path):
+        k = row["structure"], row["interface"], row["seed"], int(row["pose"])
+        if k not in wanted:
+            continue
+        role, target, quality = wanted.pop(k)
+        pair = model_pair(row["dockq_chains"])
+        score = float(row["iptm"])
+        if (len(pair) != 2 or pair != model_pair(row["iptm_chains"])
+                or not math.isclose(quality, float(row["dockq"]), abs_tol=5.01e-5)
+                or not 0 <= score <= 1):
+            raise ValueError(f"Case quality or model chain pair disagrees with the verified table: {k}")
+        result.append((k[0], k[1], k[2], target, k[3], role, pair, float(row["dockq"]), score))
+    if wanted or len(result) != 2 * len(cases):
+        raise ValueError(f"Figure 3 cases miss {len(wanted)} exact pose labels")
+    return sorted(result)
+
 def load_four(cases_csv, scores_csv, verified_csv):
     """Validate each of the four scores against the same pose and model chains."""
-    import math
-
-    cases = {c["example"]: c for c in csv.DictReader(open(cases_csv))}
+    cases = {c["example"]: c for c in csv_rows(Path(cases_csv))}
     expected, found = {}, {}
     for pdb, interface, src, target, pose, role, pair, quality, own in case_scores(
             Path(cases_csv), Path(verified_csv)):
