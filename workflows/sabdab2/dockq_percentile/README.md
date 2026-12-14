@@ -52,6 +52,6 @@ bash workflows/sabdab2/dockq_percentile/build.sh
 bash workflows/sabdab2/dockq_percentile/run.sh 3 4 7
 ```
 
-Use assigned GPU indices in the last command. The default is `pose-mapped`. Set `DOCKQ_CROP_MODE=reference` to reproduce the original reference-crop experiment. Checkpoints record the crop mode and resume with that setting. The frozen data, model weights, compiled library, and results are external to Git.
+The launcher applies the shared [training memory limits](../README.md#train) to all ranks. Use assigned GPU indices in the last command. The default is `pose-mapped`. Set `DOCKQ_CROP_MODE=reference` to reproduce the original reference-crop experiment. Checkpoints record the crop mode and resume with that setting. The frozen data, model weights, compiled library, and results are external to Git.
 
 Run the CPU regression tests with `bash workflows/sabdab2/dockq_percentile/prepare_runtime.sh` followed by `python workflows/sabdab2/dockq_percentile/test_pose_crop.py` in the Protenix environment.
