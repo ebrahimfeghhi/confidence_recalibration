@@ -1,0 +1,743 @@
+diff --git a/workflows/sabdab2/data.py b/workflows/sabdab2/data.py
+index 78086811c1798d836797ea5c9944c6baf92e6834..512a9846e66e49e699422c889bcf5f7d2655579d 100644
+--- a/workflows/sabdab2/data.py
++++ b/workflows/sabdab2/data.py
+@@ -349,7 +349,8 @@ def published_coverage(generation):
+     return coverage
+ 
+ 
+-def freeze_manifest(release, labels, val_pdbs, output, max_train_tokens=None, native_contact_only=False):
++def freeze_manifest(release, labels, val_pdbs, output, max_train_tokens=None, native_contact_only=False,
++                    *, train_eval_examples=0):
+     records, roles, plan = inventories(release)
+     _, generation = dataset_paths(release)
+     scope = generation / "run_scope.json"
+@@ -427,6 +428,12 @@ def freeze_manifest(release, labels, val_pdbs, output, max_train_tokens=None, na
+                "max_train_tokens": max_train_tokens, "train_examples_over_cap": sorted(over_cap),
+                "native_contact_only": native_contact_only,
+                "train_examples_without_native_contact": sorted(no_contact), "groups": groups}
++    if train_eval_examples:
++        from eval_metrics import select_train_examples
++
++        eligible_train = {name for group in groups if group["split"] == "train" for name in group["instances"]}
++        summary["train_eval_subset"] = select_train_examples(
++            generation / "sabdab2_train_interface_scores.csv", eligible_train, train_eval_examples)
+     with NamedTemporaryFile("w", dir=output.parent, delete=False) as stream:
+         temp = Path(stream.name)
+         try:
+@@ -573,14 +580,19 @@ def load_batch(release, labels, roles, group, epoch, crop_size):
+             raise ValueError(f"PAE representative atoms are out of order for {ident}")
+         compact = {name: trunk[name] for name in ("ci_s_inputs", "ci_s_trunk_f32", "ci_coordinate")}
+         axes = dict(zip(native["atom_keys"][token_rep, 0], native["asym_id"], strict=True))
++        full = feature_crop(compact, native, pair, np.arange(len(token_rep))) if crop_size is None else None
+         for instance in group["instances"]:
+             with np.load(labels / "references" / f"{instance}.npz", allow_pickle=False) as label:
+                 coords, mask = label["coords"], label["mask"]
+                 if int(label["version"]) != LABEL_VERSION or str(label["input_sha256"]) != receipt["input_sha256"]:
+                     raise ValueError(f"Reference labels belong to a different fold: {instance}")
+-            keep = crop_indices(native, token_rep, coords, mask, roles[instance], crop_size,
+-                                f"{instance}/{epoch}/interface-crop")
+-            batch, atoms = feature_crop(compact, native, pair, keep)
++            if full is None:
++                keep = crop_indices(native, token_rep, coords, mask, roles[instance], crop_size,
++                                    f"{instance}/{epoch}/interface-crop")
++                batch, atoms = feature_crop(compact, native, pair, keep)
++            else:
++                features, atoms = full
++                batch = dict(features)
+             permutations = np.stack([indices[atoms] for indices in pose_permutations(
+                 native["atom_keys"], job["sequences"], roles[instance], by_instance[instance]
+             )])
+diff --git a/workflows/sabdab2/eval_metrics.py b/workflows/sabdab2/eval_metrics.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c4228e1108bb35552791e2be237d6148a6e6cd9
+--- /dev/null
++++ b/workflows/sabdab2/eval_metrics.py
+@@ -0,0 +1,186 @@
++"""Summarize uncropped scores with equal weight per SAbDab2 example."""
++
++import json
++from decimal import Decimal
++from pathlib import Path
++from random import Random
++from tempfile import NamedTemporaryFile
++
++import pandas as pd
++
++
++INTERFACE = ["instance", "ref_chain1", "ref_chain2"]
++POSE = ["instance", "seed", "sample_id"]
++TOP_K = (1, 5, 10)
++PRIMARY_METRIC = "fraction_above_dockq_0.23"
++FIRST_REFERENCE_EPOCH = 3
++STOPPING_PATIENCE = 3
++MINIMUM_GAIN = Decimal("0.01")
++TRAIN_SUBSET_MINIMUM_GAP = 0.10
++TRAIN_SUBSET_RANDOM_SEED = 20261210
++
++
++def read_scores(path, columns):
++    # Chain identifiers such as NA are valid strings. Only numeric score fields have missing values.
++    numeric = ("dockq", "iptm", "cached_shipped_iptm", "pose_pae_loss")
++    missing = {field: [""] for field in numeric if field in columns}
++    return pd.read_csv(path, usecols=columns, keep_default_na=False, na_values=missing)
++
++
++def rank_interfaces(scored, score):
++    return scored.sort_values([*INTERFACE, score, "seed", "sample_id"],
++                              ascending=[True, True, True, False, True, True])
++
++
++def train_headroom(path, training_instances):
++    scores = read_scores(path, ["input_id", *POSE, *INTERFACE[1:], "status", "dockq", "iptm"])
++    scored = scores.loc[scores["instance"].isin(training_instances) & scores["status"].eq("scored")]
++    if scored.empty or scored[["iptm", "dockq"]].isna().any().any():
++        raise ValueError("Train subset selection requires valid DockQ and shipped iPTM scores")
++    selected = rank_interfaces(scored, "iptm").drop_duplicates(INTERFACE).set_index(INTERFACE)["dockq"]
++    oracle = scored.groupby(INTERFACE)["dockq"].max()
++    gap = (oracle - selected).groupby(level="instance").mean()
++    inputs = scores[["instance", "input_id"]].drop_duplicates().set_index("instance")["input_id"]
++    if not inputs.index.is_unique:
++        raise ValueError("A reference appears under more than one prediction input")
++    return gap, inputs
++
++
++def select_train_examples(path, training_instances, count):
++    """Sample reference examples by their average interface DockQ headroom."""
++    gap, _ = train_headroom(path, training_instances)
++    gap = gap.round(12)
++    eligible = sorted(gap.index[gap.ge(TRAIN_SUBSET_MINIMUM_GAP)])
++    if len(eligible) < count:
++        raise ValueError(f"Train subset requires {count} eligible examples, but only {len(eligible)} qualify")
++    instances = sorted(Random(TRAIN_SUBSET_RANDOM_SEED).sample(eligible, count))
++    return {
++        "instances": instances,
++        "headroom_by_instance": {name: float(gap[name]) for name in instances},
++        "eligible_examples": len(eligible),
++        "minimum_dockq_gap": TRAIN_SUBSET_MINIMUM_GAP,
++        "random_seed": TRAIN_SUBSET_RANDOM_SEED,
++    }
++
++
++def select_train_inputs(path, references, count):
++    """Sample distinct inputs and retain every corresponding reference for evaluation."""
++    gap, inputs = train_headroom(path, {name for cases in references.values() for name in cases})
++    gap = gap.groupby(inputs).mean().round(12)
++    eligible = sorted(gap.index[gap.ge(TRAIN_SUBSET_MINIMUM_GAP)])
++    if len(eligible) < count:
++        raise ValueError(f"Train subset requires {count} eligible inputs, but only {len(eligible)} qualify")
++    chosen = sorted(Random(TRAIN_SUBSET_RANDOM_SEED).sample(eligible, count))
++    return {
++        "input_ids": chosen,
++        "instances": sorted(name for ident in chosen for name in references[ident]),
++        "headroom_by_input": {ident: float(gap[ident]) for ident in chosen},
++        "eligible_inputs": len(eligible),
++        "minimum_dockq_gap": TRAIN_SUBSET_MINIMUM_GAP,
++        "random_seed": TRAIN_SUBSET_RANDOM_SEED,
++    }
++
++
++def mean_per_input(values, inputs):
++    """Average reference metrics for an input, then weight each input equally."""
++    return values.groupby(inputs, sort=False).mean().mean()
++
++
++def selection_metrics(scored, score):
++    ordered = rank_interfaces(scored, score)
++    ranks = ordered.groupby(INTERFACE, sort=False).cumcount() + 1
++    inputs = scored[["instance", "input_id"]].drop_duplicates().set_index("instance")["input_id"]
++    if not inputs.index.is_unique:
++        raise ValueError("A scored reference appears under more than one prediction input")
++    selection = {}
++    for k in TOP_K:
++        best = ordered.loc[ranks <= k].groupby(INTERFACE, sort=False)["dockq"].max()
++        values = pd.DataFrame({"dockq": best, "acceptable": best > .23, "medium": best > .49})
++        means = mean_per_input(values.groupby(level="instance").mean(), inputs)
++        selection[k] = {
++            "selected_mean_dockq": float(means["dockq"]),
++            PRIMARY_METRIC: float(means["acceptable"]),
++            "fraction_above_dockq_0.49": float(means["medium"]),
++        }
++    first = ordered.loc[ordered["dockq"] > .23, INTERFACE].copy()
++    first["rank"] = ranks.loc[first.index]
++    first = first.drop_duplicates(INTERFACE).groupby("instance")["rank"].mean()
++    ranking = scored.groupby(INTERFACE, sort=False)[["dockq", score]].rank()
++    centered = ranking - ranking.groupby([scored[key] for key in INTERFACE]).transform("mean")
++    ratios = centered.assign(product=centered["dockq"] * centered[score],
++                             quality_sq=centered["dockq"] ** 2, score_sq=centered[score] ** 2)
++    totals = ratios.groupby([scored[key] for key in INTERFACE])[["product", "quality_sq", "score_sq"]].sum()
++    rho = totals["product"] / (totals["quality_sq"] * totals["score_sq"]) ** .5
++    rho = rho.dropna().groupby(level="instance").mean()
++    return {
++        **selection[1],
++        **{f"top_{k}": selection[k] for k in TOP_K if k > 1},
++        "average_first_acceptable_rank": None if first.empty else float(mean_per_input(first, inputs)),
++        "spearman_across_seeds": None if rho.empty else float(mean_per_input(rho, inputs)),
++    }
++
++
++def summarize(path, *, refresh=False):
++    destination = path.with_suffix(".json")
++    if destination.is_file() and not refresh:
++        return
++    metrics = read_scores(path, ["input_id", *POSE, *INTERFACE[1:], "pose_pae_loss", "status",
++                                 "dockq", "iptm", "cached_shipped_iptm"])
++    dedup = metrics.drop_duplicates(POSE)
++    scored = metrics.loc[metrics["status"] == "scored"]
++    if (scored.empty or scored[["dockq", "iptm", "cached_shipped_iptm"]].isna().any().any()
++            or scored[INTERFACE].eq("").any().any()):
++        raise ValueError(f"Incomplete interface scores in {path}")
++    summary = {
++        "examples": int(dedup["instance"].nunique()),
++        "distinct_inputs": int(dedup["input_id"].nunique()),
++        "scored_inputs": int(scored["input_id"].nunique()),
++        "pose_rows": int(len(dedup)),
++        "mean_pae_loss": float(dedup.groupby(["input_id", "instance"])["pose_pae_loss"]
++                               .mean().groupby(level="input_id").mean().mean()),
++        "fine_tuned": selection_metrics(scored, "iptm"),
++        "shipped": selection_metrics(scored, "cached_shipped_iptm"),
++    }
++    references_per_input = scored.groupby("input_id")["instance"].nunique()
++    repeated = references_per_input.index[references_per_input > 1]
++    if len(repeated):
++        multi = scored.loc[scored["input_id"].isin(repeated)]
++        summary["multiple_references"] = {
++            "distinct_inputs": int(len(repeated)),
++            "fine_tuned": selection_metrics(multi, "iptm"),
++            "shipped": selection_metrics(multi, "cached_shipped_iptm"),
++        }
++    with NamedTemporaryFile("w", dir=destination.parent, prefix=f".{destination.stem}-",
++                            delete=False) as stream:
++        temporary = Path(stream.name)
++        try:
++            json.dump(summary, stream, indent=2, allow_nan=False)
++            stream.write("\n")
++            stream.flush()
++            temporary.replace(destination)
++        finally:
++            temporary.unlink(missing_ok=True)
++    print(f"Uncropped metrics: {destination}", flush=True)
++
++
++def early_stopping_reference(output, epoch):
++    """Return the last qualifying epoch when the full patience window has elapsed."""
++    if epoch < FIRST_REFERENCE_EPOCH + STOPPING_PATIENCE:
++        return None
++
++    def value(index):
++        scores = json.loads((output / f"val_epoch{index:02d}.json").read_text(), parse_float=Decimal)
++        hit_rate = Decimal(scores["fine_tuned"][PRIMARY_METRIC])
++        if not hit_rate.is_finite() or not 0 <= hit_rate <= 1:
++            raise ValueError(f"Invalid Val hit rate at epoch {index}")
++        return hit_rate.quantize(Decimal("0.000000000001"))
++
++    reference_epoch = FIRST_REFERENCE_EPOCH
++    reference = value(reference_epoch)
++    for index in range(reference_epoch + 1, epoch + 1):
++        score = value(index)
++        if score > reference + MINIMUM_GAIN:
++            reference_epoch, reference = index, score
++        elif index - reference_epoch >= STOPPING_PATIENCE:
++            return reference_epoch
++    return None
+diff --git a/workflows/sabdab2/train.py b/workflows/sabdab2/train.py
+index 3de15f49c3c3507cf863360e213f24d79fe40705..5e58fedf02b9400343a4f0ab851ca5808f817fc0 100644
+--- a/workflows/sabdab2/train.py
++++ b/workflows/sabdab2/train.py
+@@ -14,6 +14,7 @@ import random
+ from shutil import copyfileobj
+ import sys
+ from tempfile import NamedTemporaryFile, TemporaryDirectory
++from time import monotonic
+ from types import SimpleNamespace
+ 
+ 
+@@ -35,6 +36,8 @@ def options():
+                               help="optional uncropped input length limit for train")
+             mode.add_argument("--native-contact-only", action="store_true",
+                               help="keep training examples with at least one native antibody–antigen interface")
++            mode.add_argument("--train-eval-examples", type=int, default=0,
++                              help="freeze this many random Train examples with at least 0.10 DockQ headroom")
+         else:
+             mode.add_argument("--checkpoint", type=Path, required=True)
+             mode.add_argument("--instance")
+@@ -43,12 +46,18 @@ def options():
+     train.add_argument("--checkpoint", type=Path, required=True)
+     train.add_argument("--output", type=Path, required=True)
+     train.add_argument("--resume", type=Path)
+-    train.add_argument("--epochs", type=int, default=20)
++    train.add_argument("--epochs", type=int, default=10)
+     train.add_argument("--lr", type=float, default=0.001)
+     train.add_argument("--large-crop-size", type=int, default=LARGE_CROP,
+                        help="crop limit for one rotating seed per example and epoch")
+-    train.add_argument("--val-every", type=int, default=2,
++    train.add_argument("--val-every", type=int, default=1,
+                        help="run uncropped validation every N epochs (0 disables it)")
++    train.add_argument("--early-stop", action=argparse.BooleanOptionalAction, default=False,
++                       help="after epoch 3, stop after three Val checks without a gain of more than one percentage point")
++    train.add_argument("--train-every", choices=("0", "1", "3", "5", "10", "auto"), default="0",
++                       help="run uncropped Train evaluation on a fixed cadence or choose after timing")
++    train.add_argument("--time-uncropped", action="store_true",
++                       help="estimate the configured uncropped evaluation durations at launch")
+     evaluation = modes.add_parser("eval")
+     evaluation.add_argument("--manifest", type=Path, required=True)
+     evaluation.add_argument("--checkpoint", type=Path, required=True)
+@@ -78,6 +87,7 @@ from protenix.model.sample_confidence import calculate_iptm
+ from data import (POSES, SEEDS, dataset_paths, freeze_manifest, inventories, load_batch,
+                   pair_count, published_coverage)
+ from dead_ops import SHIPPED_OPS, check_training, skip_verified, verified_modules
++from eval_metrics import early_stopping_reference, summarize
+ import lean_readouts
+ 
+ 
+@@ -87,6 +97,7 @@ POSE_CHUNK = 10
+ BATCH_POSES = 300
+ GRAD_CLIP = 25.0
+ WARMUP = 20
++LONG_EPOCH_SECONDS = 3600
+ ADAMW = {"betas": (0.9, 0.95), "weight_decay": 0.0}
+ 
+ 
+@@ -172,18 +183,22 @@ def to_device(batch, device):
+             "features": {name: tensor.to(device) for name, tensor in batch["features"].items()}}
+ 
+ 
+-def logits_and_losses(head, config, objective, batch, start, stop):
+-    pose = batch["positions"][start:stop]
++def forward_pae(head, config, batch, pose):
+     device = pose.device
+     mixed = torch.autocast(device_type="cuda", dtype=torch.bfloat16) if device.type == "cuda" else nullcontext()
+     with mixed:
+-        logits = head(
++        return head(
+             input_feature_dict=batch["features"], s_inputs=batch["s_inputs"], s_trunk=batch["single"],
+             z_trunk=batch["pair"], pair_mask=None, x_pred_coords=pose,
+             triangle_multiplicative=config.triangle_multiplicative,
+             triangle_attention=config.triangle_attention, inplace_safe=False,
+             chunk_size=128 if len(batch["features"]["asym_id"]) > 768 and not torch.is_grad_enabled() else None,
+         )[1]
++
++
++def logits_and_losses(head, config, objective, batch, start, stop):
++    pose = batch["positions"][start:stop]
++    logits = forward_pae(head, config, batch, pose)
+     losses = torch.stack([pose_loss(objective, logits[i:i+1], pose[i:i+1], batch, j)
+                           for i, j in enumerate(range(start, stop))])
+     return logits, losses
+@@ -211,9 +226,11 @@ def pose_loss(objective, logits, pose, batch, index):
+     return numerator / (valid_rows.sum() * targets + objective.eps)
+ 
+ 
+-def evaluate_rows(logits, loss, batch, objective, sample):
+-    probability = logits.float().softmax(dim=-1)
+-    values = {}
++def evaluate_rows(logits, loss, batch, objective, sample, *, probability=None, values=None):
++    if probability is None:
++        probability = logits.float().softmax(dim=-1)
++    if values is None:
++        values = {}
+     asym = batch["features"]["asym_id"]
+     for row in batch["scores"]:
+         if int(row["sample_id"]) != sample:
+@@ -320,6 +337,17 @@ def training_crop_limit(group, epoch, large_crop_size):
+     return large_crop_size if group["seed"] == large_seed else BASE_CROP
+ 
+ 
++def training_groups_for_epoch(groups, epoch, rotate_references):
++    if not rotate_references:
++        return groups
++    selected = []
++    for group in groups:
++        cases = group["instances"]
++        reference_index = (epoch * len(SEEDS) + SEEDS.index(group["seed"])) % len(cases)
++        selected.append({**group, "instances": [cases[reference_index]]})
++    return selected
++
++
+ def assign_ranks(batch, world, plans, crop_limit):
+     assignments = [[] for _ in range(world)]
+     costs = [0] * world
+@@ -328,7 +356,9 @@ def assign_ranks(batch, world, plans, crop_limit):
+         tokens = plans[group["input_id"]]["tokens"]
+         limit = crop_limit(group)
+         cropped = tokens if limit is None else min(tokens, limit)
+-        cost = tokens ** 2 + len(group["instances"]) * cropped ** 2 * 6
++        n_references = len(group["instances"])
++        cost = (tokens ** 2 + n_references * cropped ** 2 * 6 if limit is not None
++                else (6 + n_references) * tokens ** 2)
+         weighted.append((cost, i, group))
+     for cost, _, group in sorted(weighted, reverse=True):
+         index = costs.index(min(costs))
+@@ -358,19 +388,23 @@ def sum_gradients(parameters, world):
+         dist.all_reduce(value.grad)
+ 
+ 
+-def save_checkpoint(output, epoch, step, head, optimizer, plan_hash, base_hash, large_crop_size=BASE_CROP):
++def save_checkpoint(output, epoch, step, head, optimizer, plan_hash, base_hash, large_crop_size=BASE_CROP,
++                    *, progress=None, epoch_seconds=0.0, train_every=0, eval_estimate=0.0):
+     state = dict(head.named_parameters())
+     payload = {"epoch": epoch, "step": step, "manifest_sha256": plan_hash, "base_checkpoint_sha256": base_hash,
+                "large_crop_size": large_crop_size,
++               "progress": progress, "epoch_seconds": epoch_seconds,
++               "train_every": train_every, "eval_estimate": eval_estimate,
+                "head": {f"confidence_head.{k}": state[k].detach().cpu() for k in sorted(TRAINABLE)},
+                "optimizer": optimizer.state_dict()}
+-    tmp = output / f".epoch{epoch:02d}.pt.tmp"
++    name = f"epoch{epoch + 1:02d}-half.pt" if progress else f"epoch{epoch:02d}.pt"
++    tmp = output / f".{name}.tmp"
+     try:
+         with tmp.open("wb") as stream:
+             torch.save(payload, stream)
+             stream.flush()
+             os.fsync(stream.fileno())
+-        tmp.replace(output / f"epoch{epoch:02d}.pt")
++        tmp.replace(output / name)
+     finally:
+         tmp.unlink(missing_ok=True)
+ 
+@@ -383,10 +417,22 @@ def train(args):
+     records, roles, plans = inventories(release)
+     groups = [group for group in manifest["groups"] if group["split"] == "train"]
+     validation = [group for group in manifest["groups"] if group["split"] == "val"]
++    rotate_references = manifest.get("reference_sampling") == "cycle_one_reference_per_seed"
++    train_evaluation = groups
++    if "train_eval_subset" in manifest:
++        subset = set(manifest["train_eval_subset"]["instances"])
++        train_evaluation = [
++            {**group, "instances": included}
++            for group in groups if (included := [name for name in group["instances"] if name in subset])
++        ]
++        if not subset or {name for group in train_evaluation for name in group["instances"]} != subset:
++            raise ValueError("Train evaluation subset disagrees with the frozen Train examples")
+     if not groups or not manifest["val_pdbs"] or args.epochs < 1 or not np.isfinite(args.lr) or args.lr <= 0:
+         raise ValueError("Expected a frozen train/validation manifest, positive epoch count and learning rate")
+     if args.large_crop_size < BASE_CROP or args.val_every < 0 or (args.val_every and not validation):
+         raise ValueError(f"Expected a large crop of at least {BASE_CROP} and a valid validation schedule")
++    if args.early_stop and args.val_every != 1:
++        raise ValueError("Early stopping requires Val every epoch. Use --no-early-stop for other schedules.")
+     if {group["input_id"] for group in groups} & {group["input_id"] for group in validation}:
+         raise ValueError("A cached input appears on both sides of the frozen split")
+     if any(records[name]["pdb_id"] in set(manifest["val_pdbs"])
+@@ -399,6 +445,8 @@ def train(args):
+     torch.cuda.set_device(index)
+     device = torch.device("cuda", index)
+     torch.backends.cuda.matmul.allow_tf32 = True
++    torch.backends.cudnn.allow_tf32 = True
++    torch.set_float32_matmul_precision("high")
+     if world > 1:
+         dist.init_process_group(backend="nccl", timeout=timedelta(hours=2))
+     head, config, objective, modules, calls = make_head(args.checkpoint, device)
+@@ -406,6 +454,9 @@ def train(args):
+     parameters = [value for value in head.parameters() if value.requires_grad]
+     optimizer = torch.optim.AdamW(parameters, lr=args.lr, **ADAMW)
+     first = step = 0
++    progress = None
++    epoch_seconds = eval_estimate = 0.0
++    train_every = 0 if args.train_every == "auto" else int(args.train_every)
+     if args.resume:
+         state = torch.load(args.resume, map_location="cpu", weights_only=True)
+         if state["manifest_sha256"] != plan_hash:
+@@ -417,32 +468,82 @@ def train(args):
+         load_trained_weights(head, state)
+         optimizer.load_state_dict(state["optimizer"])
+         first, step = state["epoch"], state["step"]
++        progress = state.get("progress")
++        epoch_seconds = state.get("epoch_seconds", 0.0)
++        eval_estimate = state.get("eval_estimate", 0.0)
++        if args.train_every == "auto":
++            train_every = state.get("train_every", 0)
+     if rank == 0:
+         args.output.mkdir(parents=True, exist_ok=bool(args.resume))
+-        print(f"Training on {sum(len(g['instances']) * POSES for g in groups):,} pose visits per epoch",
++        epoch_groups = training_groups_for_epoch(groups, first, rotate_references)
++        print(f"Training on {sum(len(g['instances']) * POSES for g in epoch_groups):,} pose visits per epoch",
+               flush=True)
++        if rotate_references:
++            print("One rotating reference per seed during training. Evaluations weight each input once.",
++                  flush=True)
+         print(f"Crops: {BASE_CROP} tokens on four seeds, up to {args.large_crop_size} on one rotating seed. "
+-              f"Uncropped validation interval: {args.val_every} (0 disables it).", flush=True)
++              f"Uncropped Val interval: {args.val_every}; Train interval: {args.train_every}.", flush=True)
++        if "train_eval_subset" in manifest:
++            eval_inputs = len({group["input_id"] for group in train_evaluation})
++            print(f"Uncropped Train uses {eval_inputs} fixed inputs and {len(subset)} references.", flush=True)
++        print(f"CUDA kernels: triangle attention {config.triangle_attention}, "
++              f"triangle multiplication {config.triangle_multiplicative}. "
++              f"Activation checkpointing above {BASE_CROP} tokens.", flush=True)
+     if world > 1:
+         dist.barrier()
+ 
+-    def validate(epoch):
+-        if epoch > 0 and args.val_every and epoch % args.val_every == 0:
+-            path = args.output / f"val_epoch{epoch:02d}.csv"
+-            if not path.exists():
+-                validate_checkpoint(path, head, config, objective, release, labels, roles, validation, plans,
+-                                    device, world, rank)
++    if not eval_estimate and (args.time_uncropped or (args.train_every == "auto" and not train_every)):
++        eval_estimate = time_uncropped(head, config, objective, release, labels, roles, train_evaluation,
++                                      validation, plans, device, world, rank)
++
++    def evaluate_epoch(epoch):
++        for split, interval, entries in (("val", args.val_every, validation),
++                                         ("train", train_every, train_evaluation)):
++            if epoch > 0 and interval and epoch % interval == 0:
++                path = args.output / f"{split}_epoch{epoch:02d}.csv"
++                if not path.exists():
++                    validate_checkpoint(path, head, config, objective, release, labels, roles, entries, plans,
++                                        device, world, rank)
++                if rank == 0:
++                    summarize(path)
++                if world > 1:
++                    dist.barrier()
++        if not args.early_stop:
++            return False
++        reference = [early_stopping_reference(args.output, epoch) if rank == 0 else None]
++        if world > 1:
++            dist.broadcast_object_list(reference, src=0)
++        if reference[0] is None:
++            return False
++        if rank == 0:
++            print(f"Early stopping at epoch {epoch}. Val DockQ > 0.23 hit rate gained no more than "
++                  f"one percentage point in the three epochs after epoch {reference[0]}.", flush=True)
++        return True
+ 
+-    validate(first)
++    if progress is None and evaluate_epoch(first):
++        if world > 1:
++            dist.destroy_process_group()
++        return
+     for epoch in range(first, args.epochs):
+         crop_limit = lambda group: training_crop_limit(group, epoch, args.large_crop_size)
++        epoch_groups = training_groups_for_epoch(groups, epoch, rotate_references)
+         schedule = [(assign_ranks(batch, world, plans, crop_limit)[rank], count)
+-                    for batch, count in global_batches(groups, epoch)]
++                    for batch, count in global_batches(epoch_groups, epoch)]
++        start_batch = progress["batches"] if progress else 0
++        loss_total = progress["loss"] if progress else 0.0
++        n_poses = progress["poses"] if progress else 0
++        elapsed = progress["seconds"] if progress else 0.0
++        if progress and (not 0 < start_batch < len(schedule)
++                         or n_poses != sum(count for _, count in schedule[:start_batch])):
++            raise ValueError("The checkpoint position disagrees with the epoch batch schedule")
++        half_saved = bool(progress)
++        progress = None
++        started = monotonic() - elapsed
++        half = (len(schedule) + 1) // 2
+         prepare = lambda group: load_batch(release, labels, roles, group, epoch, crop_limit(group))
+-        reading = prefetch((group for batch, _ in schedule for group in batch), prepare)
+-        loss_total = 0.0
+-        n_poses = 0
+-        for local, total in schedule:
++        remaining = schedule[start_batch:]
++        reading = prefetch((group for batch, _ in remaining for group in batch), prepare)
++        for completed, (local, total) in enumerate(remaining, start_batch + 1):
+             optimizer.zero_grad(set_to_none=True)
+             local_sum = torch.zeros((), device=device)
+             for _ in local:
+@@ -455,10 +556,12 @@ def train(args):
+                     for name in ("positions", "true_coordinate", "coordinate_mask"):
+                         batch[name] = batch[name][slots]
+                     tokens = len(batch["features"]["asym_id"])
++                    head.pairformer_stack.blocks_per_ckpt = None if tokens <= BASE_CROP else 1
+                     # Keep the total pair activations per forward near the 256-token budget.
+                     chunk = max(1, min(POSE_CHUNK, POSE_CHUNK * BASE_CROP ** 2 // tokens ** 2))
+                     for offset in range(0, POSES, chunk):
+-                        _, loss = logits_and_losses(head, config, objective, batch, offset, offset + chunk)
++                        stop = min(offset + chunk, POSES)
++                        _, loss = logits_and_losses(head, config, objective, batch, offset, stop)
+                         (loss.sum() / total).backward()
+                         local_sum += loss.detach().sum()
+             sum_gradients(parameters, world)
+@@ -471,17 +574,42 @@ def train(args):
+                 dist.all_reduce(local_sum)
+             loss_total += float(local_sum)
+             n_poses += total
+-            if rank == 0 and step % 25 == 0:
+-                print(f"epoch {epoch + 1} step {step} poses {n_poses} PAE {loss_total / n_poses:.6f}", flush=True)
++            elapsed = monotonic() - started
++            forecast = elapsed * len(schedule) / completed
++            if rank == 0 and (step % 25 == 0 or epoch == 0 and completed == 5):
++                print(f"epoch {epoch + 1} step {step} poses {n_poses} PAE {loss_total / n_poses:.6f} "
++                      f"elapsed {elapsed:.0f}s projected epoch {forecast:.0f}s", flush=True)
++            if (rank == 0 and not half_saved and half <= completed < len(schedule)
++                    and (forecast >= LONG_EPOCH_SECONDS or epoch_seconds >= LONG_EPOCH_SECONDS)):
++                cursor = {"batches": completed, "poses": n_poses, "loss": loss_total, "seconds": elapsed}
++                save_checkpoint(args.output, epoch, step, head, optimizer, plan_hash, base_hash,
++                                args.large_crop_size, progress=cursor, epoch_seconds=epoch_seconds,
++                                train_every=train_every, eval_estimate=eval_estimate)
++                half_saved = True
++                print(f"epoch {epoch + 1} intermediate checkpoint saved after {completed}/{len(schedule)} batches",
++                      flush=True)
+         reading.close()
+         if calls and any(calls.values()):
+             check_training(modules, calls)
++        epoch_seconds = monotonic() - started
++        if args.train_every == "auto" and not train_every:
++            selected = [5 if eval_estimate <= epoch_seconds else 10]
++            if world > 1:
++                dist.broadcast_object_list(selected, src=0)
++            train_every = selected[0]
++            if rank == 0:
++                print(f"Uncropped Train evaluation every {train_every} epochs "
++                      f"(estimated {eval_estimate:.0f}s per evaluation).", flush=True)
+         if rank == 0:
+-            save_checkpoint(args.output, epoch + 1, step, head, optimizer, plan_hash, base_hash, args.large_crop_size)
+-            print(f"epoch {epoch + 1} complete, {n_poses} poses, mean PAE {loss_total / n_poses:.6f}", flush=True)
++            save_checkpoint(args.output, epoch + 1, step, head, optimizer, plan_hash, base_hash,
++                            args.large_crop_size, epoch_seconds=epoch_seconds, train_every=train_every,
++                            eval_estimate=eval_estimate)
++            print(f"epoch {epoch + 1} complete, {n_poses} poses, mean PAE {loss_total / n_poses:.6f}, "
++                  f"{epoch_seconds:.0f}s", flush=True)
+         if world > 1:
+             dist.barrier()
+-        validate(epoch + 1)
++        if evaluate_epoch(epoch + 1):
++            break
+     if world > 1:
+         dist.destroy_process_group()
+ 
+@@ -493,29 +621,100 @@ def load_trained_weights(head, state):
+     head.load_state_dict(tensors, strict=False)
+ 
+ 
+-def write_evaluation_rows(stream, head, config, objective, release, labels, roles, groups, device):
++def write_evaluation_rows(stream, head, config, objective, release, labels, roles, groups, device,
++                          *, progress_label=None):
+     writer = None
+     was_training = head.training
+     head.eval()
+     try:
+         with torch.no_grad():
+-            for group in groups:
+-                for case in load_batch(release, labels, roles, group, 0, None):
+-                    batch = to_device(case, device)
+-                    for sample in range(POSES):
+-                        logits, values = logits_and_losses(head, config, objective, batch, sample, sample + 1)
+-                        for row in evaluate_rows(logits, values[0], batch, objective, sample):
++            for completed, group in enumerate(groups, 1):
++                primary, *additional = load_batch(release, labels, roles, group, 0, None)
++                model_input = to_device(primary, device)
++                references = [model_input]
++                for case in additional:
++                    references.append({
++                        **model_input, "instance": case["instance"], "scores": case["scores"],
++                        "true_coordinate": case["true_coordinate"].to(device),
++                        "coordinate_mask": case["coordinate_mask"].to(device),
++                    })
++                for sample in range(POSES):
++                    pose = model_input["positions"][sample:sample+1]
++                    logits = forward_pae(head, config, model_input, pose)
++                    probability = logits.float().softmax(dim=-1)
++                    values = {}
++                    for reference in references:
++                        loss = pose_loss(objective, logits, pose, reference, sample)
++                        for row in evaluate_rows(logits, loss, reference, objective, sample,
++                                                 probability=probability, values=values):
+                             if writer is None:
+                                 writer = csv.DictWriter(stream, fieldnames=list(row), lineterminator="\n")
+                                 writer.writeheader()
+                             writer.writerow(row)
++                if progress_label and (completed % 50 == 0 or completed == len(groups)):
++                    print(f"Uncropped {progress_label}: {completed}/{len(groups)} rank 0 bundles",
++                          flush=True)
+     finally:
+         head.train(was_training)
+     if groups and writer is None:
+         raise ValueError("Evaluation produced no score rows")
+ 
+ 
++def time_uncropped(head, config, objective, release, labels, roles, training, validation, plans, device, world, rank):
++    def tokens(group):
++        return plans[group["input_id"]]["tokens"]
++
++    # Sample across the full input-length range with one reference per seed bundle.
++    ordered = sorted(training + validation, key=tokens)
++    positions = np.linspace(0, len(ordered) - 1, min(2 * world, len(ordered)), dtype=int)
++    sample = [ordered[index] for index in positions]
++    local = assign_ranks(sample, world, plans, lambda _: None)[rank]
++    timings = []
++    with open(os.devnull, "w") as sink:
++        def time_bundle(group, references):
++            started = monotonic()
++            selected = {**group, "instances": group["instances"][:references]}
++            write_evaluation_rows(sink, head, config, objective, release, labels, roles, [selected], device)
++            torch.cuda.synchronize(device)
++            return monotonic() - started
++
++        for group in local:
++            single = time_bundle(group, 1)
++            extra = None
++            if len(group["instances"]) > 1:
++                extra = max(0.0, (time_bundle(group, 2) - single) / single)
++            timings.append((tokens(group), single, extra))
++    gathered = [None] * world
++    if world > 1:
++        dist.all_gather_object(gathered, timings)
++    else:
++        gathered[0] = timings
++    observations = {}
++    extra_costs = []
++    for part in gathered:
++        for size, seconds, extra in part:
++            observations.setdefault(size, []).append(seconds)
++            if extra is not None:
++                extra_costs.append(extra)
++    sizes = sorted(observations)
++    seconds = [float(np.median(observations[size])) for size in sizes]
++    extra_ratio = float(np.median(extra_costs)) if extra_costs else 0.0
++
++    def duration(groups):
++        by_rank = assign_ranks(groups, world, plans, lambda _: None)
++        return max(sum((1 + (len(group["instances"]) - 1) * extra_ratio)
++                       * np.interp(tokens(group), sizes, seconds)
++                       for group in assigned) for assigned in by_rank)
++
++    train_seconds, val_seconds = duration(training), duration(validation)
++    if rank == 0:
++        print(f"Uncropped timing pilot ({len(sample)} bundles, {world} GPUs): "
++              f"estimated Train {train_seconds:.0f}s, Val {val_seconds:.0f}s", flush=True)
++    return float(train_seconds)
++
++
+ def validate_checkpoint(path, head, config, objective, release, labels, roles, groups, plans, device, world, rank):
++    started = monotonic()
+     local = assign_ranks(groups, world, plans, lambda _: None)[rank]
+     temp = TemporaryDirectory(prefix=f".{path.stem}-", dir=path.parent) if rank == 0 else nullcontext()
+     with temp as directory:
+@@ -524,7 +723,8 @@ def validate_checkpoint(path, head, config, objective, release, labels, roles, g
+             dist.broadcast_object_list(shared, src=0)
+         shards = Path(shared[0])
+         with (shards / f"rank{rank}.csv").open("w", newline="") as stream:
+-            write_evaluation_rows(stream, head, config, objective, release, labels, roles, local, device)
++            write_evaluation_rows(stream, head, config, objective, release, labels, roles, local, device,
++                                  progress_label=path.stem if rank == 0 else None)
+         if world > 1:
+             dist.barrier()
+         if rank == 0:
+@@ -543,7 +743,7 @@ def validate_checkpoint(path, head, config, objective, release, labels, roles, g
+                         copyfileobj(stream, combined)
+                 if not header:
+                     raise ValueError("Validation produced no score rows")
+-            print(f"Uncropped validation complete: {path}", flush=True)
++            print(f"Uncropped {path.stem} complete in {monotonic() - started:.0f}s: {path}", flush=True)
+     if world > 1:
+         dist.barrier()
+ 
+@@ -573,10 +773,16 @@ def evaluate(args):
+ if __name__ == "__main__":
+     torch.set_num_threads(1)
+     if ARGS.mode == "freeze":
++        if ARGS.train_eval_examples < 0:
++            raise ValueError("--train-eval-examples must be nonnegative")
+         selected = [line.strip().lower() for line in ARGS.val_pdbs.read_text().splitlines() if line.strip()]
+         frozen = freeze_manifest(ARGS.release.resolve(), ARGS.labels.resolve(), selected, ARGS.manifest,
+-                                 ARGS.max_train_tokens, ARGS.native_contact_only)
++                                 ARGS.max_train_tokens, ARGS.native_contact_only,
++                                 train_eval_examples=ARGS.train_eval_examples)
+         print(f"Froze {len(frozen['groups'])} groups; excluded {len(frozen['train_aliases_excluded'])} train aliases")
++        if ARGS.train_eval_examples:
++            candidates = frozen["train_eval_subset"]["eligible_examples"]
++            print(f"Froze {ARGS.train_eval_examples} uncropped Train examples from {candidates} eligible examples.")
+     elif ARGS.mode == "smoke":
+         smoke(ARGS)
+     elif ARGS.mode == "eval":

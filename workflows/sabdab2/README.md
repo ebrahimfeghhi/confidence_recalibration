@@ -8,6 +8,7 @@ The Oxford SAbDab2 v0.3.0 protein-antigen training split has 4,180 reference exa
 | [generation/](generation/) | Folds seed bundles, aligns predicted and reference chains, and publishes the DockQ/iPTM table. |
 | [validation/](validation/) | Builds and records a cluster-held-out split within Oxford train. |
 | [train.py](train.py) | Freezes the manifest, trains the confidence head, and evaluates uncropped poses. |
+| [dockq_percentile/](dockq_percentile/) | Records and launches the separate full-head DockQ percentile experiment on the frozen Train and Val cohorts. |
 | [data.py](data.py) | Builds reference-coordinate labels and loads aligned crops from the compressed cache. |
 | [dead_ops.py](dead_ops.py), [lean_readouts.py](lean_readouts.py) | Verify the shipped head's ten zero-residual operations and keep only the needed readouts. |
 

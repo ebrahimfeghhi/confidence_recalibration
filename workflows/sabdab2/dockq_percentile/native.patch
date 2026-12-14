@@ -1,0 +1,307 @@
+diff --git a/af3/src/sampler.cuh b/af3/src/sampler.cuh
+index 8cbf9585bbe030ed67fd9b8447d10fdda88663a7..295b6941f7b134cd02c373c696fa045eeba983ce 100644
+--- a/af3/src/sampler.cuh
++++ b/af3/src/sampler.cuh
+@@ -659,7 +659,7 @@ inline void writeConfidences(const std::string& pdbPath, const std::vector<size_
+                              const std::vector<float>& plddt, const std::vector<float>& pae,
+                              const std::vector<float>& tmTerm, const std::vector<float>& contact,
+                              double ptm, double iptm, double ranking, double meanPlddt,
+-                             bool hasClash, double fractionDisordered) {
++                             bool hasClash, double fractionDisordered, bool trainingInputs = false) {
+   std::string stem = pdbPath.size() > 4 && (pdbPath.substr(pdbPath.size() - 4) == ".pdb" ||
+                                             pdbPath.substr(pdbPath.size() - 4) == ".cif")
+     ? pdbPath.substr(0, pdbPath.size() - 4) : pdbPath;
+@@ -715,12 +715,19 @@ inline void writeConfidences(const std::string& pdbPath, const std::vector<size_
+   for (int i = 0; i < n; ++i) fprintf(f, "%s\"%s\"", i ? ", " : "", chainId(asym[i]).c_str());
+   fprintf(f, "],\n");
+   if (!tmTerm.empty()) {
++    if (trainingInputs) {
++      fprintf(f, "  \"chain_pair_iptm_chain_ids\": [");
++      for (int a = 0; a < nc; ++a) fprintf(f, "%s\"%s\"", a ? ", " : "", chainId(chains[a]).c_str());
++      fprintf(f, "],\n");
++    }
+     fprintf(f, "  \"chain_pair_iptm\": [");
+     for (int a = 0; a < nc; ++a) {
+       fprintf(f, "%s[", a ? ", " : "");
+       for (int b = 0; b < nc; ++b) {
+         if (b) fprintf(f, ", ");
+-        num(f, pairIptm[(size_t)a * nc + b]);
++        const double value = pairIptm[(size_t)a * nc + b];
++        if (trainingInputs && std::isfinite(value)) fprintf(f, "%.17g", value);
++        else num(f, value);
+       }
+       fprintf(f, "]");
+     }
+diff --git a/grad/af3.cuh b/grad/af3.cuh
+index 0fbe7c50f9fc7847b33f5a9df52e62352bdedb6a..24aa0012500057f0b68216c2f656a5dc5bb6c7c1 100644
+--- a/grad/af3.cuh
++++ b/grad/af3.cuh
+@@ -495,6 +495,8 @@ struct Pairformer {
+   GatedTransition pairTrans, singleTrans;
+   SingleAttn single;
+   bool hasSingle = true;              // the template stack and the MSA module's pair half have no single track
++  bool skipTriOut = false, skipTriIn = false;
++  bool skipGrid1 = false, skipGrid2 = false, skipTransition = false;
+   bool hasGrid = true;                // Mol-1's PairMixer blocks carry no triangle attention
+   bool parallel = false;              // chai-1: every update reads the block's input, and they are summed
+   // training's dropout (OpenFold3's pair_dropout, AF3 Algorithm 17): the two triangle multiplications' and the
+@@ -631,19 +633,31 @@ inline PairformerSave pairformerForward(Pairformer& b, const Dialect& d, const r
+       perRow = dropAxis(perRow, b.dropLines);
+       return Resid{in, rate > 0 ? dropTable(n, n, Cz, perRow, rate, dropMix(b.dropSeed * 8 + module), b.dropLines) : nullptr, perRow, rate};
+     };
+-    s.p1 = ARENA.get(nn * Cz);
+-    s.tOut = triMulForward(b.triOut, pair, pairMask, s.p1, n, link(pair, true, DROP3_TRI_OUT));
+-    s.p2 = ARENA.get(nn * Cz);
+-    s.tIn = triMulForward(b.triIn, s.p1, pairMask, s.p2, n, link(s.p1, true, DROP3_TRI_IN));
+-    s.p4 = s.p2;
+-    if (b.hasGrid) {
++    s.p1 = const_cast<real*>(pair);
++    if (!b.skipTriOut) {
++      s.p1 = ARENA.get(nn * Cz);
++      s.tOut = triMulForward(b.triOut, pair, pairMask, s.p1, n, link(pair, true, DROP3_TRI_OUT));
++    }
++    s.p2 = s.p1;
++    if (!b.skipTriIn) {
++      s.p2 = ARENA.get(nn * Cz);
++      s.tIn = triMulForward(b.triIn, s.p1, pairMask, s.p2, n, link(s.p1, true, DROP3_TRI_IN));
++    }
++    s.p3 = s.p2;
++    if (b.hasGrid && !b.skipGrid1) {
+       s.p3 = ARENA.get(nn * Cz);
+       s.g1 = gridForward(b.grid1, d, s.p2, pairMask, maskT, s.p3, n, link(s.p2, true, DROP3_START));
++    }
++    s.p4 = s.p3;
++    if (b.hasGrid && !b.skipGrid2) {
+       s.p4 = ARENA.get(nn * Cz);
+       s.g2 = gridForward(b.grid2, d, s.p3, pairMask, maskT, s.p4, n, link(s.p3, false, DROP3_END));
+     }
+-    s.pair5 = cloneR(s.p4, nn * Cz);
+-    s.pt = gtForward(b.pairTrans, s.p4, s.pair5, nn, 1);
++    s.pair5 = s.p4;
++    if (!b.skipTransition) {
++      s.pair5 = cloneR(s.p4, nn * Cz);
++      s.pt = gtForward(b.pairTrans, s.p4, s.pair5, nn, 1);
++    }
+   }
+   GK(cudaMemcpyAsync(pairOut, s.pair5, nn * Cz * sizeof(real), cudaMemcpyDeviceToDevice, STREAM));
+   if (!b.hasSingle) return s;
+@@ -655,6 +669,51 @@ inline PairformerSave pairformerForward(Pairformer& b, const Dialect& d, const r
+   return s;
+ }
+ // dpairOut, dsingleOut -> dpair, dsingle (written; may alias the outputs' gradients); dextra added when not null
++// Uncropped PAE inference only needs the most recent pair state.
++inline void paePairformerInference(Pairformer& b, const Dialect& d, const real* input,
++                                   const real* pairMask, const real* maskT, real* output, int n) {
++  const size_t pairs = (size_t)n * n;
++  const size_t elements = pairs * b.triOut.C;
++  real* alternate = ARENA.get(elements);
++  const real* state = input;
++  const auto next = [&] { return state == output ? alternate : output; };
++  b.triOut.divideByLength = b.triIn.divideByLength = d.divideByLength;
++  if (!b.skipTriOut) {
++    Scratch scratch;
++    real* to = next();
++    triMulForward(b.triOut, state, pairMask, to, n, Resid{state, nullptr, true, 0});
++    state = to;
++  }
++  if (!b.skipTriIn) {
++    Scratch scratch;
++    real* to = next();
++    triMulForward(b.triIn, state, pairMask, to, n, Resid{state, nullptr, true, 0});
++    state = to;
++  }
++  if (b.hasGrid && !b.skipGrid1) {
++    Scratch scratch;
++    real* to = next();
++    gridForward(b.grid1, d, state, pairMask, maskT, to, n, Resid{state, nullptr, true, 0});
++    state = to;
++  }
++  if (b.hasGrid && !b.skipGrid2) {
++    Scratch scratch;
++    real* to = next();
++    gridForward(b.grid2, d, state, pairMask, maskT, to, n, Resid{state, nullptr, false, 0});
++    state = to;
++  }
++  if (!b.skipTransition) {
++    Scratch scratch;
++    real* to = next();
++    GK(cudaMemcpyAsync(to, state, elements * sizeof(real), cudaMemcpyDeviceToDevice, STREAM));
++    gtForward(b.pairTrans, state, to, pairs, 1);
++    state = to;
++  }
++  if (state != output) {
++    GK(cudaMemcpyAsync(output, state, elements * sizeof(real), cudaMemcpyDeviceToDevice, STREAM));
++  }
++}
++
+ inline void pairformerBackward(Pairformer& b, const Dialect& d, const PairformerSave& s, const real* pairMask,
+                                const real* maskT, const real* seqMask, const real* dpairOut, const real* dsingleOut,
+                                real* dpair, real* dsingle, real* dextra) {
+@@ -691,16 +750,16 @@ inline void pairformerBackward(Pairformer& b, const Dialect& d, const Pairformer
+       { Scratch sc; real* dsa = cloneR(ds, (size_t)n * Cs); singleBackward(b.single, s.sa, seqMask, dsa, ds, dpb, dextra); }
+       GK(cudaMemcpyAsync(dsingle, ds, (size_t)n * Cs * sizeof(real), cudaMemcpyDeviceToDevice, STREAM));
+     }
+-    { Range r_("bw.pairTrans"); gtBackward(b.pairTrans, s.pt, dpb, dpb); }
++    if (!b.skipTransition) { Range r_("bw.pairTrans"); gtBackward(b.pairTrans, s.pt, dpb, dpb); }
+     // (dropout: an update's gradient is a masked copy of the running one, so the in-place pass reads the copy)
+     const float rate = b.dropRate;
+     auto du = [&](bool perRow, int module) -> const bf* { return rate > 0 ? drop3Bf(dpb, n, n, Cz, perRow, rate, b.dropSeed, module, b.dropLines) : dpb; };
+     if (b.hasGrid) {
+-      { Range r_("bw.grid2"); Scratch sc; gridBackward(b.grid2, d, s.g2, pairMask, maskT, du(false, DROP3_END), dpb); }
+-      { Range r_("bw.grid1"); Scratch sc; gridBackward(b.grid1, d, s.g1, pairMask, maskT, du(true, DROP3_START), dpb); }
++      if (!b.skipGrid2) { Range r_("bw.grid2"); Scratch sc; gridBackward(b.grid2, d, s.g2, pairMask, maskT, du(false, DROP3_END), dpb); }
++      if (!b.skipGrid1) { Range r_("bw.grid1"); Scratch sc; gridBackward(b.grid1, d, s.g1, pairMask, maskT, du(true, DROP3_START), dpb); }
+     }
+-    { Range r_("bw.triIn"); Scratch sc; triMulBackward(b.triIn, s.tIn, pairMask, du(true, DROP3_TRI_IN), dpb); }
+-    { Range r_("bw.triOut"); Scratch sc; triMulBackward(b.triOut, s.tOut, pairMask, du(true, DROP3_TRI_OUT), dpb); }
++    if (!b.skipTriIn) { Range r_("bw.triIn"); Scratch sc; triMulBackward(b.triIn, s.tIn, pairMask, du(true, DROP3_TRI_IN), dpb); }
++    if (!b.skipTriOut) { Range r_("bw.triOut"); Scratch sc; triMulBackward(b.triOut, s.tOut, pairMask, du(true, DROP3_TRI_OUT), dpb); }
+     bfToFK<<<blocks(nn * Cz), 256, 0, STREAM>>>(dpb, dpair, nn * Cz);
+     return;
+   }
+@@ -719,13 +778,13 @@ inline void pairformerBackward(Pairformer& b, const Dialect& d, const Pairformer
+   // (with dropout an update's gradient is the running gradient under the forward's mask: always a masked copy)
+   const float rate = b.dropRate;
+   auto masked = [&](Scratch&, bool perRow, int module) { real* du = cloneR(dp, nn * Cz); drop3(du, n, n, Cz, perRow, rate, b.dropSeed, module, b.dropLines); return du; };
+-  { Range r_("bw.pairTrans"); Scratch sc; real* du = cur(sc); gtBackward(b.pairTrans, s.pt, du, dp); }
++  if (!b.skipTransition) { Range r_("bw.pairTrans"); Scratch sc; real* du = cur(sc); gtBackward(b.pairTrans, s.pt, du, dp); }
+   if (b.hasGrid) {
+-    { Range r_("bw.grid2"); Scratch sc; real* du = rate > 0 ? masked(sc, false, DROP3_END) : cur(sc); gridBackward(b.grid2, d, s.g2, pairMask, maskT, du, dp); }
+-    { Range r_("bw.grid1"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_START) : cur(sc); gridBackward(b.grid1, d, s.g1, pairMask, maskT, du, dp); }
++    if (!b.skipGrid2) { Range r_("bw.grid2"); Scratch sc; real* du = rate > 0 ? masked(sc, false, DROP3_END) : cur(sc); gridBackward(b.grid2, d, s.g2, pairMask, maskT, du, dp); }
++    if (!b.skipGrid1) { Range r_("bw.grid1"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_START) : cur(sc); gridBackward(b.grid1, d, s.g1, pairMask, maskT, du, dp); }
+   }
+-  { Range r_("bw.triIn"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_TRI_IN) : cur(sc); triMulBackward(b.triIn, s.tIn, pairMask, du, dp); }
+-  { Range r_("bw.triOut"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_TRI_OUT) : cur(sc); triMulBackward(b.triOut, s.tOut, pairMask, du, dp); }
++  if (!b.skipTriIn) { Range r_("bw.triIn"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_TRI_IN) : cur(sc); triMulBackward(b.triIn, s.tIn, pairMask, du, dp); }
++  if (!b.skipTriOut) { Range r_("bw.triOut"); Scratch sc; real* du = rate > 0 ? masked(sc, true, DROP3_TRI_OUT) : cur(sc); triMulBackward(b.triOut, s.tOut, pairMask, du, dp); }
+   GK(cudaMemcpyAsync(dpair, dp, nn * Cz * sizeof(real), cudaMemcpyDeviceToDevice, STREAM));
+ }
+ 
+diff --git a/grad/af3conf.cuh b/grad/af3conf.cuh
+index 7351dedf2d59fbb8b42de0d47130ee5903bd334b..9592b4bfbed7ce87ed3e20141a96282133434017 100644
+--- a/grad/af3conf.cuh
++++ b/grad/af3conf.cuh
+@@ -292,6 +292,8 @@ struct ConfidenceHead {
+   // chai-1's grid attentions' transposed output twins: the projection applied is outputProjection + its twin
+   struct Dual { int block, attn; Param twin; };
+   std::vector<Dual> duals;
++  bool pairFeaturesOnly = false;
++  bool paeOnly = false, evaluationOnly = false, keepPairActivations = false;
+   std::vector<Pairformer> blocks;
+   Dialect d;
+ };
+@@ -393,6 +395,7 @@ struct ConfidenceBatch {
+ struct ConfidenceSave {
+   real *l, *r, *sq, *pair0, *single0, *clamped, *sym, *xn, *pn, *sn;
+   int* bin;
++  std::vector<PairformerSave> block_saves;
+   std::vector<real*> pairs, singles;     // each block's input (and the last one's output)
+   LnSave lin_, lx, lp, ls, lr;
+   real* rn = nullptr;            // the resolved head's normalised single
+@@ -404,7 +407,7 @@ struct ConfidenceSave {
+   GlobalNorm gz, gs, gt;
+   int n;
+ };
+-struct ConfidenceLogits { real *pde, *pae, *plddt, *resolved = nullptr; };    // [pairs, 64] (symmetrised), [pairs, 64], [n, dense * 50], [n, dense * 2]
++struct ConfidenceLogits { real *pde, *pae, *plddt, *resolved = nullptr, *pairFeatures = nullptr; };    // [pairs, 64] (symmetrised), [pairs, 64], [n, dense * 50], [n, dense * 2]
+ inline ConfidenceSave confidenceForward(ConfidenceHead& h, const real* trunkPair, const real* trunkSingle, const real* tf,
+                                         const real* beta, const real* seqMask, const real* pairMask, const real* maskT, int n,
+                                         ConfidenceLogits& o, const ConfidenceBatch& cb = {}) {
+@@ -451,7 +454,8 @@ inline ConfidenceSave confidenceForward(ConfidenceHead& h, const real* trunkPair
+     }
+     confPairInitK<<<blocks(nn * h.C), 256, 0, STREAM>>>(s.pairs[0], s.l, s.r, s.bin, s.sq, h.unmasked ? nullptr : pairMask, h.distW.w,
+                                                         h.hasDist ? h.distF.w : nullptr, n, h.C);
+-    if (h.globalNorm) { s.singles[0] = ARENA.get((size_t)n * h.Cs); s.gs = gnForward(trunkSingle, seqMask, n, h.Cs, h.Cs, s.singles[0]); }
++    if (h.paeOnly) { s.singles[0] = nullptr; }
++    else if (h.globalNorm) { s.singles[0] = ARENA.get((size_t)n * h.Cs); s.gs = gnForward(trunkSingle, seqMask, n, h.Cs, h.Cs, s.singles[0]); }
+     else if (h.singleNorm) {
+       s.clamped = ARENA.get((size_t)n * h.Cs);
+       clampFwdK<<<blocks((size_t)n * h.Cs), 256, 0, STREAM>>>(trunkSingle, s.clamped, (real)512, (size_t)n * h.Cs);
+@@ -459,13 +463,30 @@ inline ConfidenceSave confidenceForward(ConfidenceHead& h, const real* trunkPair
+     } else s.singles[0] = cloneR(trunkSingle, (size_t)n * h.Cs);
+   }
+   DualScope duals(h);
++  real* alternate = h.evaluationOnly ? ARENA.get(nn * h.C) : nullptr;
++  if (h.keepPairActivations && !h.evaluationOnly) s.block_saves.resize(h.blocks.size());
+   for (size_t k = 0; k < h.blocks.size(); ++k) {
+-    s.pairs[k + 1] = ARENA.get(nn * h.C); s.singles[k + 1] = ARENA.get((size_t)n * h.Cs);
+-    Scratch sc;
+-    pairformerForward(h.blocks[k], h.d, s.pairs[k], s.singles[k], pairMask, maskT, seqMask, nullptr, s.pairs[k + 1],
+-                      s.singles[k + 1], n);
++    s.pairs[k + 1] = h.evaluationOnly ? (k % 2 ? s.pairs[0] : alternate) : ARENA.get(nn * h.C); s.singles[k + 1] = h.paeOnly ? nullptr : ARENA.get((size_t)n * h.Cs);
++    if (h.evaluationOnly) {
++      Scratch sc;
++      paePairformerInference(h.blocks[k], h.d, s.pairs[k], pairMask, maskT, s.pairs[k + 1], n);
++    } else if (s.block_saves.empty()) {
++      Scratch sc;
++      pairformerForward(h.blocks[k], h.d, s.pairs[k], s.singles[k], pairMask, maskT, seqMask, nullptr,
++                        s.pairs[k + 1], s.singles[k + 1], n);
++    } else {
++      s.block_saves[k] = pairformerForward(h.blocks[k], h.d, s.pairs[k], s.singles[k], pairMask, maskT, seqMask,
++                                           nullptr, s.pairs[k + 1], s.singles[k + 1], n);
++    }
+   }
+   const real* z = s.pairs.back(); const real* sg = s.singles.back();
++  if (h.pairFeaturesOnly) { o.pairFeatures = s.pairs.back(); return s; }
++  if (h.paeOnly) {
++    s.pn = const_cast<real*>(z);
++    if (h.hasPaeLn) { s.pn = ARENA.get(nn * h.C); s.lp = lnForward(h.paeLn, z, s.pn, nn); }
++    o.pae = ARENA.get(nn * h.NB); h.pae.forward(s.pn, o.pae, nn);
++    return s;
++  }
+   // PDE: AF3 LN(z) W, symmetrised after; protenix2 and boltz2 LN(z + z^T) W (boltz2's split by chain)
+   const real* src = z;
+   if (h.preSym) { s.sym = ARENA.get(nn * h.C); pairSymK<<<blocks(nn * h.C), 256, 0, STREAM>>>(z, s.sym, n, h.C); src = s.sym; }
+@@ -498,8 +519,8 @@ inline void confidenceBackward(ConfidenceHead& h, const ConfidenceSave& s, const
+                                const ConfidenceBatch& cb = {}) {
+   Scratch scratch;
+   const int n = s.n; const size_t nn = (size_t)n * n;
+-  real* dz = ARENA.zeros(nn * h.C);
+-  real* dsg = ARENA.zeros((size_t)n * h.Cs);
++  real* dz = d.pairFeatures ? cloneR(d.pairFeatures, nn * h.C) : ARENA.zeros(nn * h.C);
++  real* dsg = h.paeOnly ? nullptr : ARENA.zeros((size_t)n * h.Cs);
+   // a head's logits' cotangent into its projection (and its inter-chain half)
+   auto head = [&](Linear& intra, Linear& inter, const real* x, const real* dl, real* dx) {
+     if (!h.split) { intra.backward(x, dl, dx, nn); return; }
+@@ -533,7 +554,11 @@ inline void confidenceBackward(ConfidenceHead& h, const ConfidenceSave& s, const
+   for (size_t k = h.blocks.size(); k-- > 0;) {
+     DualScope duals(h);
+     Scratch sc;
+-    real *po = ARENA.get(nn * h.C), *so = ARENA.get((size_t)n * h.Cs);
++    if (!s.block_saves.empty()) {
++      pairformerBackward(h.blocks[k], h.d, s.block_saves[k], pairMask, maskT, seqMask, dz, dsg, dz, dsg, nullptr);
++      continue;
++    }
++    real *po = ARENA.get(nn * h.C), *so = h.paeOnly ? nullptr : ARENA.get((size_t)n * h.Cs);
+     auto bs = pairformerForward(h.blocks[k], h.d, s.pairs[k], s.singles[k], pairMask, maskT, seqMask, nullptr, po, so, n);
+     pairformerBackward(h.blocks[k], h.d, bs, pairMask, maskT, seqMask, dz, dsg, dz, dsg, nullptr);
+   }
+@@ -569,6 +594,11 @@ inline void confidenceBackward(ConfidenceHead& h, const ConfidenceSave& s, const
+     return;
+   }
+   confPairInitBwdW(dz, s.bin, s.sq, h.unmasked ? nullptr : pairMask, h.distW.g, h.hasDist ? h.distF.g : nullptr, n, h.C, h.bins);
++  if (h.paeOnly) {
++    h.leftTf.backward(tf, dl, nullptr, n);
++    h.rightTf.backward(tf, dr, nullptr, n);
++    return;
++  }
+   // the single's input
+   if (h.globalNorm) { if (dtrunkSingle) gnBackward(s.gs, trunkSingle, seqMask, n, dsg, dtrunkSingle, true); }
+   else if (h.singleNorm) {
+diff --git a/grad/core.cuh b/grad/core.cuh
+index 3ef2fa7c1038d90a6fbee8ed8fd2696c24730cc3..74edc680eed7d9e95b9bbe3632a251dac636aa59 100644
+--- a/grad/core.cuh
++++ b/grad/core.cuh
+@@ -529,7 +529,10 @@ inline void gemmEx(cublasOperation_t a, cublasOperation_t b, int m, int n, int k
+     cublasLtMatmulPreferenceDestroy(pr);
+     if (!nh) { fprintf(stderr, "gemmEx: no cuBLASLt algorithm for %d x %d x %d\n", m, n, k); exit(1); }
+     p.algo = h[0].algo;
+-    if (nh > 1 && !DETERMINISTIC) {   // time them on a scratch C (offset as C is, for its alignment): two rounds, the minimum
++    // Keep the scratch output for algorithm timing bounded on variable-length confidence inputs.
++    // A large GEMM still takes the first supported cuBLASLt heuristic.
++    const size_t tuneBytes = ((size_t)lc * (n - 1) + m) * (tC == CUDA_R_32F ? 4 : 2) + 16;
++    if (nh > 1 && !DETERMINISTIC && tuneBytes <= (32ULL << 20)) {   // time them on a scratch C (offset as C is, for its alignment): two rounds, the minimum
+       const size_t es = tC == CUDA_R_32F ? 4 : 2, bytes = ((size_t)lc * (n - 1) + m) * es + 16;
+       char* sc; GK(cudaMallocAsync(&sc, bytes, STREAM));
+       void* tc = sc + ((uintptr_t)C % 16);
