@@ -20,4 +20,5 @@ fi
 test "$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)" -gt 300000000
 CUDA_VISIBLE_DEVICES=$("$python" "$source_dir/wait_cards.py" --timeout 30 "$@")
 export CUDA_VISIBLE_DEVICES
-exec "$python" -m torch.distributed.run --standalone --nproc_per_node=3 "$source_dir/train_dockq.py"
+exec "$python" -m torch.distributed.run --standalone --nproc_per_node=3 "$source_dir/train_dockq.py" \
+    --crop-mode "${DOCKQ_CROP_MODE:-pose-mapped}"

@@ -61,6 +61,28 @@ def requests_for_case(case, values):
     return posed
 
 
+def schedule_crop_samples(cases, pose_order):
+    """Pair the original sample ID used by the targets with its position within the crop."""
+    if len({(case["instance"], case["seed"]) for case in cases}) != 1:
+        raise ValueError("An optimizer group must contain one reference and seed")
+    locations = {}
+    for index, case in enumerate(cases):
+        poses = case.get("pose_indices", range(POSES))
+        if len(poses) != len(case["positions"]):
+            raise ValueError("Mapped crop has the wrong number of pose coordinates")
+        for local, pose in enumerate(poses):
+            if pose in locations:
+                raise ValueError(f"Pose {pose} appears in multiple crop groups")
+            locations[pose] = (index, local)
+    if locations.keys() != set(range(POSES)):
+        raise ValueError("Mapped crops must partition all 30 scheduled poses")
+    scheduled = [[] for _ in cases]
+    for pose in pose_order:
+        index, local = locations[pose]
+        scheduled[index].append((pose, local))
+    return scheduled
+
+
 def to_device(case, device):
     out = {name: case[name].to(device) for name in MODEL_INPUTS}
     out["features"] = {name: case["features"][name].to(device)
@@ -121,28 +143,37 @@ class Arm:
         self.weights.grad = self.gradient
         self.step = 0
 
-    def batch_backward(self, host, values, total, sample_limit=POSES):
-        request_lists = requests_for_case(host, values)
-        selector = PairSelection(host, self.device)
-        requests = [[entry for entry in posed if selector.pair_indices(entry[0]) is not None]
-                    for posed in request_lists]
-        seed = f"{host['instance']}/{host['seed']}/0".encode()
+    def batch_backward(self, cases, values, total, sample_limit=POSES):
+        first = cases[0]
+        request_lists = requests_for_case(first, values)
+        seed = f"{first['instance']}/{first['seed']}/0".encode()
         rng_seed = int.from_bytes(hashlib.sha256(seed).digest()[:8], "little")
-        indices = np.random.default_rng(rng_seed).permutation(POSES)[:sample_limit]
-        visible = sum(len(requests[index]) for index in indices)
-        eligible = sum(len(request_lists[index]) for index in indices)
-        missing_poses = sum(bool(request_lists[index]) and not requests[index] for index in indices)
+        pose_order = np.random.default_rng(rng_seed).permutation(POSES)[:sample_limit]
+        schedule = schedule_crop_samples(cases, pose_order)
+        eligible = sum(len(request_lists[pose]) for pose in pose_order)
+        visible = missing_poses = 0
         local_loss = torch.zeros((), device=self.device)
-        if visible:
+        for host, crop_schedule in zip(cases, schedule, strict=True):
+            if not crop_schedule:
+                continue
+            selector = PairSelection(host, self.device)
+            visible_samples = []
+            for pose, local in crop_schedule:
+                labels = request_lists[pose]
+                requests = [entry for entry in labels if selector.pair_indices(entry[0]) is not None]
+                visible += len(requests)
+                missing_poses += bool(labels) and not requests
+                if requests:
+                    visible_samples.append((local, requests))
+            if not visible_samples:
+                continue
             batch = to_device(host, self.device)
-            for sample in indices:
-                if not requests[sample]:
-                    continue
-                pair_features = self.native(None, None, batch, batch["positions"][sample:sample+1])
+            for local, requests in visible_samples:
+                pair_features = self.native(None, None, batch, batch["positions"][local:local+1])
                 with torch.enable_grad():
                     pair_features.requires_grad_(True)
-                    predictions = selector.score(pair_features, self.readout, requests[sample])
-                    expected = predictions.new_tensor([target for _, target, _ in requests[sample]])
+                    predictions = selector.score(pair_features, self.readout, requests)
+                    expected = predictions.new_tensor([target for _, target, _ in requests])
                     loss = (predictions - expected).square().sum()
                     (loss / total).backward()
                 self.native.backward(pair_features.grad)
@@ -274,13 +305,18 @@ def run(args, rank, world, device):
 
     arm = Arm(device)
     rotated = training_groups_for_epoch(groups, 0, True)
+
+    def prepare(group):
+        cases = load_batch(release, labels, roles, group, 0, CROP,
+                           pose_mapped_crop=args.crop_mode == "pose-mapped")
+        return cases, read_targets(group["input_id"])
+
     if args.smoke:
         group = min((group for group in rotated if plans[group["input_id"]]["tokens"] >= CROP),
                     key=lambda group: plans[group["input_id"]]["tokens"])
-        host, = load_batch(release, labels, roles, group, 0, CROP)
-        values = read_targets(group["input_id"])
+        cases, values = prepare(group)
         prior = [parameter.detach().clone() for parameter in arm.parameters]
-        statistics = arm.batch_backward(host, values, 2, sample_limit=2)
+        statistics = arm.batch_backward(cases, values, 2, sample_limit=2)
         norms = [float(arm.gradient.norm()), *(float(param.grad.norm()) for param in arm.readout.parameters())]
         if not all(np.isfinite(norm) and norm > 0 for norm in norms):
             raise ValueError(f"Native pair stack and attention readout must receive gradients: {norms}")
@@ -319,7 +355,7 @@ def run(args, rank, world, device):
     identity = {"manifest": sha, "cohort": file_sha256(COHORT),
                 "shipped": file_sha256(SHIPPED), "library": file_sha256(LIBRARY),
                 "world": world, "head_lr": HEAD_LR, "readout_lr": READOUT_LR, "warmup_updates": WARMUP,
-                "crop": CROP, "native_layout": arm.layout}
+                "crop": CROP, "crop_mode": args.crop_mode, "native_layout": arm.layout}
     schedule = [(assign_ranks(batch, world, plans, lambda _: CROP)[rank], count)
                 for batch, count in global_batches(rotated, 0)]
     milestones = (
@@ -336,8 +372,10 @@ def run(args, rank, world, device):
     if latest is not None:
         expected_batch, path = latest
         state = torch.load(path, weights_only=True, map_location="cpu")
-        if state["identity"] != identity:
-            raise ValueError("Checkpoint was written for a different percentile run setup")
+        saved_identity = {"crop_mode": "reference", **state["identity"]}
+        if saved_identity != identity:
+            raise ValueError(f"Checkpoint was written with a different run setup "
+                             f"(saved crop mode {saved_identity['crop_mode']}, requested {args.crop_mode})")
         for parameter, value in zip(arm.parameters, state["weights"], strict=True):
             parameter.copy_(value)
         arm.optimizer.load_state_dict(state["optimizer"])
@@ -350,20 +388,17 @@ def run(args, rank, world, device):
     scheduled = sum(total for _, total in schedule[:index])
     start = monotonic() - elapsed
     print(f"Rank {rank} ready: {len(rotated) * POSES:,} Train poses, {len(schedule):,} updates, "
-          f"{CROP}-token cap, native pair stack, AdamW at {HEAD_LR:g} pretrained and {READOUT_LR:g} readout "
+          f"{CROP}-token cap ({args.crop_mode}), native pair stack, "
+          f"AdamW at {HEAD_LR:g} pretrained and {READOUT_LR:g} readout "
           f"after {WARMUP} warmup updates.", flush=True)
-
-    def prepare(group):
-        host, = load_batch(release, labels, roles, group, 0, CROP)
-        return host, read_targets(group["input_id"])
 
     remaining = schedule[index:]
     reading = prefetch((group for local, _ in remaining for group in local), prepare)
     for step, (local, total) in enumerate(remaining, index + 1):
         statistics = torch.zeros(4, device=device)
         for _ in local:
-            host, values = next(reading)
-            statistics += arm.batch_backward(host, values, total)
+            cases, values = next(reading)
+            statistics += arm.batch_backward(cases, values, total)
         batch_stats, norm = arm.update(statistics, total, world)
         totals += batch_stats
         scheduled += total
@@ -388,7 +423,8 @@ def run(args, rank, world, device):
         details = {"poses": scheduled, "steps": arm.step, "seconds": elapsed,
                    "cropped_training_mse": totals[0] / totals[1], "scored_targets": int(totals[1]),
                    "available_targets": int(totals[2]), "poses_without_visible_targets": int(totals[3]),
-                   "head_lr": HEAD_LR, "readout_lr": READOUT_LR, "warmup_updates": WARMUP}
+                   "head_lr": HEAD_LR, "readout_lr": READOUT_LR, "warmup_updates": WARMUP,
+                   "crop_mode": args.crop_mode}
         (output / "training.json").write_text(json.dumps(details, indent=2) + "\n")
         print(f"Epoch 1 complete: {details}", flush=True)
     if world > 1:
@@ -402,6 +438,8 @@ def run(args, rank, world, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--crop-mode", choices=("pose-mapped", "reference"), default="pose-mapped",
+                        help="match each crop to its pose assignment, or replay the original reference crop")
     args = parser.parse_args()
     torch.set_num_threads(1)
     rank = int(os.environ.get("RANK", "0"))

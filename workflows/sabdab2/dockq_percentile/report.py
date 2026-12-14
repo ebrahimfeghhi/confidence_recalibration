@@ -69,7 +69,8 @@ def write_summary(output):
         "# SAbDab2 full-head DockQ percentile, epoch 1",
         "",
         "Initialized from shipped Protenix and fitted for one full pass over the five Train seeds. "
-        "The run uses the existing 768-token crop and rotating-reference schedule, zero-initialized "
+        f"The run uses a 768-token crop ({train.get('crop_mode', 'reference')}) and the rotating-reference "
+        "schedule, zero-initialized "
         "attention pooling, raw-output percentile MSE, and AdamW. "
         f"Learning rates are {train['head_lr']:.1g} for pretrained weights and {train['readout_lr']:.1g} "
         f"for the new readout, with {train['warmup_updates']} linear warmup updates.",

@@ -1,5 +1,5 @@
 diff --git a/workflows/sabdab2/data.py b/workflows/sabdab2/data.py
-index 78086811c1798d836797ea5c9944c6baf92e6834..512a9846e66e49e699422c889bcf5f7d2655579d 100644
+index 78086811c1798d836797ea5c9944c6baf92e6834..075dd27f33e91240a2d03b417fde6485f92d73c9 100644
 --- a/workflows/sabdab2/data.py
 +++ b/workflows/sabdab2/data.py
 @@ -349,7 +349,8 @@ def published_coverage(generation):
@@ -25,7 +25,56 @@ index 78086811c1798d836797ea5c9944c6baf92e6834..512a9846e66e49e699422c889bcf5f7d
      with NamedTemporaryFile("w", dir=output.parent, delete=False) as stream:
          temp = Path(stream.name)
          try:
-@@ -573,14 +580,19 @@ def load_batch(release, labels, roles, group, epoch, crop_size):
+@@ -511,7 +518,23 @@ def crop_indices(atoms, token_rep, coords, mask, roles, size, key):
+     return np.sort(np.argsort(score, kind="stable")[:size])
+ 
+ 
+-def feature_crop(z, native, pair, keep):
++def group_mapped_crops(reference_keep, representative_atoms, atom_to_token, atom_permutations):
++    """Group saved pose IDs by their exact crop in model-token coordinates."""
++    all_tokens = np.arange(len(representative_atoms))
++    reference_mask = np.zeros(len(all_tokens), dtype=bool)
++    reference_mask[reference_keep] = True
++    cropped_by_mask = {}
++    for pose, model_to_reference_atoms in enumerate(atom_permutations):
++        model_to_reference = atom_to_token[model_to_reference_atoms[representative_atoms]]
++        if not np.array_equal(np.sort(model_to_reference), all_tokens):
++            raise ValueError("Pose atom permutation does not map representative tokens bijectively")
++        model_keep = np.flatnonzero(reference_mask[model_to_reference])
++        _, poses = cropped_by_mask.setdefault(model_keep.tobytes(), (model_keep, []))
++        poses.append(pose)
++    return list(cropped_by_mask.values())
++
++
++def feature_crop(z, native, pair, keep, pose_indices=None):
+     atom_index = np.flatnonzero(np.isin(native["atom_to_token_idx"], keep))
+     token_map = np.full(len(native["asym_id"]), -1, dtype=np.int64)
+     token_map[keep] = np.arange(len(keep))
+@@ -527,18 +550,21 @@ def feature_crop(z, native, pair, keep):
+            ("atom_to_tokatom_idx", "distogram_rep_atom_mask", "is_ligand")},
+     }
+     get = lambda array: torch.from_numpy(np.ascontiguousarray(array))
++    coordinates = z["ci_coordinate"]
++    positions = (coordinates[:, atom_index] if pose_indices is None
++                 else coordinates[np.ix_(pose_indices, atom_index)])
+     return {
+         "features": {k: get(v) for k, v in features.items()},
+         "s_inputs": get(z["ci_s_inputs"][keep]).float(),
+         "single": get(z["ci_s_trunk_f32"][keep]).float(),
+         "pair": get(pair if len(keep) == pair.shape[0] else pair[np.ix_(keep, keep)]).view(torch.bfloat16),
+-        "positions": get(z["ci_coordinate"][:, atom_index]).float(),
++        "positions": get(positions).float(),
+         "frames": get(frames),
+         "pae_rep": get(native["pae_rep_atom_mask"][atom_index]).bool(),
+     }, atom_index
+ 
+ 
+-def load_batch(release, labels, roles, group, epoch, crop_size):
++def load_batch(release, labels, roles, group, epoch, crop_size, *, pose_mapped_crop=False):
+     jobs, generation = dataset_paths(release)
+     ident = group["input_id"]
+     seed = group["seed"]
+@@ -573,27 +599,41 @@ def load_batch(release, labels, roles, group, epoch, crop_size):
              raise ValueError(f"PAE representative atoms are out of order for {ident}")
          compact = {name: trunk[name] for name in ("ci_s_inputs", "ci_s_trunk_f32", "ci_coordinate")}
          axes = dict(zip(native["atom_keys"][token_rep, 0], native["asym_id"], strict=True))
@@ -38,16 +87,50 @@ index 78086811c1798d836797ea5c9944c6baf92e6834..512a9846e66e49e699422c889bcf5f7d
 -            keep = crop_indices(native, token_rep, coords, mask, roles[instance], crop_size,
 -                                f"{instance}/{epoch}/interface-crop")
 -            batch, atoms = feature_crop(compact, native, pair, keep)
+-            permutations = np.stack([indices[atoms] for indices in pose_permutations(
++            atom_permutations = tuple(pose_permutations(
+                 native["atom_keys"], job["sequences"], roles[instance], by_instance[instance]
+-            )])
+-            batch.update({"instance": instance, "seed": seed, "scores": by_instance[instance],
+-                          "chain_axes": axes,
+-                          "true_coordinate": torch.from_numpy(coords[permutations]),
+-                          "coordinate_mask": torch.from_numpy(mask[permutations])})
+-            valid_frame = batch["coordinate_mask"][:, batch["frames"]].all(dim=-1)
+-            valid_frame &= batch["features"]["has_frame"].bool()
+-            valid_target = batch["coordinate_mask"][:, batch["pae_rep"]].any(dim=-1)
+-            if not (valid_frame.any(dim=-1) & valid_target).all():
+-                raise ValueError(f"A pose has no supervised PAE pairs in {instance}/{seed}")
+-            result.append(batch)
++            ))
++            crops = [(None, None)]
 +            if full is None:
 +                keep = crop_indices(native, token_rep, coords, mask, roles[instance], crop_size,
 +                                    f"{instance}/{epoch}/interface-crop")
-+                batch, atoms = feature_crop(compact, native, pair, keep)
-+            else:
-+                features, atoms = full
-+                batch = dict(features)
-             permutations = np.stack([indices[atoms] for indices in pose_permutations(
-                 native["atom_keys"], job["sequences"], roles[instance], by_instance[instance]
-             )])
++                crops = (group_mapped_crops(keep, token_rep, native["atom_to_token_idx"], atom_permutations)
++                         if pose_mapped_crop and len(keep) < len(token_rep) else [(keep, None)])
++            for model_keep, pose_indices in crops:
++                if full is None:
++                    batch, atoms = feature_crop(compact, native, pair, model_keep, pose_indices)
++                else:
++                    features, atoms = full
++                    batch = dict(features)
++                selected = range(POSES) if pose_indices is None else pose_indices
++                permutations = np.stack([atom_permutations[pose][atoms] for pose in selected])
++                batch.update({"instance": instance, "seed": seed, "scores": by_instance[instance],
++                              "chain_axes": axes,
++                              "true_coordinate": torch.from_numpy(coords[permutations]),
++                              "coordinate_mask": torch.from_numpy(mask[permutations])})
++                if pose_indices is not None:
++                    batch["pose_indices"] = tuple(pose_indices)
++                valid_frame = batch["coordinate_mask"][:, batch["frames"]].all(dim=-1)
++                valid_frame &= batch["features"]["has_frame"].bool()
++                valid_target = batch["coordinate_mask"][:, batch["pae_rep"]].any(dim=-1)
++                if not (valid_frame.any(dim=-1) & valid_target).all():
++                    raise ValueError(f"A pose has no supervised PAE pairs in {instance}/{seed}")
++                result.append(batch)
+     return result
+ 
+ 
 diff --git a/workflows/sabdab2/eval_metrics.py b/workflows/sabdab2/eval_metrics.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..5c4228e1108bb35552791e2be237d6148a6e6cd9

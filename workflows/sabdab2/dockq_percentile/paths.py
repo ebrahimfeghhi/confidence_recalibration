@@ -5,7 +5,7 @@ from pathlib import Path
 
 READY = Path(os.environ["SABDAB2_TRAIN_READY"]).expanduser().resolve()
 RUN = Path(os.environ["DOCKQ_RUN_DIR"]).expanduser().resolve()
-WORKFLOW = RUN / "runtime/workflows/sabdab2"
+WORKFLOW = RUN / "runtime-pose-crop-v1/workflows/sabdab2"
 MANIFEST = READY / "first-run/manifest.json"
 TARGETS = RUN / "targets"
 COHORT = READY / "native-train/train-eval-random500.json"
