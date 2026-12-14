@@ -1,0 +1,1879 @@
+diff --git a/workflows/README.md b/workflows/README.md
+index 5bfc8592a58cf50c506e39e293a0687dd82f6c08..60477114776949b4e441f938424ec443e7c00caf 100644
+--- a/workflows/README.md
++++ b/workflows/README.md
+@@ -13,13 +13,15 @@ DATA=/home/ebrahim/confidence_recalibration/extra_training
+ "$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 4,7 --lambda 0.1
+ "$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 0,1 --lambda 1 \
+   --centred-pae-only --manifest workflows/manifests/centred_pae_train80.csv
++"$PY" -BI workflows/train.py pae --data-root "$DATA" --cards 1,4,7 --rank-weight 1 \
++  --epochs 10 --manifest "$DATA/train_val_splits/centred_pae_train80.csv"
+ ```
+ 
+-These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `workflows/runtime/training/runs/` in this checkout.
++These commands preview the run. Add `--execute` once the named cards are free. Checkpoints and logs go to `$DATA/training/runs/`.
+ 
+ - **PAE** uses stock PAE over all valid pairs in a shared 256-token crop. Set λ to 0, 0.1, or 1. The existing trained runs are `psuwh4`, `aew5x4`, and `4atrhq`. The original λ=0.1 run resumed after an epoch with TF32 disabled. New launches enable TF32 from step one.
+ - **Centred PAE only** uses `--centred-pae-only` with a positive λ. The trainer draws eight sibling poses from each seed and matches their centred expected PAE to centred aligned errors. It logs standard PAE with training weight zero. Use the original manifest for a matched comparison with `4atrhq`.
+-- **Trunk-pair masking** uses `--trunk-pair-drop 0.2` with any PAE arm. It drops the cached pair features for each sampled blueprint as a group during training. Protenix keeps the pose-derived distance features.
++- **Within-seed PAE ranking** uses `--rank-weight` alongside standard PAE. For each token pair valid in all eight siblings, it compares the expected PAE values of every pair of siblings with distinct true PAE. A logistic loss penalizes reversed order. The model's predicted within-pair standard deviation scales the margins, with a 0.25 Å floor and no gradient through the scale. Each eligible token pair gets equal weight. The starting weight of 1 is a trial value for the dimensionless ranking loss. Use the original manifest for comparison with `4atrhq`.
+ - **Dead operations** are frozen and skipped in every fresh run. The trainer verifies the shipped head's nine triangle operations and one pair transition on the configured kernels before building AdamW. Resuming an earlier arm verifies its eight candidate operations against the loaded checkpoint. It removes only verified dead parameters from AdamW and restores the surviving moments by name.
+ - **Crops** are built by [build_crop_pool_abag.py](build_crop_pool_abag.py). From `$DATA`, run it with `--skip 9mx1,4zto,9q5m --out /tmp/confidence-crop-pool`.
+ 
+@@ -27,6 +29,14 @@ New runs use [the full-seed training manifest](manifests/centred_pae_train80_ful
+ 
+ *The three epoch-10 runs used the [original training manifest](manifests/centred_pae_train80.csv). It listed 15 seeds for 349 structures and one seed for 16 structures, for 5,251 blueprints. The other cached seeds for those 16 were available for evaluation and were outside the training population.*
+ 
++## DockQ percentile training
++
++The DockQ arm learns only raw-score MSE on the corrected within-interface percentile. Its shared crop is kept when every scheduled pose has a visible scored interface. Otherwise the trainer rotates through the crop pool before running the forward.
++
++Each structure appears once per epoch. Odd epochs use four seeds and even epochs use five, with ten poses per seed and six structures per full update. The 240- and 300-pose updates alternate by epoch, and the final five-structure update uses its actual pose count. Each ten-epoch pass shuffles and consumes all 450 poses per structure exactly once. The default DockQ run uses 30 epochs at a learning rate of 1e-3.
++
++[The milestone runner](run_dockq_milestones.py) previews both fixed evaluation cohorts and checks that the shipped iPTM is available for the same corrected pairs. With `--execute`, it runs five-epoch legs, restores the optimizer between legs, and scores the uncropped train and held-out cohorts using the new [DockQ evaluator](dockq_percentile_eval.py). It writes absolute selection plots with shipped iPTM as the reference after each milestone.
++
+ ## Compare saved heads
+ 
+ ```bash
+@@ -52,7 +62,7 @@ For repeated seeds, use `--plan workflows/manifests/diag1063_plan.csv --expected
+ 
+ The multi-seed summary first averages interfaces within a blueprint and then blueprints within a structure. Each of the 365 structures receives equal weight. Spearman uses only interface groups with defined ranks for every included head. Plot `by_structure.csv` with `plot_diagnostics.py --by-structure` to bootstrap over structures.
+ 
+-To add the 20% trunk-pair-dropout head, run the same plan with `--arms pair-drop20 --pair-dropout-checkpoint <epoch-10-head>`. Include `pair-drop20` with the original four names in the summary command. Use the same output directory and plan.
++To score a new ranking checkpoint, pass `--arms rank-ep5 --checkpoint rank-ep5 <head-path>`. Use `rank-ep10` for the epoch-10 head. To compare it to shipped, include both head names in the summary and use the same output directory and plan.
+ 
+ ## Scores and Paper V2
+ 
+diff --git a/workflows/diagnose.py b/workflows/diagnose.py
+index 3d0014bc301eb5767ea54a3ea8abb98510ac0c64..1a04c7eb476dd5d00d0a786933474b29ecf85b3d 100644
+--- a/workflows/diagnose.py
++++ b/workflows/diagnose.py
+@@ -6,6 +6,7 @@ import csv
+ import math
+ import os
+ from pathlib import Path
++import re
+ import statistics
+ import subprocess
+ import sys
+@@ -20,7 +21,6 @@ ARMS = {
+     "lam0.1": "training/runs/aew5x4/head_ep10_step6570.pt",
+     "lam1.0": "training/runs/4atrhq/head_ep10_step6570.pt",
+ }
+-PAIR_DROPOUT_ARM = "pair-drop20"
+ POSE_IDS = {*range(5), *range(100, 110), *range(200, 215)}
+ PAE_COLUMNS = ("pae_loss_mean", "centred_pae", "centred_corr", "centred_r2", "sd_ratio")
+ SELECTION_COLUMNS = ("spearman", "selected_dockq", "acceptable_023", "acceptable_049")
+@@ -200,10 +200,10 @@ def main():
+                         help="required number of distinct structures (defaults to --expected-blueprints)")
+     parser.add_argument("--verified-scores", type=Path, default=VERIFIED_SCORES)
+     parser.add_argument("--gpu", type=int, help="physical GPU index, required for run")
+-    parser.add_argument("--arms", nargs="+", choices=[*ARMS, PAIR_DROPOUT_ARM],
+-                        help="checkpoints to run or summarize (default: the four original heads)")
+-    parser.add_argument("--pair-dropout-checkpoint", type=Path,
+-                        help="epoch-10 head for the trunk-pair dropout arm")
++    parser.add_argument("--arms", nargs="+",
++                        help="checkpoint names to run or summarize (default: the four original heads)")
++    parser.add_argument("--checkpoint", nargs=2, action="append", default=[],
++                        metavar=("NAME", "PATH"), help="register a checkpoint under a new name")
+     args = parser.parse_args()
+     data = args.data_root.resolve(strict=True)
+     out = args.output_dir.resolve()
+@@ -224,14 +224,18 @@ def main():
+     if args.stage == "check":
+         return
+     checkpoints = dict(ARMS)
+-    if args.pair_dropout_checkpoint is not None:
+-        checkpoints[PAIR_DROPOUT_ARM] = args.pair_dropout_checkpoint.resolve(strict=True)
++    name_pattern = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*")
++    for name, path in args.checkpoint:
++        if name in checkpoints or not name_pattern.fullmatch(name):
++            parser.error(f"invalid or duplicate checkpoint name {name!r}")
++        checkpoints[name] = Path(path).resolve(strict=args.stage == "run")
+     arms = args.arms or list(checkpoints)
+-    if len(set(arms)) != len(arms):
+-        parser.error("--arms must name distinct checkpoints")
++    if len(set(arms)) != len(arms) or any(not name_pattern.fullmatch(name) for name in arms):
++        parser.error("--arms must list distinct names using letters, digits, dots, hyphens, or underscores")
+     if args.stage == "run":
+-        if PAIR_DROPOUT_ARM in arms and PAIR_DROPOUT_ARM not in checkpoints:
+-            parser.error("running pair-drop20 requires --pair-dropout-checkpoint")
++        unknown = set(arms) - checkpoints.keys()
++        if unknown:
++            parser.error(f"declare a --checkpoint for {', '.join(sorted(unknown))}")
+         if args.gpu is None:
+             parser.error("run requires --gpu")
+         for arm in arms:
+diff --git a/workflows/plot_diagnostics.py b/workflows/plot_diagnostics.py
+index 0e2e2ad793c26edf973af1c2ead2faa369a0fb3e..1680642caa2b7cdb80363544ba8e6148221b3518 100644
+--- a/workflows/plot_diagnostics.py
++++ b/workflows/plot_diagnostics.py
+@@ -16,7 +16,8 @@ ARMS = {
+     "lam0": ("λ = 0", "#5048a0"),
+     "lam0.1": ("λ = 0.1", "#23767b"),
+     "lam1.0": ("λ = 1.0", "#b2582d"),
+-    "pair-drop20": ("Trunk pair dropout (20%)", "#80578e"),
++    "rank-ep5": ("Rank · epoch 5", "#80578e"),
++    "rank-ep10": ("Rank · epoch 10", "#935873"),
+ }
+ PANELS = {
+     "rank": ("Ranking and selection", "Change from shipped  ·  higher is better", (
+@@ -80,10 +81,10 @@ def plot(path, stem, draws, seed, reference):
+     reference_label = ARMS[reference][0]
+     min_pairs = len(paired)
+     structure_table = "n_blueprints" in values[reference][paired[0]]
+-    subtitle = f"Epoch 10   ·   {len(paired)} matched blueprints   ·   30 uncropped poses each"
++    subtitle = f"{len(paired)} matched blueprints   ·   30 uncropped poses each"
+     if structure_table:
+         blueprint_count = sum(int(values[reference][pdb]["n_blueprints"]) for pdb in paired)
+-        subtitle = (f"Epoch 10   ·   {len(paired)} matched structures   ·   {blueprint_count:,} blueprints"
++        subtitle = (f"{len(paired)} matched structures   ·   {blueprint_count:,} blueprints"
+                     "   ·   30 uncropped poses each")
+     with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 11,
+                          "text.color": "#132339", "axes.labelcolor": "#334155",
+@@ -91,8 +92,7 @@ def plot(path, stem, draws, seed, reference):
+                          "pdf.fonttype": 42}):
+         fig, axes = plt.subplot_mosaic([["rank", "centred"], ["rank", "loss"]],
+                                        figsize=(13, 6.9))
+-        wide_legend = any(arm == "pair-drop20" for arm, _, _ in comparisons)
+-        fig.subplots_adjust(left=.20, right=.972, bottom=.15, top=.74 if wide_legend else .77,
++        fig.subplots_adjust(left=.20, right=.972, bottom=.15, top=.77,
+                             wspace=.69, hspace=.86)
+         fig.suptitle("How fine-tuning changed confidence-head performance",
+                      x=.05, y=.955, ha="left", fontsize=21, fontweight="bold")
+@@ -100,7 +100,7 @@ def plot(path, stem, draws, seed, reference):
+                  ha="left", fontsize=11.5, color="#475569")
+         fig.legend([Line2D([0], [0], color=color, marker="o", lw=2)
+                     for _, _, color in comparisons], [label for _, label, _ in comparisons],
+-                   loc="upper right", bbox_to_anchor=(.98, .86 if wide_legend else .92),
++                   loc="upper right", bbox_to_anchor=(.98, .92),
+                    frameon=False, ncol=len(comparisons))
+         for panel, (title, xlabel, metrics) in PANELS.items():
+             ax = axes[panel]
+@@ -167,9 +167,9 @@ def plot_absolute(path, stem, draws, seed):
+ 
+     with plt.rc_context({"font.family": "DejaVu Sans", "text.color": "#132339", "pdf.fonttype": 42}):
+         fig, axes = plt.subplots(3, 3, figsize=(13, 8.5 if len(arms) > 3 else 8.1))
+-        fig.subplots_adjust(left=.175 if "pair-drop20" in arms else .115, right=.98,
++        fig.subplots_adjust(left=.115, right=.98,
+                             bottom=.115, top=.79, wspace=.35, hspace=.78)
+-        fig.suptitle("Epoch-10 confidence-head diagnostics", x=.05, y=.945, ha="left",
++        fig.suptitle("Confidence-head diagnostics", x=.05, y=.945, ha="left",
+                      fontsize=22, fontweight="bold")
+         fig.text(.05, .878, f"{cohort}   ·   30 uncropped poses each",
+                  fontsize=11.5, color="#475569")
+diff --git a/workflows/runtime/README.md b/workflows/runtime/README.md
+index 885b7480ac5281805a6037716dcf69a0272ab9c9..8e7943fd6a235c9b0795bb5f2c19b47ac439d94d 100644
+--- a/workflows/runtime/README.md
++++ b/workflows/runtime/README.md
+@@ -4,7 +4,7 @@ The top-level [workflow commands](../README.md) call these modules. Alderaan hol
+ 
+ | Folder | Purpose |
+ | --- | --- |
+-| [phases/](phases) | Confidence-head training, standard and centred PAE, pose cache loading, and label validation |
++| [phases/](phases) | Confidence-head training, standard PAE, centred PAE, and within-seed PAE ranking, pose cache loading, and label validation |
+ | [run_logging/](run_logging) | Launch records, GPU occupancy checks, pose ID lookup, and evaluation loss capture |
+ | [eval/](eval) | OpenStructure invocation and model-chain mapping |
+ | [shell_scripts/](shell_scripts) | Optional CPU and memory binding for each GPU worker |
+diff --git a/workflows/runtime/phases/centred_pae.py b/workflows/runtime/phases/centred_pae.py
+index 464e7296241515cfc678a87bcdbe7f1f88bb12eb..656bae88ac6fee63de8586d030575ed3c073c517 100644
+--- a/workflows/runtime/phases/centred_pae.py
++++ b/workflows/runtime/phases/centred_pae.py
+@@ -173,29 +173,50 @@ def centred_from_expected(pred, true, valid):
+     return loss, diag
+ 
+ 
++def _expected_from_capture(logits, squared_pae, pair_mask, has_frame, centres):
++    """Use the same aligned label, pair mask, and frame rows as the stock PAE loss."""
++    frame_logits = logits[..., has_frame.bool(), :, :]
++    valid = pair_mask > 0
++    if valid.ndim == 3:
++        valid = common_valid_mask(valid)
++    return expected_pae(frame_logits, centres), true_centred_target(squared_pae, centres), valid
++
++
+ def centred_from_capture(logits, squared_pae, pair_mask, has_frame, centres):
+-    """The centred term for one batched sibling group, from the target the standard term used.
+-
+-    TAKES THE LABEL, DOES NOT RECOMPUTE IT. calculate_label does the frame alignment and the
+-    permutation choice, and phase_k_train already captures its output through the _masked_calc
+-    hook, which says why: "recomputing it in the pose loop would be a second alignment of the same
+-    pose and a second chance for the two to disagree." The two terms of this objective must agree
+-    about the target exactly -- a centred term built on its own alignment could be centring one
+-    permutation against another -- so the caller hands both tensors in and this function owns
+-    neither.
+-
+-    THE SAME pair_mask THE STANDARD TERM REDUCES OVER, after any scored-pair restriction and row
+-    weighting the arm applies. Taking the raw geometric mask instead would put the two terms on
+-    different domains, so the centred term would be pulling on pairs the standard one does not
+-    score.
+-
+-    Shapes follow PAELoss: logits [..., K, N_token, N_token, no_bins] straight from the head,
+-    squared_pae [K, N_frame, N_token], pair_mask [K, N_frame, N_token] per sibling or
+-    [N_frame, N_token] shared. has_frame [N_token] selects the ROW axis, as PAELoss.forward does
+-    with logits[..., has_frame, :, :]: rows are tokens with a valid frame, not all tokens.
+-    """
+-    hf = has_frame.bool()
+-    lg = logits[..., hf, :, :]
+-    pm = pair_mask > 0 if not pair_mask.dtype == torch.bool else pair_mask
+-    valid = pm if pm.dim() == 2 else common_valid_mask(pm)
+-    return centred_pae_loss(lg, squared_pae, valid, centres)
++    """Reduce captured labels with the centred PAE mean squared error."""
++    return centred_from_expected(
++        *_expected_from_capture(logits, squared_pae, pair_mask, has_frame, centres)
++    )
++
++
++def within_seed_rank_loss(pred, true, valid):
++    """Pairwise logistic ranking of expected PAE across siblings for each valid token pair."""
++    if pred.shape != true.shape or pred.ndim != 3 or pred.shape[1:] != valid.shape:
++        raise ValueError("Expected matched [pose, frame, token] maps and a [frame, token] mask")
++    if pred.shape[0] < 2 or not bool(valid.any()):
++        raise ValueError("Ranking requires at least two siblings and one valid token pair")
++
++    prediction = pred.float()[:, valid]
++    target = true.detach().float()[:, valid]
++    left, right = torch.triu_indices(pred.shape[0], pred.shape[0], offset=1, device=pred.device)
++    direction = (target[left] - target[right]).sign()
++    non_tied = direction != 0
++
++    # Express gaps in units of predicted within-pair spread. Detach the scale so that
++    # an exact reversal still has a ranking gradient. The 0.25 Å floor bounds that
++    # gradient for nearly constant predictions.
++    scale = prediction.detach().std(dim=0, unbiased=False).clamp_min(0.25)
++    margin = direction * (prediction[left] - prediction[right]) / scale
++    comparisons = non_tied.sum(dim=0)
++    pair_loss = (torch.nn.functional.softplus(-margin) * non_tied).sum(dim=0)
++    pair_loss = pair_loss / comparisons.clamp_min(1)
++    return pair_loss.sum() / (comparisons > 0).sum().clamp_min(1)
++
++
++def ranked_from_capture(logits, squared_pae, pair_mask, has_frame, centres):
++    """Use the stock loss's labels for ranking and report the same PAE diagnostics."""
++    pred, true, valid = _expected_from_capture(logits, squared_pae, pair_mask, has_frame, centres)
++    loss = within_seed_rank_loss(pred, true, valid)
++    with torch.no_grad():
++        _, diagnostics = centred_from_expected(pred, true, valid)
++    return loss, diagnostics
+diff --git a/workflows/runtime/phases/epoch_plan.py b/workflows/runtime/phases/epoch_plan.py
+index be6b9393aa1106644278845f848c87eefab50221..f3ebdbaa42f5aa34e409c71b5f14eec309f34bed 100644
+--- a/workflows/runtime/phases/epoch_plan.py
++++ b/workflows/runtime/phases/epoch_plan.py
+@@ -124,3 +124,33 @@ def coverage(flat, world, seed, ep, order="shuffle", tokens=None, balance=False,
+                                       balance=balance, per_step=per_step):
+             seen[pdb] = seen.get(pdb, 0) + 1
+     return seen
++
++
++def split_global_step(chunk, world, rotation, tokens):
++    """Split a fixed global update into balanced, whole-blueprint rank shares."""
++    if len(chunk) < world:
++        raise ValueError("The final update needs at least one blueprint per rank")
++    base, extra = divmod(len(chunk), world)
++    caps = [base + int((r - rotation) % world < extra) for r in range(world)]
++    loads = [0] * world
++    parts = [[] for _ in range(world)]
++    for unit in sorted(chunk, key=lambda item: -tokens.get(item[0], 0)):
++        chosen = min((r for r in range(world) if len(parts[r]) < caps[r]),
++                     key=lambda r: (loads[r], len(parts[r]), (r - rotation) % world))
++        parts[chosen].append(unit)
++        loads[chosen] += tokens.get(unit[0], 0)
++    return parts
++
++
++def fixed_global_steps(flat, world, seed, ep, order, tokens, *, groups_per_step, padding_world):
++    """Keep the reference global updates and distribute their whole groups across ranks."""
++    reference = [cover_all(flat, padding_world, r, seed, ep, order, tokens)
++                 for r in range(padding_world)]
++    ordered = [unit for row in zip(*reference, strict=True) for unit in row]
++    steps = [[] for _ in range(world)]
++    for index, start in enumerate(range(0, len(ordered), groups_per_step)):
++        chunk = ordered[start:start + groups_per_step]
++        parts = split_global_step(chunk, world, (index + ep) % world, tokens)
++        for rank, part in enumerate(parts):
++            steps[rank].append(part)
++    return steps
+diff --git a/workflows/runtime/phases/lean_readouts.py b/workflows/runtime/phases/lean_readouts.py
+index da78e2ef37d5eb410a0aee4a1a004d8a22f8b883..e9ebff8bc3752f185eb1414610d9478827c35800 100644
+--- a/workflows/runtime/phases/lean_readouts.py
++++ b/workflows/runtime/phases/lean_readouts.py
+@@ -1,42 +1,9 @@
+-"""Stop the confidence head from COMPUTING the three readouts --pae-only already throws away.
++"""Compute only the PAE readout needed for training.
+ 
+-WHAT --pae-only ALREADY DOES, AND WHAT IT DOES NOT. phase_k_train.py replaces plddt_loss,
+-pde_loss and resolved_loss with stubs and skips the all-atom lddt, so none of those three
+-TERMS is trained. The HEAD is untouched: ConfidenceHead.memory_efficient_forward still builds
+-pde_pred, plddt_pred and resolved_pred on every pose, and phase_k_train.py puts all four into
+-`pred`. Nothing in the loss reads three of them -- phases/rank_loss.py:238 takes pae logits
+-alone -- so backward never traverses those branches, which is exactly why they are expensive:
+-a branch backward does not walk is not freed by backward either. Their saved activations live
+-until _one_pose returns, straight through the window where the peak is set.
+-
+-WHAT IT COSTS, from the shapes in the live checkpoint (c_z 256, c_s 384, b_pde 64, b_plddt 50,
+-max_atoms_per_token 24), all fp32:
+-
+-    z_pair + z_pair.transpose(-2, -3)      N_tok^2 * 1024 B
+-    pde_ln(...)                            N_tok^2 * 1024 B
+-    pde_pred                               N_tok^2 *  256 B
+-    plddt_weight[atom_to_tokatom_idx]      N_atom  * 76800 B     <-- the big one
+-    resolved_weight[...], a, 2 LayerNorms  N_atom  *  7680 B
+-
+-which is ~1.3 GB at a median 617-token unit and ~6.5 GB at the 1543-token worst case, against
+-the 1.8 GB of headroom section 11 measured. THESE ARE ARITHMETIC, NOT MEASUREMENTS. The reason
+-to care about them is that they are large enough to be worth measuring, and
+-run_logging/bench_ckpt_by_size.py is what measures them.
+-
+-WHY A MIRRORED COPY AND NOT A STUBBED SUBMODULE. Patching self.pde_ln would not help: the
+-expression is `self.pde_ln(z_pair + z_pair.transpose(-2, -3))`, so the N_tok^2 transpose-add is
+-allocated BEFORE pde_ln is reached. Avoiding it means intercepting the whole function, which
+-means mirroring the part that is kept. A mirror can go stale, so install() refuses to run
+-against a Protenix whose version of that function is not the one this was written from.
+-
+-WHAT THE PLACEHOLDERS MUST STILL SATISFY. protenix/model/loss.py:1574 calls EVERY entry of
+-loss_fns unconditionally -- the weight is read but the lambda runs regardless -- and the
+-plddt lambda evaluates `pred_dict["plddt"][..., coord_mask, :]` in its own body, before the
+-stubbed module is ever reached. So plddt cannot be a scalar: it has to keep an N_atom axis that
+-a coordinate_mask of N_atom booleans can index. It is returned as zeros [N_atom, b_plddt],
+-which is N_atom * 200 B -- 2.3 MB at 11,500 atoms, against the 884 MB weight gather that
+-produced it. pde and resolved are passed to their stubs whole and never indexed, so they stay
+-at one element, shaped only so ConfidenceHead.forward's torch.stack(dim=-4)/(dim=-3) is legal.
++The optimized forward preserves the confidence head interface and PAE logits.
++Unused readouts return small placeholders. The single pathway can be bypassed
++because the pair pathway does not depend on it. Source hashes guard the two
++optimizations against changes in the underlying Protenix implementation.
+ """
+ import hashlib
+ import inspect
+@@ -231,8 +198,13 @@ def _lean_memory_efficient_forward(
+     z_pair = z_pair.to(torch.float32)
+     s_single = s_single.to(torch.float32)
+ 
++    percentile_batch = input_feature_dict.get("dockq_percentile_batch")
+     with torch.amp.autocast("cuda", enabled=False):
+-        pae_pred = self.linear_no_bias_pae(self.pae_ln(z_pair))
++        if percentile_batch is None:
++            pae_pred = self.linear_no_bias_pae(self.pae_ln(z_pair))
++        else:
++            percentile_batch.capture(self.dockq_percentile_readout, z_pair, pair_mask)
++            pae_pred = z_pair.new_zeros((*z_pair.shape[:-3], 1, 1, 1))
+     # --- end of the kept path -----------------------------------------------------------
+ 
+     # DROPPED: pde_ln(z_pair + z_pair.transpose(-2, -3)) and linear_no_bias_pde over it;
+diff --git a/workflows/runtime/phases/phase_k_train.py b/workflows/runtime/phases/phase_k_train.py
+index ef0a1e498e730026a134c34c62bda7f2cb0266c9..0ab50b62917d5add03198d3e73ad61def50465b1 100644
+--- a/workflows/runtime/phases/phase_k_train.py
++++ b/workflows/runtime/phases/phase_k_train.py
+@@ -1,12 +1,11 @@
+ """Train the Protenix confidence head on cropped groups of sibling poses.
+ 
+-The objective combines stock PAE cross-entropy and within-seed centred PAE.
++Train with stock PAE cross-entropy, within-seed centred PAE, or within-seed PAE ranking.
+ Each pose retains its own aligned coordinates and validity mask.
+ """
+ import argparse
+ import collections
+ import copy
+-import queue
+ import threading
+ import csv
+ import datetime as _dt
+@@ -16,6 +15,7 @@ import hashlib
+ import json
+ import math
+ import os
++from pathlib import Path
+ import random
+ import sys
+ import time
+@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(ROOT, "phases"))
+ sys.path.insert(0, os.path.join(ROOT, "run_logging"))
+ import label_index as _LI
+ sys.path.insert(0, os.path.join(ROOT, "phases"))
++from crop_prefetch import OrderedCropPrefetch
+ import centred_pae as _CPAE      # the centred PAE term: loss, bin centres, group helper
+ import phase_k_preflight_cover as _PFC   # which STRUCTURES an alignment marker vouches for
+ print = functools.partial(print, flush=True)
+@@ -124,6 +125,7 @@ _INACTIVE_CHECKPOINT_SETTINGS = {
+     'pose_mlp': False,
+     'pae_row_frac': 0.0,
+     'pair_dropout': -1.0,
++    'trunk_pair_drop': 0.0,
+     'pae_scored_pairs': '',
+     'crop_all_poses': False,
+     'epoch_balance': False,
+@@ -194,10 +196,13 @@ def main():
+     ap.add_argument('--epochs', type=float, default=3.0)
+     ap.add_argument('--prefetch-workers', type=int, default=1)
+     ap.add_argument('--prefetch-units', type=int, default=0)
++    ap.add_argument('--preserve-four-rank-batches', action='store_true',
++                    help='Keep the four-rank global batches when resuming on three ranks')
++    ap.add_argument('--balance-ranks-by-size', action='store_true',
++                    help='Pair large and small structures across ranks within each optimizer step')
+     ap.add_argument('--trunk-memmap', action='store_true')
+     ap.add_argument('--pae-only', action='store_true')
+-    ap.add_argument('--trunk-pair-drop', type=float, default=0.0,
+-                    help='training-only probability of dropping cached trunk pair features')
++
+     ap.add_argument('--local-fingerprint-cache', action='store_true')
+     ap.add_argument('--limit-units', type=int, default=0)
+     ap.add_argument('--pose-batch-max-tokens', type=int, default=384)
+@@ -205,7 +210,11 @@ def main():
+     ap.add_argument('--extra-poses', default='')
+     ap.add_argument('--group-k', type=int, default=0)
+     ap.add_argument('--centred-pae-lambda', type=float, default=0.0)
+-    ap.add_argument('--centred-log', type=int, default=0)
++    ap.add_argument('--within-seed-rank-weight', type=float, default=0.0)
++    ap.add_argument('--dockq-percentile-csv', type=Path)
++    ap.add_argument('--dockq-percentile-weight', type=float, default=0.0)
++    ap.add_argument('--dockq-coverage-sampler', action='store_true')
++    ap.add_argument('--centred-log', type=int, default=0, help='print group diagnostics every N groups')
+     ap.add_argument('--epoch-cover-all', action='store_true')
+     ap.add_argument('--epoch-order', default='shuffle', choices=['shuffle', 'manifest', 'tokens'])
+     ap.add_argument('--seed', type=int, default=0)
+@@ -244,8 +253,6 @@ def main():
+     ap.add_argument('--crop-log', default='')
+     ap.add_argument('--require-replay', default='')
+     a = ap.parse_args()
+-    if not 0 <= a.trunk_pair_drop <= 1:
+-        ap.error("--trunk-pair-drop must be a probability in [0, 1]")
+     if not a.pae_only:
+         ap.error("Current confidence-head runs require --pae-only")
+ 
+@@ -271,44 +278,51 @@ def main():
+                       if t.strip())
+     a.labels = ",".join(_ldirs)
+ 
+-    _lam_c0 = float(getattr(a, "centred_pae_lambda", 0.0) or 0.0)
+-    if not all(math.isfinite(x) and x >= 0 for x in (_lam_c0, a.alpha_pae, a.alpha_confidence)):
++    centred_weight = a.centred_pae_lambda
++    rank_weight = a.within_seed_rank_weight
++    standard_weight = a.alpha_confidence * a.alpha_pae
++    weights = (centred_weight, rank_weight, a.alpha_pae, a.alpha_confidence, standard_weight)
++    if not all(math.isfinite(weight) and weight >= 0 for weight in weights):
+         ap.error("PAE loss weights must be finite and nonnegative")
+-    standard_active = a.alpha_confidence * a.alpha_pae > 0
+-    if not (standard_active or _lam_c0 > 0):
+-        ap.error("At least one PAE loss needs a positive weight")
+-    _gk0 = int(getattr(a, "group_k", 0) or 0)
+-    if _lam_c0 != 0.0 or _gk0:
+-        if _gk0 < 2:
+-            raise SystemExit(
+-                f"STOP: --centred-pae-lambda {_lam_c0} needs --group-k >= 2, got {_gk0}. The term "
+-                f"centres each entry against the mean over its group, so with one sibling the "
+-                f"residual is identically zero: zero loss everywhere, zero gradient, and the arm "
+-                f"trains on the standard term alone.")
+-        if int(a.pose_batch) != _gk0:
+-            raise SystemExit(
+-                f"STOP: --group-k {_gk0} with --pose-batch {int(a.pose_batch)}; they must be equal. "
+-                f"The mean is over the whole group, and a smaller pose batch would split the group "
+-                f"across separate forwards -- so the mean would be taken over a PART of it, which "
+-                f"is a different objective, or the siblings' graphs would have to be held across "
+-                f"forwards to avoid that. Equal is what lets ONE forward carry all K.")
+-        if _gk0 > int(a.nsample):
+-            raise SystemExit(
+-                f"STOP: --group-k {_gk0} exceeds --nsample {int(a.nsample)}; there are not that "
+-                f"many siblings to draw without replacement.")
++    standard_active = standard_weight > 0
++    percentile_weight = a.dockq_percentile_weight
++    if not math.isfinite(percentile_weight) or percentile_weight < 0:
++        ap.error("DockQ percentile weight must be finite and nonnegative")
++    if bool(a.dockq_percentile_csv) != bool(percentile_weight):
++        ap.error("DockQ percentile training requires both a score CSV and a positive weight")
++    if percentile_weight and not all((a.crop_pool, a.group_k, a.lean_readouts)):
++        ap.error("DockQ percentile training requires the cropped, grouped confidence forward")
++    if percentile_weight and (standard_active or rank_weight or centred_weight):
++        ap.error("DockQ percentile training requires --alpha-pae 0 and no auxiliary PAE loss")
++    dockq_coverage = a.dockq_coverage_sampler
++    if dockq_coverage:
++        import dockq_coverage_sampler as coverage
++
++        if not percentile_weight or a.preserve_four_rank_batches or not float(a.epochs).is_integer():
++            ap.error("DockQ coverage requires the percentile objective and whole epochs")
++        if (a.nsample != coverage.POSES_PER_GROUP or a.group_k != coverage.POSES_PER_GROUP
++                or a.pose_batch != coverage.POSES_PER_GROUP or a.accum != coverage.MAX_STEP_POSES):
++            ap.error("DockQ coverage requires ten poses per seed group and a 300-pose maximum update")
++    terms = TERMS
++    if percentile_weight:
++        terms = ("loss", "dockq_percentile_mse", "dockq_visible_per_pose",
++                 "dockq_cropped_out_per_pose")
++    if rank_weight and (centred_weight or not standard_active):
++        ap.error("Within-seed ranking requires standard PAE and a zero centred PAE weight")
++    group_weight = rank_weight or centred_weight
++    if not (standard_active or group_weight or percentile_weight):
++        ap.error("At least one training loss needs a positive weight")
++    group_objective = _CPAE.ranked_from_capture if rank_weight else _CPAE.centred_from_capture
++    group_label = "within-seed PAE ranking" if rank_weight else "centred PAE"
++    group_log_stem = "within_seed_rank" if rank_weight else "centred"
++    _gk0 = a.group_k
++    if group_weight or _gk0:
++        if not 2 <= _gk0 <= a.nsample:
++            ap.error("--group-k must be between 2 and --nsample for grouped training")
++        if a.pose_batch != _gk0:
++            ap.error("--pose-batch must equal --group-k so all siblings share one forward")
+         if not a.crop_pool:
+-            raise SystemExit(
+-                f"STOP: --group-k {_gk0} needs --crop-pool. The sibling draw gathers pose rows, and "
+-                f"only the cropped path carries its label coordinates in the same gather; "
+-                f"uncropped, each sibling would be scored against another pose's label.")
+-        if _lam_c0 == 0.0:
+-            # THE CONTROL ARM, AND IT IS SAID OUT LOUD. Same draw, same crop, same batch
+-            # composition as the centred arms with the term switched off, which is what makes the
+-            # three comparable -- but grouping on with a zero weight otherwise reads as a mistake.
+-            print(f"CONTROL ARM: --group-k {_gk0}, --centred-pae-lambda 0.0. Groups are drawn and "
+-                  f"scored exactly as in the centred arms; the centred term is not computed.",
+-                  flush=True)
+-
++            ap.error("--group-k requires --crop-pool to gather pose and label rows together")
+ 
+     # CROPPING IS ONLY COHERENT ON THE MINIMAL PATH. The dataset item carries a FULL-SIZE
+     # label_dict, so cropping the prediction while the loss reads full-size masks would either
+@@ -470,8 +484,21 @@ def main():
+         1, int(round(a.accum / float(world * a.nsample))))
+     accum_local = structs_per_step * a.nsample
+     accum_eff = accum_local * world
+-    print(f"  accum: {a.accum} requested -> K={structs_per_step} structure(s)/step x {world} "
+-          f"rank(s) x {a.nsample} pose(s) = {accum_eff} poses per step ({accum_local}/rank)")
++    uneven_batches = a.preserve_four_rank_batches
++    planned_batches = uneven_batches or dockq_coverage
++    if dockq_coverage:
++        accum_eff = coverage.MAX_STEP_POSES
++        print("DockQ batches: six structures per full update; alternating 240 and 300 poses.")
++    elif uneven_batches:
++        if (world != 3 or a.accum != 64 or a.nsample != 8 or a.pose_batch != 8 or a.group_k != 8
++                or not a.epoch_cover_all or not float(a.epochs).is_integer()):
++            raise SystemExit("Preserving four-rank batches requires three ranks, groups of eight, "
++                             "64 poses per update, and full epochs.")
++        accum_eff = a.accum
++        print("Global batch: 64 poses from eight blueprints (3/3/2 groups across three ranks).")
++    else:
++        print(f"  accum: {a.accum} requested -> K={structs_per_step} structure(s)/step x {world} "
++              f"rank(s) x {a.nsample} pose(s) = {accum_eff} poses per step ({accum_local}/rank)")
+     _t_cuda = time.time()
+     try:
+         model, configs = RC.build_model(a.ckpt_dir, a.model_name, dev)
+@@ -508,14 +535,6 @@ def main():
+     # the head's four Dropout modules all have p=0 and it holds no BatchNorm, so train() and eval()
+     # compute the same function. The trunk stays in eval, which is what FT3 requires.
+     model.confidence_head.train()
+-    from trunk_pair_drop import TrunkPairDrop
+-    pair_drop = TrunkPairDrop(a.trunk_pair_drop, a.seed, rank)
+-    if a.trunk_pair_drop:
+-        import inspect
+-        if "use_embedding" not in inspect.signature(model.confidence_head.forward).parameters:
+-            raise SystemExit("The confidence head must support use_embedding for --trunk-pair-drop")
+-        print(f"Trunk pair drop {a.trunk_pair_drop:g} per training blueprint")
+-
+     # ACTIVATION CHECKPOINTING ON THE HEAD'S PAIR STACK. Set here rather than at construction,
+     # because build_model comes from the rescoring helper. PairformerStack reads this attribute at
+     # forward time and ignores it when grad is off, so the evaluator is unaffected.
+@@ -558,27 +577,32 @@ def main():
+               f"from the optimiser below. PairformerBlock.forward pinned at "
+               f"{_LS.PINNED_BLOCK_SHA[:16]}, PairformerStack.forward at "
+               f"{_LS.PINNED_STACK_SHA[:16]}")
+-    pae_loss = PAELoss(**configs.loss.pae)
+-    standard_weight = a.alpha_confidence * a.alpha_pae
+-    print(f"Standard PAE weight {standard_weight:g}, centred PAE weight {_lam_c0:g}")
+-    # THE CENTRED TERM'S STATE. _centres is the PAE bin centres, built once on the device the
+-    # first group needs them on; _cstat accumulates the diagnostics --centred-log prints, so the
+-    # arm reports whether the term had signal rather than only that it had a value.
++    if percentile_weight:
++        from dockq_percentile_readout import DockQPercentileBatch, DockQPercentileReadout
++        from dockq_percentile_targets import load_targets
++
++        manifest_dir = Path(__file__).resolve().parents[2] / "manifests"
++        percentile_targets = load_targets(a.dockq_percentile_csv,
++                                          manifest_dir / "asym_index_map.csv", "train")
++        digest = hashlib.sha256()
++        for key, entries in sorted(percentile_targets.items()):
++            digest.update(repr((key, entries)).encode("utf-8"))
++        percentile_digest = digest.hexdigest()
++        head = model.confidence_head
++        # Every rank starts with the same new parameters before summing its gradients.
++        with torch.random.fork_rng(devices=[]):
++            torch.random.default_generator.manual_seed(a.seed)
++            head.dockq_percentile_readout = DockQPercentileReadout(head.c_z).to(dev)
++        print(f"DockQ percentile raw-output MSE (weight {percentile_weight:g}); "
++              f"{len(percentile_targets):,} labelled training poses")
++    else:
++        pae_loss = PAELoss(**configs.loss.pae)
++        print(f"Standard PAE weight {standard_weight:g}, centred PAE weight {centred_weight:g}, "
++              f"within-seed PAE ranking weight {rank_weight:g}")
+     _centres_c = {"t": None}
+-    _cstat = {"n": 0, "loss": 0.0, "vfrac": 0.0, "sdp": 0.0, "sdt": 0.0, "corr": 0.0, "ncorr": 0,
+-              # EPOCH-BOUNDARY SNAPSHOTS. n/loss are cumulative over the whole run, so a per-epoch
+-              # mean has to difference against where the epoch started.
+-              "ep_n0": 0, "ep_loss0": 0.0,
+-              # EVERY GROUP'S VALUE, not every 50th. --centred-log gates only the PRINT: the
+-              # centred term is computed and trained on for every group, but the run.log lines were
+-              # the only record of it, so an epoch of 2,626 groups per rank left 2,626/50 = 52
+-              # samples per rank (104-106 across two ranks, against 5,252 standard-PAE rows). A
+-              # median over 2% of groups swings with WHICH structures happened to land on the
+-              # stride, and the term's magnitude tracks structure scale (corr +0.79 with sd_true),
+-              # so that subsample was most of the epoch-to-epoch noise in the centred curve.
+-              "fh": None, "w": None}
++    _cstat = {"n": 0, "loss": 0.0, "ep_n0": 0, "ep_loss0": 0.0, "fh": None, "w": None}
+     _pae_keep = {"sq_list": [], "pm_list": []}
+-    if _lam_c0 != 0.0:
++    if group_weight:
+         calculate_label = pae_loss.calculate_label
+ 
+         def _capture_calc(*args, **kw):
+@@ -593,8 +617,7 @@ def main():
+             return sq, bins, pm
+ 
+         pae_loss.calculate_label = _capture_calc
+-        print("CENTRED PAE: calculate_label capture installed (no scored-pair mask; the term's "
+-              "domain is every valid pair in the crop).", flush=True)
++        print(f"{group_label}: capture each sibling’s aligned PAE targets.", flush=True)
+ 
+ 
+     _step_poses = [accum_local]
+@@ -629,9 +652,7 @@ def main():
+         trainable = [n for n in trainable if n not in _dead_abs]
+         if not trainable:
+             raise SystemExit(
+-                "STOP: --lean-single left the trainable set EMPTY. Every tensor --train-only or "
+-                "LoRA selected is one nothing reads under --pae-only, so the run would report "
+-                "success while training nothing. Widen --train-only or drop --lean-single.")
++                "STOP: --lean-single left the PAE head without trainable parameters.")
+         _after_p = sum(p.numel() for n, p in model.named_parameters() if n in set(trainable))
+         print(f"--lean-single: {_before_n - len(trainable)} of {_before_n} trainable tensor(s) "
+               f"dropped from the optimiser as provably gradient-free "
+@@ -639,6 +660,9 @@ def main():
+               f"{100.0 * (_before_p - _after_p) / max(1, _before_p):.2f}%). The remaining "
+               f"{len(trainable)} tensor(s) / {_after_p/1e6:.3f}M parameters are the EFFECTIVE "
+               f"capacity -- which is what the line below now prints.")
++    if percentile_weight:
++        pae_readout = tuple(f"{prefixes[0]}.{name}." for name in ("pae_ln", "linear_no_bias_pae"))
++        trainable = [name for name in trainable if not name.startswith(pae_readout)]
+     parameters = dict(model.named_parameters())
+     if _b is not None:
+         old_prefixes = tuple(f"{prefixes[0]}.{name}." for name in prior_dead_ops)
+@@ -837,6 +861,8 @@ def main():
+         "\n".join(f"{p}/{os.path.basename(lp)}" for p, lp, _c in sorted(flat)).encode()
+     ).hexdigest()[:16]
+     print(f"  manifest digest {_manifest_digest} over {len(flat)} unit(s)")
++    if dockq_coverage:
++        dockq_pool = coverage.make_pool(flat)
+     # THE PREFLIGHT IS REQUIRED, AND IT MUST BE THIS POPULATION'S. A marker from a different
+     # manifest proves nothing about the structures this run will train on.
+     # UNCONDITIONAL NOW, NOT GATED ON --minimal-items. The dataset-item path is gone, so the
+@@ -1013,7 +1039,6 @@ def main():
+     _resume_drift = None
+     checkpoint_settings = {
+         'dead_ops': sorted(zero_modules),
+-        'trunk_pair_drop': a.trunk_pair_drop,
+         'world': world,
+         'seed': a.seed,
+         'accum': a.accum,
+@@ -1037,12 +1062,18 @@ def main():
+         'pae_only': a.pae_only,
+         'lean_single': a.lean_single,
+         'centred_pae_lambda': a.centred_pae_lambda,
++        'within_seed_rank_weight': a.within_seed_rank_weight,
+         'group_k': a.group_k,
+         'crop_pool': a.crop_pool,
+         'sample_ids': a.sample_ids,
+         'epoch_order': a.epoch_order,
+         'lean_readouts': a.lean_readouts,
+     }
++    if percentile_weight:
++        checkpoint_settings.update(dockq_percentile_weight=percentile_weight,
++                                   dockq_percentile_digest=percentile_digest)
++    if dockq_coverage:
++        checkpoint_settings["dockq_sampler"] = "ten_epoch_full_pose_coverage_v1"
+     if a.resume:
+         _g = _b.get("guard", {})
+         # INHERITED ON EVERY RESUME, NOT ONLY A DRIFTING ONE. A clean continuation of a run that
+@@ -1082,7 +1113,7 @@ def main():
+             raise SystemExit(f"Resume checkpoint requires retired settings: {', '.join(retired)}")
+         _bad, _from_args, _unknown, _migrated = {}, [], [], []
+         _PRE_CROP = {
+-            'trunk_pair_drop': 0.0,
++            'within_seed_rank_weight': 0.0,
+             'epoch_cover_all': False,
+             'pose_batch': 1,
+             'lr_decay_start_epoch': 0.0,
+@@ -1324,14 +1355,14 @@ def main():
+     # ADDITIONAL file per rank, rank 0 included, so the full set is self-describing rather than
+     # "the main one plus the others".
+     traj_rank_p = os.path.join(a.out, f"trajectory_rank{rank}.csv")
+-    # THE BATCH COLUMNS ARE THE CURVE; the bare TERMS are the single pose that happened to be last.
++    # THE BATCH COLUMNS ARE THE CURVE; the bare terms are the single pose that happened to be last.
+     # batch_<term> is the mean over ALL accum_eff poses in the step, reduced across every rank, and
+     # batch_n is how many actually contributed -- accum_eff on a normal step, fewer on the partial
+     # step an epoch ends with. Added after review 2026-10-16: reporting read the stepping pose's own
+     # loss as the batch loss, which is 1 pose of 255, and no amount of reader-side work can
+     # reconstruct the other ranks' poses because they were never written.
+-    traj_cols = ["wall_s", "step", "unit_i", "pdb", "unit", "pose", "lr"] + list(TERMS) + \
+-                ["batch_" + k for k in TERMS] + ["batch_n", "partial_step", "step_ok"] + \
++    traj_cols = ["wall_s", "step", "unit_i", "pdb", "unit", "pose", "lr"] + list(terms) + \
++                ["batch_" + k for k in terms] + ["batch_n", "partial_step", "step_ok"] + \
+                 ["grad_norm", "outside_head", "epoch", "step_taken", "nonfinite_grad"] + \
+                 (([]))
+     _T = collections.defaultdict(float)
+@@ -1396,6 +1427,10 @@ def main():
+     # exists, and --crop-pool is the one crop rule left.
+ 
+ 
++    dockq_crop_requirements = {}
++    dockq_crop_choices = {}
++    dockq_crop_replacements = set()
++
+     def _crop_masks(pdb_, zc_):
+         """(keep_tok, keep_atom) from whichever crop rule is configured. One dispatch, two callers.
+ 
+@@ -1432,6 +1467,19 @@ def main():
+                 _ci = int(_alw[int(_crop_epoch[0]) % len(_alw)])
+             else:
+                 _ci = int(_crop_epoch[0]) % len(_rows)
++            if dockq_coverage:
++                preferred = _ci
++                if pdb_ not in dockq_crop_choices:
++                    try:
++                        selected = coverage.choose_scorable_crop(
++                            _rows, _alw or range(len(_rows)), int(_crop_epoch[0]), _asym_full,
++                            dockq_crop_requirements[pdb_])
++                    except ValueError as exc:
++                        raise ValueError(f"{pdb_}/epoch {int(_crop_epoch[0]) + 1}: {exc}") from exc
++                    dockq_crop_choices[pdb_] = selected
++                _ci = dockq_crop_choices[pdb_]
++                if _ci != preferred:
++                    dockq_crop_replacements.add(pdb_)
+             kt_ = np.zeros(ntok_, dtype=bool)
+             _idx = _rows[_ci]
+             if _idx.size and int(_idx.max()) >= ntok_:
+@@ -1638,7 +1686,7 @@ def main():
+             # warmer threads hashing concurrently with the main thread can put MORE than the
+             # epoch's wall clock into that bucket and drive the printed residual negative. That is
+             # precisely the double-count the `rank_pass_a` comment on _EXCL was written about; it
+-            # already applied to the cropped arm's _pf_worker and this makes it explicit for both.
++            # already applied to the cropped arm's prefetch worker and this makes it explicit for both.
+             # fingerprint_hash_warm is reported and is in neither _EXCL nor _leaves.
+             _tick("fingerprint_hash" if threading.current_thread() is threading.main_thread()
+                   else "fingerprint_hash_warm", _t0)
+@@ -1730,27 +1778,8 @@ def main():
+             print(f"  WARNING: could not write {_fp_disk} ({e}); the next process re-hashes",
+                   flush=True)
+ 
+-    # ---- UNIT PREFETCH: the CPU half of the crop, run ahead on a worker thread ---------------
+-    #
+-    # WHY. Measured on epoch 5: crop_slice is 23.0 min of a 73.1 min epoch and the GPU is idle for
+-    # all of it -- each rank prepares a unit on ONE core (90% of one core on a 288-core box),
+-    # then runs that unit's 5 poses on the GPU, then prepares the next. GPU busy time is ~20 min
+-    # of 73. The two phases take turns when they could overlap.
+-    #
+-    # NOT PARALLELISM -- OVERLAP. Threading the slice itself does not help: measured 0.088 s at
+-    # OMP=1, 0.084 at 4, 0.144 at 16. It is memory-bound numpy indexing, not BLAS. What helps is
+-    # doing it while the GPU is busy with the previous unit.
+-    #
+-    # THE WORKER NEVER TOUCHES CUDA. It calls slice_cached_unit with dev=cpu and hands back host
+-    # tensors; the main thread moves them. Only one thread ever issues CUDA work, which is the
+-    # whole reason this is safe to do with a thread rather than a process.
+-    #
+-    # BOUNDED AT --prefetch-units, default 1. Each cached slice is ~30 MB at our crop sizes, so a
+-    # depth of 1 costs ~30 MB per rank and a depth of 4 ~120 MB -- nothing against 250 GB, but the
+-    # queue is bounded anyway so a fast worker cannot run away with memory while the GPU lags.
+-    _pf_q = None
+-    _pf_thread = None
+-    _pf_stop = threading.Event()
++    # Prepare only nearby crops. Far-ahead workers cannot displace a needed crop.
++    _pf = None
+ 
+     def _cpu_crop(pdb, lab_p, trunk_p):
+         """The expensive CPU half, with no device in sight. Returns None if no crop is definable.
+@@ -1800,197 +1829,50 @@ def main():
+         _tick("cpucrop_slice", _t)
+         return ("ok", kt, sl)
+ 
+-    def _pf_worker(units):
+-        # ROUND-ROBIN SLICES, so worker w takes units[w::W] and the queue is fed in roughly the
+-        # order the main loop consumes. Roughly, not exactly: with W workers the arrival order
+-        # can run ahead by up to W units, which is what _pf_pending absorbs.
+-        for _k, t in enumerate(units):
+-            if _pf_stop.is_set():
+-                break
+-            pdb_, lab_p_, cands_ = t
+-            try:
+-                trunk_p_ = resolve_trunk(pdb_, lab_p_, cands_)
+-                # THE READAHEAD BELONGS TO THE THREAD THAT DOES THE READING. _prefetch() is also
+-                # issued by the MAIN loop for unit i+1, but with --prefetch-units 2 this worker is
+-                # already 2-3 units past the main loop, so that hint lands on a trunk this thread
+-                # has ALREADY read -- it is issued behind the only consumer it exists to help, and
+-                # its own timer confirms it is free and useless there (prefetch_issue 0.0m/1460).
+-                # Measured on j583i8: the worker sits at 49% of one core with the device at
+-                # 553 MB/s and ~250 MB of z_trunk per unit, i.e. ~0.505 s/unit blocked in read()
+-                # against 0.715 s/unit of main-thread work -- so the WORKER sets the epoch length
+-                # and 6.7 of 24.1 min is the main thread waiting on it.
+-                if _k + 1 < len(units):
+-                    _n = units[_k + 1]
+-                    try:
+-                        _prefetch(resolve_trunk(_n[0], _n[1], _n[2]))
+-                    except BaseException:         # noqa: BLE001 -- a bad NEXT unit must not kill
+-                        pass                      # THIS one; it reports itself when reached.
+-                res = _cpu_crop(pdb_, lab_p_, trunk_p_)
+-            except BaseException as e:            # noqa: BLE001 -- see below
+-                # THE WORKER NEVER KILLS THE RUN. Anything it fails on is handed back as a miss
+-                # and the main thread redoes that unit inline, where the real error surfaces with
+-                # its own diagnostics. A prefetcher that can crash training is worse than none.
+-                res = ("error", type(e).__name__, str(e)[:120])
+-            while not _pf_stop.is_set():
++    def _pf_prepare(payload):
++        (pdb, lab, candidates), next_unit = payload
++        try:
++            trunk = resolve_trunk(pdb, lab, candidates)
++            if next_unit is not None:
+                 try:
+-                    _pf_q.put((lab_p_, res), timeout=1.0)
+-                    break
+-                except queue.Full:
+-                    continue
++                    _prefetch(resolve_trunk(*next_unit))
++                except (Exception, SystemExit):
++                    pass  # Report errors when the affected unit is consumed.
++            return _cpu_crop(pdb, lab, trunk)
++        except (Exception, SystemExit) as error:
++            # The caller retries inline to surface the original error.
++            return ("error", type(error).__name__, str(error)[:120])
+ 
+-    _pf_pending = {}
+-    # UNITS THAT WERE DELIVERED AND THEN EVICTED. A worker emits each unit exactly ONCE, so an
+-    # evicted result can never return to the queue -- and _pf_take's loop only exits on a match or
+-    # on the budget expiring, so without this it waits the FULL 120 s for something that no longer
+-    # exists, then recrops inline. The eviction pops in insertion order, i.e. the lowest-numbered
+-    # stashed unit, which is precisely the one the main loop asks for next: so one eviction becomes
+-    # a cascade of 120 s waits. Reproduced on CPU in run_logging/prefetch_deadlock_repro.py --
+-    # W=1 gives 400 hits and 0 stalls, W=4 gives 40 consecutive full-budget stalls and does not
+-    # recover. That is ggfhj5's epoch 12: every rank at 0% GPU in futex_wait, nine minutes with no
+-    # trajectory write, and --dist-timeout-min 240 keeping anything from erroring out. Recording
+-    # the eviction turns each of those waits into an immediate inline recrop.
+-    _pf_dropped = set()
+-    # HIT/MISS IS REPORTED, because "crop_slice did not move" is how the first version's total
+-    # failure went unnoticed -- the inline fallback ticks the same counter as the fast path.
+-    _pf_stat = {"hit": 0, "miss": 0, "wait_s": 0.0, "dropped": 0, "exhausted": 0}
+-
+-    def _pf_take(lab_p, budget_s=120.0):
+-        """The prefetched result for this unit, WAITING for the worker if it is not ready yet.
+-
+-        IT MUST BLOCK, AND get_nowait() IS WHY THE FIRST VERSION DID NOTHING. Measured on the
+-        smoke test: crop_slice 0.70 s/unit with the prefetch on against 0.71 s/unit with it off.
+-        A non-blocking take gives up the instant the queue is empty, which at a cold start is a
+-        PERMANENT MISS CASCADE:
+-
+-          unit 0  queue empty (worker just started) -> None -> main thread crops unit 0 inline,
+-                  0.70 s, while the worker crops the same unit 0
+-          unit 1  queue holds unit 0's result; k != lab_p so it is stashed and the loop goes round;
+-                  queue now empty -> None -> main thread crops unit 1 inline
+-          ...     the worker stays exactly one unit behind forever, every take misses, and a core
+-                  is burned recomputing what the main thread just computed
+-
+-        The main thread never waited even once, so the worker never got the head start it needed
+-        to pull ahead. Blocking costs nothing against the alternative -- the worker is already
+-        partway through this very unit, and doing it inline means doing the whole thing -- and
+-        after one wait the main thread is on the GPU for ~0.84 s/unit while the worker fills the
+-        queue to --prefetch-units and every later take is a hit.
+-
+-        THE BUDGET IS A DEADLOCK GUARD, NOT A TUNABLE. The worker emits exactly one result per
+-        unit, in the main loop's own order, and hands back ("error", ...) rather than dying, so
+-        the awaited result always comes. 120 s against a 0.7 s crop means the worker is gone;
+-        then this returns None and the unit is cropped inline exactly as before.
+-
+-        IN ORDER, WITH A SMALL HOLDING BUFFER. Results that arrive early are held by lab_p rather
+-        than discarded.
+-        """
+-        if lab_p in _pf_pending:
+-            _pf_stat["hit"] += 1
+-            return _pf_pending.pop(lab_p)
+-        if _pf_q is None:
+-            return None
+-        # ALREADY DELIVERED AND EVICTED: it will never arrive again, so do not wait for it.
+-        if lab_p in _pf_dropped:
+-            _pf_dropped.discard(lab_p)
+-            _pf_stat["dropped"] += 1
+-            _pf_stat["miss"] += 1
+-            return None
+-        _t_w = time.perf_counter()
+-        deadline = _t_w + budget_s
+-        while True:
+-            # EVERY WORKER HAS FINISHED ITS STRIDE AND THE QUEUE IS EMPTY, so nothing more can
+-            # ever arrive. Observed in the reproduction: with W=4 the workers exit while the main
+-            # loop is still asking for units, after which EVERY remaining take cost the whole
+-            # budget. Waiting here is waiting on no one.
+-            if (_pf_thread is not None
+-                    and not any(_t.is_alive() for _t in _pf_thread)
+-                    and _pf_q.empty()):
+-                _pf_stat["exhausted"] += 1
+-                _pf_stat["miss"] += 1
+-                _pf_stat["wait_s"] += time.perf_counter() - _t_w
+-                return None
+-            try:
+-                k, v = _pf_q.get(timeout=max(0.05, deadline - time.perf_counter()))
+-            except (queue.Empty, AttributeError):
+-                _pf_stat["miss"] += 1
+-                _pf_stat["wait_s"] += time.perf_counter() - _t_w
+-                return None
+-            if k == lab_p:
+-                _pf_stat["hit"] += 1
+-                _pf_stat["wait_s"] += time.perf_counter() - _t_w
+-                return v
+-            _pf_pending[k] = v
+-            # SIZED FOR THE WORKERS, not a flat 8. W workers racing can deliver up to ~W units
+-            # ahead of the one wanted, and evicting a result that has not been consumed yet
+-            # turns into a miss and an inline recrop -- the very work the prefetch exists to
+-            # avoid. Each held slice is ~30 MB, so this is tens of MB per rank.
+-            if len(_pf_pending) > max(16, 8 * max(1, a.prefetch_workers)):
+-                # EVICT THE NEWEST, NOT THE OLDEST.
+-                #
+-                # `next(iter(...))` is insertion order, so this dropped the LOWEST-numbered unit
+-                # -- which, because the main loop consumes in that same order, is precisely the
+-                # one it is about to ask for. Every eviction therefore bought a guaranteed miss
+-                # and an inline recrop of the full trunk on the main thread.
+-                #
+-                # It got worse when the crop got faster: making _cpu_crop ~4.6x cheaper let the
+-                # workers run hundreds of units ahead instead of the "~W" this comment used to
+-                # claim, so on rdi25k epoch 5 the hit rate fell 68-80% -> 34-58% and evictions
+-                # doubled to 980-1,524 per rank. The feature partly cannibalised itself.
+-                #
+-                # The newest entry is the one the main loop will want LAST, so dropping it costs
+-                # the least and the entry it wants next survives. Found in adversarial review.
+-                _dk = next(reversed(_pf_pending))
+-                _pf_pending.pop(_dk)
+-                _pf_dropped.add(_dk)
+-
+-    # DID THE CROP PREFETCH ACTUALLY START THIS EPOCH? Read by the epoch report, which cannot use
+-    # _pf_thread (it is cleared by _pf_end, which runs first) and must not use a.prefetch_units
+-    # (set on uncropped arms, where _pf_start now declines).
+-    _pf_started = [False]
++    _pf_stat = dict(hit=0, miss=0, wait_s=0.0)
++    _pf_started = False
+ 
+     def _pf_start(units):
+-        nonlocal _pf_q, _pf_thread
+-        _pf_started[0] = False
+-        if not a.prefetch_units:
+-            return
+-        # NOT ON AN UNCROPPED ARM, where every result is thrown away. _pf_take is reached only
+-        # inside `if _USE_CROP` (then `a.crop_margin > 0 or a.crop_tokens`, now bool(a.crop_pool)),
+-        # so with the crop off these workers ran a full np.load plus a crop-mask build plus
+-        # slice_cached_unit per unit and nobody ever
+-        # consumed one -- then blocked forever on a full put() once --prefetch-units x
+-        # --prefetch-workers results had piled up, holding those slices in RSS for the whole epoch.
+-        # The default arm passes --prefetch-units 2 --prefetch-workers 4, so that is 8 wasted
+-        # crops and 8 retained slices on every uncropped run to date. The uncropped path has its
+-        # own warmer (_tr_step_start) and does not use this queue.
+-        if not (_USE_CROP):
++        nonlocal _pf, _pf_started
++        _pf_stat.update(hit=0, miss=0, wait_s=0.0)
++        _pf_started = bool(_USE_CROP and a.prefetch_units)
++        if not _pf_started:
+             return
+-        _pf_stop.clear(); _pf_pending.clear(); _pf_dropped.clear()
+-        _pf_stat.update(hit=0, miss=0, wait_s=0.0, dropped=0, exhausted=0)
+-        _w = max(1, a.prefetch_workers)
+-        # DEEP ENOUGH FOR EVERY WORKER TO BE IN FLIGHT. At maxsize 1 with W workers, W-1 of them
+-        # block on put() and the extra threads buy nothing.
+-        _pf_q = queue.Queue(maxsize=max(1, a.prefetch_units) * _w)
+-        _pf_thread = [threading.Thread(target=_pf_worker, args=(units[i::_w],), daemon=True)
+-                      for i in range(_w)]
+-        for _t in _pf_thread:
+-            _t.start()
+-        _pf_started[0] = True
++        workers = max(1, a.prefetch_workers)
++        jobs = ((unit[1], (unit, units[i + workers] if i + workers < len(units) else None))
++                for i, unit in enumerate(units))
++        _pf = OrderedCropPrefetch(jobs, _pf_prepare, workers=workers, depth=max(1, a.prefetch_units))
++        if is_main:
++            print(f"Ordered crop prefetch: up to {workers * max(1, a.prefetch_units)} units per rank.")
++
++    def _pf_take(lab):
++        if _pf is None:
++            return None
++        start = time.perf_counter()
++        result = _pf.take(lab)
++        _pf_stat["wait_s"] += time.perf_counter() - start
++        _pf_stat["hit" if result is not None and result[0] == "ok" else "miss"] += 1
++        return result
+ 
+     def _pf_end():
+-        nonlocal _pf_q, _pf_thread
+-        if _pf_thread is None:
+-            return
+-        _pf_stop.set()
+-        for _t in _pf_thread:
+-            # DRAIN BETWEEN JOINS, not once before them. A worker blocked on a full put() never
+-            # sees the stop flag, so draining once and then joining W threads deadlocks on the
+-            # second one as soon as the first refills the queue.
+-            while True:
+-                try:
+-                    _pf_q.get_nowait()
+-                except queue.Empty:
+-                    break
+-            _t.join(timeout=30)
+-        _pf_thread = None; _pf_q = None; _pf_pending.clear(); _pf_dropped.clear()
++        nonlocal _pf
++        if _pf is not None:
++            _pf.close()
++            _pf = None
+ 
+     def _to_dev(x):
+         """Move a slice_cached_unit payload onto the device, structure preserved."""
+@@ -2101,7 +1983,7 @@ def main():
+         raise SystemExit(f"STOP: {len(ok)} trunks match {lab_p}'s fingerprint: {ok}. Ambiguous "
+                          f"provenance is refused rather than resolved arbitrarily.")
+ 
+-    def run_unit(pdb, lab_p, trunk_p):
++    def run_unit(pdb, lab_p, trunk_p, selected_pose_ids=None):
+         # WHERE THE RESIDUAL IS, SPLIT ONCE. Epoch 17 left 14.9 min of 143.9 unaccounted -- the
+         # second-largest single item in the table and the only one nobody can act on, because
+         # "residual" does not say whether it is inside a unit or between units. unit_setup closes
+@@ -2163,7 +2045,7 @@ def main():
+         # not definable and this path trained uncropped, counted; that rule is gone.)
+         crop_slice = None
+         if _USE_CROP:
+-            _pre = _pf_take(lab_p) if a.prefetch_units else None
++            _pre = _pf_take(lab_p)
+             if _pre is not None and _pre[0] == "ok":
+                 _t1 = time.perf_counter()
+                 crop_slice = _to_dev(_pre[2])
+@@ -2287,15 +2169,36 @@ def main():
+                 raise SystemExit(
+                     f"STOP: --group-k {_gk} reached {pdb}/{arm_seed} with no cropped labels. The "
+                     f"gather would move the poses and leave the labels behind.")
+-            _sdb = f"{int(a.seed)}|{int(_crop_epoch[0])}|{pdb}|{arm_seed}|group".encode()
+-            _grng = np.random.default_rng(
+-                int.from_bytes(hashlib.sha256(_sdb).digest()[:8], "big"))
+-            _gsel = [int(v) for v in np.sort(_grng.choice(_nfull, size=_gk, replace=False))]
++            if selected_pose_ids is not None:
++                saved_pose_ids = _LI.sample_index_array(lab)
++                if len(saved_pose_ids) != _nfull:
++                    raise ValueError(f"{pdb}/{arm_seed}: pose IDs do not match the full pose tensor")
++                _gsel = coverage.rows_for_samples(saved_pose_ids, selected_pose_ids)
++            else:
++                _sdb = f"{int(a.seed)}|{int(_crop_epoch[0])}|{pdb}|{arm_seed}|group".encode()
++                _grng = np.random.default_rng(
++                    int.from_bytes(hashlib.sha256(_sdb).digest()[:8], "big"))
++                _gsel = [int(v) for v in np.sort(_grng.choice(_nfull, size=_gk, replace=False))]
+             poses = poses[_gsel]
+             _gcc, _gcm = crop_labels
+             crop_labels = (_gcc[_gsel], _gcm[_gsel])
++        if percentile_weight:
++            if selected_pose_ids is None:
++                saved_pose_ids = _LI.sample_index_array(lab)
++                if len(saved_pose_ids) != _nfull:
++                    raise ValueError(f"{pdb}/{arm_seed}: pose IDs do not match the full pose tensor")
++            seed = int(arm_seed.removeprefix("free_"))
++            pose_ids = [saved_pose_ids[j] for j in _gsel]
++            try:
++                unit_targets = [percentile_targets[pdb, seed, pose] for pose in pose_ids]
++            except KeyError as exc:
++                raise ValueError(f"Missing DockQ targets for a cached training pose: {exc}") from exc
++            chain_tokens = collections.defaultdict(list)
++            for token, chain in enumerate(feat_head["asym_id"].reshape(-1).tolist()):
++                chain_tokens[chain].append(token)
++            chain_tokens = {chain: torch.as_tensor(tokens, dtype=torch.long, device=dev)
++                            for chain, tokens in chain_tokens.items()}
+         n_pose = poses.shape[0] if hasattr(poses, "shape") else len(poses)
+-        keep_trunk_pair = pair_drop.keep(model.confidence_head.training)
+         # FROM THE HEAD'S FEATURES, which carry asym_id on both paths. feat_cache does not, on the
+         # minimal path: the loss never reads it, so it is not in the nine.
+         n_tok = int(feat_head["asym_id"].shape[-1]) if "asym_id" in feat_head else -1
+@@ -2340,132 +2243,115 @@ def main():
+             # sample dimension of 1, so widening it is what the head wanted all along.
+             x = poses[i:i + nb].to(dev).float() if torch.is_tensor(poses) \
+                 else torch.as_tensor(poses[i:i + nb], dtype=torch.float32, device=dev)
++            forward_features = feat_head
++            if percentile_weight:
++                percentile_batch = DockQPercentileBatch(unit_targets[i:i + nb], chain_tokens)
++                forward_features = {**feat_head, "dockq_percentile_batch": percentile_batch}
+             _fe0, _fe1 = _gpu_span("gpu_forward", n_tok)
+             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                 _, pae, _, _ = model.run_confidence_head(
+-                    input_feature_dict=feat_head, s_inputs=s_inputs, s_trunk=s_trunk,
++                    input_feature_dict=forward_features, s_inputs=s_inputs, s_trunk=s_trunk,
+                     z_trunk=zt, pair_mask=None, x_pred_coords=x,
+                     triangle_multiplicative=configs.triangle_multiplicative,
+                     triangle_attention=configs.triangle_attention, inplace_safe=False,
+-                    use_embedding=keep_trunk_pair, chunk_size=None)
++                    use_embedding=True, chunk_size=None)
+             if _fe1 is not None:
+                 _fe1.record()
+             if pae.device != dev and (pae.device.type != "cuda" or
+                     pae.device.index != torch.cuda.current_device()):
+                 raise RuntimeError(f"{pdb}/{arm_seed}: PAE logits landed on {pae.device}")
+-            logits = pae.float()
+-            if crop_feat_loss is not None:
+-                coordinates, masks = crop_labels
+-                labels = [
+-                    {"coordinate": torch.as_tensor(coordinates[j], dtype=torch.float32, device=dev),
+-                     "coordinate_mask": torch.as_tensor(masks[j], dtype=torch.float32, device=dev)}
+-                    for j in range(i, i + nb)
+-                ]
++            if percentile_weight:
++                if dockq_coverage and (len(percentile_batch.visible_by_pose) != nb
++                                       or 0 in percentile_batch.visible_by_pose):
++                    raise RuntimeError(f"{pdb}/{arm_seed}: a scheduled pose has no DockQ prediction after crop validation")
++                mse = percentile_batch.mse(pae)
++                cum = percentile_weight * mse
++                metrics = {
++                    "dockq_percentile_mse": float(mse.detach()),
++                    "dockq_visible_per_pose": len(percentile_batch.predicted) / nb,
++                    "dockq_cropped_out_per_pose": percentile_batch.n_unseen / nb,
++                }
+             else:
+-                if nb != 1:
+-                    raise SystemExit("A batched group requires per-pose cropped labels")
+-                _, label = BC.minimal_loss_inputs(lab, i, dev, torch)
+-                labels = [label]
+-
+-            # Protenix treats a leading target axis as a batch axis. Call PAELoss once per
+-            # sibling so each prediction is compared only with its own aligned label.
+-            resolution = feat_cache["resolution"].item()
+-            if not configs.loss.resolution.min <= resolution <= configs.loss.resolution.max:
+-                raise SystemExit(f"{pdb}/{arm_seed}: resolution {resolution} is outside the PAE range")
+-            try:
+-                with torch.set_grad_enabled(standard_active):
+-                    losses = [
+-                        pae_loss(logits=logits[j:j + 1], pred_coordinate=x[j:j + 1].detach(),
+-                                 true_coordinate=label["coordinate"],
+-                                 coordinate_mask=label["coordinate_mask"],
+-                                 frame_atom_index=feat_cache["frame_atom_index"],
+-                                 rep_atom_mask=feat_cache["pae_rep_atom_mask"],
+-                                 has_frame=feat_cache["has_frame"])
+-                        for j, label in enumerate(labels)
++                logits = pae.float()
++                if crop_feat_loss is not None:
++                    coordinates, masks = crop_labels
++                    labels = [
++                        {"coordinate": torch.as_tensor(coordinates[j], dtype=torch.float32, device=dev),
++                         "coordinate_mask": torch.as_tensor(masks[j], dtype=torch.float32, device=dev)}
++                        for j in range(i, i + nb)
+                     ]
+-                    standard_loss = sum(losses) / nb
+-                    cum = sum(standard_weight * loss for loss in losses) / nb
+-                if _lam_c0 != 0.0:
+-                    _sq_l = _pae_keep["sq_list"]
+-                    _pm_l = _pae_keep["pm_list"]
+-                    if len(_sq_l) != nb or len(_pm_l) != nb:
+-                        raise RuntimeError(f"{pdb}/{arm_seed}: expected {nb} aligned PAE targets")
+-
+-                    def _stack_c(_lst):
+-                        if not _lst:
+-                            return None
+-                        _p = [(_t if _t.dim() == 3 else _t.unsqueeze(0)) for _t in _lst]
+-                        return _p[0] if len(_p) == 1 else torch.cat(_p, dim=0)
+-
+-                    _sqc = _stack_c(_sq_l)
+-                    _pmc = _stack_c(_pm_l)
+-                    if _sqc is None or _pmc is None:
+-                        raise SystemExit(
+-                            f"STOP: --centred-pae-lambda {_lam_c0} but the PAE label capture is "
+-                            f"empty at {pdb}/{arm_seed}. The term is defined on the error "
+-                            f"calculate_label produces, and nothing captured it: the capture hook "
+-                            f"installed for this arm did not run, so calculate_label was never "
+-                            f"reached for this group or the hook was replaced after install.")
+-                    if _centres_c["t"] is None:
+-                        _centres_c["t"] = _CPAE.pae_bin_centres(device=logits.device)
+-                    _cl, _cd = _CPAE.centred_from_capture(
+-                        logits, _sqc, _pmc, feat_cache["has_frame"], _centres_c["t"])
+-                    centred = _lam_c0 * _cl
+-                    cum = cum + centred if standard_active else centred
+-                    _cstat["n"] += 1
+-                    _cstat["loss"] += float(_cl.detach())
+-                    if _cstat["w"] is None:
+-                        # a.out IS the run directory, same as pae_rows_rank{rank}.csv above.
+-                        _cs_p = os.path.join(a.out, f"centred_rank{rank}.csv")
+-                        _cstat["fh"] = open(_cs_p, "a", newline="")
+-                        _cstat["w"] = csv.writer(_cstat["fh"])
+-                        if _cstat["fh"].tell() == 0:
+-                            _cstat["w"].writerow(["epoch", "group", "pdb", "unit", "centred_loss",
+-                                                  "valid_frac", "pred_sd", "true_sd", "corr"])
+-                    _cstat["w"].writerow([
+-                        # _crop_epoch, NOT `ep`: this runs inside _one_pose, and `ep` belongs to
+-                        # train_loop, a SIBLING function -- not an ancestor -- so `ep` is not in
+-                        # scope here and would have raised NameError on the very first group.
+-                        # _crop_epoch is the existing cross-scope carrier (set in train_loop, read
+-                        # by the group seed a few lines above) and holds the 0-based epoch, so +1
+-                        # matches the trajectory's own `epoch` column.
+-                        int(_crop_epoch[0]) + 1, _cstat["n"], pdb, arm_seed,
+-                        repr(float(_cl.detach())), repr(float(_cd["valid_frac"])),
+-                        repr(float(_cd["pred_sd_across_poses"])),
+-                        repr(float(_cd["true_sd_across_poses"])),
+-                        repr(float(_cd.get("centred_corr", float("nan"))))])
+-                    _cstat["fh"].flush()
+-                    _cstat["vfrac"] += float(_cd["valid_frac"])
+-                    _cstat["sdp"] += float(_cd["pred_sd_across_poses"])
+-                    _cstat["sdt"] += float(_cd["true_sd_across_poses"])
+-                    if _cd["centred_corr"] == _cd["centred_corr"]:
+-                        _cstat["corr"] += float(_cd["centred_corr"])
+-                        _cstat["ncorr"] += 1
+-                    if int(getattr(a, "centred_log", 0) or 0) and \
+-                            _cstat["n"] % int(a.centred_log) == 0:
+-                        print(f"CENTRED {pdb}/{arm_seed} group {_cstat['n']}: "
+-                              f"loss {float(_cl.detach()):.4f}  valid {_cd['valid_frac']:.3f} "
+-                              f"({int(_cd['n_valid'])} entries)  sd_pred {_cd['pred_sd_across_poses']:.3f}  "
+-                              f"sd_true {_cd['true_sd_across_poses']:.3f}  ratio {_cd['sd_ratio']:.3f}  "
+-                              f"corr {_cd['centred_corr']:.3f}", flush=True)
+-                    # CLEARED AFTER USE, so a later group cannot be scored against this one's
+-                    # target if the capture ever fails to fill -- the refusal above is only a
+-                    # refusal if a stale tensor cannot stand in for a missing one.
+-                    _pae_keep["sq_list"] = []
+-                    _pae_keep["pm_list"] = []
+-            except RuntimeError as exc:
+-                raise RuntimeError(f"PAE computation failed for {pdb}/{arm_seed} at pose {i}") from exc
+-            out = {"pae_loss": float(standard_loss.detach()), "loss": float(cum.detach()),
+-                   "pose": i, "n_pose_in_group": nb}
+-            if not all(math.isfinite(out[k]) for k in TERMS):
+-                raise FloatingPointError(f"{pdb}/{arm_seed} pose {i}: nonfinite PAE loss {out}")
+-            # The accumulation denominator counts poses, so turn the group mean into a sum.
+-            cum = cum * nb
+-            # SCALED BY THE EFFECTIVE BATCH, so summing the ranks reconstructs the full-batch mean.
+-            _, _be1 = _gpu_span("gpu_backward", n_tok)
+-            (cum / _step_poses_g[0]).backward()
+-            if _be1 is not None:
+-                _be1.record()
++                else:
++                    if nb != 1:
++                        raise SystemExit("A batched group requires per-pose cropped labels")
++                    _, label = BC.minimal_loss_inputs(lab, i, dev, torch)
++                    labels = [label]
++
++                # Protenix treats a leading target axis as a batch axis. Call PAELoss once per
++                # sibling so each prediction is compared only with its own aligned label.
++                resolution = feat_cache["resolution"].item()
++                if not configs.loss.resolution.min <= resolution <= configs.loss.resolution.max:
++                    raise SystemExit(f"{pdb}/{arm_seed}: resolution {resolution} is outside the PAE range")
++                try:
++                    with torch.set_grad_enabled(standard_active):
++                        losses = [
++                            pae_loss(logits=logits[j:j + 1], pred_coordinate=x[j:j + 1].detach(),
++                                     true_coordinate=label["coordinate"],
++                                     coordinate_mask=label["coordinate_mask"],
++                                     frame_atom_index=feat_cache["frame_atom_index"],
++                                     rep_atom_mask=feat_cache["pae_rep_atom_mask"],
++                                     has_frame=feat_cache["has_frame"])
++                            for j, label in enumerate(labels)
++                        ]
++                        standard_loss = sum(losses) / nb
++                        cum = sum(standard_weight * loss for loss in losses) / nb
++                    if group_weight:
++                        squared = _pae_keep["sq_list"]
++                        masks = _pae_keep["pm_list"]
++                        if len(squared) != nb or len(masks) != nb:
++                            raise RuntimeError(f"{pdb}/{arm_seed}: expected {nb} aligned PAE targets")
++                        _pae_keep["sq_list"] = []
++                        _pae_keep["pm_list"] = []
++                        squared = torch.cat([row if row.ndim == 3 else row.unsqueeze(0) for row in squared])
++                        masks = torch.cat([row if row.ndim == 3 else row.unsqueeze(0) for row in masks])
++                        if _centres_c["t"] is None:
++                            _centres_c["t"] = _CPAE.pae_bin_centres(device=logits.device)
++                        auxiliary, diag = group_objective(
++                            logits, squared, masks, feat_cache["has_frame"], _centres_c["t"])
++                        cum = cum + group_weight * auxiliary if standard_active else group_weight * auxiliary
++                        group_loss = float(auxiliary.detach())
++                        _cstat["n"] += 1
++                        _cstat["loss"] += group_loss
++                        if _cstat["w"] is None:
++                            group_log = os.path.join(a.out, f"{group_log_stem}_rank{rank}.csv")
++                            _cstat["fh"] = open(group_log, "a", newline="")
++                            _cstat["w"] = csv.writer(_cstat["fh"])
++                            if _cstat["fh"].tell() == 0:
++                                loss_name = "ranking_loss" if rank_weight else "centred_loss"
++                                _cstat["w"].writerow(["epoch", "group", "pdb", "unit", loss_name,
++                                                      "valid_frac", "pred_sd", "true_sd", "corr"])
++                        _cstat["w"].writerow([
++                            int(_crop_epoch[0]) + 1, _cstat["n"], pdb, arm_seed, group_loss,
++                            diag["valid_frac"], diag["pred_sd_across_poses"],
++                            diag["true_sd_across_poses"], diag["centred_corr"]])
++                        _cstat["fh"].flush()
++                        if a.centred_log and _cstat["n"] % a.centred_log == 0:
++                            print(f"{group_label.upper()} {pdb}/{arm_seed} group {_cstat['n']}: "
++                                  f"loss {group_loss:.4f}  valid {diag['valid_frac']:.3f} "
++                                  f"({diag['n_valid']} entries)  sd_pred {diag['pred_sd_across_poses']:.3f} "
++                                  f"sd_true {diag['true_sd_across_poses']:.3f}  ratio {diag['sd_ratio']:.3f} "
++                                  f"corr {diag['centred_corr']:.3f}", flush=True)
++                except RuntimeError as exc:
++                    raise RuntimeError(f"PAE computation failed for {pdb}/{arm_seed} at pose {i}") from exc
++                metrics = {"pae_loss": float(standard_loss.detach())}
++            out = {"loss": float(cum.detach()), "pose": i, "n_pose_in_group": nb, **metrics}
++            if not all(math.isfinite(out[k]) for k in terms):
++                raise FloatingPointError(f"{pdb}/{arm_seed} pose {i}: nonfinite loss {out}")
++            if not percentile_weight or percentile_batch.predicted:
++                # Scale the group mean by its pose count and the global accumulation denominator.
++                _, _be1 = _gpu_span("gpu_backward", n_tok)
++                (cum * nb / _step_poses_g[0]).backward()
++                if _be1 is not None:
++                    _be1.record()
+             # Explicit, though the return would free them anyway: this is the function's whole purpose,
+             # and naming them stops a later edit from quietly hoisting one into the enclosing scope.
+             return out
+@@ -2641,11 +2527,15 @@ def main():
+     # on global epoch 0, which a resume never reaches.
+     _cov_checked = [False]
+ 
++    rank_cost = {pdb: tokens ** 2 for pdb, tokens in _sel_tokens.items()}
++    if a.balance_ranks_by_size and is_main:
++        print('Balancing rank workloads within each step by squared uncropped token count.')
++
+     def build_epoch_cover_all(ep):
+         """Shuffle units across ranks with equal per-rank counts and full structure coverage."""
+         import epoch_plan as _EP
+-        _mine = _EP.cover_all(flat, world, rank, a.seed, ep, a.epoch_order, _sel_tokens,
+-                              balance=False, per_step=structs_per_step)
++        _mine = _EP.cover_all(flat, world, rank, a.seed, ep, a.epoch_order, rank_cost,
++                              balance=a.balance_ranks_by_size, per_step=structs_per_step)
+         # THE FIRST EPOCH THIS PROCESS SEES, NOT GLOBAL EPOCH 0. Gating on `ep == 0` made the
+         # guard inert on every RESUMED run -- which is most of them -- so the defect it exists to
+         # catch (412 structures silently absent) would have gone unreported on exactly the runs
+@@ -2657,8 +2547,8 @@ def main():
+             # silent: 412 structures absent from every epoch with nothing in the log.
+             # THE DEAL ACTUALLY WALKED, not the round-robin one. Without balance/per_step this
+             # validated a different assignment from the one the ranks use.
+-            _cov = _EP.coverage(flat, world, a.seed, ep, a.epoch_order, _sel_tokens,
+-                                balance=False, per_step=structs_per_step)
++            _cov = _EP.coverage(flat, world, a.seed, ep, a.epoch_order, rank_cost,
++                                balance=a.balance_ranks_by_size, per_step=structs_per_step)
+             _all = {_t[0] for _t in flat}
+             print(f"  epoch plan (cover-all): {len(flat)} unit(s) over {len(_all)} structure(s); "
+                   f"every rank walks {len(_mine)}; structures covered {len(_cov)} of {len(_all)}"
+@@ -2676,23 +2566,25 @@ def main():
+             g["lr"] = lr
+         rows, t0, step, n_in_accum = [], time.time(), from_step, 0
+         ep_loss = {"sum": 0.0, "n": 0}
++        dockq_visible_idx = terms.index("dockq_visible_per_pose") if percentile_weight else None
++        ep_dockq_visible = 0.0
+         opt.zero_grad(set_to_none=True)
+         # LOCAL SUMS OVER THE WINDOW, reduced once per step. Summed rather than averaged so the
+         # reduction is exact regardless of how unevenly the ranks are filled.
+-        batch_sum = {k: 0.0 for k in TERMS}
++        batch_sum = {k: 0.0 for k in terms}
+ 
+         def _batch_means():
+             """Mean of each loss term over EVERY pose in this step, across all ranks, and the count.
+ 
+-            ONE COLLECTIVE for the terms and the count together: len(TERMS)+1 floats, against the
++            ONE COLLECTIVE for the terms and the count together: len(terms)+1 floats, against the
+             79 MB gradient buffer already reduced every step, so the cost is not measurable. The
+             count is reduced rather than assumed to be n_local * world -- the shards are equal
+             length so it should be, but a number the curve depends on should not be taken on trust.
+ 
+             Resets the accumulator, so it must be called exactly once per step.
+             """
+-            nonlocal n_in_accum
+-            vals = [batch_sum[k] for k in TERMS] + [float(n_in_accum)]
++            nonlocal n_in_accum, ep_dockq_visible
++            vals = [batch_sum[k] for k in terms] + [float(n_in_accum)]
+             if world > 1:
+                 t = torch.tensor(vals, dtype=torch.float64)
+                 if a.dist_backend == "gloo":
+@@ -2707,16 +2599,26 @@ def main():
+             # and is therefore bit-identical on all of them. Summing it anywhere rank-local would
+             # give each rank its own epoch mean, and an early-stop decision that differs between
+             # ranks leaves some in the next epoch and the rest at a barrier.
+-            ep_loss["sum"] += vals[TERMS.index("loss")]
++            ep_loss["sum"] += vals[terms.index("loss")]
+             ep_loss["n"] += n_tot
++            if dockq_visible_idx is not None:
++                ep_dockq_visible += vals[dockq_visible_idx]
+             for k in batch_sum:
+                 batch_sum[k] = 0.0
+             n_in_accum = 0
+             means = {"batch_" + k: (vals[i] / n_tot if n_tot else None)
+-                     for i, k in enumerate(TERMS)}
++                     for i, k in enumerate(terms)}
+             means["batch_n"] = n_tot
+             return means, n_tot
+ 
++        def _has_supervision(means):
++            if not percentile_weight or means["batch_dockq_visible_per_pose"] > 0:
++                return True
++            opt.zero_grad(set_to_none=True)
++            if is_main:
++                print("  skipped optimizer update: zero visible DockQ percentile targets on all ranks")
++            return False
++
+         def _apply_partial(ctx=None):
+             ctx = ctx or {}
+             """Step on FEWER than accum_local poses, scaled by the poses that actually contributed.
+@@ -2738,7 +2640,9 @@ def main():
+             # The count comes back from the same collective that reduces the loss sums, so the
+             # partial step is logged with the same numbers it was taken on.
+             means, n_tot = _batch_means()
+-            if n_tot <= 0:
++            if uneven_batches and n_tot != _partial_poses:
++                raise RuntimeError(f"Partial update got {n_tot} poses, expected {_partial_poses}")
++            if n_tot <= 0 or not _has_supervision(means):
+                 return
+             scale = _step_poses_g[0] / n_tot
+             tset = set(trainable)
+@@ -2806,11 +2710,50 @@ def main():
+         for ep in range(from_epoch, n_epochs):
+             if done:
+                 break
+-            if a.epoch_cover_all:
++            step_ends = {}
++            step_starts = {}
++            selected_poses = []
++            if dockq_coverage:
++                ep_units = []
++                updates = 0
++                dockq_crop_requirements.clear()
++                dockq_crop_choices.clear()
++                dockq_crop_replacements.clear()
++                for global_poses, parts in coverage.epoch_steps(dockq_pool, a.seed, ep, world, rank_cost):
++                    for part in parts:
++                        for group in part:
++                            seed = int(Path(group.label).stem.removeprefix("free_"))
++                            requirements = dockq_crop_requirements.setdefault(group.pdb, collections.Counter())
++                            for pose in group.pose_ids:
++                                matches = percentile_targets.get((group.pdb, seed, pose), ())
++                                if not matches:
++                                    raise ValueError(f"Scheduled pose has no DockQ target: {group.pdb}/{seed}/{pose}")
++                                requirements[tuple(sorted(target.chain_indices for target in matches))] += 1
++                    step_starts[len(ep_units)] = global_poses
++                    groups = parts[rank]
++                    ep_units.extend(group[:3] for group in groups)
++                    selected_poses.extend(group.pose_ids for group in groups)
++                    step_ends[len(ep_units) - 1] = len(groups) * a.nsample
++                    updates += 1
++                if updates != _spe_ep:
++                    raise RuntimeError("DockQ coverage plan disagrees with the epoch step count")
++            elif uneven_batches:
++                import epoch_plan as _EP
++                schedules = _EP.fixed_global_steps(
++                    flat, world, a.seed, ep, a.epoch_order, rank_cost,
++                    groups_per_step=accum_eff // a.nsample, padding_world=4)
++                if any(len(schedule) != _spe_ep for schedule in schedules):
++                    raise RuntimeError("Rank plans have different optimizer step counts.")
++                ep_units = []
++                for index, groups in enumerate(schedules[rank]):
++                    ep_units.extend(groups)
++                    if index < _full:
++                        step_ends[len(ep_units) - 1] = len(groups) * a.nsample
++            elif a.epoch_cover_all:
+                 ep_units = build_epoch_cover_all(ep)
+             else:
+                 ep_units = build_epoch(ep)
+-            if world > 1:
++            if world > 1 and not planned_batches:
+                 # THE RANKS MUST AGREE ON THE UNIT COUNT. If they do not, they take a different
+                 # number of optimiser steps and the first mismatched all-reduce hangs forever
+                 # rather than failing, so it is checked here where it can still be reported.
+@@ -2834,8 +2777,6 @@ def main():
+             # same structure, which is exactly the invariant the draw exists to hold. Caught by
+             # test_token_dropout.py, which pins this ordering.
+             _crop_epoch[0] = ep
+-            if ep > 0 and pair_drop.units:
+-                print(pair_drop.report(f"through epoch {ep}"), flush=True)
+             # STARTED PER EPOCH, over THIS epoch's shuffled order, so the worker walks the units
+             # in the order the main loop will consume them.
+             _pf_start(ep_units)
+@@ -2853,6 +2794,7 @@ def main():
+             ep_start_step = step
+             ep_t0 = time.time()
+             ep_loss["sum"], ep_loss["n"] = 0.0, 0
++            ep_dockq_visible = 0.0
+             for ui, (pdb, lab_p, cands) in enumerate(ep_units):
+                 trunk_p = resolve_trunk(pdb, lab_p, cands)
+                 # THE NEXT UNIT'S TRUNK, WARMED WHILE THIS ONE COMPUTES. Resolving it is cheap
+@@ -2879,7 +2821,11 @@ def main():
+                         pass
+                     _tick("prefetch_issue", _t_pf)
+                     _T["prefetch_issue"] -= _T["fingerprint_hash"] - _h0
+-                for _m in run_unit(pdb, lab_p, trunk_p):
++                group_seen = False
++                if ui in step_starts:
++                    _step_poses_g[0] = step_starts[ui]
++                sample_ids = selected_poses[ui] if dockq_coverage else None
++                for _m in run_unit(pdb, lab_p, trunk_p, selected_pose_ids=sample_ids):
+                     i, met = _m["pose"], _m      # floats only; the tensors are already freed
+                     # THE SCHEDULE LIVES IN phases/lr_schedule.py so it can be asserted before
+                     # a sixty-epoch run rather than inferred after one. Driven by `step`, which
+@@ -2900,16 +2846,20 @@ def main():
+                     # lr horizon by nb -- all silently, since every log line would still say
+                     # "poses". Raised in adversarial review.
+                     _nb_row = int(_m.get("n_pose_in_group", 1) or 1)
++                    if planned_batches and (group_seen or _nb_row != a.nsample):
++                        raise RuntimeError(f"Expected one whole group for {pdb}/{lab_p}")
++                    group_seen = True
+                     n_in_accum += _nb_row
+                     # EVERY POSE CONTRIBUTES TO THE WINDOW SUM, which is what the batch columns
+-                    # average. The per-pose TERMS stay in the row too, for provenance. A batched
++                    # average. The per-pose terms stay in the row too, for provenance. A batched
+                     # row carries the group's MEAN, so it is weighted by the poses behind it.
+-                    for _k in TERMS:
++                    for _k in terms:
+                         batch_sum[_k] += float(met[_k]) * _nb_row
+                     gn, outside, took, bad_grad = float("nan"), -1, 0, 0
+-                    means = {"batch_" + _k: None for _k in TERMS}
++                    means = {"batch_" + _k: None for _k in terms}
+                     means["batch_n"] = 0
+-                    if n_in_accum >= _step_poses[0]:
++                    step_size = step_ends.get(ui) if planned_batches else _step_poses[0]
++                    if step_size is not None and n_in_accum >= step_size:
+                         # REDUCED BEFORE THE STEP IS TAKEN, so the numbers logged are the numbers
+                         # the step was taken on even if the step is then refused. _batch_means
+                         # resets the accumulator and n_in_accum, so neither is reset again below.
+@@ -2922,35 +2872,38 @@ def main():
+                         # and the one that absorbs the straggler was not.
+                         _t_bm = time.perf_counter()
+                         means, _n_tot = _batch_means()
++                        if planned_batches and _n_tot != _step_poses_g[0]:
++                            raise RuntimeError(f"Planned update got {_n_tot} poses, expected {_step_poses_g[0]}")
+                         _tick("loss_stats_collective_plus_wait", _t_bm)
+-                        _t_as = time.perf_counter()
+-                        gn, outside, ok = _apply_step(step)
+-                        _tick("apply_step_total", _t_as)
+-                        took = 1
+-                        if not ok:
+-                            bad_grad = 1
+-                            rows.append({"wall_s": round(time.time() - t0, 1), "step": step,
+-                                         "unit_i": ui, "pdb": pdb,
+-                                         "unit": os.path.basename(lab_p)[:-4], "pose": i,
+-                                         "lr": cur_lr, "grad_norm": gn, "outside_head": outside,
+-                                         "epoch": ep + 1, "step_taken": 0, "nonfinite_grad": 1,
+-                                         "partial_step": 0, "step_ok": 0,
+-                                         **{k: met[k] for k in TERMS},
+-                                                      **means})
+-                            continue
+-                        step += 1
+-                        # THE GRADIENT SPLIT FOR THIS STEP, written before the next one arms.
+-                        if a.save_every and step % a.save_every == 0 and write_traj:
+-                            cp = os.path.join(a.out, f"head_step{step}.pt")
+-                            torch.save(_head_ckpt_tensors(), cp)
+-                            print(f"  saved {cp}")
++                        if _has_supervision(means):
++                            _t_as = time.perf_counter()
++                            gn, outside, ok = _apply_step(step)
++                            _tick("apply_step_total", _t_as)
++                            took = 1
++                            if not ok:
++                                bad_grad = 1
++                                rows.append({"wall_s": round(time.time() - t0, 1), "step": step,
++                                             "unit_i": ui, "pdb": pdb,
++                                             "unit": os.path.basename(lab_p)[:-4], "pose": i,
++                                             "lr": cur_lr, "grad_norm": gn, "outside_head": outside,
++                                             "epoch": ep + 1, "step_taken": 0, "nonfinite_grad": 1,
++                                             "partial_step": 0, "step_ok": 0,
++                                             **{k: met[k] for k in terms},
++                                                          **means})
++                                continue
++                            step += 1
++                            # THE GRADIENT SPLIT FOR THIS STEP, written before the next one arms.
++                            if a.save_every and step % a.save_every == 0 and write_traj:
++                                cp = os.path.join(a.out, f"head_step{step}.pt")
++                                torch.save(_head_ckpt_tensors(), cp)
++                                print(f"  saved {cp}")
+                     rows.append({"wall_s": round(time.time() - t0, 1), "step": step, "unit_i": ui,
+                                  "pdb": pdb, "unit": os.path.basename(lab_p)[:-4], "pose": i,
+                                  "lr": cur_lr, "grad_norm": gn, "outside_head": outside,
+                                  "epoch": ep + 1, "step_taken": took,
+                                  "nonfinite_grad": bad_grad,
+                                  "partial_step": 0, "step_ok": 1 if took else 0,
+-                                 **{k: met[k] for k in TERMS},
++                                 **{k: met[k] for k in terms},
+                                       **means})
+                     # EVERY RANK FLUSHES ITS OWN FILE; only rank 0 writes trajectory.csv.
+                     # The condition used to be `write_traj and ...`, which is is_main, so ranks 1+
+@@ -2972,6 +2925,8 @@ def main():
+                     if steps_cap and step >= steps_cap:
+                         done = True
+                         break
++                if planned_batches and not group_seen:
++                    raise RuntimeError(f'Missing whole group for {pdb}/{lab_p}')
+                 if done:
+                     break
+             # HOW LONG THE EPOCH TOOK, logged rather than left to be derived. Timing has been
+@@ -2992,7 +2947,7 @@ def main():
+             if _cstat["n"] > _cstat["ep_n0"]:
+                 _c_dn = _cstat["n"] - _cstat["ep_n0"]
+                 _c_dl = _cstat["loss"] - _cstat["ep_loss0"]
+-                print(f"  epoch {ep + 1} centred PAE: mean {_c_dl / _c_dn:.6f} over {_c_dn} "
++                print(f"  epoch {ep + 1} {group_label}: mean {_c_dl / _c_dn:.6f} over {_c_dn} "
+                       f"group(s) on this rank (every group, not the --centred-log stride)")
+             _cstat["ep_n0"], _cstat["ep_loss0"] = _cstat["n"], _cstat["loss"]
+ 
+@@ -3012,6 +2967,8 @@ def main():
+             # whose validation metric we had, and the number reported for the run did not belong to
+             # the checkpoint the run produced.
+             if n_in_accum:
++                if dockq_coverage:
++                    raise RuntimeError("DockQ coverage left an open optimizer update")
+                 _apply_partial({"epoch": ep + 1, "lr": cur_lr, "pdb": pdb, "unit_i": ui,
+                                 "unit": os.path.basename(lab_p)[:-4], "pose": i})
+ 
+@@ -3024,6 +2981,20 @@ def main():
+             # run totals -- the first-touch costs (the per-unit fingerprint hash, the item cache)
+             # land entirely in epoch 1 and would otherwise contaminate every later epoch's figure.
+             _pf_end()
++            if dockq_coverage:
++                print(f"  [rank {rank}] replaced {len(dockq_crop_replacements)} crop(s) for "
++                      "DockQ supervision")
++            if dockq_visible_idx is not None:
++                if ep_dockq_visible <= 0:
++                    raise RuntimeError(
++                        f"Epoch {ep + 1}: zero visible DockQ percentile targets across "
++                        f"{ep_loss['n']:,} poses on all ranks. Check the pose-specific chain "
++                        "assignments and which chains survive cropping."
++                    )
++                if is_main:
++                    print(f"  epoch {ep + 1} DockQ percentile: {ep_dockq_visible:.0f} visible "
++                          f"targets across {ep_loss['n']:,} poses "
++                          f"({ep_dockq_visible / ep_loss['n']:.3f} targets/pose)")
+             # AND THE TRUNK WARMER, so its arrays are not still held while the evaluator
+             # subprocesses have to fit beside this rank -- the same reason empty_cache() runs
+             # below for the device side.
+@@ -3073,29 +3044,11 @@ def main():
+                     for _b, _d in sorted(_tb.items()))
+                 print(f"  [rank {rank}] epoch {ep + 1} gpu time by token count "
+                       f"(forward+backward, mean per call): {_line}", flush=True)
+-            # DID THE PREFETCH ACTUALLY FIRE? crop_slice alone cannot answer it: a miss falls back
+-            # to the inline crop and ticks the same counter, which is exactly how the first
+-            # version's 100% miss rate looked identical to no prefetch at all.
+-            # ON _pf_thread, NOT ON a.prefetch_units. _pf_start now declines to start on an
+-            # uncropped arm, where nothing ever consumed its results -- but the default arm still
+-            # passes --prefetch-units 2, so keying the print on the flag made every epoch of every
+-            # uncropped run report "prefetch (4 worker(s)): 0/0 hit (0.0%)", which reads as a
+-            # regression to 0% rather than as "there is no prefetch on this path".
+-            if _pf_started[0]:
+-                _pf_n = _pf_stat["hit"] + _pf_stat["miss"]
+-                print(f"  [rank {rank}] epoch {ep + 1} prefetch "
+-                      f"({max(1, a.prefetch_workers)} worker(s)): {_pf_stat['hit']}/{_pf_n} hit "
+-                      f"({100.0 * _pf_stat['hit'] / max(1, _pf_n):.1f}%), "
+-                      f"{_pf_stat['wait_s']/60:.1f} min waiting on the worker"
+-                      # REPORTED, because these two are the multi-worker failure made visible. A
+-                      # non-zero `dropped` means results were delivered and evicted -- harmless
+-                      # now (an immediate inline recrop) but it is the condition that used to
+-                      # cost 120 s each and cascade. `exhausted` means the workers finished while
+-                      # the main loop was still asking. Both were invisible before and both are
+-                      # the thing to watch when --prefetch-workers goes above 1.
+-                      + (f", {_pf_stat['dropped']} evicted-then-wanted, "
+-                         f"{_pf_stat['exhausted']} asked after the workers finished"
+-                         if (_pf_stat['dropped'] or _pf_stat['exhausted']) else ""), flush=True)
++            if _pf_started:
++                hits, misses = _pf_stat["hit"], _pf_stat["miss"]
++                print(f"  [rank {rank}] epoch {ep + 1} ordered crop prefetch "
++                      f"({max(1, a.prefetch_workers)} workers): {hits}/{hits + misses} hits, "
++                      f"{misses} inline fallbacks, {_pf_stat['wait_s']/60:.1f} min waiting", flush=True)
+             def _med(v):
+                 w = sorted(v)
+                 return w[len(w) // 2] if w else float("nan")
+@@ -3200,6 +3153,20 @@ def main():
+                     # _fp_cache_save makes. The resume bundle above already carries the head.
+                     print(f"  WARNING: could not write {_ep_cp} ({_e}); the epoch's head is still "
+                           f"inside resume_ep{ep + 1}.pt", flush=True)
++                if dockq_coverage and (ep + 1) % 2 == 0 and os.path.isfile(_ep_cp):
++                    run_path = Path(a.out).resolve()
++                    prefix, _, milestone = run_path.name.rpartition("-e")
++                    if prefix and milestone.isdigit():
++                        _flush(traj_p, traj_cols, rows)
++                        _flush(traj_rank_p, traj_cols, rows)
++                        rows.clear()
++                        try:
++                            from dockq_loss_report import publish
++
++                            reports = Path(__file__).resolve().parents[4] / "reports" / prefix
++                            publish(run_path.parent, prefix, reports, ep + 1)
++                        except (OSError, ValueError, RuntimeError, ImportError) as exc:
++                            print(f"  Could not publish epoch {ep + 1} loss report: {exc}", flush=True)
+         if n_in_accum:
+             print(f"  WARNING: {n_in_accum} pose(s) still accumulated after the epoch loop; the "
+                   f"evaluated head is NOT the saved head for this run")
+@@ -3265,9 +3232,24 @@ def main():
+     _poses_pr = _units_per_rank * a.nsample
+     _full = _poses_pr // max(1, accum_local)
+     _part = 1 if _poses_pr % max(1, accum_local) else 0
++    _partial_poses = 0
++    if dockq_coverage:
++        _spe_ep = math.ceil(len(dockq_pool) / coverage.STRUCTURES_PER_STEP)
++        if is_main:
++            print(f"DockQ coverage: {len(dockq_pool)} structures, {_spe_ep} updates per epoch; "
++                  "all 450 poses per structure once every ten epochs.")
++    elif uneven_batches:
++        preserved_units = len(flat) + (-len(flat)) % 4
++        _full, partial_groups = divmod(preserved_units, accum_eff // a.nsample)
++        _partial_poses = partial_groups * a.nsample
++        _part = int(partial_groups > 0)
++        _spe_ep = _full + _part
++        if is_main:
++            print(f"Preserved epoch plan: {preserved_units} blueprints, "
++                  f"{_full} full updates and a {_partial_poses}-pose final update.")
+     _expect = _spe_ep * max(1, math.ceil(a.epochs))
+     _naive = ((len(flat) // max(1, world)) * a.nsample // accum_local + 1)
+-    if _naive != _spe_ep:
++    if _naive != _spe_ep and not planned_batches:
+         print(f"  steps/epoch {_spe_ep} from the epoch builder, NOT {_naive} from "
+               f"len(flat)//world: {len(flat)} unit(s) over {len(_units_by_pdb)} structure(s), of "
+               f"which this rank walks {_units_per_rank} "
+@@ -3310,6 +3292,8 @@ def main():
+     json.dump(_args_rec, open(os.path.join(a.out, "args.json"), "w"), indent=1, default=str)
+     train_loop(steps_cap, a.lr, "train", write_traj=is_main,
+                from_epoch=start_epoch, from_step=start_step)
++    if _cstat["fh"] is not None:
++        _cstat["fh"].close()
+     # THE CROP SUMMARY BELONGS AFTER TRAINING. It was written above the train_loop call, so it read
+     # every counter at zero and printed nothing at all -- an arm would have reported no retained
+     # fraction and no fallback count, which is exactly the bookkeeping it exists to provide.
+diff --git a/workflows/runtime/phases/trunk_pair_drop.py b/workflows/runtime/phases/trunk_pair_drop.py
+deleted file mode 100644
+index d76451e7e6e06de5d9b28fb5defacf858df2a3cc..0000000000000000000000000000000000000000
+--- a/workflows/runtime/phases/trunk_pair_drop.py
++++ /dev/null
+@@ -1,25 +0,0 @@
+-"""Draw one trunk-pair mask per training blueprint."""
+-
+-import random
+-
+-
+-class TrunkPairDrop:
+-    def __init__(self, probability, seed, rank):
+-        self.probability = probability
+-        self.rng = random.Random(((seed * 1_000_003) ^ 0x7D4B9C1) + 7919 * rank)
+-        self.units = 0
+-        self.dropped = 0
+-
+-    def keep(self, training):
+-        if not training or not self.probability:
+-            return True
+-        self.units += 1
+-        keep = self.rng.random() >= self.probability
+-        self.dropped += not keep
+-        return keep
+-
+-    def report(self, where):
+-        rate = self.dropped / self.units
+-        return (f"TRUNK PAIR DROP {where}: blueprint hidden on "
+-                f"{self.dropped:,}/{self.units:,} unit(s) = {rate:.4f} "
+-                f"(requested {self.probability:g})")
+diff --git a/workflows/runtime/run_logging/launch.py b/workflows/runtime/run_logging/launch.py
+index 2d8d823aa9b4157478ba184323b8eeafae2668c9..71fdd1849e6f2b29783eb97909f62fa3ec4f9c25 100644
+--- a/workflows/runtime/run_logging/launch.py
++++ b/workflows/runtime/run_logging/launch.py
+@@ -28,7 +28,7 @@ their names.
+ import argparse, csv, json, os, platform, secrets, shlex, subprocess, sys, time
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-RUNS = os.path.join(ROOT, "training", "runs")
++RUNS = os.path.join(os.getcwd(), "training", "runs")
+ INDEX = os.path.join(RUNS, "index.csv")
+ INDEX_COLS = ["run_id", "started", "commit", "dirty", "lr", "epochs", "cards", "note", "out"]
+ 
+diff --git a/workflows/train.py b/workflows/train.py
+index 31dcd0c6925d26de4ca72d0f8abc6e271cf930b1..025b79ad852f9a95c8108c098a2600b3ba4ea297 100644
+--- a/workflows/train.py
++++ b/workflows/train.py
+@@ -48,29 +48,62 @@ def main():
+     parser.add_argument("--cards", required=True, help="comma-separated physical GPU indices")
+     parser.add_argument("--manifest", type=Path,
+                         help="default: all cached training seeds for a new run, or the resume manifest")
+-    parser.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
++    auxiliary = parser.add_mutually_exclusive_group()
++    auxiliary.add_argument("--lambda", dest="weight", type=float, choices=(0, .1, 1), default=0)
++    auxiliary.add_argument("--rank-weight", type=float, default=0,
++                           help="weight of the within-seed PAE ranking term")
+     parser.add_argument("--centred-pae-only", action="store_true",
+                         help="train on centred PAE with standard PAE weight zero")
+-    parser.add_argument("--trunk-pair-drop", type=float, choices=(0, .2), default=0,
+-                        help="probability of hiding cached trunk pair features during training")
+-    parser.add_argument("--epochs", type=float, default=10)
+-    parser.add_argument("--lr", type=float, default=.0005)
++    parser.add_argument("--dockq-percentile-csv", type=Path)
++    parser.add_argument("--dockq-percentile-weight", type=float, default=0)
++    parser.add_argument("--epochs", type=float)
++    parser.add_argument("--lr", type=float)
+     parser.add_argument("--resume", type=Path)
++    parser.add_argument("--run-id", help="name for the new run directory")
+     parser.add_argument("--numa-map", default="", help="LOCAL_RANK:NUMA_NODE mapping")
+     parser.add_argument("--execute", action="store_true", help="launch after checking card occupancy")
+     args = parser.parse_args()
++    dockq = bool(args.dockq_percentile_weight)
++    if args.epochs is None:
++        args.epochs = 30 if dockq else 10
++    if args.lr is None:
++        args.lr = .001 if dockq else .0005
++    if dockq and not float(args.epochs).is_integer():
++        parser.error("DockQ coverage uses whole epochs")
++    if not math.isfinite(args.rank_weight) or args.rank_weight < 0:
++        parser.error("--rank-weight must be finite and nonnegative")
++    if (not math.isfinite(args.dockq_percentile_weight) or args.dockq_percentile_weight < 0
++            or bool(args.dockq_percentile_csv) != bool(args.dockq_percentile_weight)):
++        parser.error("DockQ percentile training requires a score CSV and a positive finite weight")
++    if args.dockq_percentile_weight and (args.weight or args.rank_weight or args.centred_pae_only):
++        parser.error("DockQ percentile training cannot be combined with PAE objectives")
+     if args.centred_pae_only and not args.weight:
+         parser.error("--centred-pae-only requires a positive --lambda")
+     data = args.data_root.resolve(strict=True)
+     manifest = training_manifest(data, args.manifest, args.resume)
+-    cards = [int(card) for card in args.cards.split(",")]
++    try:
++        cards = [int(card) for card in args.cards.split(",")]
++    except ValueError:
++        parser.error("--cards must list comma-separated GPU indices")
+     if len(set(cards)) != len(cards) or min(cards) < 0:
+         parser.error("--cards must name distinct nonnegative GPU indices")
+     if not all(math.isfinite(v) and v > 0 for v in (args.epochs, args.lr)):
+         parser.error("epochs and learning rate must be finite and positive")
+-    objective = "centred PAE only" if args.centred_pae_only else "PAE"
++    objective = "standard PAE"
++    if args.dockq_percentile_weight:
++        objective = f"DockQ percentile MSE only (weight {args.dockq_percentile_weight:g})"
++    elif args.rank_weight:
++        objective += f" + within-seed PAE ranking (weight {args.rank_weight:g})"
++    elif args.centred_pae_only:
++        objective = f"centred PAE only (weight {args.weight:g})"
++    elif args.weight:
++        objective += f" + centred PAE (weight {args.weight:g})"
+     command = [sys.executable, "-BI", LOGGER / "launch.py", "--cards", args.cards,
+                "--note", f"cropped confidence head: {objective}"]
++    if args.run_id:
++        if Path(args.run_id).name != args.run_id or args.run_id in (".", ".."):
++            parser.error("--run-id must be a single directory name")
++        command.extend(("--run-id", args.run_id))
+     if args.numa_map:
+         command.extend(("--numa-map", args.numa_map))
+     command.extend((
+@@ -85,23 +118,35 @@ def main():
+         "--clip-norm", "25",
+         "--epochs", str(args.epochs), "--lr", str(args.lr), "--warmup-steps", "20", "--seed", "0",
+         "--dist-backend", "gloo", "--dist-timeout-min", "240", "--prefetch-units", "2",
+-        "--prefetch-workers", "4", "--max-rss-gb", "80", "--preload-min-free-gb", "250",
++        "--prefetch-workers", "4", "--max-rss-gb", "40", "--preload-min-free-gb", "250",
+         "--blocks-per-ckpt", "1", "--ckpt-token-threshold", "99999", "--save-every", "688",
+         "--bio-dir", str(data / "training/prep/job_bioassembly"),
+         "--mmcif-dir", str(data / "training/prep/job_cifs"),
+         "--msa-root", str(data / "building_msa/work/mmcif_msa"),
+         "--seq-index", str(data / "building_msa/work/pdb_seqs/seq_to_pdb_index.json"),
+     ))
+-    if args.trunk_pair_drop:
+-        command.extend(("--trunk-pair-drop", str(args.trunk_pair_drop)))
+     if args.resume:
+-        command.extend(("--resume", args.resume.resolve(strict=True)))
+-    if 64 % (8 * len(cards)):
+-        parser.error("the PAE experiment uses eight blueprints per optimizer step")
+-    command.extend(("--group-k", "8", "--pose-batch", "8", "--accum", "64", "--nsample", "8",
+-                    "--centred-pae-lambda", str(args.weight), "--centred-log", "50"))
+-    if args.centred_pae_only:
++        command.extend(("--resume", args.resume.resolve(strict=True), "--resume-strict"))
++    if dockq:
++        from dockq_coverage_sampler import MAX_STEP_POSES, POSES_PER_GROUP
++
++        command.extend(("--dockq-coverage-sampler", "--trunk-memmap"))
++        group_size, accumulation = str(POSES_PER_GROUP), str(MAX_STEP_POSES)
++    else:
++        group_size, accumulation = "8", "64"
++        if len(cards) == 3:
++            command.append("--preserve-four-rank-batches")
++        elif 64 % (8 * len(cards)):
++            parser.error("the PAE experiment uses eight blueprints per optimizer step")
++    command.extend(("--group-k", group_size, "--pose-batch", group_size, "--accum", accumulation,
++                    "--nsample", group_size,
++                    "--centred-pae-lambda", str(args.weight), "--centred-log", "50",
++                    "--within-seed-rank-weight", str(args.rank_weight)))
++    if args.centred_pae_only or args.dockq_percentile_weight:
+         command.extend(("--alpha-pae", "0"))
++    if args.dockq_percentile_weight:
++        command.extend(("--dockq-percentile-csv", args.dockq_percentile_csv.resolve(strict=True),
++                        "--dockq-percentile-weight", str(args.dockq_percentile_weight)))
+     print(shlex.join(map(str, command)), flush=True)
+     if args.execute:
+         busy = subprocess.check_output([sys.executable, "-BI", LOGGER / "cards_busy.py",

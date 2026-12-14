@@ -1,0 +1,12 @@
+{
+  "structures": 365,
+  "blueprints": 1063,
+  "poses": 31890,
+  "verified_dockq_rows": 64620,
+  "scored_interface_groups": 2154,
+  "no_native_interface_groups": 25,
+  "shards": {
+    "4": 531,
+    "7": 532
+  }
+}
