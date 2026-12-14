@@ -10,6 +10,7 @@ The Oxford SAbDab2 v0.3.0 protein-antigen training split has 4,180 reference exa
 | [train.py](train.py) | Freezes the manifest, trains the confidence head, and evaluates uncropped poses. |
 | [with_training_memory.sh](with_training_memory.sh) | Runs the trainer and its workers inside the Alderaan host-memory budget. |
 | [dockq_percentile/](dockq_percentile/) | Records and launches the separate full-head DockQ percentile experiment on the frozen Train and Val cohorts. |
+| [ground_truth_itm/](ground_truth_itm/) | Scores cached Train and Val poses with mean, max, and median ground-truth iTM on CPU. |
 | [data.py](data.py) | Builds reference-coordinate labels and loads aligned crops from the compressed cache. |
 | [dead_ops.py](dead_ops.py), [lean_readouts.py](lean_readouts.py) | Verify the shipped head's ten zero-residual operations and keep only the needed readouts. |
 
