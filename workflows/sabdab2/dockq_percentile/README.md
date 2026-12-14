@@ -17,7 +17,7 @@ One epoch on the frozen SAbDab2 Train split, starting from shipped Protenix-v2. 
 | Learning rates | `1e-4` pretrained pair stack and `1e-3` new readout, both with 20 linear warmup updates |
 | Checkpoints | Optimizer and model state at 25%, 50%, 75%, and 100% of the epoch |
 
-The fixed split and bundle hashes were verified before launch. The crop preflight found 606,060 visible targets out of 606,210 scored targets in the scheduled epoch. The unchanged PAE crops hide all scored pairs on 150 of the 320,250 scheduled poses.
+The fixed split and bundle hashes were verified before launch. The crop preflight found 606,060 visible targets out of 606,210 scored targets in the scheduled epoch. The unchanged PAE crops hide all scored pairs on 150 of the 320,250 scheduled poses. The [crop contact-loss audit](analysis/crop_contact_loss/) gives individual input sizes, anchor locations, and contact counts for the 29 interfaces that lost more than half of their representable native contacts on every supervised pose.
 
 ## Run files
 
