@@ -23,6 +23,7 @@ def within_seed_metrics(scored, score):
     grouping = [scored[key] for key in keys]
     deviations = ranked - ranked.groupby(grouping, sort=False).transform("mean")
     totals = deviations.assign(product=deviations["dockq"] * deviations[score],
+                               quality_sq=deviations["dockq"] ** 2,
                                score_sq=deviations[score] ** 2)
     moment = totals.groupby(grouping, sort=False)[["product", "quality_sq", "score_sq"]].sum()
     winners["within_seed_spearman"] = moment["product"] / (moment["quality_sq"] * moment["score_sq"]) ** .5
