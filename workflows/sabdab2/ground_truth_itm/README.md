@@ -6,6 +6,8 @@ For each pose and reference interface, the scorer uses the chain pair assigned b
 
 The archived mmCIF poses match the geometry used for DockQ. The pilot compared all pose coordinates from four saved seeds against the raw cache, with maximum coordinate difference below 0.00051 Å. It also compared all three reductions against a dense calculation using `PAELoss.calculate_label` on the same exported coordinates.
 
+[Train and Val results](RESULTS.md)
+
 ## Reproduce
 
 Use a Git clone with history, the original frozen data, and the [Protenix environment](../README.md#inputs). The manifest is `first-run/manifest.json` under the training-ready directory and determines the complete input, seed, and reference lists. The launcher restores the exact shared data loader from the original DockQ run revision. Scores and pose archives are checked against their frozen hashes.
