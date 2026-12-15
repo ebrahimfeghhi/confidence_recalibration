@@ -1,10 +1,11 @@
-"""Select a residual strength on inner Train, refit and evaluate frozen Val once."""
+"""Fit the entire frozen Train split once and evaluate Val and random-500 Train every epoch."""
 
 import argparse
 import csv
 import json
-from collections import Counter
+import shutil
 from pathlib import Path
+from time import monotonic
 
 import numpy as np
 import torch
@@ -43,23 +44,6 @@ def groups(tasks):
                 parent[max(ra, rb)] = min(ra, rb)
         result[g["input_id"]] = a
     return {k: str(root(x)) for k, x in result.items()}
-
-
-def partition(ids, group):
-    # Deterministic inner validation on whole groups, excluding very large groups.
-    sizes = Counter(group[k] for k in ids)
-    options = sorted(k for k, v in sizes.items() if v <= len(ids) * 0.10)
-    rng = np.random.default_rng(42)
-    rng.shuffle(options)
-    held = set()
-    for k in options:
-        held.add(k)
-        if sum(sizes[g] for g in held) >= len(ids) * 0.12:
-            break
-    check(len(held) > 0 and len(held) < len(sizes), "Check group partition")
-    return [k for k in ids if group[k] not in held], [
-        k for k in ids if group[k] in held
-    ]
 
 
 class Pools:
@@ -161,91 +145,128 @@ def train(
         not ({group[k] for k in train_ids} & {group[k] for k in val_ids}),
         "Shared Train/Val group",
     )
-    inner, dev = partition(train_ids, group)
+    check(
+        len(set(train_ids)) == len(train_ids) and len(set(val_ids)) == len(val_ids),
+        "Duplicate inputs",
+    )
+    check(
+        random500 is not None
+        and set(random500) <= set(train_ids)
+        and len(set(random500)) == len(random500) > 0,
+        "Invalid diagnostic inputs",
+    )
     out.mkdir(parents=True, exist_ok=False)
-
-    def run(ids):
-        return fit(
-            Pools(cache, ids),
-            labels(cache, ids, "train"),
-            [group[i] for i in ids],
-            device=device,
-            batch_size=batch_size,
-            use_support=use_support,
-        )
-
-    y = labels(cache, dev, "train")
-    grid = (0.0, 0.25, 0.5, 1.0)
+    t = labels(cache, train_ids, "train")
+    val_y = labels(cache, val_ids, "val")
+    diag_y = labels(cache, random500, "train")
+    print(
+        "Train / Val / Train diagnostic",
+        len(train_ids),
+        len(val_ids),
+        len(random500),
+        flush=True,
+    )
+    schedule = fit(
+        Pools(cache, train_ids),
+        t,
+        [group[i] for i in train_ids],
+        device=device,
+        batch_size=batch_size,
+        use_support=use_support,
+        epochs=12,
+    )
     history = []
-    print("Inner Fit/Dev", len(inner), len(dev), flush=True)
-    for epoch, model, loss in run(inner):
-        print("Fit", epoch, loss, flush=True)
-        if epoch not in (4, 8, 12):
-            continue
-        torch.save(model.state_dict(), out / f"inner_e{epoch:02d}.pt")
-        s = float(model.slope.cpu())
-        base = []
-        pred = []
-        for pool in Pools(cache, dev):
-            base.append(pool["iptm"] * s)
-            pred.append(score(model, pool))
-        base = np.stack(base)
-        pred = np.stack(pred)
-        for strength in grid:
-            p = base + strength * (pred - base)
-            perf = float(metrics(p, y)[:, 0].mean())
-            history.append([perf, strength, epoch])
-            print("Dev", epoch, strength, perf, flush=True)
-    _, strength, chosen = max(history, key=lambda t: (t[0], -t[1], -t[2]))
-    decision = {
-        "epochs": chosen,
-        "strength": strength,
-        "dev": dev,
-        "dev_grid": history,
-        "use_support": use_support,
-        "batch_size": batch_size,
-        "seed": 42,
-        "cache": str(cache.resolve()),
-        "torch": str(torch.__version__),
-        "device": str(device),
-    }
-    (out / "decision.json").write_text(json.dumps(decision, indent=2))
-    print("Selected epoch and multiplier", chosen, strength, flush=True)
-    # Preserve the 12-epoch schedule during refit. Only take the chosen checkpoint.
-    for epoch, model, loss in run(train_ids):
-        print("Refit", epoch, loss, flush=True)
-        if epoch == chosen:
-            break
-    torch.save(
-        {"state": model.state_dict(), "strength": strength, "use_support": use_support},
-        out / "model.pt",
-    )
-    base = []
-    pred = []
-    for pool in Pools(cache, val_ids):
-        base.append(pool["iptm"])
-        pred.append(score(model, pool, strength))
-    y = labels(cache, val_ids, "val")
-    evaluate(np.stack(base), np.stack(pred), y, group, out, val_ids)
-    detailed_report(
-        cache, val_ids, np.stack(base), np.stack(pred), y, group, out, "val"
-    )
-    if random500 is not None:
-        anchor, corrected = [], []
-        for pool in Pools(cache, random500):
-            anchor.append(pool["iptm"])
-            corrected.append(score(model, pool, strength))
-        train_y = labels(cache, random500, "train")
-        detailed_report(
-            cache,
-            random500,
-            np.stack(anchor),
-            np.stack(corrected),
-            train_y,
-            group,
-            out,
-            "train500",
+    best = -np.inf
+    began = monotonic()
+    for epoch, model, loss in schedule:
+        fit_s = monotonic() - began
+        print("Fit", epoch, loss, "seconds", round(fit_s, 2), flush=True)
+        folder = out / f"epoch_{epoch:02d}"
+        folder.mkdir()
+        torch.save(
+            {
+                "state": model.state_dict(),
+                "strength": 1.0,
+                "use_support": use_support,
+                "epoch": epoch,
+            },
+            folder / "model.pt",
         )
+        row = {"epoch": epoch, "train_loss": loss, "fit_seconds": fit_s}
+        for prefix, ids, y in [
+            ("val", val_ids, val_y),
+            ("train500", random500, diag_y),
+        ]:
+            start = monotonic()
+            base, pred = [], []
+            for pool in Pools(cache, ids):
+                base.append(pool["iptm"])
+                pred.append(score(model, pool))
+            base, pred = np.stack(base), np.stack(pred)
+            if prefix == "val":
+                evaluate(base, pred, y, group, folder, ids)
+            else:
+                np.savez_compressed(
+                    folder / "train500_scores.npz",
+                    inputs=np.array(ids),
+                    baseline=base,
+                    corrected=pred,
+                    target=y,
+                )
+            detailed_report(cache, ids, base, pred, y, group, folder, prefix)
+            report = json.loads((folder / f"{prefix}_metrics.json").read_text())
+            row[prefix + "_seconds"] = monotonic() - start
+            for key in (
+                "pooled_dockq",
+                "within_dockq",
+                "pooled_rho",
+                "within_rho",
+                "pooled_gt23",
+                "pooled_gt49",
+                "within_gt23",
+                "within_gt49",
+            ):
+                row[prefix + "_" + key] = report[key].get("reranked")
+            row[prefix + "_anchor"] = report["pooled_dockq"]["anchor"]
+        history.append(row)
+        with (out / "history.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(row))
+            writer.writeheader()
+            writer.writerows(history)
+        if row["val_pooled_dockq"] > best:
+            best = row["val_pooled_dockq"]
+            chosen = epoch
+            shutil.copyfile(folder / "model.pt", out / "best.pt")
+        decision = {
+            "completed_epochs": epoch,
+            "best_epoch": chosen,
+            "best_val_top1": best,
+            "anchor_val_top1": row["val_anchor"],
+            "strength": 1.0,
+            "slope": float(model.slope.cpu()),
+            "seed": 42,
+            "use_support": use_support,
+            "batch_size": batch_size,
+            "cache": str(cache.resolve()),
+            "torch": str(torch.__version__),
+            "device": str(device),
+            "train_inputs": len(train_ids),
+            "val_inputs": len(val_ids),
+            "diagnostic_inputs": len(random500),
+        }
+        (out / "decision.json").write_text(
+            json.dumps(decision, indent=2, allow_nan=False) + "\n"
+        )
+        print(
+            "Completed",
+            epoch,
+            "best Val epoch",
+            chosen,
+            "pooled top-1",
+            best,
+            flush=True,
+        )
+        began = monotonic()
 
 
 if __name__ == "__main__":
@@ -258,7 +279,8 @@ if __name__ == "__main__":
     ap.add_argument(
         "--train500",
         type=Path,
-        help="Frozen random-500 JSON for a final fitting diagnostic",
+        required=True,
+        help="Frozen random-500 JSON checked every epoch",
     )
     ap.add_argument("--no-support", action="store_true")
     args = ap.parse_args()
