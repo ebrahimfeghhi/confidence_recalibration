@@ -33,3 +33,5 @@ The shipped Protenix checkpoint has uncropped Val PAE **2.71688** on the same 36
 | Random-500 Train | 2.53703 | 2.51768 | 0.45236 | 0.45763 |
 
 [Uncropped Val PAE by checkpoint](val-pae-by-epoch.png) · [Plot data](val-pae-by-epoch.csv) · [Full ranking metrics](metrics.json)
+
+[Random-500 Train by checkpoint](train-by-epoch.png) compares uncropped PAE and pooled ranking on the same 137,700 pose/reference pairs, including matched earlier checkpoints. [Plot data](train-by-epoch.csv)
