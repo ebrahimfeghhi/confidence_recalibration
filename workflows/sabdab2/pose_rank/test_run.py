@@ -1,4 +1,4 @@
-"""Check full-Train updates, both reports and checkpoints on every epoch."""
+"""Check full-Train updates, epoch-level Val and a single best-checkpoint Train report."""
 
 import csv
 import json
@@ -45,6 +45,7 @@ def test_workflow():
 
         with (
             patch.object(run, "fit", wraps=run.fit) as spy,
+            patch.object(run, "score", wraps=run.score) as calls,
             patch.object(trainer, "collate", side_effect=tracking),
         ):
             train(
@@ -57,6 +58,7 @@ def test_workflow():
                 4,
                 random500=ids[:4],
             )
+            assert calls.call_count == 12 * 4 + 4
             assert spy.call_count == 1 and spy.call_args.args[0].ids == ids[:24]
         assert len(batches) == 12 * 24
         expected = sorted(float(x["iptm"][0, 0]) for x in run.Pools(root, ids[:24]))
@@ -67,7 +69,9 @@ def test_workflow():
         assert len(history) == 12
         for n in range(1, 13):
             folder = out / f"epoch_{n:02d}"
-            for k in ("val", "train500"):
+            assert not (folder / "train500_metrics.json").exists()
+            assert np.isfinite(float(history[n - 1]["online_train_pooled_dockq"]))
+            for k in ("val",):
                 assert (folder / f"{k}_metrics.json").is_file()
                 with np.load(folder / f"{k}_scores.npz") as f:
                     assert f["corrected"].shape == (4, 5, 30)
@@ -81,6 +85,22 @@ def test_workflow():
         assert (out / "best.pt").read_bytes() == (
             out / f"epoch_{best:02d}" / "model.pt"
         ).read_bytes()
+        assert json.loads((out / "decision.json").read_text())["train500_epoch"] == best
+        diag = out / "best_train500"
+        assert (diag / "train500_metrics.json").is_file()
+        import torch
+
+        from pose_rank import Reranker
+
+        state = torch.load(out / "best.pt", map_location="cpu", weights_only=True)
+        model = Reranker(float(state["state"]["slope"]))
+        model.load_state_dict(state["state"])
+        with np.load(diag / "train500_scores.npz") as f:
+            assert int(f["epoch"]) == best
+            np.testing.assert_allclose(
+                f["corrected"],
+                np.stack([run.score(model, p) for p in run.Pools(root, ids[:4])]),
+            )
     print("Synthetic workflow passed.")
 
 

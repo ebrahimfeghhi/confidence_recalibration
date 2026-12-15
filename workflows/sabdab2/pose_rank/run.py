@@ -1,4 +1,4 @@
-"""Fit the entire frozen Train split once and evaluate Val and random-500 Train every epoch."""
+"""Fit the entire frozen Train split once and evaluate Val each epoch and random-500 Train once."""
 
 import argparse
 import csv
@@ -158,7 +158,7 @@ def train(
     out.mkdir(parents=True, exist_ok=False)
     t = labels(cache, train_ids, "train")
     val_y = labels(cache, val_ids, "val")
-    diag_y = labels(cache, random500, "train")
+    online = torch.empty(t.shape, dtype=torch.float32, device=device)
     print(
         "Train / Val / Train diagnostic",
         len(train_ids),
@@ -174,6 +174,7 @@ def train(
         batch_size=batch_size,
         use_support=use_support,
         epochs=12,
+        online=online,
     )
     history = []
     best = -np.inf
@@ -193,41 +194,45 @@ def train(
             folder / "model.pt",
         )
         row = {"epoch": epoch, "train_loss": loss, "fit_seconds": fit_s}
-        for prefix, ids, y in [
-            ("val", val_ids, val_y),
-            ("train500", random500, diag_y),
-        ]:
-            start = monotonic()
-            base, pred = [], []
-            for pool in Pools(cache, ids):
-                base.append(pool["iptm"])
-                pred.append(score(model, pool))
-            base, pred = np.stack(base), np.stack(pred)
-            if prefix == "val":
-                evaluate(base, pred, y, group, folder, ids)
-            else:
-                np.savez_compressed(
-                    folder / "train500_scores.npz",
-                    inputs=np.array(ids),
-                    baseline=base,
-                    corrected=pred,
-                    target=y,
-                )
-            detailed_report(cache, ids, base, pred, y, group, folder, prefix)
-            report = json.loads((folder / f"{prefix}_metrics.json").read_text())
-            row[prefix + "_seconds"] = monotonic() - start
-            for key in (
-                "pooled_dockq",
-                "within_dockq",
-                "pooled_rho",
-                "within_rho",
-                "pooled_gt23",
-                "pooled_gt49",
-                "within_gt23",
-                "within_gt49",
-            ):
-                row[prefix + "_" + key] = report[key].get("reranked")
-            row[prefix + "_anchor"] = report["pooled_dockq"]["anchor"]
+        # Same training forwards as the optimizer, with dropout active and evolving weights.
+        streaming = online.cpu().numpy()
+        for key, values in zip(
+            ("pooled_dockq", "within_dockq", "within_rho"),
+            metrics(streaming, t).T,
+            strict=True,
+        ):
+            row["online_train_" + key] = (
+                float(np.nanmean(values)) if np.isfinite(values).any() else None
+            )
+        pooled = metrics(streaming.reshape(len(t), 1, -1), t.reshape(len(t), 1, -1))[
+            :, 2
+        ]
+        row["online_train_pooled_rho"] = (
+            float(np.nanmean(pooled)) if np.isfinite(pooled).any() else None
+        )
+        print("Online Train", row, flush=True)
+        start = monotonic()
+        base, pred = [], []
+        for pool in Pools(cache, val_ids):
+            base.append(pool["iptm"])
+            pred.append(score(model, pool))
+        base, pred = np.stack(base), np.stack(pred)
+        evaluate(base, pred, val_y, group, folder, val_ids)
+        detailed_report(cache, val_ids, base, pred, val_y, group, folder, "val")
+        report = json.loads((folder / "val_metrics.json").read_text())
+        row["val_seconds"] = monotonic() - start
+        for key in (
+            "pooled_dockq",
+            "within_dockq",
+            "pooled_rho",
+            "within_rho",
+            "pooled_gt23",
+            "pooled_gt49",
+            "within_gt23",
+            "within_gt49",
+        ):
+            row["val_" + key] = report[key].get("reranked")
+        row["val_anchor"] = report["pooled_dockq"]["anchor"]
         history.append(row)
         with (out / "history.csv").open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=list(row))
@@ -268,6 +273,35 @@ def train(
         )
         began = monotonic()
 
+    # One fixed-weight Train diagnostic after model selection. Never use it to choose an epoch.
+    selected = torch.load(out / "best.pt", map_location=device, weights_only=True)
+    check(selected["epoch"] == chosen, "Wrong best checkpoint")
+    model.load_state_dict(selected["state"])
+    model.eval()
+    print("Evaluating random-500 Train once at epoch", chosen, flush=True)
+    start = monotonic()
+    folder = out / "best_train500"
+    folder.mkdir()
+    diag_y = labels(cache, random500, "train")
+    base, pred = [], []
+    for pool in Pools(cache, random500):
+        base.append(pool["iptm"])
+        pred.append(score(model, pool))
+    base, pred = np.stack(base), np.stack(pred)
+    np.savez_compressed(
+        folder / "train500_scores.npz",
+        inputs=np.array(random500),
+        baseline=base,
+        corrected=pred,
+        target=diag_y,
+        epoch=chosen,
+    )
+    detailed_report(cache, random500, base, pred, diag_y, group, folder, "train500")
+    decision.update(train500_epoch=chosen, train500_seconds=monotonic() - start)
+    (out / "decision.json").write_text(
+        json.dumps(decision, indent=2, allow_nan=False) + "\n"
+    )
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
@@ -280,7 +314,7 @@ if __name__ == "__main__":
         "--train500",
         type=Path,
         required=True,
-        help="Frozen random-500 JSON checked every epoch",
+        help="Frozen random-500 JSON for best checkpoint only",
     )
     ap.add_argument("--no-support", action="store_true")
     args = ap.parse_args()
