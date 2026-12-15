@@ -20,8 +20,9 @@ The launcher waits for the active DockQ epoch and both evaluations, then checks 
 | `launch.sh` | Alderaan GPU handoff, preflight, automatic resume, and completion receipt |
 | `wait_cards.py` | Checks GPU processes and resolves device UUIDs |
 | `experiment_queue.py` | Runs the two arms in one GPU queue and chooses which arm resumes first |
+| `gpu_watchdog.py` | Watches the assigned cards and recovers a handoff after a full idle window |
 | `test_triangles.py` | CPU checks for the gradient rule and optimizer restoration |
-| `test_full_head.py`, `test_experiment_queue.py` | CPU checks for coupled Adam and the staged queue |
+| `test_full_head.py`, `test_experiment_queue.py`, `test_gpu_watchdog.py` | CPU checks for coupled Adam, staging, and GPU handoff recovery |
 
 ## Alderaan setup
 
@@ -36,3 +37,5 @@ The [issue #18](https://github.com/ebrahimfeghhi/confidence_recalibration/issues
 The queue then runs full-head epoch 1 and both evaluations. It compares exact values from the two Val reports in descending order of pooled top-1 DockQ, pooled Spearman, and within-seed Spearman. An exact tie gives LoRA priority. The winner runs epoch 2 first, then the other arm runs epoch 2. Each resume restores the optimizer at its saved global step and uses the peak learning rate throughout epoch 2.
 
 The coordinator holds a single lease for GPUs 3, 4 and 7 and checks the cards before each subprocess. Its state directory contains the four stage receipts, `epoch1-selection.json`, and a final `complete.json` or `failed.json` with the affected stage and error. Checkpoint and report receipts are written only after validation. The full-head GPU smoke runs at its first handoff.
+
+The Alderaan watchdog samples GPU process ownership every 10 seconds and logs a status every 30 minutes. A process other than this user's holders on any of the three cards resets the idle window. Recovery requires more than 30 minutes of holder-only observations, an available LoRA checkpoint, and a final GPU process recheck. For an original LoRA job that is still active, it also requires the saved epoch-1 checkpoint and completed Train inference. Recovery finishes LoRA through epoch 2, then finishes the full-head arm through epoch 2. Both use saved optimizer state and reports when available. The queue state contains `watchdog.log`, `watchdog-fallback-request.json` if recovery was requested, and `fallback.log` if it ran.

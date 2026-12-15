@@ -247,7 +247,9 @@ class AlderaanQueue:
         finally:
             os.close(fd)
 
-    def start_stage(self, arm, epoch):
+    def start_stage(self, arm, epoch, *, recover_lora=False):
+        if recover_lora and (arm, epoch) != (LORA, 2):
+            raise ValueError("Boundary recovery can only finish LoRA through epoch 2")
         if info(UNIT_LORA)["ActiveState"] in {"active", "activating", "deactivating"}:
             raise RuntimeError("The original LoRA worker still owns the GPU group")
         if info(UNIT_OLD_FULL)["ActiveState"] in {"active", "activating", "deactivating"}:
@@ -282,12 +284,13 @@ class AlderaanQueue:
                 "Adam", Decimal("1e-8"), Decimal("1e-4")
             ):
                 raise ValueError(f"Full-head smoke used unexpected optimizer settings: {smoke}")
-        if epoch == 2:
+        if epoch == 2 and not recover_lora:
             self.validate_stage(arm, 1)
         from_epoch = f"epoch{epoch:02d}-half.pt"
         checkpoint = next((path for path in (
             output / f"epoch{epoch:02d}.pt", output / from_epoch,
             output / "epoch01.pt" if epoch == 2 else output / ".no-checkpoint",
+            output / "epoch01-half.pt" if recover_lora else output / ".no-half-checkpoint",
         ) if path.is_file()), None)
         if epoch == 2 and checkpoint is None:
             raise FileNotFoundError("Epoch 2 requires a resumable checkpoint")
