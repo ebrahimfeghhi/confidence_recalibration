@@ -43,3 +43,7 @@ operations verified to have zero residuals in their loaded checkpoints.
 ## DockQ percentile experiment
 
 The [DockQ percentile results](dockq-percentile/README.md) include uncropped comparisons with shipped iPTM and the per-epoch training loss against a constant-0.5 reference.
+
+## Triangle LoRA and low-LR full-head PAE
+
+The [Issue 18 results](issue18/README.md) include epoch-1 Val and random-500 Train metrics and separate cropped training loss curves for both arms.
