@@ -30,5 +30,6 @@ The shipped Protenix checkpoint has uncropped Val PAE **2.71688** on the same 36
 | Split | Epoch 1 PAE | Epoch 2 PAE | Epoch 1 pooled top-1 DockQ | Epoch 2 pooled top-1 DockQ |
 | --- | ---: | ---: | ---: | ---: |
 | Val | 2.69155 | 2.68767 | 0.52288 | 0.51983 |
+| Random-500 Train | 2.53703 | 2.51768 | 0.45236 | 0.45763 |
 
 [Uncropped Val PAE by checkpoint](val-pae-by-epoch.png) · [Plot data](val-pae-by-epoch.csv) · [Full ranking metrics](metrics.json)
