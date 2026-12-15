@@ -443,7 +443,115 @@
           }
         },
         "primary_pooled_top1_dockq_delta": 0.00914691357376285
+      },
+      "val/2": {
+        "examples": 502,
+        "distinct_inputs": 364,
+        "scored_inputs": 363,
+        "pose_rows": 75300,
+        "mean_pae_loss": 2.6876733860352666,
+        "fine_tuned": {
+          "selected_mean_dockq": 0.5198269546110456,
+          "fraction_above_dockq_0.23": 0.6452938475665748,
+          "fraction_above_dockq_0.49": 0.5989439853076216,
+          "top_5": {
+            "selected_mean_dockq": 0.548596828676374,
+            "fraction_above_dockq_0.23": 0.659504132231405,
+            "fraction_above_dockq_0.49": 0.6231634527089073
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5593233667847304,
+            "fraction_above_dockq_0.23": 0.6684113865932046,
+            "fraction_above_dockq_0.49": 0.6269513314967861
+          },
+          "average_first_acceptable_rank": 20.36251769285209,
+          "spearman_across_seeds": 0.17194325745797567
+        },
+        "shipped": {
+          "selected_mean_dockq": 0.5226696690935327,
+          "fraction_above_dockq_0.23": 0.6427456382001837,
+          "fraction_above_dockq_0.49": 0.602961432506887,
+          "top_5": {
+            "selected_mean_dockq": 0.5510907549521186,
+            "fraction_above_dockq_0.23": 0.6601928374655648,
+            "fraction_above_dockq_0.49": 0.6235078053259872
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5609899235865144,
+            "fraction_above_dockq_0.23": 0.66455463728191,
+            "fraction_above_dockq_0.49": 0.6259182736455464
+          },
+          "average_first_acceptable_rank": 19.807846779900917,
+          "spearman_across_seeds": 0.1526331315195727
+        },
+        "multiple_references": {
+          "distinct_inputs": 77,
+          "fine_tuned": {
+            "selected_mean_dockq": 0.5250859461966605,
+            "fraction_above_dockq_0.23": 0.6747835497835498,
+            "fraction_above_dockq_0.49": 0.5822510822510822,
+            "top_5": {
+              "selected_mean_dockq": 0.5569103741496599,
+              "fraction_above_dockq_0.23": 0.6926406926406927,
+              "fraction_above_dockq_0.49": 0.6217532467532467
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5660510667903524,
+              "fraction_above_dockq_0.23": 0.698051948051948,
+              "fraction_above_dockq_0.49": 0.6298701298701299
+            },
+            "average_first_acceptable_rank": 17.866626409017712,
+            "spearman_across_seeds": 0.18122417672119243
+          },
+          "shipped": {
+            "selected_mean_dockq": 0.5282405612244898,
+            "fraction_above_dockq_0.23": 0.6590909090909091,
+            "fraction_above_dockq_0.49": 0.5914502164502166,
+            "top_5": {
+              "selected_mean_dockq": 0.5608014378478664,
+              "fraction_above_dockq_0.23": 0.7056277056277056,
+              "fraction_above_dockq_0.49": 0.6298701298701299
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5705916743970315,
+              "fraction_above_dockq_0.23": 0.7121212121212122,
+              "fraction_above_dockq_0.49": 0.6314935064935064
+            },
+            "average_first_acceptable_rank": 16.157447665056363,
+            "spearman_across_seeds": 0.17109324144174148
+          }
+        },
+        "within_seed": {
+          "shipped": {
+            "selected_mean_dockq": 0.477522246162928,
+            "fraction_above_dockq_0.23": 0.5921303948576676,
+            "fraction_above_dockq_0.49": 0.5379843893480257,
+            "first_acceptable_rank": 5.288866772823779,
+            "within_seed_spearman": 0.10102203665341089,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          },
+          "fine_tuned": {
+            "selected_mean_dockq": 0.4765161445625082,
+            "fraction_above_dockq_0.23": 0.5925757575757575,
+            "fraction_above_dockq_0.49": 0.5380853994490358,
+            "first_acceptable_rank": 5.549093241330503,
+            "within_seed_spearman": 0.09082147268999512,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          }
+        },
+        "primary_pooled_top1_dockq_delta": -0.0028427144824871853
       }
     }
+  },
+  "report_updates": {
+    "full_head/val/2": "2026-12-15T08:25:45-08:00"
   }
 }

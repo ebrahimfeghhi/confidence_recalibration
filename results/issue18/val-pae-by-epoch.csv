@@ -1,0 +1,13 @@
+arm,checkpoint_epoch,uncropped_val_pae
+Shipped Protenix,0,2.716879792617445
+Triangle LoRA,1,2.695026810431346
+Full head · 1e-4,1,2.6915458861203527
+Full head · 1e-4,2,2.6876733860352666
+Full head · 1e-3,1,2.6854749877201223
+Full head · 1e-3,2,2.699522961727001
+Full head · 1e-3,3,2.705749713856313
+Full head · 1e-3,4,2.6977610436491624
+Pose injection + PAE readout,1,2.6896335148295716
+Pose injection + PAE readout,2,2.690567229864398
+Pose injection + PAE readout,3,2.688088820095155
+Pose injection + readout + first pair transition,1,2.689683352752319

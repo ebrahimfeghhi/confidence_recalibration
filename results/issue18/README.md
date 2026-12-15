@@ -22,3 +22,13 @@ The two arms use the same 768-token crop mapping and batch schedule. Epoch 1 mea
 - [Triangle LoRA training curve](lora-cropped-loss.png)
 - [Full-head PAE training curve](full-head-cropped-loss.png)
 - [Logged cropped training loss](cropped-loss.csv)
+
+## Full-head epoch 2
+
+The shipped Protenix checkpoint has uncropped Val PAE **2.71688** on the same 364 inputs, 502 references, and 75,300 pose/reference pairs. The plot uses the same pose and reference keys for all checkpoints.
+
+| Split | Epoch 1 PAE | Epoch 2 PAE | Epoch 1 pooled top-1 DockQ | Epoch 2 pooled top-1 DockQ |
+| --- | ---: | ---: | ---: | ---: |
+| Val | 2.69155 | 2.68767 | 0.52288 | 0.51983 |
+
+[Uncropped Val PAE by checkpoint](val-pae-by-epoch.png) · [Plot data](val-pae-by-epoch.csv) · [Full ranking metrics](metrics.json)
