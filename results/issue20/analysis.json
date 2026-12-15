@@ -1,0 +1,17 @@
+{
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 20261215,
+  "oxford_clusters": 82,
+  "missing_checkpoints": [],
+  "manifest_sha256": "fa98b5c78a91b36be84d937306c526f3dcef84bb19a37b902e57e86b3d09da2e",
+  "input_counts_before_scoring": {
+    "<0.5": 190,
+    "[0.5,0.7)": 136,
+    "\u22650.7": 38
+  },
+  "prediction_files": {
+    "Full head 1e-3 e4": "val_epoch04.csv",
+    "Full head 1e-4 e2": "val_epoch02.csv",
+    "Triangle LoRA e1": "val_epoch01.csv"
+  }
+}
