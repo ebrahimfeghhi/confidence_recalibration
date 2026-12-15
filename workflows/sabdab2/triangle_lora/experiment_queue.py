@@ -284,16 +284,16 @@ class AlderaanQueue:
                 "Adam", Decimal("1e-8"), Decimal("1e-4")
             ):
                 raise ValueError(f"Full-head smoke used unexpected optimizer settings: {smoke}")
-        if epoch == 2 and not recover_lora:
-            self.validate_stage(arm, 1)
+        if epoch > 1 and not recover_lora:
+            self.validate_stage(arm, epoch - 1)
         from_epoch = f"epoch{epoch:02d}-half.pt"
         checkpoint = next((path for path in (
             output / f"epoch{epoch:02d}.pt", output / from_epoch,
-            output / "epoch01.pt" if epoch == 2 else output / ".no-checkpoint",
+            output / f"epoch{epoch - 1:02d}.pt" if epoch > 1 else output / ".no-checkpoint",
             output / "epoch01-half.pt" if recover_lora else output / ".no-half-checkpoint",
         ) if path.is_file()), None)
-        if epoch == 2 and checkpoint is None:
-            raise FileNotFoundError("Epoch 2 requires a resumable checkpoint")
+        if epoch > 1 and checkpoint is None:
+            raise FileNotFoundError(f"Epoch {epoch} requires a resumable checkpoint")
         if checkpoint:
             trainer.extend(("--resume", str(checkpoint)))
         devices = cards()

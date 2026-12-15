@@ -17,6 +17,8 @@ from schedule import POSES_PER_EPOCH, UPDATES_PER_EPOCH, group_key, make_schedul
 
 CROP = 768
 WARMUP = 20
+MAX_EPOCH = 4
+ISSUE18_EPOCH2_TRAINER = "fdeeb23b1d519e588fe9ebb340cba884b6dae95c89473b12555b566df5b02af6"
 
 
 def atomic_write(path, write):
@@ -209,6 +211,20 @@ def smoke(args, runtime, native, adapters, config, objective, groups, release, l
     print(f"LoRA GPU preflight passed. Max absolute shipped-logit difference {parity:.6g}.", flush=True)
 
 
+def resume_identity_matches(checkpoint, identity):
+    if checkpoint["identity"] == identity:
+        return True
+    # Only the issued full-head epoch-2 checkpoint may bridge the change that
+    # extends the epoch limit. The manifest, data, library, and all other code
+    # hashes must still match.
+    if identity["scope"] != "full-head" or checkpoint["step"] != 2 * UPDATES_PER_EPOCH:
+        return False
+    previous = {**identity, "code": {
+        **identity["code"], "train_triangles.py": ISSUE18_EPOCH2_TRAINER,
+    }}
+    return checkpoint["identity"] == previous
+
+
 def run_training(args, runtime, native, adapters, config, objective, groups, validation, evaluation,
                  counts, release, labels, roles, plans, device, rank, world, identity):
     from report import summarize_checkpoint
@@ -230,11 +246,11 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
     step = 0
     totals = {"loss": 0.0, "poses": 0, "seconds": 0.0}
     if state is not None:
-        if state["identity"] != identity:
+        if not resume_identity_matches(state, identity):
             raise ValueError("Checkpoint inputs, code, native library or optimizer layout changed")
         step = state["step"]
-        if step not in (534, 1068, 1602, 2136):
-            raise ValueError("Unknown LoRA checkpoint step")
+        if step <= 0 or step % (UPDATES_PER_EPOCH // 2):
+            raise ValueError("Expected a full-epoch or half-epoch checkpoint")
         if step > args.through_epoch * UPDATES_PER_EPOCH:
             raise ValueError("Checkpoint is past the requested final epoch")
         for p, value in zip(parameters, state["parameters"], strict=True):
@@ -376,7 +392,7 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--scope", choices=("triangle-lora", "full-head"), default="triangle-lora")
-    parser.add_argument("--through-epoch", type=int, choices=(1, 2), default=2,
+    parser.add_argument("--through-epoch", type=int, choices=range(1, MAX_EPOCH + 1), default=2,
                         help="finish training and both evaluations through this epoch")
     parser.add_argument("--check-schedule", action="store_true")
     parser.add_argument("--smoke", choices=("baseline", "lora", "full-head"))
@@ -394,7 +410,7 @@ def main():
     torch.set_num_threads(1)
     manifest, digest, groups, validation, evaluation, counts = cohorts(args.manifest, args.train_cohort)
     if args.check_schedule:
-        for epoch in range(2):
+        for epoch in range(args.through_epoch):
             batches = training_schedule(runtime, groups, epoch)
             if schedule_digest(batches) != schedule_digest(training_schedule(runtime, list(reversed(groups)), epoch)):
                 raise ValueError("Fixed epoch schedule is not reproducible")
