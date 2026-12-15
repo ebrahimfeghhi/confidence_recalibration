@@ -1,4 +1,4 @@
-"""Train the native Protenix PAE head on frozen SAbDab2."""
+"""Train native Protenix PAE with corrected 768-token crops and 30-by-10 Adam updates."""
 
 import argparse
 import hashlib
@@ -13,8 +13,7 @@ from time import monotonic
 import torch
 import torch.distributed as dist
 
-from schedule import (POSES_PER_EPOCH, UPDATES_PER_EPOCH, full_head_schedule, group_key,
-                      make_schedule, schedule_digest)
+from schedule import POSES_PER_EPOCH, UPDATES_PER_EPOCH, group_key, make_schedule, schedule_digest
 
 CROP = 768
 WARMUP = 20
@@ -106,11 +105,8 @@ def native_backward(native, objective, pose_loss, batch, index, scale):
     return loss.detach()
 
 
-def training_schedule(runtime, groups, epoch, scope):
-    rotated = runtime.training_groups_for_epoch(groups, epoch, True)
-    if scope == "full-head":
-        return full_head_schedule(rotated, epoch, runtime.global_batches)
-    return make_schedule(rotated, epoch)
+def training_schedule(runtime, groups, epoch):
+    return make_schedule(runtime.training_groups_for_epoch(groups, epoch, True), epoch)
 
 
 def batch_pose_count(batch):
@@ -266,7 +262,7 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
 
     for epoch in range(step // UPDATES_PER_EPOCH, 2):
         offset = step % UPDATES_PER_EPOCH
-        schedule = training_schedule(runtime, groups, epoch, args.scope)
+        schedule = training_schedule(runtime, groups, epoch)
         digest = schedule_digest(schedule)
         if offset and (state["schedule_digest"] != digest
                        or totals["poses"] != sum(batch_pose_count(batch) for _, batch in schedule[:offset])):
@@ -395,9 +391,8 @@ def main():
     manifest, digest, groups, validation, evaluation, counts = cohorts(args.manifest, args.train_cohort)
     if args.check_schedule:
         for epoch in range(2):
-            batches = training_schedule(runtime, groups, epoch, args.scope)
-            repeat_groups = list(reversed(groups)) if args.scope == "triangle-lora" else groups
-            if schedule_digest(batches) != schedule_digest(training_schedule(runtime, repeat_groups, epoch, args.scope)):
+            batches = training_schedule(runtime, groups, epoch)
+            if schedule_digest(batches) != schedule_digest(training_schedule(runtime, list(reversed(groups)), epoch)):
                 raise ValueError("Fixed epoch schedule is not reproducible")
             print(f"Epoch {epoch + 1} has {len(batches):,} updates covering {POSES_PER_EPOCH:,} poses. "
                   f"Schedule {schedule_digest(batches)}")

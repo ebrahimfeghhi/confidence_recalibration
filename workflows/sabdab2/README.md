@@ -7,7 +7,8 @@ The Oxford SAbDab2 v0.3.0 protein-antigen training split has 4,180 reference exa
 | [prepare/](prepare/) | Verifies prepared paired and unpaired MSAs, audits and normalizes reference chains, and creates Protenix input JSONs. |
 | [generation/](generation/) | Folds seed bundles, aligns predicted and reference chains, and publishes the DockQ/iPTM table. |
 | [validation/](validation/) | Builds and records a cluster-held-out split within Oxford train. |
-| [train.py](train.py) | Freezes the manifest, trains the confidence head, and evaluates uncropped poses. |
+| [triangle_lora/](triangle_lora/) | Native PAE training for full-head and triangle LoRA runs, plus uncropped Train and Val evaluations. |
+| [train.py](train.py) | Manifest preparation and PyTorch reference tools. |
 | [with_training_memory.sh](with_training_memory.sh) | Runs the trainer and its workers inside the Alderaan host-memory budget. |
 | [dockq_percentile/](dockq_percentile/) | Records and launches the separate full-head DockQ percentile experiment on the frozen Train and Val cohorts. |
 | [ground_truth_itm/](ground_truth_itm/) | Scores cached Train and Val poses with mean, max, and median ground-truth iTM on CPU. |
@@ -18,32 +19,38 @@ The Oxford SAbDab2 v0.3.0 protein-antigen training split has 4,180 reference exa
 
 Use the release directory containing `splits_final/`, the prepared SAbDab2 MSA inputs, and `fold_preflight/`. The [generation guide](generation/) explains the CUDA build and the expected scored-cache layout. The pinned native environment is the [Protenix checkout at `bbc26ef9`](https://github.com/ebrahimfeghhi/Protenix/tree/bbc26ef978b95244857b7e7b2eef1b5d01da585a) with the [confidence patch](generation/patches/protenix-confidence.patch). Set `PROTENIX_CHECKOUT` if it is outside `~/Protenix` and use its Python environment.
 
-## Train
+## Native PAE training
+
+The full-head and triangle LoRA scopes share these defaults.
+
+- Corrected 768-token crops. The reference crop is mapped separately for each pose using its saved OpenStructure chain assignment.
+- Plain Adam with coupled weight decay `1e-8`, betas `(0.9, 0.95)`, epsilon `1e-8`, a 20-update warmup, and a gradient norm cap of 25.
+- 30 distinct model inputs per full update, one seed per input, and 10 poses from that seed. The 30 poses from each seed are split into three disjoint groups, so each pose appears once per epoch.
+- Checkpoints every half epoch. Uncropped Val and fixed random-500 Train evaluations follow each full epoch.
 
 On Alderaan, the training launcher puts the whole job in one systemd scope with a 64 GiB soft host-memory limit and a 200 GiB emergency ceiling. The soft limit keeps streamed trunk archives from accumulating a large file cache charged to the job. These settings apply to the launcher and all its workers.
 
-Run from the repository root. Fill in the release and assigned GPU indices for your environment.
+Run from the repository root with the frozen Train and Val manifest and the random-500 Train cohort. Set `CUDA_VISIBLE_DEVICES` to the assigned devices and `ranks` to their count.
 
 ```bash
 workflow="$PWD/workflows/sabdab2"
 release=/path/to/SAbDab2_v0.3.0
 ready="$release/fold_preflight/training_ready"
 py="${PROTENIX_CHECKOUT:-$HOME/Protenix}/.venv/bin/python"
-checkpoint=/path/to/protenix-v2.pt
+run="$ready/native-train/my-new-run"
 
-# Build labels when setting up a new release directory.
-"$py" "$workflow/data.py" "$release" "$ready/labels" --workers 3
-
-# Use the approved list of validation PDBs. The checked-in draft has 502 examples.
-"$py" "$workflow/train.py" freeze --release "$release" --labels "$ready/labels"   --val-pdbs "$workflow/validation/val-pdbs.txt" --manifest "$ready/run_manifest.json"
+DOCKQ_RUN_DIR="$run" bash "$workflow/dockq_percentile/prepare_runtime.sh"
+LORA_RUN_DIR="$run" bash "$workflow/triangle_lora/build.sh"
 
 export LAYERNORM_TYPE=openfold
-# Set CUDA_VISIBLE_DEVICES to three or four assigned cards and ranks to their count.
 bash "$workflow/with_training_memory.sh" "$py" -m torch.distributed.run \
-  --standalone --nproc_per_node="$ranks" "$workflow/train.py" train \
-  --manifest "$ready/run_manifest.json" --checkpoint "$checkpoint" --output "$ready/run"
+  --standalone --nproc_per_node="$ranks" "$workflow/triangle_lora/train_triangles.py" \
+  --scope full-head --workflow "$run/runtime-pose-crop-v1/workflows/sabdab2" \
+  --manifest "$ready/first-run/manifest.json" \
+  --train-cohort "$ready/native-train/train-eval-random500.json" \
+  --shipped "$HOME/checkpoint/protenix-v2.pt" \
+  --native-bundle "$release/fold_preflight/cuda_weights/af3am-protenix2" \
+  --library "$run/libcuda_triangle_lora.so" --output "$run/checkpoints"
 ```
 
-The trainer starts from the shipped head and updates the two pose-distance projections, PAE LayerNorm, and PAE readout. It uses standard PAE cross-entropy and AdamW at 0.001. One full epoch visits all five seeds and all 30 poses per seed for every training example. Four seeds use 256-token interface crops. One rotating seed uses up to 768 tokens, or the full input when shorter. The defaults are 20 full epochs and uncropped validation every two epochs.
-
-Each epoch saves a checkpoint. Validation writes `val_epochNN.csv` with per-pose PAE, DockQ, and iPTM on the mapped chain pair. Resume with the same manifest, shipped checkpoint, crop limit, and output directory. The job can resume on three or four GPUs. Pass `--val-every 1` if the next segment should validate every epoch.
+Use `--scope triangle-lora` for the adapter arm. See the [native training guide](triangle_lora/) for the trainable parameters and peak learning rates for each scope. The uncropped CSVs contain per-pose PAE, DockQ, and iPTM on the mapped chain pair. Resume from a saved checkpoint with `--resume` using the same input files and scope.
