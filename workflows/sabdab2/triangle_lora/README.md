@@ -19,14 +19,20 @@ The launcher waits for the active DockQ epoch and both evaluations, then checks 
 | `build.sh` | CUDA build against the established streamed-evaluation overlay |
 | `launch.sh` | Alderaan GPU handoff, preflight, automatic resume, and completion receipt |
 | `wait_cards.py` | Checks GPU processes and resolves device UUIDs |
+| `experiment_queue.py` | Runs the two arms in one GPU queue and chooses which arm resumes first |
 | `test_triangles.py` | CPU checks for the gradient rule and optimizer restoration |
+| `test_full_head.py`, `test_experiment_queue.py` | CPU checks for coupled Adam and the staged queue |
 
 ## Alderaan setup
 
 Set `LORA_RUN_DIR` to the run directory under `training_ready/native-train`. Use the same Protenix environment, frozen manifest and native CUDA overlay as the control. Prepare the shared pose-remapped runtime with `DOCKQ_RUN_DIR="$LORA_RUN_DIR" bash ../dockq_percentile/prepare_runtime.sh`, then build with `bash build.sh`. The launcher expects the CPU adapter and manifest checks to have passed and a `cpu-preflight.ok` marker created by the queue setup. The GPU checks execute at handoff. All reports and checkpoints go to the run directory.
 
-## Full-head control at 1e-4
+## Interleaved LoRA and full-head runs
 
-`launch_full_head.sh` starts a fresh two-epoch run from shipped Protenix after the triangle LoRA reports land. It uses standard PAE cross-entropy and trains the active PAE head at peak LR 1e-4. Both arms use the same deterministic update composition and pose order, corrected crop, Adam settings, 20-step warmup, gradient clip, uncropped metrics, and checkpoint cadence.
+The full-head arm starts fresh from shipped Protenix and trains the active PAE head at peak LR 1e-4. Both arms use the same deterministic update composition and pose order, corrected crop, Adam settings, 20-step warmup, gradient clip, uncropped metrics, and checkpoint cadence.
 
-Set `FULL_HEAD_RUN_DIR` to the waiting arm's workspace. Prepare the same shared runtime there. The control reuses the native full-head library and launches after a one-GPU gradient and optimizer preflight. `test_full_head.py` verifies coupled Adam weight decay on CPU using the optimizer's first moment.
+The [issue #18](https://github.com/ebrahimfeghhi/confidence_recalibration/issues/18) queue uses the already running LoRA epoch 1. Its guard watches for the pooled Train report after uncropped inference, parks one rank, and lets rank 0 finish the within-seed statistics. It verifies the full epoch-1 optimizer checkpoint and both final reports before stopping the original service. This keeps any epoch-2 optimizer step from running during the handoff.
+
+The queue then runs full-head epoch 1 and both evaluations. It compares exact values from the two Val reports in descending order of pooled top-1 DockQ, pooled Spearman, and within-seed Spearman. An exact tie gives LoRA priority. The winner runs epoch 2 first, then the other arm runs epoch 2. Each resume restores the optimizer at its saved global step and uses the peak learning rate throughout epoch 2.
+
+The coordinator holds a single lease for GPUs 3, 4 and 7 and checks the cards before each subprocess. Its state directory contains the four stage receipts, `epoch1-selection.json`, and a final `complete.json` or `failed.json` with the affected stage and error. Checkpoint and report receipts are written only after validation. The full-head GPU smoke runs at its first handoff.

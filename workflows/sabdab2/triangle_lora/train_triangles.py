@@ -235,6 +235,8 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
         step = state["step"]
         if step not in (534, 1068, 1602, 2136):
             raise ValueError("Unknown LoRA checkpoint step")
+        if step > args.through_epoch * UPDATES_PER_EPOCH:
+            raise ValueError("Checkpoint is past the requested final epoch")
         for p, value in zip(parameters, state["parameters"], strict=True):
             p.copy_(value)
         optimizer.load_state_dict(state["optimizer"])
@@ -260,7 +262,7 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
     if step and step % UPDATES_PER_EPOCH == 0:
         evaluate(step // UPDATES_PER_EPOCH)
 
-    for epoch in range(step // UPDATES_PER_EPOCH, 2):
+    for epoch in range(step // UPDATES_PER_EPOCH, args.through_epoch):
         offset = step % UPDATES_PER_EPOCH
         schedule = training_schedule(runtime, groups, epoch)
         digest = schedule_digest(schedule)
@@ -374,6 +376,8 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--scope", choices=("triangle-lora", "full-head"), default="triangle-lora")
+    parser.add_argument("--through-epoch", type=int, choices=(1, 2), default=2,
+                        help="finish training and both evaluations through this epoch")
     parser.add_argument("--check-schedule", action="store_true")
     parser.add_argument("--smoke", choices=("baseline", "lora", "full-head"))
     parser.add_argument("--smoke-logits", type=Path)
