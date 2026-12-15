@@ -1,4 +1,4 @@
-"""Train the native Protenix PAE head with triangle LoRA on frozen SAbDab2."""
+"""Train the native Protenix PAE head on frozen SAbDab2."""
 
 import argparse
 import hashlib
@@ -13,11 +13,11 @@ from time import monotonic
 import torch
 import torch.distributed as dist
 
-from schedule import POSES_PER_EPOCH, UPDATES_PER_EPOCH, group_key, make_schedule, schedule_digest
+from schedule import (POSES_PER_EPOCH, UPDATES_PER_EPOCH, full_head_schedule, group_key,
+                      make_schedule, schedule_digest)
 
 CROP = 768
 WARMUP = 20
-PEAK_RATES = (1e-3, 1e-4)
 
 
 def atomic_write(path, write):
@@ -106,12 +106,63 @@ def native_backward(native, objective, pose_loss, batch, index, scale):
     return loss.detach()
 
 
+def training_schedule(runtime, groups, epoch, scope):
+    rotated = runtime.training_groups_for_epoch(groups, epoch, True)
+    if scope == "full-head":
+        return full_head_schedule(rotated, epoch, runtime.global_batches)
+    return make_schedule(rotated, epoch)
+
+
+def batch_pose_count(batch):
+    return sum(len(row["samples"]) for row in batch)
+
+
+def smoke_full_head(args, runtime, native, parameters, objective, cases, group, device):
+    weights, = parameters.parameters
+    original = weights.detach().clone()
+    parameters.materialize()
+    losses = []
+    for case in cases:
+        indices = [i for i, pose in enumerate(case.get("pose_indices", range(30))) if pose in (0, 1)]
+        if indices:
+            batch = runtime.to_device(case, device)
+            for index in indices:
+                losses.append(native_backward(native, objective, runtime.pose_loss, batch, index, .5))
+    if len(losses) != 2:
+        raise ValueError("The full-head preflight must cover two distinct poses")
+    loss = torch.stack(losses).mean()
+    parameters.project_gradient()
+    chunks = weights.grad.split([count for _, count in parameters.layout])
+    missing = [name for (name, _), chunk in zip(parameters.layout, chunks, strict=True)
+               if not torch.isfinite(chunk).all() or not chunk.abs().max().item()]
+    if missing or not torch.isfinite(loss):
+        raise RuntimeError(f"Invalid full-head PAE preflight gradients: {missing}")
+    optimizer = parameters.optimizer()
+    optimizer.param_groups[0]["lr"] = parameters.peak_rates[0] / WARMUP
+    torch.nn.utils.clip_grad_norm_(parameters.parameters, 25, error_if_nonfinite=True)
+    optimizer.step()
+    if torch.equal(original, weights):
+        raise RuntimeError("Full-head Adam preflight did not update the native weights")
+    write_json(args.output / "gpu-preflight.json", {
+        "scope": "full-head", "input_id": group["input_id"], "seed": group["seed"],
+        "reference": group["instances"][0], "sample_ids": [0, 1], "tokens": len(batch["features"]["asym_id"]),
+        "trainable_parameters": weights.numel(), "training_pae_loss": float(loss),
+        "native_tensors_with_finite_nonzero_gradient": len(chunks), "optimizer": "Adam",
+        "weight_decay": optimizer.defaults["weight_decay"], "peak_lr": parameters.peak_rates[0],
+    })
+    print(f"Full-head GPU preflight passed for {len(chunks)} tensors and {weights.numel():,} parameters.",
+          flush=True)
+
+
 def smoke(args, runtime, native, adapters, config, objective, groups, release, labels, roles, plans, device):
     # Use a real training crop at the maximum supported size for both programs.
     original = min(groups, key=lambda g: (abs(plans[g["input_id"]]["tokens"] - CROP),
                                           group_key(g)))
     group = runtime.training_groups_for_epoch([original], 0, True)[0]
     cases = runtime.load_batch(release, labels, roles, group, 0, CROP, pose_mapped_crop=True)
+    if args.scope == "full-head":
+        smoke_full_head(args, runtime, native, adapters, objective, cases, group, device)
+        return
     case = next(case for case in cases if 0 in case.get("pose_indices", range(30)))
     index = list(case.get("pose_indices", range(30))).index(0)
     batch = runtime.to_device(case, device)
@@ -146,7 +197,7 @@ def smoke(args, runtime, native, adapters, config, objective, groups, release, l
         ):
             raise RuntimeError("An active adapter or native readout lacked finite nonzero gradients")
         torch.nn.utils.clip_grad_norm_(adapters.parameters, 25, error_if_nonfinite=True)
-        for settings, lr in zip(optimizer.param_groups, PEAK_RATES, strict=True):
+        for settings, lr in zip(optimizer.param_groups, adapters.peak_rates, strict=True):
             settings["lr"] = lr * (step + 1) / WARMUP
         optimizer.step()
     if any(torch.equal(old, p) for old, p in zip(previous, adapters.parameters, strict=True)):
@@ -215,13 +266,13 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
 
     for epoch in range(step // UPDATES_PER_EPOCH, 2):
         offset = step % UPDATES_PER_EPOCH
-        schedule = make_schedule(runtime.training_groups_for_epoch(groups, epoch, True), epoch)
+        schedule = training_schedule(runtime, groups, epoch, args.scope)
         digest = schedule_digest(schedule)
         if offset and (state["schedule_digest"] != digest
-                       or totals["poses"] != sum(10 * len(batch) for _, batch in schedule[:offset])):
+                       or totals["poses"] != sum(batch_pose_count(batch) for _, batch in schedule[:offset])):
             raise ValueError("Resumed optimizer cursor and pose schedule differ")
         identity_step_start = step
-        local = [(window, runtime.assign_ranks(batch, world, plans, lambda _: CROP)[rank], 10 * len(batch))
+        local = [(window, runtime.assign_ranks(batch, world, plans, lambda _: CROP)[rank], batch_pose_count(batch))
                  for window, batch in schedule[offset:]]
         reads = {}
         for window, batch, _ in local:
@@ -267,9 +318,10 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
                                 local_loss += native_backward(native, objective, runtime.pose_loss,
                                                               device_case, pose, 1 / count)
                 adapters.project_gradient()
-                # Only the 150,016 optimizer gradients cross ranks. The large
-                # native effective gradient buffers stay local to each GPU.
-                packed = torch.cat([p.grad.flatten() for p in parameters]).cpu()
+                # Reduce optimizer gradients. LoRA's effective native matrix
+                # gradients have already been projected into the adapters.
+                gradients = [p.grad.flatten() for p in parameters]
+                packed = (gradients[0] if len(gradients) == 1 else torch.cat(gradients)).cpu()
                 loss = local_loss.cpu()
                 if world > 1:
                     dist.all_reduce(packed)
@@ -278,7 +330,7 @@ def run_training(args, runtime, native, adapters, config, objective, groups, val
                 for p, grad in zip(parameters, packed.split([p.numel() for p in parameters]), strict=True):
                     p.grad = grad.view_as(p)
                 norm = torch.nn.utils.clip_grad_norm_(parameters, 25, error_if_nonfinite=True)
-                for settings, rate in zip(optimizer.param_groups, PEAK_RATES, strict=True):
+                for settings, rate in zip(optimizer.param_groups, adapters.peak_rates, strict=True):
                     settings["lr"] = rate * min(1.0, (step + 1) / WARMUP)
                 optimizer.step()
                 step += 1
@@ -325,23 +377,28 @@ def main():
     for name in ("workflow", "manifest", "train-cohort", "shipped", "native-bundle", "library", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--scope", choices=("triangle-lora", "full-head"), default="triangle-lora")
     parser.add_argument("--check-schedule", action="store_true")
-    parser.add_argument("--smoke", choices=("baseline", "lora"))
+    parser.add_argument("--smoke", choices=("baseline", "lora", "full-head"))
     parser.add_argument("--smoke-logits", type=Path)
     args = parser.parse_args()
+    if args.smoke == "full-head" and args.scope != "full-head":
+        parser.error("Full-head smoke requires --scope full-head")
+    if args.scope == "full-head" and args.smoke not in (None, "full-head"):
+        parser.error("Full-head scope accepts only --smoke full-head")
     sys.path.insert(0, str(args.workflow))
     import train as runtime
-    from adapters import TriangleAdapters
+    from adapters import FullHeadParameters, TriangleAdapters
     from native_cached_pae import NativeCachedPAE
 
     torch.set_num_threads(1)
     manifest, digest, groups, validation, evaluation, counts = cohorts(args.manifest, args.train_cohort)
     if args.check_schedule:
         for epoch in range(2):
-            rotated = runtime.training_groups_for_epoch(groups, epoch, True)
-            batches = make_schedule(rotated, epoch)
-            if schedule_digest(batches) != schedule_digest(make_schedule(list(reversed(rotated)), epoch)):
-                raise ValueError("Shuffling depends on input manifest order")
+            batches = training_schedule(runtime, groups, epoch, args.scope)
+            repeat_groups = list(reversed(groups)) if args.scope == "triangle-lora" else groups
+            if schedule_digest(batches) != schedule_digest(training_schedule(runtime, repeat_groups, epoch, args.scope)):
+                raise ValueError("Fixed epoch schedule is not reproducible")
             print(f"Epoch {epoch + 1} has {len(batches):,} updates covering {POSES_PER_EPOCH:,} poses. "
                   f"Schedule {schedule_digest(batches)}")
         return
@@ -361,11 +418,14 @@ def main():
     with torch.no_grad():
         native = NativeCachedPAE(args.library, args.native_bundle, readouts(args.shipped),
                                  torch.cuda.current_stream(), train_full=True,
-                                 triangle_lora=args.smoke != "baseline")
+                                 triangle_lora=args.scope == "triangle-lora" and args.smoke != "baseline")
         effective, gradient, layout = native.bind_training(device)
         config = runtime.confidence_config(device)
         objective = runtime.PAELoss(**config.loss.pae)
-        adapters = None if args.smoke == "baseline" else TriangleAdapters(effective, gradient, layout)
+        adapters = None
+        if args.smoke != "baseline":
+            parameterization = TriangleAdapters if args.scope == "triangle-lora" else FullHeadParameters
+            adapters = parameterization(effective, gradient, layout)
         if args.smoke:
             args.output.mkdir(parents=True, exist_ok=True)
             smoke(args, runtime, native, adapters, config, objective, groups, release, labels,
@@ -382,12 +442,13 @@ def main():
             identity[0] = {"manifest": digest, "cohort": runtime.file_sha256(args.train_cohort),
                            "library": runtime.file_sha256(args.library),
                            "shipped": runtime.file_sha256(args.shipped),
-                           "bundle": runtime.file_sha256(binary[0]), "layout": layout,
+                           "bundle": runtime.file_sha256(binary[0]), "layout": layout, "scope": args.scope,
                            "code": {path.name: runtime.file_sha256(path) for path in files},
                            "workflow": {name: runtime.file_sha256(args.workflow / name) for name in
                                         ("train.py", "data.py", "eval_metrics.py")}}
-            print("Training 122,880 triangle adapter parameters and 27,136 pose/PAE parameters "
-                  f"with plain Adam across {world} GPUs.", flush=True)
+            count = sum(parameter.numel() for parameter in adapters.parameters)
+            print(f"Training {count:,} {args.scope} parameters with plain Adam across {world} GPUs, "
+                  f"peak learning rates {adapters.peak_rates}.", flush=True)
         if world > 1:
             dist.broadcast_object_list(identity, src=0)
         run_training(args, runtime, native, adapters, config, objective, groups, validation, evaluation,

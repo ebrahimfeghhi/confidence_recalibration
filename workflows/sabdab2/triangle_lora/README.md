@@ -24,3 +24,9 @@ The launcher waits for the active DockQ epoch and both evaluations, then checks 
 ## Alderaan setup
 
 Set `LORA_RUN_DIR` to the run directory under `training_ready/native-train`. Use the same Protenix environment, frozen manifest and native CUDA overlay as the control. Prepare the shared pose-remapped runtime with `DOCKQ_RUN_DIR="$LORA_RUN_DIR" bash ../dockq_percentile/prepare_runtime.sh`, then build with `bash build.sh`. The launcher expects the CPU adapter and manifest checks to have passed and a `cpu-preflight.ok` marker created by the queue setup. The GPU checks execute at handoff. All reports and checkpoints go to the run directory.
+
+## Full-head control at 1e-4
+
+`launch_full_head.sh` starts a fresh two-epoch run from shipped Protenix after the triangle LoRA reports land. It uses standard PAE cross-entropy and plain Adam with coupled weight decay 1e-8 at peak LR 1e-4. The control keeps ten seed bundles of 30 poses per full update and covers the same 320,250 poses per epoch. It uses the corrected OpenStructure-remapped crop, the same 20-step warmup and gradient clip, and identical uncropped metrics and checkpoint cadence.
+
+Set `FULL_HEAD_RUN_DIR` to the waiting arm's workspace. Prepare the same shared runtime there. The control reuses the native full-head library and launches after a one-GPU gradient and optimizer preflight. `test_full_head.py` verifies coupled Adam weight decay on CPU using the optimizer's first moment.

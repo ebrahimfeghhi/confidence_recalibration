@@ -6,6 +6,7 @@ import torch
 
 RANK = 8
 ALPHA = 8
+ADAM_SETTINGS = {"betas": (0.9, 0.95), "eps": 1e-8, "weight_decay": 1e-8}
 POSE_PAE = {
     "confidence.distogramFeatProject": (9984,),
     "confidence.distanceFeatProject": (256,),
@@ -24,6 +25,8 @@ SHAPES = {**TRIANGLES, **POSE_PAE}
 
 
 class TriangleAdapters:
+    peak_rates = (1e-3, 1e-4)
+
     def __init__(self, effective, gradient, layout):
         sizes = {name: math.prod(shape) for name, shape in SHAPES.items()}
         if len(layout) != len(sizes) or dict(layout) != sizes:
@@ -78,7 +81,29 @@ class TriangleAdapters:
 
     def optimizer(self):
         return torch.optim.Adam(
-            [{"params": self.lora_parameters, "lr": 1e-3},
-             {"params": self.native_parameters, "lr": 1e-4}],
-            betas=(0.9, 0.95), eps=1e-8, weight_decay=1e-8, fused=self.effective.is_cuda,
+            [{"params": self.lora_parameters, "lr": self.peak_rates[0]},
+             {"params": self.native_parameters, "lr": self.peak_rates[1]}],
+            fused=self.effective.is_cuda, **ADAM_SETTINGS,
         )
+
+
+class FullHeadParameters:
+    """Optimize the native full PAE parameter buffer directly."""
+
+    peak_rates = (1e-4,)
+
+    def __init__(self, effective, gradient, layout):
+        self.parameters = [effective]
+        self.gradient = gradient
+        self.layout = layout
+
+    def materialize(self):
+        self.gradient.zero_()
+
+    def project_gradient(self):
+        self.parameters[0].grad = self.gradient
+
+    def optimizer(self):
+        weights = self.parameters[0]
+        return torch.optim.Adam(self.parameters, lr=self.peak_rates[0],
+                                fused=weights.is_cuda, **ADAM_SETTINGS)

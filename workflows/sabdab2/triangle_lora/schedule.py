@@ -93,3 +93,18 @@ def schedule_digest(batches):
     ordered = [[window, [[*group_key(row), row["instances"][0], row["samples"]] for row in batch]]
                for window, batch in batches]
     return sha256(json.dumps(ordered, separators=(",", ":")).encode()).hexdigest()
+
+
+def full_head_schedule(groups, epoch, global_batches):
+    """Keep the full-head control's ten complete seed bundles per update."""
+    batches = [
+        (window, [{**row, "samples": list(range(POSES_PER_SEED))} for row in batch])
+        for window, (batch, _) in enumerate(global_batches(groups, epoch))
+    ]
+    expected = {group_key(row) for row in groups}
+    assigned = [group_key(row) for _, batch in batches for row in batch]
+    counts = [sum(len(row["samples"]) for row in batch) for _, batch in batches]
+    if (len(expected) * POSES_PER_SEED != POSES_PER_EPOCH or set(assigned) != expected
+            or len(assigned) != len(expected) or counts != [300] * 1067 + [150]):
+        raise ValueError("Full-head schedule does not cover every seed bundle exactly once")
+    return batches
