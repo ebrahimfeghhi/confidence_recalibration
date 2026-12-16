@@ -22,6 +22,7 @@ additional seeds are outside this experiment.
 | `correction.py`, `diagnostics.py` | Fit and evaluate the correction and summarize changes in picks. |
 | `launch.sh`, `start_overnight.sh`, `resource_guard.py` | Persistent extraction and the independent aggregate resource guard. |
 | `fit_handoff.py` | Verify a folding boundary, borrow at most one assigned card, fit and resume its folding worker. |
+| `report_progress.py` | Build reports from completed milestones and publish them to issue #22 when run with `--post`. |
 
 ## Reproduce on Alderaan
 
