@@ -1,0 +1,222 @@
+{
+  "version": "physics-iptm-v1",
+  "pair_values": [
+    "min_heavy_distance",
+    "interface_residues_a",
+    "interface_residues_g",
+    "sc",
+    "area_a",
+    "area_g",
+    "area_sum",
+    "half_area",
+    "nonpolar_a",
+    "nonpolar_g",
+    "polar_a",
+    "polar_g",
+    "fa_atr",
+    "fa_rep",
+    "fa_elec",
+    "fa_sol",
+    "lk_ball_wtd",
+    "fa_elec_favorable",
+    "fa_elec_unfavorable",
+    "qualifying_cross_hbonds",
+    "qualifying_cross_hbond_energy",
+    "clashing_fraction_a",
+    "clashing_fraction_g",
+    "rep_mean_a",
+    "rep_mean_g",
+    "rep_p90_a",
+    "rep_p90_g",
+    "unsatisfied_fraction_a",
+    "unsatisfied_fraction_g",
+    "atr_per_area",
+    "rep_per_area",
+    "elec_per_area",
+    "exact_rep_backbone_backbone",
+    "exact_rep_mixed",
+    "exact_rep_side_side"
+  ],
+  "residue_values": [
+    "min_heavy_distance",
+    "opposite_residues_le5",
+    "opposite_residues_le8",
+    "max_overlap_bb",
+    "overlap_gt04_bb",
+    "max_overlap_mixed",
+    "overlap_gt04_mixed",
+    "max_overlap_ss",
+    "overlap_gt04_ss",
+    "delta_sasa",
+    "nonpolar_delta_sasa",
+    "polar_delta_sasa",
+    "fa_atr",
+    "fa_rep",
+    "fa_elec",
+    "fa_sol",
+    "lk_ball_wtd",
+    "fa_elec_favorable",
+    "fa_elec_unfavorable",
+    "hbond_donor_count",
+    "hbond_acceptor_count",
+    "hbond_sum",
+    "hbond_best",
+    "hbond_best_distance",
+    "hbond_best_angle",
+    "newly_buried",
+    "satisfied_cross",
+    "satisfied_elsewhere_only",
+    "unsatisfied",
+    "unsatisfied_charged",
+    "burial_newly_buried",
+    "burial_satisfied_cross",
+    "burial_elsewhere_only",
+    "burial_unsatisfied",
+    "burial_unsatisfied_charged"
+  ],
+  "site_values": [
+    "sasa_full",
+    "sasa_removed",
+    "delta_sasa",
+    "donor",
+    "acceptor",
+    "charge",
+    "strongest_cross",
+    "qualifying_cross",
+    "qualifying_same_chain",
+    "qualifying_other_chain",
+    "is_newly_buried",
+    "is_apparently_unsatisfied"
+  ],
+  "hbond_values": [
+    "energy",
+    "heavy_distance",
+    "dha_angle",
+    "qualifies"
+  ],
+  "sc_status": {
+    "available": 0,
+    "empty_interface": 1,
+    "unusable_chemistry": 2,
+    "surface_failed": 3
+  },
+  "pair_status": {
+    "contact_and_chemistry": 0,
+    "empty": 1,
+    "incomplete_chemistry": 2
+  },
+  "pose_status": {
+    "usable": 0,
+    "fallback_to_full_raw_ipTM": 1
+  },
+  "rollup": {
+    "pair_indices": "row-major antibody \u00d7 antigen, into chain_ids",
+    "residue_offsets": "pose-pair-side",
+    "site_offsets": "pose-pair",
+    "hbond_offsets": "pose-pair",
+    "rosetta_offsets": "pose",
+    "id_semantics": "zero-based chain indices, original label_seq_id and one-based Rosetta residue indices"
+  },
+  "units": {
+    "length": "\u00c5",
+    "area": "\u00c5\u00b2",
+    "hbond_angle": "degrees",
+    "energy": "unweighted Rosetta units",
+    "area_normalized_energy": "Rosetta units per \u00c5\u00b2"
+  },
+  "polar_carbons": {
+    "ARG": [
+      "CZ"
+    ],
+    "ASN": [
+      "CG"
+    ],
+    "ASP": [
+      "CG"
+    ],
+    "GLN": [
+      "CD"
+    ],
+    "GLU": [
+      "CD"
+    ],
+    "HIS": [
+      "CD2",
+      "CE1",
+      "CG"
+    ],
+    "LYS": [
+      "CE"
+    ],
+    "SER": [
+      "CB"
+    ],
+    "THR": [
+      "CB"
+    ],
+    "TRP": [
+      "CD1",
+      "CE2"
+    ],
+    "TYR": [
+      "CZ"
+    ]
+  },
+  "vdw_radii_angstrom": {
+    "C": 1.7,
+    "N": 1.55,
+    "O": 1.52,
+    "S": 1.8,
+    "P": 1.8,
+    "SE": 1.9
+  },
+  "charged_sites": {
+    "ARG": [
+      1,
+      [
+        "NE",
+        "NH1",
+        "NH2"
+      ]
+    ],
+    "LYS": [
+      1,
+      [
+        "NZ"
+      ]
+    ],
+    "ASP": [
+      -1,
+      [
+        "OD1",
+        "OD2"
+      ]
+    ],
+    "GLU": [
+      -1,
+      [
+        "OE1",
+        "OE2"
+      ]
+    ]
+  },
+  "energy_graph_terms": [
+    "fa_atr",
+    "fa_rep",
+    "fa_elec",
+    "fa_sol",
+    "lk_ball_wtd"
+  ],
+  "unavailable": {
+    "storage": "NaN with explicit per-value finite mask",
+    "exact_rep_channels": "all masked in v1"
+  },
+  "conventions": {
+    "area": "incremental, partner-removed minus intact; normalization uses half side sum",
+    "geometry": "original heavy atoms; <=8 \u00c5 interface, <=5 \u00c5 contact, >0.4 \u00c5 overlap count",
+    "polar": "Rosetta donor/acceptor heavy sites; full <=1 \u00c5\u00b2 and partner-removed >1 \u00c5\u00b2",
+    "hbond": "D\u2013H\u2013A; qualifying unweighted energy <= -0.5; pair only for cross-chain credit",
+    "sc": "pair-specific Lawrence\u2013Colman, larger is stronger shape complementarity",
+    "electrostatics": "negative favorable, positive unfavorable; unique pair edges"
+  }
+}
