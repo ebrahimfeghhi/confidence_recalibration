@@ -138,7 +138,14 @@ def recover(state_path, events, wait_until_expired=False):
             time.sleep(5)
             continue
         os.kill(info["pid"], signal.SIGCONT)
+        for _ in range(15):
+            worker = process(info["pid"])
+            if not worker or worker[2] != info["ticks"] or worker[1] not in {"T", "t"}:
+                break
+            time.sleep(.2)
         append_log(events, "fold_resumed", gpu=info["card"], pid=info["pid"],
+                   queue_ready=bool(worker and worker[2] == info["ticks"] and worker[1] in {"R", "S", "D"}),
+                   native_fold_active=native_running(info) if worker else False,
                    last_completed_unit=last_unit(info))
         state_path.unlink(missing_ok=True)
         return

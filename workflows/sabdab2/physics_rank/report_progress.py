@@ -1,6 +1,7 @@
 """Write and optionally publish the fixed milestones of one overnight run."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess as sp
@@ -38,6 +39,14 @@ def snapshots(audits):
 def pilot_report(audits):
     pilot=read(audits/"pilot32.json")
     smoke=read(audits/"smoke.json")
+    work=audits.parent.parent
+    checked=audits/"pilot-feature-audit.json"
+    if not checked.exists():
+        sp.run([str(work/".venv/bin/python"), str(ROOT/"feature_audit.py"), "--work", str(work)],
+               env={**os.environ, "OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1"},
+               check=True,timeout=40)
+    features=read(checked)
+    medians=", ".join(f"{key}={value['quantiles'][1]:.3g}" for key,value in features["features"].items())
     workers=min(12,11_000_000_000//pilot["peak_worker_rss_bytes"])
     rate=pilot["new_bundles"]/pilot["seconds"]*60
     wall=(12495-pilot["verified"])/(rate*workers/4)*60
@@ -52,6 +61,8 @@ def pilot_report(audits):
         f"Pilot cache payload {pilot['bytes']/1e6:.1f} MB. "
         f"{pilot['fallback']:,} poses used unchanged iPTM because chemistry was incomplete. "
         f"Stage CPU seconds (geometry/SASA/Rosetta/reduction): {', '.join(str(round(x)) for x in pilot['stages_seconds'])}.",
+        f"Usable-pair feature medians: {medians}. "
+        f"Coverage by size and antibody side, and feature quantiles: `{checked}`.",
     ]
 
 

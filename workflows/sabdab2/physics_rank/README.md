@@ -18,7 +18,7 @@ additional seeds are outside this experiment.
 | `cache.py` | Freeze and verify the candidate grid, save label grids separately, write feature shards, run the pilot and audit the full cache. |
 | `physics.py`, `sasa.py`, `sasa.cpp` | Compute pair and residue measurements from each original predicted assembly. |
 | `config.json`, `schema.json` | Settings, dependency versions, column definitions and index conventions. |
-| `probe.py`, `test_physics.py`, `test_fit.py` | Direct Rosetta checks and synthetic and cached-input smoke tests. |
+| `probe.py`, `test_physics.py`, `test_fit.py`, `feature_audit.py` | Direct Rosetta checks, smoke tests and pilot feature distributions. |
 | `correction.py`, `diagnostics.py` | Fit and evaluate the correction and summarize changes in picks. |
 | `launch.sh`, `start_overnight.sh`, `resource_guard.py` | Persistent extraction and the independent aggregate resource guard. |
 | `fit_handoff.py` | Verify a folding boundary, borrow at most one assigned card, fit and resume its folding worker. |
