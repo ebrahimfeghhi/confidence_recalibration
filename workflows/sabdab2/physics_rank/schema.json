@@ -92,7 +92,8 @@
     "energy",
     "heavy_distance",
     "dha_angle",
-    "qualifies"
+    "qualifies",
+    "rosetta_allowed"
   ],
   "sc_status": {
     "available": 0,
@@ -215,7 +216,7 @@
     "area": "incremental, partner-removed minus intact; normalization uses half side sum",
     "geometry": "original heavy atoms; <=8 \u00c5 interface, <=5 \u00c5 contact, >0.4 \u00c5 overlap count",
     "polar": "Rosetta donor/acceptor heavy sites; full <=1 \u00c5\u00b2 and partner-removed >1 \u00c5\u00b2",
-    "hbond": "D\u2013H\u2013A; qualifying unweighted energy <= -0.5; pair only for cross-chain credit",
+    "hbond": "D\u2013H\u2013A; qualifying cold-geometry bonds pass Rosetta HBondSet.allow_hbond and have unweighted energy <= -0.5. Only the scored chain pair earns cross-chain credit. Disallowed and weak detected edges are retained separately.",
     "sc": "pair-specific Lawrence\u2013Colman, larger is stronger shape complementarity",
     "electrostatics": "negative favorable, positive unfavorable; unique pair edges"
   }

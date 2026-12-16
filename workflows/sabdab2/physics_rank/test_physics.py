@@ -53,7 +53,8 @@ def burial_satisfaction():
     after={0:np.array([np.nan,np.nan,3.,2.]),1:np.array([3.,3.,np.nan,np.nan])}
     chem=dict(donor=np.array([True,False,True,False]),acceptor=np.array([False,False,False,True]),
               nonpolar=np.array([False,True,False,False]),charge=np.array([1,0,0,-1]),valid=True,
-              bonds=[(0,3,-1.,2.2,165.,True),(2,3,-.7,3.,155.,True)],
+              bonds=[(0,3,-1.,2.2,165.,True,True),(2,3,-.7,3.,155.,True,True),
+                     (0,3,-1.2,2.0,166.,False,False)],
               atom_to_pose={})
     with patch("physics.sc_value", return_value=(.6,0)):
         out=pair_features(atoms,0,1,idx,hits,chem,(full,after),[])
@@ -63,6 +64,7 @@ def burial_satisfaction():
         out=pair_features(atoms,0,1,idx,hits,chem,(full,after),[])
         assert out[4][UNSAT[3]][0]==1 and out[4][UNSAT[4]][0]==1
         assert out[4][UNSAT[2]][3]==1 and out[4][UNSAT[3]][3]==0
+        assert out[8][0]==(-1.2,2.0,166.,False,False)
 
 
 if __name__=="__main__":

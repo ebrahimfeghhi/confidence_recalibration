@@ -192,7 +192,10 @@ def raw(scores, axis, antibody, antigen):
 
 def status_dict(path, receipt, expected):
     if path.is_file() and receipt.is_file():
-        saved = json.loads(receipt.read_text())
+        try:
+            saved = json.loads(receipt.read_text())
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return None
         if saved.get("source")==expected and saved.get("sha256")==digest(path):
             return saved
     return None

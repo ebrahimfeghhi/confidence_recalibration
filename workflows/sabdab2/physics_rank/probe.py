@@ -65,13 +65,30 @@ for (a,g),edges in edge_values.items():
         audited+=1
 print("independent pair evaluation",audited,"max abs error",dict(zip(TERMS,error.tolist())))
 np.testing.assert_allclose(error,0,atol=1e-5,rtol=0)
-qualifying=[bond for bond in chem["bonds"] if bond[-1] and atoms.chain[bond[0]]!=atoms.chain[bond[1]]]
-print("direct qualifying cross hydrogen bonds",len(qualifying),
-      "with backbone donor or acceptor",sum(atoms.name[b[0]]=="N" or atoms.name[b[1]] in {"O","OXT"}
-                                             for b in qualifying))
+model_chain={int(pose.chain(index)):int(atoms.res_chain[residue])
+             for residue,index in chem["res_to_pose"].items()}
+cross_counts={}
+selected_pairs={frozenset((chain_a,chain_g)) for chain_a in ab for chain_g in ag}
+hset=rosetta.core.scoring.hbonds.HBondSet()
+rosetta.core.scoring.hbonds.fill_hbond_set(pose,False,hset,False,False,False,False)
+disallowed=[]
+for i in range(1,hset.nhbonds()+1):
+    hb=hset.hbond(i)
+    if hb.energy()>-.5:
+        continue
+    donor,acceptor=pose.chain(hb.don_res()),pose.chain(hb.acc_res())
+    chain_pair=frozenset((model_chain[donor],model_chain[acceptor]))
+    if hset.allow_hbond(i) and chain_pair in selected_pairs:
+        cross_counts[chain_pair]=cross_counts.get(chain_pair,0)+1
+    elif not hset.allow_hbond(i):
+        disallowed.append([hb.don_res(),hb.acc_res(),float(hb.energy()),donor,acceptor])
+print("direct qualifying antibody–antigen hydrogen bonds",cross_counts)
+print("raw cutoff hits disallowed by Rosetta backbone-exclusion", len(disallowed),disallowed[:12])
 print("full feature path")
 a, rows, checks, timing = measure(cif,seqs,chains,ab,ag,key)
-for pair, status, sc_status, *_ in rows:
+for (chain_a,chain_g),(pair, status, sc_status, *_) in zip(
+        ((a,g) for a in ab for g in ag), rows):
+    assert pair["qualifying_cross_hbonds"]==cross_counts.get(frozenset((chain_a,chain_g)),0)
     print(status, sc_status, {k:v for k,v in pair.items() if k in
                              ("sc","area_a","area_g","fa_atr","fa_rep","fa_elec","qualifying_cross_hbonds")})
 print("checks", {k:(len(v) if isinstance(v, list) else v) for k,v in (checks or {}).items()})

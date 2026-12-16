@@ -36,7 +36,7 @@ PAIR = ("min_heavy_distance", "interface_residues_a", "interface_residues_g",
 SITE = ("sasa_full", "sasa_removed", "delta_sasa", "donor", "acceptor", "charge",
         "strongest_cross", "qualifying_cross", "qualifying_same_chain", "qualifying_other_chain",
         "is_newly_buried", "is_apparently_unsatisfied")
-BOND = ("energy", "heavy_distance", "dha_angle", "qualifies")
+BOND = ("energy", "heavy_distance", "dha_angle", "qualifies", "rosetta_allowed")
 SC_REASONS = {"available": 0, "empty_interface": 1, "unusable_chemistry": 2, "surface_failed": 3}
 POLAR_CARBON = {
     "ARG": {"CZ"}, "ASN": {"CG"}, "ASP": {"CG"}, "GLN": {"CD"}, "GLU": {"CD"},
@@ -222,8 +222,12 @@ def build_chemistry(atoms, identity):
         x, y = atom_back[ri, d], atom_back[ai, a]
         donor[x], acceptor[y] = True, True
         energy = hb.energy()
+        allowed = bool(hset.allow_hbond(k))
+        qualifies = energy <= CONFIG["hbond_qualifying_raw_energy"] and (
+            allowed or not CONFIG["hbond_require_rosetta_allowed"]
+        )
         bonds.append((x, y, energy, np.linalg.norm(donor_xyz-acc_xyz), angle,
-                      energy <= CONFIG["hbond_qualifying_raw_energy"]))
+                      qualifies, allowed))
     nonpolar = np.array([((el == "C" and name != "C" and name not in POLAR_CARBON.get(comp, ()))
                          or el in ("S", "SE")) for el, name, comp in zip(atoms.element, atoms.name, atoms.comp)])
     nonpolar &= ~(donor | acceptor)
@@ -387,14 +391,15 @@ def pair_features(atoms, chain_a, chain_g, by_chain, hits, chem, areas, pair_edg
     qualified = defaultdict(list)
     strongest = defaultdict(list)
     cross = []
-    for donor, acc, en, dd, angle, good in chem["bonds"]:
+    for donor, acc, en, dd, angle, good, allowed in chem["bonds"]:
         x,y = atoms.chain[[donor,acc]]
         across = (x==chain_a and y==chain_g) or (x==chain_g and y==chain_a)
         if across:
             bond_atoms.append((int(donor),int(acc)))
-            bond_values.append((en,dd,angle,good))
-            strongest[donor].append(en)
-            strongest[acc].append(en)
+            bond_values.append((en,dd,angle,good,allowed))
+            if allowed:
+                strongest[donor].append(en)
+                strongest[acc].append(en)
             if good:
                 cross.append((int(atoms.residue[donor]),int(atoms.residue[acc]),en,dd,angle))
         if good:

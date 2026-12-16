@@ -10,6 +10,7 @@
   "vdw_radii_angstrom": {"C": 1.70, "N": 1.55, "O": 1.52, "S": 1.80, "P": 1.80, "SE": 1.90},
   "sasa": {"algorithm": "ShrakeRupley", "n-points": 960, "n-threads": 1, "probe-radius": 1.4},
   "hbond_qualifying_raw_energy": -0.5,
+  "hbond_require_rosetta_allowed": true,
   "buried_sasa_angstrom2": 1.0,
   "area_floor_angstrom2": 1.0,
   "heavy_coordinate_tolerance_angstrom": 0.001,
