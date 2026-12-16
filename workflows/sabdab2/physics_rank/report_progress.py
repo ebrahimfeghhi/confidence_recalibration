@@ -1,4 +1,4 @@
-"""Write and optionally publish the fixed milestones of one overnight run."""
+"""Write and optionally publish progress and milestones of one overnight run."""
 import argparse
 import json
 import os
@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess as sp
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 REPO = "ebrahimfeghhi/confidence_recalibration"
@@ -118,12 +118,40 @@ def fit_report(audits, work):
     return lines
 
 
-def progress_report(audits):
-    tail=(audits/"overnight.log").read_text().splitlines()[-100:]
-    last=next((row for row in reversed(tail) if re.match(r"(smoke|pilot32|full): \d+/\d+,",row)),None)
-    return ["### Issue #22 morning progress",
-            last or "See the live extraction log.",
-            "Saved shards are retained. The fit is gated on full extraction and the integrity audit."]
+def progress_report(audits, title="progress"):
+    lines=[f"### Issue #22 {title}"]
+    last=None
+    rates=[]
+    for row in (audits/"overnight.log").read_text().splitlines():
+        if match:=re.match(r"(smoke|pilot32|full): (\d+)/(\d+),",row):
+            last=row
+            if match[1]=="full":
+                rates.append(int(match[2]))
+    if (audits/"cache-complete.json").is_file():
+        current=audits.parent.parent/"runs/fulltrain12/decision.json"
+        if current.is_file():
+            decision=read(current)
+            lines.append(f"Cache audit passed. Reranker checkpoints completed: "
+                         f"{decision['completed_epochs']}/{decision.get('final_epoch',12)}.")
+        else:
+            lines.append("Cache audit passed. The runner is preparing the fit or waiting for a verified folding boundary.")
+    elif (audits/"full.json").is_file():
+        summary=read(audits/"full.json")
+        lines.append(f"Extraction processed {summary['verified']:,}/{summary['total']:,} bundles. "
+                     "The full cache audit is in progress.")
+    else:
+        lines.append(last or "See the live extraction log.")
+        if len(rates)>40 and rates[-1]>rates[-41]:
+            per_minute=(rates[-1]-rates[-41])/30
+            minutes=max(0,12495-rates[-1])/per_minute
+            eta=datetime.now(ZoneInfo("America/New_York"))+timedelta(minutes=minutes)
+            lines.append(f"Recent extraction rate {per_minute:.1f} bundles/min. "
+                         f"Estimated extraction finish {eta.strftime('%I:%M %p %Z')}, followed by the audit.")
+        lines.append("The reranker fit is gated on the full cache audit.")
+    failures=audits/"failed-shards.jsonl"
+    count=len(failures.read_text().splitlines()) if failures.is_file() else 0
+    lines.append(f"Logged failed shard attempts: {count}.")
+    return lines
 
 
 def publish(kind, lines, work, post):
@@ -158,7 +186,8 @@ def watch(args):
             ("fit", (audits/"gpu-events.jsonl").is_file()
              and '"action": "fit_complete"' in (audits/"gpu-events.jsonl").read_text(),
              lambda:fit_report(audits,args.work)),
-            ("morning",active and 8<=elapsed.hour<11,lambda:progress_report(audits)),
+            ("morning",active and not args.interval_minutes and 8<=elapsed.hour<11,
+             lambda:progress_report(audits,"morning progress")),
         ]
         for name,ready,build in checks:
             if ready and not (audits/f"{name}-published.txt").exists():
@@ -175,6 +204,14 @@ def watch(args):
                        "Verified shards and checkpoints are retained.", "\n".join(["```",*log,"```"])]
                 publish("stopped",lines,args.work,args.post)
             return
+        if args.interval_minutes:
+            stamps=audits.glob("*-published.txt" if args.post else "*-report.md")
+            last_report=max((stamp.stat().st_mtime for stamp in stamps),default=0)
+            if time.time()-last_report>=args.interval_minutes*60:
+                try:
+                    publish("periodic",progress_report(audits),args.work,args.post)
+                except (OSError,ValueError,sp.SubprocessError) as error:
+                    print(f"Periodic report deferred: {error}",flush=True)
         time.sleep(60)
 
 
@@ -184,7 +221,11 @@ if __name__=="__main__":
     parser.add_argument("--unit",default="sabdab2-physics-rank-issue22.service")
     parser.add_argument("--post",action="store_true")
     parser.add_argument("--check",action="store_true")
+    parser.add_argument("--interval-minutes",type=int,default=0,
+                        help="publish a progress comment after this interval without a milestone")
     args=parser.parse_args()
+    if args.interval_minutes<0:
+        parser.error("--interval-minutes must be non-negative")
     if args.check:
         print(snapshots(args.work/"audits/preflight"))
     else:
