@@ -49,7 +49,9 @@ shards. Each shard needs a completion receipt and a matching SHA-256.
 Separate fit entry points are `fit_handoff.py --ready ... --work ...` for
 managed GPU use and `correction.py --help` for a scheduled fit or a smoke probe.
 The fit saves the scheduler, optimizer and RNG state at each epoch boundary.
-Use the same batch size when resuming from its checkpoint.
+Use the same batch size when resuming from its checkpoint. A
+`$PHYSICS_WORK/pause-reranker` marker lets extraction and its integrity audit
+finish and skips the GPU handoff.
 
 The pilot starts with four one-thread workers. The extraction service has a
 14-core CPU quota and a 15 GB hard RAM limit on the whole scope. The independent

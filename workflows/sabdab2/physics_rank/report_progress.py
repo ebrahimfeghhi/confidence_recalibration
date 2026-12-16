@@ -77,7 +77,9 @@ def cache_report(audits):
         f"{full['fallback']:,} poses retained unchanged iPTM because physical features were incomplete.",
         f"Shape-complementarity failures among otherwise usable pairs: {cache['sc_fails']:,} / "
         f"{cache['sc_contact_pairs']:,}. Extractor fingerprint `{cache['extractor_hash']}`.",
-        "The guarded GPU handoff follows the Train-only preparation step.",
+        ("The reranker is paused. Folding retains all its GPUs."
+         if (audits.parent.parent/"pause-reranker").is_file()
+         else "The guarded GPU handoff follows the Train-only preparation step."),
     ]
 
 
@@ -120,6 +122,7 @@ def fit_report(audits, work):
 
 def progress_report(audits, title="progress"):
     lines=[f"### Issue #22 {title}"]
+    reranker_paused=(audits.parent.parent/"pause-reranker").is_file()
     last=None
     rates=[]
     for row in (audits/"overnight.log").read_text().splitlines():
@@ -129,7 +132,9 @@ def progress_report(audits, title="progress"):
                 rates.append(int(match[2]))
     if (audits/"cache-complete.json").is_file():
         current=audits.parent.parent/"runs/fulltrain12/decision.json"
-        if current.is_file():
+        if reranker_paused:
+            lines.append("Cache audit passed. The reranker is paused.")
+        elif current.is_file():
             decision=read(current)
             lines.append(f"Cache audit passed. Reranker checkpoints completed: "
                          f"{decision['completed_epochs']}/{decision.get('final_epoch',12)}.")
@@ -147,7 +152,8 @@ def progress_report(audits, title="progress"):
             eta=datetime.now(ZoneInfo("America/New_York"))+timedelta(minutes=minutes)
             lines.append(f"Recent extraction rate {per_minute:.1f} bundles/min. "
                          f"Estimated extraction finish {eta.strftime('%I:%M %p %Z')}, followed by the audit.")
-        lines.append("The reranker fit is gated on the full cache audit.")
+        lines.append("The reranker is paused." if reranker_paused
+                     else "The reranker fit is gated on the full cache audit.")
     failures=audits/"failed-shards.jsonl"
     count=len(failures.read_text().splitlines()) if failures.is_file() else 0
     lines.append(f"Logged failed shard attempts: {count}.")
@@ -197,7 +203,8 @@ def watch(args):
                     print(f"{name} report deferred: {error}",flush=True)
         if not active:
             fit_complete=checks[2][1]
-            if not fit_complete and not (audits/"stopped-published.txt").exists():
+            cache_only=(args.work/"pause-reranker").is_file() and checks[1][1]
+            if not (fit_complete or cache_only) and not (audits/"stopped-published.txt").exists():
                 log=(audits/"overnight.log").read_text().splitlines()[-14:]
                 lines=["### Issue #22 pipeline stopped",
                        "The automated run ended before a complete fit report. "

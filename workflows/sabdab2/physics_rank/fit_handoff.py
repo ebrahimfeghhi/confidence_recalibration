@@ -210,6 +210,11 @@ def run(ready, work, state_path, events):
         raise RuntimeError(f"GPU lease already recorded at {state_path}")
     if not (work/"audits/preflight/cache-complete.json").is_file():
         raise RuntimeError("The cache has not passed its complete audit")
+    pause = work/"pause-reranker"
+    if pause.is_file():
+        append_log(events, "fit_deferred", reason="pause-reranker marker")
+        print("Cache audit passed. Reranker fit is paused.", flush=True)
+        return
     occupied, available, _ = capacity()
     if occupied >= 185_000_000_000 or available <= 130_000_000_000:
         raise RuntimeError("Insufficient capacity to prepare the fit")
@@ -217,6 +222,10 @@ def run(ready, work, state_path, events):
     base = [sys.executable, "-u", str(HERE/"correction.py"), "--ready", str(ready), "--work", str(work),
             "--out", str(group)]
     sp.run([*base, "--prepare"], check=True)
+    if pause.is_file():
+        append_log(events, "fit_deferred", reason="pause-reranker marker")
+        print("Train-only preparation completed. Reranker fit is paused.", flush=True)
+        return
     occupied, available, usec = capacity()
     started = time.monotonic()
     time.sleep(5)
