@@ -1,10 +1,10 @@
-"""End a live training service after its epoch-one checkpoint and both evaluations."""
+"""End a live training service at a complete requested checkpoint."""
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import time
+import zipfile
 
 UNIT = "sabdab2-full-confidence-lr1e4.service"
 FOLD = "sabdab2-pose15-waves.service"
@@ -20,8 +20,20 @@ def write(path,data):
     temp.replace(path)
 
 
-def completed(work):
+def completed(work, half_epoch=False):
     directory=work/"checkpoints"
+    if half_epoch:
+        checkpoint=directory/"epoch01-q2.pt"
+        if not checkpoint.is_file():
+            return None
+        # This name is atomically renamed by the trainer only after flushing
+        # and fsyncing the complete model and optimizer checkpoint.
+        with zipfile.ZipFile(checkpoint) as archive:
+            if not any(name.endswith("/data.pkl") for name in archive.namelist()):
+                raise ValueError("The half-epoch checkpoint lacks its serialized state")
+            if archive.testzip() is not None:
+                raise ValueError("The half-epoch checkpoint failed its ZIP integrity check")
+        return dict(epoch=0.5,checkpoint=str(checkpoint),step=534,poses=160200)
     checkpoint=directory/"epoch01.pt"
     training=directory/"training_epoch01.json"
     if not checkpoint.is_file() or not training.is_file():
@@ -56,22 +68,22 @@ def active(unit):
     return subprocess.run(["systemctl","--user","is-active","--quiet",unit],timeout=8).returncode==0
 
 
-def main(work,check):
+def main(work,check,half_epoch):
     if check:
-        print(completed(work))
+        print(completed(work,half_epoch))
         return
+    label="half-epoch" if half_epoch else "epoch1"
     try:
         while True:
-            result=completed(work)
+            result=completed(work,half_epoch)
             if result:
                 break
             if not active(UNIT):
-                raise RuntimeError("Training stopped before both epoch-1 evaluations completed")
+                raise RuntimeError(f"Training stopped before the requested {label} boundary")
             time.sleep(1)
         lease=work/"folding-lease.json"
-        leased=read(lease) if lease.is_file() else []
-        write(work/"epoch1-metrics-complete.json",dict(result,time=time.time()))
-        print("Epoch 1 checkpoint and final Val/Train reports confirmed; releasing the training GPUs.",flush=True)
+        write(work/f"{label}-boundary-complete.json",dict(result,time=time.time()))
+        print(f"Requested {label} boundary confirmed; releasing the training GPUs.",flush=True)
         if active(UNIT):
             subprocess.run(["systemctl","--user","stop",UNIT],check=True,timeout=540)
         if lease.exists():
@@ -83,10 +95,10 @@ def main(work,check):
                   and row["time"]>=time.time()-600}
         if restored!={"3","4","7"}:
             raise RuntimeError(f"Expected a verified folding resume on all three cards, saw {restored}")
-        write(work/"epoch1-only-complete.json",dict(result,time=time.time(),folding_resumed=sorted(restored)))
-        print("Epoch-one-only experiment finished; verified folding workers resumed on 3, 4 and 7.",flush=True)
+        write(work/f"{label}-only-complete.json",dict(result,time=time.time(),folding_resumed=sorted(restored)))
+        print(f"Training stopped at {label}; verified folding workers resumed on 3, 4 and 7.",flush=True)
     except Exception as error:
-        write(work/"epoch1-stop-failed.json",dict(time=time.time(),reason=str(error)))
+        write(work/f"{label}-stop-failed.json",dict(time=time.time(),reason=str(error)))
         raise
 
 
@@ -94,5 +106,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work",required=True,type=Path)
     parser.add_argument("--check",action="store_true")
+    parser.add_argument("--half-epoch",action="store_true")
     args=parser.parse_args()
-    main(args.work,args.check)
+    main(args.work,args.check,args.half_epoch)
