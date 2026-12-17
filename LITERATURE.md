@@ -16,6 +16,7 @@ How much of the gain from additional diffusion samples can a ranker recover whil
 - [AbPoolRank · Breadth over Depth](https://pmc.ncbi.nlm.nih.gov/articles/PMC13803532/) — Uses geometric consensus, epitope agreement and support balanced across different predictors. Its grouping variable is the predictor that generated each pose.
 - [DeepRank-Ab](https://doi.org/10.1038/s42003-026-10408-4) — Predicts interface quality from the 3D contact graph of an individual pose. It can score a pose even if no other seed sampled anything similar.
 - [mAbClust (2026 preprint)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12803113/) — Groups spatially similar AF3 predictions and uses median interface ipTM to rank clusters (Fig. 4). This is a precedent for sharing confidence across poses, with limited applicability to isolated predictions.
+- [AutoHMD](https://doi.org/10.1093/bioinformatics/btag757) — Heated molecular dynamics distinguished high-quality from incorrect antibody poses more reliably than it distinguished high from medium quality (§§3.4–3.5). The Boltz-2 evaluation covered 12 poses across nine antigens, leaving selection from a single trunk’s shortlist untested.
 
 ## Shared transformations across residue pairs
 
