@@ -14,3 +14,7 @@ How much of the gain from additional diffusion samples can a ranker recover whil
 
 - [ABAG-Rank](https://pmc.ncbi.nlm.nih.gov/articles/PMC13588714/) — Uses pooled inter-chain PAE and Cα distance statistics across 50 AF3 poses per complex, generated with 10 seeds and five diffusion samples per seed.
 - [AbPoolRank · Breadth over Depth](https://pmc.ncbi.nlm.nih.gov/articles/PMC13803532/) — Uses geometric consensus, epitope agreement and support balanced across different predictors. Its grouping variable is the predictor that generated each pose.
+
+## Shared transformations across residue pairs
+
+- [ConforNets · Latents-Based Conformational Control in OpenFold3 (2026 preprint)](https://arxiv.org/abs/2604.18559) — Section 3.2 applies the same learned affine transformation to every residue pair before the Pairformer. The authors showed transfer of conformational changes within protein families (§5), leaving open whether this constraint reduces memorization in antibody pose ranking.
