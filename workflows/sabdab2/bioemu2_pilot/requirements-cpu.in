@@ -1,0 +1,23 @@
+biopython>=1.88
+biotite>=1.5
+click
+einops
+huggingface_hub
+hydra-core
+mdtraj
+numba
+numpy<2.5
+omegaconf
+openmm
+pdbecif
+pydantic
+pyyaml
+rdkit
+requests
+scipy
+tenacity
+torch==2.13.0+cpu
+tqdm
+triton; sys_platform == 'linux'
+setuptools>=77.0.3
+wheel

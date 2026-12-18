@@ -1,0 +1,8 @@
+test_invalid (test_metrics.TestMetrics.test_invalid) ... ok
+test_replica_summary (test_metrics.TestMetrics.test_replica_summary) ... ok
+test_rigid_motion (test_metrics.TestMetrics.test_rigid_motion) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

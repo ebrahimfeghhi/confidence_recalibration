@@ -1,0 +1,274 @@
+{
+  "cpu_torch": "2.13.0+cpu",
+  "bioemu2_version": "0.1.0rc0",
+  "selection_path": "/home/ebrahim/autohmd-issue23/comparison/selection.json",
+  "selection_sha256": "b2d4a1345b247ac1ad85cc65f76a3eeb1f76d029b438a0c2be8a61a6e116a70d",
+  "job_path": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_d550a2c2087f3d6f42b97205-final-updated.json",
+  "job_sha256": "135290e98dc180950df44899318baa358eb0cfc4ecc45464dffe52166f23bde3",
+  "input_id": "msa_d550a2c2087f3d6f42b97205",
+  "instance": "pdb_00001jhl_H_L",
+  "pool_size": 420,
+  "primary_interface_role": "light",
+  "primary_reference_chain_pair": [
+    "A",
+    "C"
+  ],
+  "primary_model_chain_pair": [
+    "B",
+    "C"
+  ],
+  "model_chain_by_role": {
+    "heavy": "A",
+    "light": "B",
+    "antigen": "C"
+  },
+  "reference_chain_by_role": {
+    "heavy": "B",
+    "light": "A",
+    "antigen": "C"
+  },
+  "sequence_lengths": {
+    "A": 116,
+    "B": 108,
+    "C": 129
+  },
+  "sequence_sha256": {
+    "A": "c1459fa6b456e67f878d685313f89631f6706d08384e0d4689ac3ed94e019b6f",
+    "B": "29962ec218cf7a128c94814b8af9c269e2f514e3ebb3411e4289da5f4357ede3",
+    "C": "d2844d5e75fb57dfcbab79c04b8b29e2021700d7e96f9676821f8fa9beddc5e3"
+  },
+  "bioemu_topology_atoms": 2742,
+  "msa": {
+    "A": {
+      "unpaired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_H_2304b1/non_pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_H_2304b1/non_pairing.a3m",
+        "sha256": "1f38bdfb6a09640bd133245b45a37c048e845de1283bfc792ee1599cbad5c62b",
+        "bytes": 193511,
+        "rows_including_query": 1149,
+        "query_matches": true
+      },
+      "paired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_H_2304b1/pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_H_2304b1/pairing.a3m",
+        "sha256": "7800d1f56f30b40ef410786c114cbae3398698b30a12ea438320d7983193af03",
+        "bytes": 1855438,
+        "rows_including_query": 9845,
+        "query_matches": true
+      }
+    },
+    "B": {
+      "unpaired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_L_2a82c8/non_pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_L_2a82c8/non_pairing.a3m",
+        "sha256": "33a654fe745132208e6f15ed4aa5921effad62abe9f71e82ea0d9272e15e9c33",
+        "bytes": 406687,
+        "rows_including_query": 2459,
+        "query_matches": true
+      },
+      "paired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_L_2a82c8/pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_L_2a82c8/pairing.a3m",
+        "sha256": "f9070ed2748497429dae3d83b186b4ada0a3bbcf56668b9ff7ea72160cbfb448",
+        "bytes": 1901378,
+        "rows_including_query": 10488,
+        "query_matches": true
+      }
+    },
+    "C": {
+      "unpaired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_ag0_f27822/non_pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_ag0_f27822/non_pairing.a3m",
+        "sha256": "faff7ca4b80e11c4b7a36ea84db8e57d0fbbfdab41800044050a6ecb5aeedee1",
+        "bytes": 286971,
+        "rows_including_query": 1497,
+        "query_matches": true
+      },
+      "paired": {
+        "path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_ag0_f27822/pairing.a3m",
+        "resolved_path": "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1jhl_ag0_f27822/pairing.a3m",
+        "sha256": "f2728fec184a06bf765289085690b4e03dbfdb31b368b73e80bcd9c1f5a25c68",
+        "bytes": 793123,
+        "rows_including_query": 3898,
+        "query_matches": true
+      }
+    }
+  },
+  "local_unpaired_msa_api": "passed",
+  "api_signatures": {
+    "map_cif_atom_order": "(system: bioemu2.data_interface.system.System, struct_or_fpath: biotite.structure.AtomArray | pathlib.Path | str) -> mdtraj.core.trajectory.Trajectory",
+    "load_a3m_msa": "(system: bioemu2.data_interface.system.System, paths: collections.abc.Mapping[str, pathlib.Path]) -> bioemu2.msa.alignment.MSA",
+    "embed": "(self, system: bioemu2.data_interface.system.System, *, msa: bioemu2.msa.alignment.MSA | None, mode: Literal['structure', 'equilibrium'], contacts: list[bioemu2.data_interface.structure_hierarchy.Contact] | None = None) -> TrunkT",
+    "simulate_trajectory_with_embeddings": "(system: bioemu2.data_interface.system.System, trunk_embeddings: bioemu2.biomoa.models.score_model.TrunkEmbeddings, *, x0: mdtraj.core.trajectory.Trajectory, lag_time_ns: float, num_trajectory_steps: int, model: bioemu2.model.InferenceModel[bioemu2.biomoa.models.score_model.TrunkEmbeddings], batch_size: int | None = None, sampler: bioemu2.denoising.samplers.Sampler, seed: int | None = None, display_propagation_progress: bool = True) -> list[mdtraj.core.trajectory.Trajectory]",
+    "check_allatom_physicality": "(samples: 'mdtraj.Trajectory', cutoffs: 'PhysicalityCutoffs | None' = None, *, mode: 'PhysicalityFilterMode', thresholds: 'PhysicalityThresholds | None' = None, expected_extra_bonds: 'Collection[tuple[int, int]]' = ()) -> 'tuple[np.ndarray, dict[str, np.ndarray], list[str | None]]'",
+    "EDMSampler": "(*, num_steps: int = 200, step_scale: float = 1.0, noise_scale: float = 1.0) -> None"
+  },
+  "poses": {
+    "good": {
+      "seed": 500007,
+      "sample": 17,
+      "scores": {
+        "light": {
+          "input_id": "msa_d550a2c2087f3d6f42b97205",
+          "instance": "pdb_00001jhl_H_L",
+          "seed": "500007",
+          "sample_id": "17",
+          "ref_chain1": "A",
+          "ref_chain2": "C",
+          "model_chain1": "B",
+          "model_chain2": "C",
+          "dockq": "0.941",
+          "iptm": "0.26718001471933467",
+          "status": "scored",
+          "mapping_method": "ost_global",
+          "pose_archive": "train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500007.tar.zst",
+          "pose_member": "pose_sample17.cif"
+        },
+        "heavy": {
+          "input_id": "msa_d550a2c2087f3d6f42b97205",
+          "instance": "pdb_00001jhl_H_L",
+          "seed": "500007",
+          "sample_id": "17",
+          "ref_chain1": "B",
+          "ref_chain2": "C",
+          "model_chain1": "A",
+          "model_chain2": "C",
+          "dockq": "0.894",
+          "iptm": "0.2689872646285582",
+          "status": "scored",
+          "mapping_method": "ost_global",
+          "pose_archive": "train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500007.tar.zst",
+          "pose_member": "pose_sample17.cif"
+        }
+      },
+      "iptm_rank": 375,
+      "coordinate_path": "/home/ebrahim/autohmd-issue23/comparison/good.cif",
+      "coordinate_sha256": "6dcbda7e73c07277a14228721cbd5ee985cf787f45e93359cca23ebc07ce0bf9",
+      "archive": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500007.tar.zst",
+      "member": "pose_sample17.cif",
+      "archive_member_and_autohmd_copy_match": true,
+      "autohmd_pose_json_sha256": "2b3e27a34119bd4368d56807ebee5daac6038ed754912cc0969bd10e879153a6",
+      "atoms": 2745,
+      "missing_atoms": [],
+      "extra_atoms": [
+        [
+          "A",
+          116,
+          "OXT"
+        ],
+        [
+          "B",
+          108,
+          "OXT"
+        ],
+        [
+          "C",
+          129,
+          "OXT"
+        ]
+      ],
+      "residue_numbering": {
+        "A": {
+          "first": 1,
+          "last": 116,
+          "contiguous_1_based": true
+        },
+        "B": {
+          "first": 1,
+          "last": 108,
+          "contiguous_1_based": true
+        },
+        "C": {
+          "first": 1,
+          "last": 129,
+          "contiguous_1_based": true
+        }
+      },
+      "conversion": "passed in memory, unchanged Cartesian frame",
+      "max_coordinate_error_angstrom": 9.5367431640625e-07
+    },
+    "bad": {
+      "seed": 500006,
+      "sample": 11,
+      "scores": {
+        "light": {
+          "input_id": "msa_d550a2c2087f3d6f42b97205",
+          "instance": "pdb_00001jhl_H_L",
+          "seed": "500006",
+          "sample_id": "11",
+          "ref_chain1": "A",
+          "ref_chain2": "C",
+          "model_chain1": "B",
+          "model_chain2": "C",
+          "dockq": "0.012",
+          "iptm": "0.8627040524173666",
+          "status": "scored",
+          "mapping_method": "ost_global",
+          "pose_archive": "train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500006.tar.zst",
+          "pose_member": "pose_sample11.cif"
+        },
+        "heavy": {
+          "input_id": "msa_d550a2c2087f3d6f42b97205",
+          "instance": "pdb_00001jhl_H_L",
+          "seed": "500006",
+          "sample_id": "11",
+          "ref_chain1": "B",
+          "ref_chain2": "C",
+          "model_chain1": "A",
+          "model_chain2": "C",
+          "dockq": "0.015",
+          "iptm": "0.8629864007234573",
+          "status": "scored",
+          "mapping_method": "ost_global",
+          "pose_archive": "train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500006.tar.zst",
+          "pose_member": "pose_sample11.cif"
+        }
+      },
+      "iptm_rank": 1,
+      "coordinate_path": "/home/ebrahim/autohmd-issue23/comparison/bad.cif",
+      "coordinate_sha256": "dcd532c4a6d74074ce2372c7cca77983828c92b24d679f773655dfacdab637c8",
+      "archive": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/poses/msa_d550a2c2087f3d6f42b97205-s500006.tar.zst",
+      "member": "pose_sample11.cif",
+      "archive_member_and_autohmd_copy_match": true,
+      "autohmd_pose_json_sha256": "764a93ab4ae9ef65db5b79ef612f584a00562ef1385e8b04868d6515c8671f56",
+      "atoms": 2745,
+      "missing_atoms": [],
+      "extra_atoms": [
+        [
+          "A",
+          116,
+          "OXT"
+        ],
+        [
+          "B",
+          108,
+          "OXT"
+        ],
+        [
+          "C",
+          129,
+          "OXT"
+        ]
+      ],
+      "residue_numbering": {
+        "A": {
+          "first": 1,
+          "last": 116,
+          "contiguous_1_based": true
+        },
+        "B": {
+          "first": 1,
+          "last": 108,
+          "contiguous_1_based": true
+        },
+        "C": {
+          "first": 1,
+          "last": 129,
+          "contiguous_1_based": true
+        }
+      },
+      "conversion": "passed in memory, unchanged Cartesian frame",
+      "max_coordinate_error_angstrom": 1.9073486328125e-06
+    }
+  }
+}
