@@ -1,0 +1,22 @@
+{
+  "source": "train_pose15/sabdab2_train_val_master.csv",
+  "source_size_bytes": 728396199,
+  "source_mtime_utc": "2026-12-18T17:18:23Z",
+  "snapshot_file": "train15_scores.csv.gz",
+  "snapshot_sha256_uncompressed_csv": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "snapshot_compressed_bytes": 55457181,
+  "train_rows": 3365100,
+  "seed_range": [
+    500000,
+    500014
+  ],
+  "completed_train_marker": {
+    "inputs": 2135,
+    "poses_per_seed": 30,
+    "rows": 3365100,
+    "seeds_per_input": 15,
+    "total_seed_bundles": 32025,
+    "wave": 2
+  },
+  "inventory_sha256": "84f7b77a9b8afa81356a2bd7fd1d94dc89d9c48717633ecc6409b3e903806e83"
+}

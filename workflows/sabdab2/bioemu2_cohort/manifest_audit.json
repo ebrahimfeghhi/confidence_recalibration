@@ -1,0 +1,10 @@
+{
+  "snapshot_hash_and_row_count": "passed",
+  "snapshot_selected_rows_exactly_matched": 200,
+  "deterministic_rematch": "passed",
+  "matching_objective_milli": 0,
+  "distinct_model_inputs": 100,
+  "distinct_sequence_complexes": 100,
+  "all_cutoffs_chain_mapping_and_CPU_checks": "passed",
+  "csv_rows": 200
+}

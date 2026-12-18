@@ -1,0 +1,4088 @@
+{
+  "size_distribution_tokens": {
+    "min": 308.0,
+    "q1": 563.25,
+    "median": 591.0,
+    "q3": 661.75,
+    "max": 1618.0,
+    "mean": 629.9
+  },
+  "count_over_768": 16,
+  "count_over_1024": 5,
+  "count_over_1400": 1,
+  "trajectories": 200,
+  "propagated_endpoints": 14000,
+  "runtime_scenarios": {
+    "lower": {
+      "one_gpu_active_hours": 20.86735679545065,
+      "one_gpu_wall_hours": 20.938190128783983,
+      "three_gpu_active_hours": 21.051281901103494,
+      "three_gpu_wall_hours": 9.53211279818134,
+      "three_gpu_reserved_hours": 28.596338394544016,
+      "three_gpu_folding_downtime_hours": 9.565446131514673,
+      "one_gpu_diverted_folding_card_hours": 20.971523462117318
+    },
+    "central": {
+      "one_gpu_active_hours": 24.695440439617148,
+      "one_gpu_wall_hours": 24.83655155072826,
+      "three_gpu_active_hours": 24.958190590549776,
+      "three_gpu_wall_hours": 11.28350304589427,
+      "three_gpu_reserved_hours": 33.850509137682806,
+      "three_gpu_folding_downtime_hours": 11.316836379227603,
+      "one_gpu_diverted_folding_card_hours": 24.869884884061594
+    },
+    "conservative": {
+      "one_gpu_active_hours": 38.58270453564858,
+      "one_gpu_wall_hours": 39.003537868981915,
+      "three_gpu_active_hours": 39.10820483751384,
+      "three_gpu_wall_hours": 17.191779049112316,
+      "three_gpu_reserved_hours": 51.575337147336946,
+      "three_gpu_folding_downtime_hours": 17.22511238244565,
+      "one_gpu_diverted_folding_card_hours": 39.03687120231525
+    }
+  },
+  "max_vram_central_gb": 50.80930334375571,
+  "max_vram_conservative_gb": 81.36816313864232,
+  "vram_risk_over_80_gb": [
+    {
+      "input_id": "msa_b785cc3e4f855a1e4a00fd46",
+      "tokens": 1618,
+      "atoms": 12508,
+      "effective_msa_depth_upper": 43,
+      "vram_central_gb": 50.80930334375571,
+      "vram_conservative_gb": 81.36816313864232,
+      "incremental_host_ram_conservative_gb": 26.370879689562777,
+      "runtime": {
+        "lower": {
+          "step_seconds": 13.849897326867854,
+          "trajectory_seconds": 974.4928128807497,
+          "embedding_seconds": 95.08807761644682
+        },
+        "central": {
+          "step_seconds": 16.29399685513865,
+          "trajectory_seconds": 1150.5797798597057,
+          "embedding_seconds": 135.84011088063832
+        },
+        "conservative": {
+          "step_seconds": 39.6157804612829,
+          "trajectory_seconds": 2793.1046322898032,
+          "embedding_seconds": 271.68022176127664
+        }
+      },
+      "group": "B",
+      "round_id": 43
+    }
+  ],
+  "baseline_account_ram_gb": 93.1,
+  "max_conservative_host_ram_gb": 152.88625833356085,
+  "host_risk_rounds": [],
+  "raw_coordinate_bytes": 828050280,
+  "proposed_extra_output_cache_log_budget_bytes": 2328050280,
+  "current_workspace_bytes": 14122766336,
+  "projected_workspace_bytes": 16450816616,
+  "one_gpu_folding_other_two_continue": true,
+  "round_profiles": [
+    {
+      "round_id": 1,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 128.03275848822042,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1641.7905551575905,
+          "three_gpu_round_seconds": 680.9645124607092,
+          "three_gpu_active_seconds": 1662.3651773254705
+        },
+        "central": {
+          "one_gpu_active_seconds": 1954.859617517289,
+          "three_gpu_round_seconds": 811.0538642181313,
+          "three_gpu_active_seconds": 1984.251934899975
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3298.252078469228,
+          "three_gpu_round_seconds": 1168.856038428154,
+          "three_gpu_active_seconds": 3357.0367132345996
+        }
+      },
+      "A_tokens": 901,
+      "B_tokens": 582
+    },
+    {
+      "round_id": 2,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 123.80876514688336,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1678.077837350415,
+          "three_gpu_round_seconds": 816.2988906680056,
+          "three_gpu_active_seconds": 1692.5070521685552
+        },
+        "central": {
+          "one_gpu_active_seconds": 1996.7039263007218,
+          "three_gpu_round_seconds": 970.9734306697851,
+          "three_gpu_active_seconds": 2017.3170903266364
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3308.978489932277,
+          "three_gpu_round_seconds": 1574.7692806278897,
+          "three_gpu_active_seconds": 3350.2048179841063
+        }
+      },
+      "A_tokens": 786,
+      "B_tokens": 737
+    },
+    {
+      "round_id": 3,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 119.88445204956193,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1578.2364047948706,
+          "three_gpu_round_seconds": 690.9233661694742,
+          "three_gpu_active_seconds": 1591.2397486300715
+        },
+        "central": {
+          "one_gpu_active_seconds": 1878.2583573317738,
+          "three_gpu_round_seconds": 822.8472168056264,
+          "three_gpu_active_seconds": 1896.8345628106324
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3028.1187454472474,
+          "three_gpu_round_seconds": 1194.8876836697661,
+          "three_gpu_active_seconds": 3065.2711564049646
+        }
+      },
+      "A_tokens": 819,
+      "B_tokens": 593
+    },
+    {
+      "round_id": 4,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 112.95556376638552,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1334.8253320116403,
+          "three_gpu_round_seconds": 628.6745728080192,
+          "three_gpu_active_seconds": 1341.3295210554875
+        },
+        "central": {
+          "one_gpu_active_seconds": 1567.0595368833774,
+          "three_gpu_round_seconds": 726.4189321789877,
+          "three_gpu_active_seconds": 1576.3512355174448
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2161.5877529748527,
+          "three_gpu_round_seconds": 925.8892789466123,
+          "three_gpu_active_seconds": 2180.1711502429876
+        }
+      },
+      "A_tokens": 448,
+      "B_tokens": 611
+    },
+    {
+      "round_id": 5,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 113.63986284153403,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1424.9274146850562,
+          "three_gpu_round_seconds": 629.5243863403497,
+          "three_gpu_active_seconds": 1433.5674471211191
+        },
+        "central": {
+          "one_gpu_active_seconds": 1678.9299624989997,
+          "three_gpu_round_seconds": 732.7482403028584,
+          "three_gpu_active_seconds": 1691.2728659790896
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2507.5085919455487,
+          "three_gpu_round_seconds": 1002.8383135587464,
+          "three_gpu_active_seconds": 2532.1943989057286
+        }
+      },
+      "A_tokens": 508,
+      "B_tokens": 713
+    },
+    {
+      "round_id": 6,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 115.19090374272972,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1428.8988134001597,
+          "three_gpu_round_seconds": 680.0425043944355,
+          "three_gpu_active_seconds": 1435.8731687293728
+        },
+        "central": {
+          "one_gpu_active_seconds": 1700.9594226856523,
+          "three_gpu_round_seconds": 809.9584653690324,
+          "three_gpu_active_seconds": 1710.9227874416708
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2524.7383635735778,
+          "three_gpu_round_seconds": 1166.4711927611534,
+          "three_gpu_active_seconds": 2544.665093085615
+        }
+      },
+      "A_tokens": 660,
+      "B_tokens": 581
+    },
+    {
+      "round_id": 7,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 116.65592471265785,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1316.6741842869387,
+          "three_gpu_round_seconds": 630.3728100483876,
+          "three_gpu_active_seconds": 1323.4197909891402
+        },
+        "central": {
+          "one_gpu_active_seconds": 1549.3354745074462,
+          "three_gpu_round_seconds": 731.9862258144782,
+          "three_gpu_active_seconds": 1558.9720555105914
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2141.630302509087,
+          "three_gpu_round_seconds": 958.9203803169349,
+          "three_gpu_active_seconds": 2160.9034645153774
+        }
+      },
+      "A_tokens": 588,
+      "B_tokens": 484
+    },
+    {
+      "round_id": 8,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 113.13410358305741,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1456.0519047060645,
+          "three_gpu_round_seconds": 722.2493959322987,
+          "three_gpu_active_seconds": 1462.5412754581403
+        },
+        "central": {
+          "one_gpu_active_seconds": 1732.6558955744053,
+          "three_gpu_round_seconds": 859.4875564913003,
+          "three_gpu_active_seconds": 1741.9264252202279
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2594.3098575670997,
+          "three_gpu_round_seconds": 1280.5450263167677,
+          "three_gpu_active_seconds": 2612.8509168587448
+        }
+      },
+      "A_tokens": 643,
+      "B_tokens": 630
+    },
+    {
+      "round_id": 9,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 115.22367371019926,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1440.0272516056527,
+          "three_gpu_round_seconds": 703.5639998338322,
+          "three_gpu_active_seconds": 1446.600036540995
+        },
+        "central": {
+          "one_gpu_active_seconds": 1714.1425544089693,
+          "three_gpu_round_seconds": 837.8229006601022,
+          "three_gpu_active_seconds": 1723.532247173744
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2550.3015562189294,
+          "three_gpu_round_seconds": 1228.7713272511053,
+          "three_gpu_active_seconds": 2569.080941748479
+        }
+      },
+      "A_tokens": 607,
+      "B_tokens": 646
+    },
+    {
+      "round_id": 10,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 117.67953668649076,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1349.162505815399,
+          "three_gpu_round_seconds": 666.4133947576715,
+          "three_gpu_active_seconds": 1355.868153354985
+        },
+        "central": {
+          "one_gpu_active_seconds": 1606.9853015424562,
+          "three_gpu_round_seconds": 793.8252597418726,
+          "three_gpu_active_seconds": 1616.564798027579
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2305.330935354295,
+          "three_gpu_round_seconds": 1131.8603208318343,
+          "three_gpu_active_seconds": 2324.4899283245404
+        }
+      },
+      "A_tokens": 566,
+      "B_tokens": 584
+    },
+    {
+      "round_id": 11,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 116.42684713746304,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1577.7442364609844,
+          "three_gpu_round_seconds": 755.3034275783684,
+          "three_gpu_active_seconds": 1587.52743508279
+        },
+        "central": {
+          "one_gpu_active_seconds": 1876.9841928912842,
+          "three_gpu_round_seconds": 898.7051239650625,
+          "three_gpu_active_seconds": 1890.9601909224348
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2973.553930109354,
+          "three_gpu_round_seconds": 1377.70041128385,
+          "three_gpu_active_seconds": 3001.505926171655
+        }
+      },
+      "A_tokens": 744,
+      "B_tokens": 667
+    },
+    {
+      "round_id": 12,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 113.72097256877476,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1486.2040560271548,
+          "three_gpu_round_seconds": 737.3497276334953,
+          "three_gpu_active_seconds": 1493.1764307443032
+        },
+        "central": {
+          "one_gpu_active_seconds": 1768.3677474432816,
+          "three_gpu_round_seconds": 877.3696195724682,
+          "three_gpu_active_seconds": 1778.3282827534933
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2682.3884851814505,
+          "three_gpu_round_seconds": 1324.1269732606393,
+          "three_gpu_active_seconds": 2702.309555801874
+        }
+      },
+      "A_tokens": 660,
+      "B_tokens": 647
+    },
+    {
+      "round_id": 13,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 122.79436655595866,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1685.0560959320699,
+          "three_gpu_round_seconds": 637.4224189894704,
+          "three_gpu_active_seconds": 1708.423194257462
+        },
+        "central": {
+          "one_gpu_active_seconds": 2005.7816094470022,
+          "three_gpu_round_seconds": 759.1452420375424,
+          "three_gpu_active_seconds": 2039.1631784832766
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3595.9856976991955,
+          "three_gpu_round_seconds": 1300.8666428354472,
+          "three_gpu_active_seconds": 3662.7488357717443
+        }
+      },
+      "A_tokens": 536,
+      "B_tokens": 1008
+    },
+    {
+      "round_id": 14,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 111.95050717722495,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1336.7586009861757,
+          "three_gpu_round_seconds": 632.3598645225904,
+          "three_gpu_active_seconds": 1342.3806282702847
+        },
+        "central": {
+          "one_gpu_active_seconds": 1591.6274231237496,
+          "three_gpu_round_seconds": 753.2704153638738,
+          "three_gpu_active_seconds": 1599.6588906724767
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2280.286515424176,
+          "three_gpu_round_seconds": 1049.4851661672308,
+          "three_gpu_active_seconds": 2296.34945052163
+        }
+      },
+      "A_tokens": 610,
+      "B_tokens": 530
+    },
+    {
+      "round_id": 15,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 135.5095838662361,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1914.807130047768,
+          "three_gpu_round_seconds": 689.3676377830083,
+          "three_gpu_active_seconds": 1952.9610418167285
+        },
+        "central": {
+          "one_gpu_active_seconds": 2280.1721953302986,
+          "three_gpu_round_seconds": 820.6247476821037,
+          "three_gpu_active_seconds": 2334.6777835716707
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 4275.3752361765055,
+          "three_gpu_round_seconds": 1596.9718336182643,
+          "three_gpu_active_seconds": 4384.38641265925
+        }
+      },
+      "A_tokens": 1130,
+      "B_tokens": 593
+    },
+    {
+      "round_id": 16,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 118.66523389252094,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1543.6667313664698,
+          "three_gpu_round_seconds": 674.6166994511133,
+          "three_gpu_active_seconds": 1555.533902382805
+        },
+        "central": {
+          "one_gpu_active_seconds": 1837.1785150415421,
+          "three_gpu_round_seconds": 803.539694884904,
+          "three_gpu_active_seconds": 1854.1316164934497
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2916.456287918783,
+          "three_gpu_round_seconds": 1152.5683481420294,
+          "three_gpu_active_seconds": 2950.362490822598
+        }
+      },
+      "A_tokens": 798,
+      "B_tokens": 575
+    },
+    {
+      "round_id": 17,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 117.86359105101471,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1355.5247395602642,
+          "three_gpu_round_seconds": 669.122754157312,
+          "three_gpu_active_seconds": 1362.3709574268669
+        },
+        "central": {
+          "one_gpu_active_seconds": 1614.519754365213,
+          "three_gpu_round_seconds": 797.0267754373864,
+          "three_gpu_active_seconds": 1624.3000656032168
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2321.6445497864697,
+          "three_gpu_round_seconds": 1138.6471671246006,
+          "three_gpu_active_seconds": 2341.2051722624774
+        }
+      },
+      "A_tokens": 569,
+      "B_tokens": 588
+    },
+    {
+      "round_id": 18,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 106.85258805208488,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1256.0248574704374,
+          "three_gpu_round_seconds": 627.4591116596581,
+          "three_gpu_active_seconds": 1258.5906032812168
+        },
+        "central": {
+          "one_gpu_active_seconds": 1440.4061255065812,
+          "three_gpu_round_seconds": 714.0522403416442,
+          "three_gpu_active_seconds": 1444.0714766648375
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 1834.8200041729815,
+          "three_gpu_round_seconds": 909.1286343481175,
+          "three_gpu_active_seconds": 1842.150706489494
+        }
+      },
+      "A_tokens": 344,
+      "B_tokens": 449
+    },
+    {
+      "round_id": 19,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 118.04506346172847,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1360.1198092507082,
+          "three_gpu_round_seconds": 673.6706623644432,
+          "three_gpu_active_seconds": 1367.0131886006238
+        },
+        "central": {
+          "one_gpu_active_seconds": 1619.970938505352,
+          "three_gpu_round_seconds": 802.4105860299353,
+          "three_gpu_active_seconds": 1629.8186232909459
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2333.281223278135,
+          "three_gpu_round_seconds": 1150.1490935210854,
+          "three_gpu_active_seconds": 2352.9765928493225
+        }
+      },
+      "A_tokens": 574,
+      "B_tokens": 588
+    },
+    {
+      "round_id": 20,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 117.64611122075492,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1344.483491719819,
+          "three_gpu_round_seconds": 656.2626698490983,
+          "three_gpu_active_seconds": 1351.3944514652283
+        },
+        "central": {
+          "one_gpu_active_seconds": 1601.4333308020555,
+          "three_gpu_round_seconds": 781.7842227830369,
+          "three_gpu_active_seconds": 1611.306130438354
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2294.5043695892878,
+          "three_gpu_round_seconds": 1106.7360829506092,
+          "three_gpu_active_seconds": 2314.249968861885
+        }
+      },
+      "A_tokens": 590,
+      "B_tokens": 555
+    },
+    {
+      "round_id": 21,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 113.8437991489075,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1380.156119239679,
+          "three_gpu_round_seconds": 635.722374914434,
+          "three_gpu_active_seconds": 1386.9838193927053
+        },
+        "central": {
+          "one_gpu_active_seconds": 1643.1558344740802,
+          "three_gpu_round_seconds": 757.3948663217683,
+          "three_gpu_active_seconds": 1652.9096918355467
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2402.652817367003,
+          "three_gpu_round_seconds": 1057.6028239964605,
+          "three_gpu_active_seconds": 2422.160532089936
+        }
+      },
+      "A_tokens": 655,
+      "B_tokens": 533
+    },
+    {
+      "round_id": 22,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 133.20155255910288,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 2019.622436118335,
+          "three_gpu_round_seconds": 689.1267175595862,
+          "three_gpu_active_seconds": 2058.772934290064
+        },
+        "central": {
+          "one_gpu_active_seconds": 2404.116517659282,
+          "three_gpu_round_seconds": 820.7222693956121,
+          "three_gpu_active_seconds": 2460.045800761752
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 4600.0766690886485,
+          "three_gpu_round_seconds": 1760.8921295912126,
+          "three_gpu_active_seconds": 4711.935235293588
+        }
+      },
+      "A_tokens": 1201,
+      "B_tokens": 591
+    },
+    {
+      "round_id": 23,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 107.4676441623934,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1256.9057751259338,
+          "three_gpu_round_seconds": 628.3030115715702,
+          "three_gpu_active_seconds": 1259.5085386802975
+        },
+        "central": {
+          "one_gpu_active_seconds": 1450.7155064371052,
+          "three_gpu_round_seconds": 724.0386125001842,
+          "three_gpu_active_seconds": 1454.4337400861964
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 1848.650570681311,
+          "three_gpu_round_seconds": 922.5157780233412,
+          "three_gpu_active_seconds": 1856.0870379794933
+        }
+      },
+      "A_tokens": 428,
+      "B_tokens": 452
+    },
+    {
+      "round_id": 24,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 118.11229377695345,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1345.1028956627868,
+          "three_gpu_round_seconds": 672.3155854654992,
+          "three_gpu_active_seconds": 1351.534208133873
+        },
+        "central": {
+          "one_gpu_active_seconds": 1602.2908902187608,
+          "three_gpu_round_seconds": 800.9197742376446,
+          "three_gpu_active_seconds": 1611.4784794631698
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2294.7734060391504,
+          "three_gpu_round_seconds": 1146.859566618939,
+          "three_gpu_active_seconds": 2313.1485845279685
+        }
+      },
+      "A_tokens": 573,
+      "B_tokens": 572
+    },
+    {
+      "round_id": 25,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 115.13933627467658,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1302.5529938250609,
+          "three_gpu_round_seconds": 628.8493736757371,
+          "three_gpu_active_seconds": 1309.0181851612829
+        },
+        "central": {
+          "one_gpu_active_seconds": 1526.8971420885587,
+          "three_gpu_round_seconds": 724.439473508794,
+          "three_gpu_active_seconds": 1536.133129711733
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2073.8455008735978,
+          "three_gpu_round_seconds": 923.6022422528537,
+          "three_gpu_active_seconds": 2092.3174761199466
+        }
+      },
+      "A_tokens": 574,
+      "B_tokens": 424
+    },
+    {
+      "round_id": 26,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 115.80384882816844,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1352.0946336681334,
+          "three_gpu_round_seconds": 662.9552110550565,
+          "three_gpu_active_seconds": 1359.0476587128169
+        },
+        "central": {
+          "one_gpu_active_seconds": 1610.0718672887779,
+          "three_gpu_round_seconds": 789.3314478167501,
+          "three_gpu_active_seconds": 1620.0047602097545
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2312.8277803729275,
+          "three_gpu_round_seconds": 1122.6405041089342,
+          "three_gpu_active_seconds": 2332.693566214881
+        }
+      },
+      "A_tokens": 591,
+      "B_tokens": 564
+    },
+    {
+      "round_id": 27,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 115.59562923669449,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1516.7720522875716,
+          "three_gpu_round_seconds": 627.9507216641314,
+          "three_gpu_active_seconds": 1529.6578519920402
+        },
+        "central": {
+          "one_gpu_active_seconds": 1777.7583474732824,
+          "three_gpu_round_seconds": 720.6023787471,
+          "three_gpu_active_seconds": 1796.1666327653802
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2757.1227364254564,
+          "three_gpu_round_seconds": 938.048137324961,
+          "three_gpu_active_seconds": 2793.939307009652
+        }
+      },
+      "A_tokens": 821,
+      "B_tokens": 398
+    },
+    {
+      "round_id": 28,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 117.86125718270247,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1497.5540967217705,
+          "three_gpu_round_seconds": 728.4750386830477,
+          "three_gpu_active_seconds": 1506.872695309538
+        },
+        "central": {
+          "one_gpu_active_seconds": 1782.2426656547957,
+          "three_gpu_round_seconds": 866.8592531921552,
+          "three_gpu_active_seconds": 1795.5549493516064
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2718.1258344088096,
+          "three_gpu_round_seconds": 1298.345759788583,
+          "three_gpu_active_seconds": 2744.750401802431
+        }
+      },
+      "A_tokens": 637,
+      "B_tokens": 681
+    },
+    {
+      "round_id": 29,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 115.21554023090405,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1316.7344131330358,
+          "three_gpu_round_seconds": 628.2302768920404,
+          "three_gpu_active_seconds": 1323.9286872487194
+        },
+        "central": {
+          "one_gpu_active_seconds": 1543.4177968457166,
+          "three_gpu_round_seconds": 723.3639540120203,
+          "three_gpu_active_seconds": 1553.6953312966932
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2110.1722811673885,
+          "three_gpu_round_seconds": 921.5945248993544,
+          "three_gpu_active_seconds": 2130.727350069342
+        }
+      },
+      "A_tokens": 590,
+      "B_tokens": 422
+    },
+    {
+      "round_id": 30,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 113.94486921303937,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1300.2587444890385,
+          "three_gpu_round_seconds": 627.4654628282192,
+          "three_gpu_active_seconds": 1306.6960284236566
+        },
+        "central": {
+          "one_gpu_active_seconds": 1511.0402729371065,
+          "three_gpu_round_seconds": 709.6606262938019,
+          "three_gpu_active_seconds": 1520.2363928437037
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2051.5768223563605,
+          "three_gpu_round_seconds": 903.6459216117728,
+          "three_gpu_active_seconds": 2069.969062169555
+        }
+      },
+      "A_tokens": 308,
+      "B_tokens": 573
+    },
+    {
+      "round_id": 31,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 114.07740813979792,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1326.2926515335469,
+          "three_gpu_round_seconds": 627.2405445847493,
+          "three_gpu_active_seconds": 1333.5387758835336
+        },
+        "central": {
+          "one_gpu_active_seconds": 1542.5816500988335,
+          "three_gpu_round_seconds": 710.1053584742009,
+          "three_gpu_active_seconds": 1552.9332563131004
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2120.52932596847,
+          "three_gpu_round_seconds": 903.9608530049826,
+          "three_gpu_active_seconds": 2141.2325383970037
+        }
+      },
+      "A_tokens": 314,
+      "B_tokens": 602
+    },
+    {
+      "round_id": 32,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 123.60664959994864,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1856.5470076519296,
+          "three_gpu_round_seconds": 861.300013905828,
+          "three_gpu_active_seconds": 1875.9446438312793
+        },
+        "central": {
+          "one_gpu_active_seconds": 2208.4300322758286,
+          "three_gpu_round_seconds": 1024.4257616049485,
+          "three_gpu_active_seconds": 2236.140941103471
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 4022.8207770258036,
+          "three_gpu_round_seconds": 1735.0051527433882,
+          "three_gpu_active_seconds": 4078.242594681089
+        }
+      },
+      "A_tokens": 789,
+      "B_tokens": 946
+    },
+    {
+      "round_id": 33,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 106.58456294369728,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1255.8201064455227,
+          "three_gpu_round_seconds": 627.5415672551991,
+          "three_gpu_active_seconds": 1258.0986456358464
+        },
+        "central": {
+          "one_gpu_active_seconds": 1439.1296371851254,
+          "three_gpu_round_seconds": 715.3153934819276,
+          "three_gpu_active_seconds": 1442.384693171302
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 1833.0050176730385,
+          "three_gpu_round_seconds": 910.7959210544086,
+          "three_gpu_active_seconds": 1839.5151296453919
+        }
+      },
+      "A_tokens": 426,
+      "B_tokens": 354
+    },
+    {
+      "round_id": 34,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 130.4448367183586,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1788.0489294610961,
+          "three_gpu_round_seconds": 627.3448735591384,
+          "three_gpu_active_seconds": 1821.8438769472587
+        },
+        "central": {
+          "one_gpu_active_seconds": 2094.3999848071426,
+          "three_gpu_round_seconds": 715.2838543004478,
+          "three_gpu_active_seconds": 2142.6784812159462
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3797.73061526506,
+          "three_gpu_round_seconds": 1493.854103178817,
+          "three_gpu_active_seconds": 3894.2876080826672
+        }
+      },
+      "A_tokens": 329,
+      "B_tokens": 1088
+    },
+    {
+      "round_id": 35,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 121.9757664811038,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1583.3879409788515,
+          "three_gpu_round_seconds": 737.3497276334953,
+          "three_gpu_active_seconds": 1596.89103235296
+        },
+        "central": {
+          "one_gpu_active_seconds": 1884.348128896612,
+          "three_gpu_round_seconds": 877.3696195724682,
+          "three_gpu_active_seconds": 1903.6382594310528
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3001.2429360043598,
+          "three_gpu_round_seconds": 1324.1269732606393,
+          "three_gpu_active_seconds": 3039.8231970732413
+        }
+      },
+      "A_tokens": 647,
+      "B_tokens": 768
+    },
+    {
+      "round_id": 36,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 117.76700074683042,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1347.3296721577215,
+          "three_gpu_round_seconds": 661.8123857622599,
+          "three_gpu_active_seconds": 1354.168751589291
+        },
+        "central": {
+          "one_gpu_active_seconds": 1604.8195549512077,
+          "three_gpu_round_seconds": 788.3691979906048,
+          "three_gpu_active_seconds": 1614.5896684248787
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2301.093140578529,
+          "three_gpu_round_seconds": 1120.4032775695864,
+          "three_gpu_active_seconds": 2320.633367525871
+        }
+      },
+      "A_tokens": 587,
+      "B_tokens": 561
+    },
+    {
+      "round_id": 37,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 118.17111121586582,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1369.184996692495,
+          "three_gpu_round_seconds": 680.045574079418,
+          "three_gpu_active_seconds": 1376.1380217371784
+        },
+        "central": {
+          "one_gpu_active_seconds": 1630.7032701053208,
+          "three_gpu_round_seconds": 809.9628506332931,
+          "three_gpu_active_seconds": 1640.6361630262975
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2356.6672395536684,
+          "three_gpu_round_seconds": 1166.4799632896747,
+          "three_gpu_active_seconds": 2376.5330253956217
+        }
+      },
+      "A_tokens": 581,
+      "B_tokens": 591
+    },
+    {
+      "round_id": 38,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 135.7216050760652,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 2215.129917428462,
+          "three_gpu_round_seconds": 767.9455131424827,
+          "three_gpu_active_seconds": 2264.3660649680132
+        },
+        "central": {
+          "one_gpu_active_seconds": 2636.5127611799244,
+          "three_gpu_round_seconds": 919.9954308078499,
+          "three_gpu_active_seconds": 2706.850114807855
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 5208.922273896276,
+          "three_gpu_round_seconds": 2025.6256106817775,
+          "three_gpu_active_seconds": 5349.596981152137
+        }
+      },
+      "A_tokens": 637,
+      "B_tokens": 1298
+    },
+    {
+      "round_id": 39,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 116.35844098075944,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1306.513857159108,
+          "three_gpu_round_seconds": 630.1080608500392,
+          "three_gpu_active_seconds": 1313.0360447039748
+        },
+        "central": {
+          "one_gpu_active_seconds": 1536.4092051149555,
+          "three_gpu_round_seconds": 730.7581369669247,
+          "three_gpu_active_seconds": 1545.7266158933367
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2096.643923214463,
+          "three_gpu_round_seconds": 939.5165930909037,
+          "three_gpu_active_seconds": 2115.2787447712253
+        }
+      },
+      "A_tokens": 474,
+      "B_tokens": 577
+    },
+    {
+      "round_id": 40,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 116.18567372370015,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1346.037591844323,
+          "three_gpu_round_seconds": 628.2268320516253,
+          "three_gpu_active_seconds": 1353.7887420487457
+        },
+        "central": {
+          "one_gpu_active_seconds": 1569.7053401626445,
+          "three_gpu_round_seconds": 715.0327277499523,
+          "three_gpu_active_seconds": 1580.7784118832483
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2179.261624804172,
+          "three_gpu_round_seconds": 911.1768011713245,
+          "three_gpu_active_seconds": 2201.4077682453794
+        }
+      },
+      "A_tokens": 343,
+      "B_tokens": 623
+    },
+    {
+      "round_id": 41,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 112.3382912434167,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1385.6020543676364,
+          "three_gpu_round_seconds": 628.675577122894,
+          "three_gpu_active_seconds": 1392.9686114471622
+        },
+        "central": {
+          "one_gpu_active_seconds": 1627.821539166232,
+          "three_gpu_round_seconds": 727.2273918834615,
+          "three_gpu_active_seconds": 1638.3451921369833
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2309.5706272114116,
+          "three_gpu_round_seconds": 926.900929628856,
+          "three_gpu_active_seconds": 2330.6179331529142
+        }
+      },
+      "A_tokens": 669,
+      "B_tokens": 457
+    },
+    {
+      "round_id": 42,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 112.53345365661491,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1421.2410996865701,
+          "three_gpu_round_seconds": 698.1016408398159,
+          "three_gpu_active_seconds": 1427.404505582457
+        },
+        "central": {
+          "one_gpu_active_seconds": 1691.439923855383,
+          "three_gpu_round_seconds": 830.8985254064575,
+          "three_gpu_active_seconds": 1700.2447894209356
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2496.7811078490668,
+          "three_gpu_round_seconds": 1213.7055227266771,
+          "three_gpu_active_seconds": 2514.390838980172
+        }
+      },
+      "A_tokens": 631,
+      "B_tokens": 603
+    },
+    {
+      "round_id": 43,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 152.88625833356085,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 2801.755654085744,
+          "three_gpu_round_seconds": 1069.5808904971966,
+          "three_gpu_active_seconds": 2896.843731702191
+        },
+        "central": {
+          "one_gpu_active_seconds": 3338.4583667123347,
+          "three_gpu_round_seconds": 1286.419890740344,
+          "three_gpu_active_seconds": 3474.298477592973
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 7242.890772741211,
+          "three_gpu_round_seconds": 3064.78485405108,
+          "three_gpu_active_seconds": 7514.570994502487
+        }
+      },
+      "A_tokens": 670,
+      "B_tokens": 1618
+    },
+    {
+      "round_id": 44,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 126.50306154081647,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1744.1777367337163,
+          "three_gpu_round_seconds": 682.7584154603219,
+          "three_gpu_active_seconds": 1768.947993099772
+        },
+        "central": {
+          "one_gpu_active_seconds": 2076.381843629978,
+          "three_gpu_round_seconds": 813.1733338042897,
+          "three_gpu_active_seconds": 2111.767924152915
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3775.760606997683,
+          "three_gpu_round_seconds": 1336.5177847568418,
+          "three_gpu_active_seconds": 3846.532768043557
+        }
+      },
+      "A_tokens": 1024,
+      "B_tokens": 584
+    },
+    {
+      "round_id": 45,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 117.14309974306332,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1376.924276682593,
+          "three_gpu_round_seconds": 678.4385939911011,
+          "three_gpu_active_seconds": 1384.4768074821625
+        },
+        "central": {
+          "one_gpu_active_seconds": 1639.5543202617137,
+          "three_gpu_round_seconds": 807.6671647928405,
+          "three_gpu_active_seconds": 1650.3436499753843
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2376.9908857655446,
+          "three_gpu_round_seconds": 1161.8885916087695,
+          "three_gpu_active_seconds": 2398.569545192886
+        }
+      },
+      "A_tokens": 601,
+      "B_tokens": 581
+    },
+    {
+      "round_id": 46,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 111.01068430318094,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1382.2443042518041,
+          "three_gpu_round_seconds": 627.2078925888484,
+          "three_gpu_active_seconds": 1389.4249513654204
+        },
+        "central": {
+          "one_gpu_active_seconds": 1607.7449866040458,
+          "three_gpu_round_seconds": 709.4213139467158,
+          "three_gpu_active_seconds": 1618.0030539092118
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2280.0083217326887,
+          "three_gpu_round_seconds": 903.0708130643037,
+          "three_gpu_active_seconds": 2300.5244563430206
+        }
+      },
+      "A_tokens": 309,
+      "B_tokens": 667
+    },
+    {
+      "round_id": 47,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 114.87658705936084,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1482.223320905381,
+          "three_gpu_round_seconds": 628.6841235867184,
+          "three_gpu_active_seconds": 1493.3422524666514
+        },
+        "central": {
+          "one_gpu_active_seconds": 1742.4417487767475,
+          "three_gpu_round_seconds": 727.2396011174965,
+          "three_gpu_active_seconds": 1758.3259367214196
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2633.387398199208,
+          "three_gpu_round_seconds": 926.925348096926,
+          "three_gpu_active_seconds": 2665.155774088552
+        }
+      },
+      "A_tokens": 780,
+      "B_tokens": 457
+    },
+    {
+      "round_id": 48,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 125.00833868864,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1580.9007862439069,
+          "three_gpu_round_seconds": 724.0558491770562,
+          "three_gpu_active_seconds": 1595.3254575533654
+        },
+        "central": {
+          "one_gpu_active_seconds": 1881.9928369976165,
+          "three_gpu_round_seconds": 862.0682039838109,
+          "three_gpu_active_seconds": 1902.5995102968432
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 3001.61334211318,
+          "three_gpu_round_seconds": 1285.7063213017889,
+          "three_gpu_active_seconds": 3042.8266887116333
+        }
+      },
+      "A_tokens": 780,
+      "B_tokens": 630
+    },
+    {
+      "round_id": 49,
+      "split_pair_across_two_gpus": "B",
+      "host_ram_conservative_gb": 118.58028047939351,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1376.288006729839,
+          "three_gpu_round_seconds": 666.4104815301297,
+          "three_gpu_active_seconds": 1383.9113360751887
+        },
+        "central": {
+          "one_gpu_active_seconds": 1639.128269486727,
+          "three_gpu_round_seconds": 793.8210979882414,
+          "three_gpu_active_seconds": 1650.0187399800836
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2377.9013607366314,
+          "three_gpu_round_seconds": 1131.8519973245718,
+          "three_gpu_active_seconds": 2399.6823017233446
+        }
+      },
+      "A_tokens": 566,
+      "B_tokens": 614
+    },
+    {
+      "round_id": 50,
+      "split_pair_across_two_gpus": "A",
+      "host_ram_conservative_gb": 118.58355687399586,
+      "timing": {
+        "lower": {
+          "one_gpu_active_seconds": 1380.018439675118,
+          "three_gpu_round_seconds": 676.4209341234421,
+          "three_gpu_active_seconds": 1387.4507854534834
+        },
+        "central": {
+          "one_gpu_active_seconds": 1643.5434595684426,
+          "three_gpu_round_seconds": 805.6726935971353,
+          "three_gpu_active_seconds": 1654.1610963946787
+        },
+        "conservative": {
+          "one_gpu_active_seconds": 2386.037638895284,
+          "three_gpu_round_seconds": 1157.1705810217684,
+          "three_gpu_active_seconds": 2407.2729125477563
+        }
+      },
+      "A_tokens": 607,
+      "B_tokens": 577
+    }
+  ],
+  "complex_profiles": [
+    {
+      "input_id": "msa_98f2bce42d7fdb9129d7edda",
+      "tokens": 901,
+      "atoms": 7008,
+      "effective_msa_depth_upper": 1028,
+      "vram_central_gb": 20.860586919651418,
+      "vram_conservative_gb": 29.748711627621326,
+      "incremental_host_ram_conservative_gb": 13.331237558777502,
+      "runtime": {
+        "lower": {
+          "step_seconds": 6.644653003778578,
+          "trajectory_seconds": 470.12571026450047,
+          "embedding_seconds": 20.574622167880104
+        },
+        "central": {
+          "step_seconds": 7.817238827974799,
+          "trajectory_seconds": 557.2067179582359,
+          "embedding_seconds": 29.392317382685864
+        },
+        "conservative": {
+          "step_seconds": 14.504367180540727,
+          "trajectory_seconds": 1035.305702637851,
+          "embedding_seconds": 58.78463476537173
+        }
+      },
+      "group": "A",
+      "round_id": 1
+    },
+    {
+      "input_id": "msa_52def1a88f562f7a45b66c7c",
+      "tokens": 582,
+      "atoms": 4479,
+      "effective_msa_depth_upper": 1143,
+      "vram_central_gb": 12.278954905021235,
+      "vram_conservative_gb": 15.122284567243831,
+      "incremental_host_ram_conservative_gb": 8.270283370665426,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.744894589610224,
+          "trajectory_seconds": 337.1426212727157,
+          "embedding_seconds": 6.679269915277852
+        },
+        "central": {
+          "step_seconds": 5.582228928953205,
+          "trajectory_seconds": 400.75602502672433,
+          "embedding_seconds": 9.541814164682647
+        },
+        "conservative": {
+          "step_seconds": 7.926945786419921,
+          "trajectory_seconds": 574.8862050493944,
+          "embedding_seconds": 19.083628329365293
+        }
+      },
+      "group": "B",
+      "round_id": 1
+    },
+    {
+      "input_id": "msa_5a0b1354a8b9823db351f31b",
+      "tokens": 786,
+      "atoms": 6006,
+      "effective_msa_depth_upper": 1106,
+      "vram_central_gb": 17.417453890600083,
+      "vram_conservative_gb": 23.864719657333566,
+      "incremental_host_ram_conservative_gb": 11.425701190713587,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.981069513316207,
+          "trajectory_seconds": 423.6748659321345,
+          "embedding_seconds": 14.429214818140183
+        },
+        "central": {
+          "step_seconds": 7.036552368607302,
+          "trajectory_seconds": 502.55866580251114,
+          "embedding_seconds": 20.61316402591455
+        },
+        "conservative": {
+          "step_seconds": 11.807020580375415,
+          "trajectory_seconds": 846.4914406262791,
+          "embedding_seconds": 41.2263280518291
+        }
+      },
+      "group": "A",
+      "round_id": 2
+    },
+    {
+      "input_id": "msa_88d136fe15a2022f37266512",
+      "tokens": 737,
+      "atoms": 5717,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 14.822765549395692,
+      "vram_conservative_gb": 19.696000277002234,
+      "incremental_host_ram_conservative_gb": 7.857362765456196,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.691660277108697,
+          "trajectory_seconds": 403.41621939760876,
+          "embedding_seconds": 9.466451872788108
+        },
+        "central": {
+          "step_seconds": 6.696070914245525,
+          "trajectory_seconds": 478.72496399718676,
+          "embedding_seconds": 13.523502675411583
+        },
+        "conservative": {
+          "step_seconds": 10.769444823407618,
+          "trajectory_seconds": 773.8611376385333,
+          "embedding_seconds": 27.047005350823166
+        }
+      },
+      "group": "B",
+      "round_id": 2
+    },
+    {
+      "input_id": "msa_c9d756d316dcf146f506fcc0",
+      "tokens": 819,
+      "atoms": 6307,
+      "effective_msa_depth_upper": 87,
+      "vram_central_gb": 17.12180342308129,
+      "vram_conservative_gb": 23.617616850469105,
+      "incremental_host_ram_conservative_gb": 9.187770638463117,
+      "runtime": {
+        "lower": {
+          "step_seconds": 6.173640677072825,
+          "trajectory_seconds": 437.15484739509776,
+          "embedding_seconds": 13.003343835200942
+        },
+        "central": {
+          "step_seconds": 7.263106678909206,
+          "trajectory_seconds": 518.4174675236444,
+          "embedding_seconds": 18.57620547885849
+        },
+        "conservative": {
+          "step_seconds": 12.543418934426889,
+          "trajectory_seconds": 898.0393254098822,
+          "embedding_seconds": 37.15241095771698
+        }
+      },
+      "group": "A",
+      "round_id": 3
+    },
+    {
+      "input_id": "msa_54a916684190a0a5351b2ee3",
+      "tokens": 593,
+      "atoms": 4556,
+      "effective_msa_depth_upper": 1134,
+      "vram_central_gb": 12.513574486476728,
+      "vram_conservative_gb": 15.522134635363962,
+      "incremental_host_ram_conservative_gb": 8.408910772635709,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.813846059271685,
+          "trajectory_seconds": 341.969224149018,
+          "embedding_seconds": 6.984917871438312
+        },
+        "central": {
+          "step_seconds": 5.6633483050255125,
+          "trajectory_seconds": 406.4343813517859,
+          "embedding_seconds": 9.978454102054732
+        },
+        "conservative": {
+          "step_seconds": 8.106648396183262,
+          "trajectory_seconds": 587.4653877328284,
+          "embedding_seconds": 19.956908204109464
+        }
+      },
+      "group": "B",
+      "round_id": 3
+    },
+    {
+      "input_id": "msa_aa31ffd318892be9500f3ad4",
+      "tokens": 448,
+      "atoms": 3365,
+      "effective_msa_depth_upper": 149,
+      "vram_central_gb": 8.981984427096489,
+      "vram_conservative_gb": 9.665106262100645,
+      "incremental_host_ram_conservative_gb": 5.023030780926778,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.674572808019255
+        },
+        "central": {
+          "step_seconds": 5.018557956298695,
+          "trajectory_seconds": 361.29905694090866,
+          "embedding_seconds": 3.820818297170365
+        },
+        "conservative": {
+          "step_seconds": 6.273197445373368,
+          "trajectory_seconds": 459.1238211761358,
+          "embedding_seconds": 7.64163659434073
+        }
+      },
+      "group": "A",
+      "round_id": 4
+    },
+    {
+      "input_id": "msa_6f612358e3b36d7fd4995e41",
+      "tokens": 611,
+      "atoms": 4644,
+      "effective_msa_depth_upper": 529,
+      "vram_central_gb": 12.358133629383486,
+      "vram_conservative_gb": 15.369324399808763,
+      "incremental_host_ram_conservative_gb": 7.416266492729379,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.926046929712671,
+          "trajectory_seconds": 349.82328507988694,
+          "embedding_seconds": 6.504189043847116
+        },
+        "central": {
+          "step_seconds": 5.795349329073731,
+          "trajectory_seconds": 415.67445303516115,
+          "embedding_seconds": 9.29169863406731
+        },
+        "conservative": {
+          "step_seconds": 8.407964834000754,
+          "trajectory_seconds": 608.5575383800528,
+          "embedding_seconds": 18.58339726813462
+        }
+      },
+      "group": "B",
+      "round_id": 4
+    },
+    {
+      "input_id": "msa_141d58b08b568e82a2f2eeb8",
+      "tokens": 508,
+      "atoms": 3901,
+      "effective_msa_depth_upper": 61,
+      "vram_central_gb": 9.920117553769115,
+      "vram_conservative_gb": 11.284973736940534,
+      "incremental_host_ram_conservative_gb": 5.408140382000886,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 3.524386340349715
+        },
+        "central": {
+          "step_seconds": 5.055095733384196,
+          "trajectory_seconds": 363.8567013368937,
+          "embedding_seconds": 5.0348376290710215
+        },
+        "conservative": {
+          "step_seconds": 6.805490273575746,
+          "trajectory_seconds": 496.3843191503022,
+          "embedding_seconds": 10.069675258142043
+        }
+      },
+      "group": "A",
+      "round_id": 5
+    },
+    {
+      "input_id": "msa_52afb37bf84c1f2ffeed5514",
+      "tokens": 713,
+      "atoms": 5449,
+      "effective_msa_depth_upper": 22,
+      "vram_central_gb": 14.22768506357512,
+      "vram_conservative_gb": 18.674355159984813,
+      "incremental_host_ram_conservative_gb": 7.565861229766571,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.548307113633169,
+          "trajectory_seconds": 393.38149795432184,
+          "embedding_seconds": 8.64003243606289
+        },
+        "central": {
+          "step_seconds": 6.527420133686081,
+          "trajectory_seconds": 466.9194093580257,
+          "embedding_seconds": 12.342903480089845
+        },
+        "conservative": {
+          "step_seconds": 10.285603367333017,
+          "trajectory_seconds": 739.9922357133112,
+          "embedding_seconds": 24.68580696017969
+        }
+      },
+      "group": "B",
+      "round_id": 5
+    },
+    {
+      "input_id": "msa_15e4fd118879a5055b873b30",
+      "tokens": 660,
+      "atoms": 5086,
+      "effective_msa_depth_upper": 25,
+      "vram_central_gb": 12.969863279618018,
+      "vram_conservative_gb": 16.517824331427764,
+      "incremental_host_ram_conservative_gb": 6.926244188427144,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.227728240546509,
+          "trajectory_seconds": 370.9409768382556,
+          "embedding_seconds": 6.974355329213015
+        },
+        "central": {
+          "step_seconds": 6.1502685182900105,
+          "trajectory_seconds": 440.51879628030076,
+          "embedding_seconds": 9.963364756018594
+        },
+        "conservative": {
+          "step_seconds": 9.273860295002768,
+          "trajectory_seconds": 669.1702206501938,
+          "embedding_seconds": 19.926729512037188
+        }
+      },
+      "group": "A",
+      "round_id": 6
+    },
+    {
+      "input_id": "msa_6205e0efb4d8e675c21d1fe6",
+      "tokens": 581,
+      "atoms": 4445,
+      "effective_msa_depth_upper": 1134,
+      "vram_central_gb": 12.24915507022939,
+      "vram_conservative_gb": 15.073272879321086,
+      "incremental_host_ram_conservative_gb": 8.238415365875426,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.738611516223611,
+          "trajectory_seconds": 336.7028061356528,
+          "embedding_seconds": 6.636892123129883
+        },
+        "central": {
+          "step_seconds": 5.57483707791013,
+          "trajectory_seconds": 400.23859545370914,
+          "embedding_seconds": 9.481274461614118
+        },
+        "conservative": {
+          "step_seconds": 7.910776027413751,
+          "trajectory_seconds": 573.7543219189625,
+          "embedding_seconds": 18.962548923228237
+        }
+      },
+      "group": "B",
+      "round_id": 6
+    },
+    {
+      "input_id": "msa_13ced31544a80c347286b6b4",
+      "tokens": 588,
+      "atoms": 4547,
+      "effective_msa_depth_upper": 1075,
+      "vram_central_gb": 12.350105718426141,
+      "vram_conservative_gb": 15.255038120850376,
+      "incremental_host_ram_conservative_gb": 8.219953934968634,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.78254119668821,
+          "trajectory_seconds": 339.7778837681747,
+          "embedding_seconds": 6.7456067022015915
+        },
+        "central": {
+          "step_seconds": 5.626519054927306,
+          "trajectory_seconds": 403.85633384491143,
+          "embedding_seconds": 9.636581003145132
+        },
+        "conservative": {
+          "step_seconds": 8.024548287041867,
+          "trajectory_seconds": 581.7183800929307,
+          "embedding_seconds": 19.273162006290264
+        }
+      },
+      "group": "A",
+      "round_id": 7
+    },
+    {
+      "input_id": "msa_dbc58b8a2d704ea9bc45669d",
+      "tokens": 484,
+      "atoms": 3710,
+      "effective_msa_depth_upper": 1233,
+      "vram_central_gb": 10.36747248717225,
+      "vram_conservative_gb": 11.867735658989885,
+      "incremental_host_ram_conservative_gb": 7.116016842720584,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 4.372810048387617
+        },
+        "central": {
+          "step_seconds": 5.040995387977011,
+          "trajectory_seconds": 362.8696771583908,
+          "embedding_seconds": 6.246871497696596
+        },
+        "conservative": {
+          "step_seconds": 6.474475980868156,
+          "trajectory_seconds": 473.2133186607709,
+          "embedding_seconds": 12.493742995393193
+        }
+      },
+      "group": "B",
+      "round_id": 7
+    },
+    {
+      "input_id": "msa_f0ddc8b947fb55177964563e",
+      "tokens": 643,
+      "atoms": 4919,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.584981972749143,
+      "vram_conservative_gb": 15.858375381902162,
+      "incremental_host_ram_conservative_gb": 6.727083148988208,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.1236652715835005,
+          "trajectory_seconds": 363.65656901084503,
+          "embedding_seconds": 6.48937075207581
+        },
+        "central": {
+          "step_seconds": 6.027841495980589,
+          "trajectory_seconds": 431.9489047186412,
+          "embedding_seconds": 9.270529645822586
+        },
+        "conservative": {
+          "step_seconds": 8.965884085419193,
+          "trajectory_seconds": 647.6118859793435,
+          "embedding_seconds": 18.541059291645173
+        }
+      },
+      "group": "A",
+      "round_id": 8
+    },
+    {
+      "input_id": "msa_80a9c6982e71764d0f6d3e28",
+      "tokens": 630,
+      "atoms": 4867,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.298175322088955,
+      "vram_conservative_gb": 15.366808377125842,
+      "incremental_host_ram_conservative_gb": 6.579937285080997,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.043661449053822,
+          "trajectory_seconds": 358.05630143376754,
+          "embedding_seconds": 6.136793064763652
+        },
+        "central": {
+          "step_seconds": 5.933719351828026,
+          "trajectory_seconds": 425.36035462796184,
+          "embedding_seconds": 8.766847235376646
+        },
+        "conservative": {
+          "step_seconds": 8.735795227471531,
+          "trajectory_seconds": 631.5056659230072,
+          "embedding_seconds": 17.533694470753293
+        }
+      },
+      "group": "B",
+      "round_id": 8
+    },
+    {
+      "input_id": "msa_52b4964745d9ffc4961297c5",
+      "tokens": 607,
+      "atoms": 4633,
+      "effective_msa_depth_upper": 1129,
+      "vram_central_gb": 12.823752374559039,
+      "vram_conservative_gb": 16.04968910321198,
+      "incremental_host_ram_conservative_gb": 8.600746485747191,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.901179712666504,
+          "trajectory_seconds": 348.0825798866553,
+          "embedding_seconds": 7.398840060521625
+        },
+        "central": {
+          "step_seconds": 5.766093779607652,
+          "trajectory_seconds": 413.62656457253564,
+          "embedding_seconds": 10.569771515030894
+        },
+        "conservative": {
+          "step_seconds": 8.340227030150311,
+          "trajectory_seconds": 603.8158921105218,
+          "embedding_seconds": 21.139543030061787
+        }
+      },
+      "group": "A",
+      "round_id": 9
+    },
+    {
+      "input_id": "msa_c77a31ac55e5b8bf8db24372",
+      "tokens": 646,
+      "atoms": 4941,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.651998624711151,
+      "vram_conservative_gb": 15.973237638853917,
+      "incremental_host_ram_conservative_gb": 6.7614636122260405,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.142074763117702,
+          "trajectory_seconds": 364.9452334182392,
+          "embedding_seconds": 6.572784935342337
+        },
+        "central": {
+          "step_seconds": 6.049499721314945,
+          "trajectory_seconds": 433.46498049204615,
+          "embedding_seconds": 9.389692764774768
+        },
+        "conservative": {
+          "step_seconds": 9.019648881701963,
+          "trajectory_seconds": 651.3754217191374,
+          "embedding_seconds": 18.779385529549536
+        }
+      },
+      "group": "B",
+      "round_id": 9
+    },
+    {
+      "input_id": "msa_c4f72a7d0b85f5025c95f347",
+      "tokens": 566,
+      "atoms": 4354,
+      "effective_msa_depth_upper": 1151,
+      "vram_central_gb": 11.940251560912124,
+      "vram_conservative_gb": 14.546128402687993,
+      "incremental_host_ram_conservative_gb": 8.06149049143039,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.644064571314603,
+          "trajectory_seconds": 330.0845199920222,
+          "embedding_seconds": 6.244354773627144
+        },
+        "central": {
+          "step_seconds": 5.4636053780171805,
+          "trajectory_seconds": 392.4523764612026,
+          "embedding_seconds": 8.920506819467349
+        },
+        "conservative": {
+          "step_seconds": 7.671566479949282,
+          "trajectory_seconds": 557.0096535964498,
+          "embedding_seconds": 17.841013638934697
+        }
+      },
+      "group": "A",
+      "round_id": 10
+    },
+    {
+      "input_id": "msa_18404f2d39680149a706d8e5",
+      "tokens": 584,
+      "atoms": 4494,
+      "effective_msa_depth_upper": 1123,
+      "vram_central_gb": 12.30503632405157,
+      "vram_conservative_gb": 15.170052812843482,
+      "incremental_host_ram_conservative_gb": 8.259023097530187,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.757453310843869,
+          "trajectory_seconds": 338.0217317590708,
+          "embedding_seconds": 6.7056475395859385
+        },
+        "central": {
+          "step_seconds": 5.597003895110434,
+          "trajectory_seconds": 401.7902726577304,
+          "embedding_seconds": 9.57949648512277
+        },
+        "conservative": {
+          "step_seconds": 7.959368725372966,
+          "trajectory_seconds": 577.1558107761076,
+          "embedding_seconds": 19.15899297024554
+        }
+      },
+      "group": "B",
+      "round_id": 10
+    },
+    {
+      "input_id": "msa_67d9e97a3a015f0e9e2230ca",
+      "tokens": 744,
+      "atoms": 5792,
+      "effective_msa_depth_upper": 39,
+      "vram_central_gb": 15.029414887260822,
+      "vram_conservative_gb": 20.044410945678287,
+      "incremental_host_ram_conservative_gb": 8.009767575954086,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.7332686447200745,
+          "trajectory_seconds": 406.3288051304052,
+          "embedding_seconds": 9.783198621805372
+        },
+        "central": {
+          "step_seconds": 6.745021934964794,
+          "trajectory_seconds": 482.1515354475356,
+          "embedding_seconds": 13.975998031150532
+        },
+        "conservative": {
+          "step_seconds": 10.91358230545145,
+          "trajectory_seconds": 783.9507613816015,
+          "embedding_seconds": 27.951996062301063
+        }
+      },
+      "group": "A",
+      "round_id": 11
+    },
+    {
+      "input_id": "msa_d015a5fda2652fa91c64a869",
+      "tokens": 667,
+      "atoms": 5121,
+      "effective_msa_depth_upper": 157,
+      "vram_central_gb": 13.264565191640948,
+      "vram_conservative_gb": 16.994317071381527,
+      "incremental_host_ram_conservative_gb": 7.307311985554872,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.270398318209568,
+          "trajectory_seconds": 373.9278822746698,
+          "embedding_seconds": 7.447663029028846
+        },
+        "central": {
+          "step_seconds": 6.200468609658316,
+          "trajectory_seconds": 444.0328026760821,
+          "embedding_seconds": 10.639518612898353
+        },
+        "conservative": {
+          "step_seconds": 9.40300981470038,
+          "trajectory_seconds": 678.2106870290266,
+          "embedding_seconds": 21.279037225796706
+        }
+      },
+      "group": "B",
+      "round_id": 11
+    },
+    {
+      "input_id": "msa_6a33a01f09f5cad1300e26a6",
+      "tokens": 660,
+      "atoms": 5105,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.968860905340101,
+      "vram_conservative_gb": 16.51632077001089,
+      "incremental_host_ram_conservative_gb": 6.92400674584251,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.227728240546509,
+          "trajectory_seconds": 370.9409768382556,
+          "embedding_seconds": 6.972374717148294
+        },
+        "central": {
+          "step_seconds": 6.1502685182900105,
+          "trajectory_seconds": 440.51879628030076,
+          "embedding_seconds": 9.96053531021185
+        },
+        "conservative": {
+          "step_seconds": 9.273860295002768,
+          "trajectory_seconds": 669.1702206501938,
+          "embedding_seconds": 19.9210706204237
+        }
+      },
+      "group": "A",
+      "round_id": 12
+    },
+    {
+      "input_id": "msa_e9d9bb78e4111dfc89c352f1",
+      "tokens": 647,
+      "atoms": 4967,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.674406717182627,
+      "vram_conservative_gb": 16.011643700953503,
+      "incremental_host_ram_conservative_gb": 6.772959077089744,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.148206897278685,
+          "trajectory_seconds": 365.374482809508,
+          "embedding_seconds": 6.6007620144792725
+        },
+        "central": {
+          "step_seconds": 6.056713996798454,
+          "trajectory_seconds": 433.9699797758918,
+          "embedding_seconds": 9.429660020684675
+        },
+        "conservative": {
+          "step_seconds": 9.037626094423358,
+          "trajectory_seconds": 652.633826609635,
+          "embedding_seconds": 18.85932004136935
+        }
+      },
+      "group": "B",
+      "round_id": 12
+    },
+    {
+      "input_id": "msa_ca238b77532e6279a67d74f2",
+      "tokens": 536,
+      "atoms": 4222,
+      "effective_msa_depth_upper": 8,
+      "vram_central_gb": 10.385342560063998,
+      "vram_conservative_gb": 12.091191732543573,
+      "incremental_host_ram_conservative_gb": 5.575674435831975,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.453220815652964,
+          "trajectory_seconds": 316.72545709570744,
+          "embedding_seconds": 3.971504798055588
+        },
+        "central": {
+          "step_seconds": 5.239083312532899,
+          "trajectory_seconds": 376.7358318773029,
+          "embedding_seconds": 5.673578282936555
+        },
+        "conservative": {
+          "step_seconds": 7.211917096678409,
+          "trajectory_seconds": 524.8341967674886,
+          "embedding_seconds": 11.34715656587311
+        }
+      },
+      "group": "A",
+      "round_id": 13
+    },
+    {
+      "input_id": "msa_03913cef1e1e8eaac0a8073a",
+      "tokens": 1008,
+      "atoms": 7779,
+      "effective_msa_depth_upper": 19,
+      "vram_central_gb": 23.01714938594241,
+      "vram_conservative_gb": 33.74088028753418,
+      "incremental_host_ram_conservative_gb": 12.059346060063346,
+      "runtime": {
+        "lower": {
+          "step_seconds": 7.244761275837196,
+          "trajectory_seconds": 512.1332893086037,
+          "embedding_seconds": 23.367098325392156
+        },
+        "central": {
+          "step_seconds": 8.523248559808467,
+          "trajectory_seconds": 606.6273991865927,
+          "embedding_seconds": 33.38156903627451
+        },
+        "conservative": {
+          "step_seconds": 17.344335782327118,
+          "trajectory_seconds": 1234.1035047628982,
+          "embedding_seconds": 66.76313807254903
+        }
+      },
+      "group": "B",
+      "round_id": 13
+    },
+    {
+      "input_id": "msa_736825c2e53b2f09e6e48177",
+      "tokens": 610,
+      "atoms": 4733,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 11.868353720956122,
+      "vram_conservative_gb": 14.630127560785596,
+      "incremental_host_ram_conservative_gb": 6.3593852573460765,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.91983363699626,
+          "trajectory_seconds": 349.3883545897382,
+          "embedding_seconds": 5.622027284108915
+        },
+        "central": {
+          "step_seconds": 5.788039572936777,
+          "trajectory_seconds": 415.16277010557434,
+          "embedding_seconds": 8.031467548727022
+        },
+        "conservative": {
+          "step_seconds": 8.390988672567792,
+          "trajectory_seconds": 607.3692070797455,
+          "embedding_seconds": 16.062935097454044
+        }
+      },
+      "group": "A",
+      "round_id": 14
+    },
+    {
+      "input_id": "msa_20927b35776fd744911567a9",
+      "tokens": 530,
+      "atoms": 3995,
+      "effective_msa_depth_upper": 349,
+      "vram_central_gb": 10.549088783748639,
+      "vram_conservative_gb": 12.31309727532683,
+      "incremental_host_ram_conservative_gb": 6.131736662532797,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.414761319176046,
+          "trajectory_seconds": 314.0332923423232,
+          "embedding_seconds": 4.293279837944025
+        },
+        "central": {
+          "step_seconds": 5.193836846089466,
+          "trajectory_seconds": 373.5685792262626,
+          "embedding_seconds": 6.133256911348608
+        },
+        "conservative": {
+          "step_seconds": 7.122990373889526,
+          "trajectory_seconds": 518.6093261722668,
+          "embedding_seconds": 12.266513822697217
+        }
+      },
+      "group": "B",
+      "round_id": 14
+    },
+    {
+      "input_id": "msa_e2ad18998d8806171a43d6e8",
+      "tokens": 1130,
+      "atoms": 8748,
+      "effective_msa_depth_upper": 961,
+      "vram_central_gb": 29.150333348496517,
+      "vram_conservative_gb": 43.90773109754675,
+      "incremental_host_ram_conservative_gb": 17.97835151609238,
+      "runtime": {
+        "lower": {
+          "step_seconds": 8.409182717827136,
+          "trajectory_seconds": 593.6427902478995,
+          "embedding_seconds": 38.15391176896059
+        },
+        "central": {
+          "step_seconds": 9.89315613862016,
+          "trajectory_seconds": 702.5209297034112,
+          "embedding_seconds": 54.50558824137228
+        },
+        "conservative": {
+          "step_seconds": 20.970866530507426,
+          "trajectory_seconds": 1487.9606571355198,
+          "embedding_seconds": 109.01117648274456
+        }
+      },
+      "group": "A",
+      "round_id": 15
+    },
+    {
+      "input_id": "msa_70c5f13c6c1f5759803ba768",
+      "tokens": 593,
+      "atoms": 4556,
+      "effective_msa_depth_upper": 161,
+      "vram_central_gb": 11.637273073990935,
+      "vram_conservative_gb": 14.207682516635272,
+      "incremental_host_ram_conservative_gb": 6.45288083405135,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.813846059271685,
+          "trajectory_seconds": 341.969224149018,
+          "embedding_seconds": 5.42918948497234
+        },
+        "central": {
+          "step_seconds": 5.6633483050255125,
+          "trajectory_seconds": 406.4343813517859,
+          "embedding_seconds": 7.755984978531914
+        },
+        "conservative": {
+          "step_seconds": 8.106648396183262,
+          "trajectory_seconds": 587.4653877328284,
+          "embedding_seconds": 15.511969957063828
+        }
+      },
+      "group": "B",
+      "round_id": 15
+    },
+    {
+      "input_id": "msa_a8d68e492923eb396a42afd8",
+      "tokens": 798,
+      "atoms": 6269,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 16.444239307719037,
+      "vram_conservative_gb": 22.475371793717486,
+      "incremental_host_ram_conservative_gb": 8.687038196470729,
+      "runtime": {
+        "lower": {
+          "step_seconds": 6.051306149278723,
+          "trajectory_seconds": 428.5914304495106,
+          "embedding_seconds": 11.867171016335233
+        },
+        "central": {
+          "step_seconds": 7.119183705033792,
+          "trajectory_seconds": 508.34285935236545,
+          "embedding_seconds": 16.953101451907475
+        },
+        "conservative": {
+          "step_seconds": 12.071298120520991,
+          "trajectory_seconds": 864.9908684364693,
+          "embedding_seconds": 33.90620290381495
+        }
+      },
+      "group": "A",
+      "round_id": 16
+    },
+    {
+      "input_id": "msa_fbea2a6c25c37255d9689c13",
+      "tokens": 575,
+      "atoms": 4410,
+      "effective_msa_depth_upper": 1153,
+      "vram_central_gb": 12.135406322974784,
+      "vram_conservative_gb": 14.876933863118612,
+      "incremental_host_ram_conservative_gb": 8.191157499579486,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.700860765568025,
+          "trajectory_seconds": 334.0602535897617,
+          "embedding_seconds": 6.496192271589899
+        },
+        "central": {
+          "step_seconds": 5.530424430080029,
+          "trajectory_seconds": 397.12971010560204,
+          "embedding_seconds": 9.280274673699855
+        },
+        "conservative": {
+          "step_seconds": 7.814341419961641,
+          "trajectory_seconds": 567.0038993973149,
+          "embedding_seconds": 18.56054934739971
+        }
+      },
+      "group": "B",
+      "round_id": 16
+    },
+    {
+      "input_id": "msa_97280b3106453871d9ba943f",
+      "tokens": 569,
+      "atoms": 4375,
+      "effective_msa_depth_upper": 1133,
+      "vram_central_gb": 11.98885449671254,
+      "vram_conservative_gb": 14.631657175414931,
+      "incremental_host_ram_conservative_gb": 8.068533364880578,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.663019507070013,
+          "trajectory_seconds": 331.4113654949009,
+          "embedding_seconds": 6.300023167510153
+        },
+        "central": {
+          "step_seconds": 5.4859053024353095,
+          "trajectory_seconds": 394.01337117047166,
+          "embedding_seconds": 9.000033096443076
+        },
+        "conservative": {
+          "step_seconds": 7.71890786379796,
+          "trajectory_seconds": 560.3235504658572,
+          "embedding_seconds": 18.000066192886152
+        }
+      },
+      "group": "A",
+      "round_id": 17
+    },
+    {
+      "input_id": "msa_e585ea274e6250a43f509367",
+      "tokens": 588,
+      "atoms": 4528,
+      "effective_msa_depth_upper": 1139,
+      "vram_central_gb": 12.407259277254239,
+      "vram_conservative_gb": 15.340768459092523,
+      "incremental_host_ram_conservative_gb": 8.347528843067067,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.78254119668821,
+          "trajectory_seconds": 339.7778837681747,
+          "embedding_seconds": 6.8462178666026885
+        },
+        "central": {
+          "step_seconds": 5.626519054927306,
+          "trajectory_seconds": 403.85633384491143,
+          "embedding_seconds": 9.780311238003842
+        },
+        "conservative": {
+          "step_seconds": 8.024548287041867,
+          "trajectory_seconds": 581.7183800929307,
+          "embedding_seconds": 19.560622476007683
+        }
+      },
+      "group": "B",
+      "round_id": 17
+    },
+    {
+      "input_id": "msa_017950c81f8d6be3bbed2e1f",
+      "tokens": 344,
+      "atoms": 2711,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 7.468002585717366,
+      "vram_conservative_gb": 7.088746120308189,
+      "incremental_host_ram_conservative_gb": 4.097612757771584,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.4591116596580553
+        },
+        "central": {
+          "step_seconds": 4.942627107954009,
+          "trajectory_seconds": 355.9838975567806,
+          "embedding_seconds": 2.084445228082936
+        },
+        "conservative": {
+          "step_seconds": 6.178283884942512,
+          "trajectory_seconds": 452.47987194597584,
+          "embedding_seconds": 4.168890456165872
+        }
+      },
+      "group": "A",
+      "round_id": 18
+    },
+    {
+      "input_id": "msa_9b30ead54a6a42da5b806006",
+      "tokens": 449,
+      "atoms": 3506,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 8.906353676577096,
+      "vram_conservative_gb": 9.554985851157564,
+      "incremental_host_ram_conservative_gb": 4.827487647156651,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.5657458107794158
+        },
+        "central": {
+          "step_seconds": 5.019203814333435,
+          "trajectory_seconds": 361.34426700334046,
+          "embedding_seconds": 3.6653511582563083
+        },
+        "conservative": {
+          "step_seconds": 6.274004767916795,
+          "trajectory_seconds": 459.18033375417565,
+          "embedding_seconds": 7.330702316512617
+        }
+      },
+      "group": "B",
+      "round_id": 18
+    },
+    {
+      "input_id": "msa_1c50fc2b6edea98ad2884d8a",
+      "tokens": 574,
+      "atoms": 4415,
+      "effective_msa_depth_upper": 1129,
+      "vram_central_gb": 12.092852783489349,
+      "vram_conservative_gb": 14.808843524518585,
+      "incremental_host_ram_conservative_gb": 8.130404299252064,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.6945602058078695,
+          "trajectory_seconds": 333.61921440655084,
+          "embedding_seconds": 6.432233551341501
+        },
+        "central": {
+          "step_seconds": 5.523012006832787,
+          "trajectory_seconds": 396.61084047829513,
+          "embedding_seconds": 9.188905073345003
+        },
+        "conservative": {
+          "step_seconds": 7.798366309817109,
+          "trajectory_seconds": 565.8856416871977,
+          "embedding_seconds": 18.377810146690006
+        }
+      },
+      "group": "A",
+      "round_id": 19
+    },
+    {
+      "input_id": "msa_632a06f2c07759a7fa5907da",
+      "tokens": 588,
+      "atoms": 4527,
+      "effective_msa_depth_upper": 1169,
+      "vram_central_gb": 12.43405000795491,
+      "vram_conservative_gb": 15.38095455514353,
+      "incremental_host_ram_conservative_gb": 8.407329581238209,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.78254119668821,
+          "trajectory_seconds": 339.7778837681747,
+          "embedding_seconds": 6.893379349915704
+        },
+        "central": {
+          "step_seconds": 5.626519054927306,
+          "trajectory_seconds": 403.85633384491143,
+          "embedding_seconds": 9.847684785593863
+        },
+        "conservative": {
+          "step_seconds": 8.024548287041867,
+          "trajectory_seconds": 581.7183800929307,
+          "embedding_seconds": 19.695369571187726
+        }
+      },
+      "group": "B",
+      "round_id": 19
+    },
+    {
+      "input_id": "msa_186fdd1abb187ee099d20348",
+      "tokens": 590,
+      "atoms": 4543,
+      "effective_msa_depth_upper": 1143,
+      "vram_central_gb": 12.455067031837467,
+      "vram_conservative_gb": 15.42121519035826,
+      "incremental_host_ram_conservative_gb": 8.384049818013516,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.795070443752228,
+          "trajectory_seconds": 340.6549310626559,
+          "embedding_seconds": 6.910959745409107
+        },
+        "central": {
+          "step_seconds": 5.641259345590856,
+          "trajectory_seconds": 404.88815419135994,
+          "embedding_seconds": 9.872799636298724
+        },
+        "conservative": {
+          "step_seconds": 8.057304909757722,
+          "trajectory_seconds": 584.0113436830405,
+          "embedding_seconds": 19.74559927259745
+        }
+      },
+      "group": "A",
+      "round_id": 20
+    },
+    {
+      "input_id": "msa_073e5e534b41a5462ad5e199",
+      "tokens": 555,
+      "atoms": 4234,
+      "effective_msa_depth_upper": 1081,
+      "vram_central_gb": 11.648666831540966,
+      "vram_conservative_gb": 14.063032925528914,
+      "incremental_host_ram_conservative_gb": 7.778011584727891,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.574364610277458,
+          "trajectory_seconds": 325.20552271942205,
+          "embedding_seconds": 5.85162441025416
+        },
+        "central": {
+          "step_seconds": 5.3816054238558335,
+          "trajectory_seconds": 386.71237966990833,
+          "embedding_seconds": 8.359463443220228
+        },
+        "conservative": {
+          "step_seconds": 7.500122543315491,
+          "trajectory_seconds": 545.0085780320844,
+          "embedding_seconds": 16.718926886440457
+        }
+      },
+      "group": "B",
+      "round_id": 20
+    },
+    {
+      "input_id": "msa_42eaff8a19fc70337c76a3de",
+      "tokens": 655,
+      "atoms": 4989,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.854917209668919,
+      "vram_conservative_gb": 16.321027773832164,
+      "incremental_host_ram_conservative_gb": 6.865558384118996,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.19718602980156,
+          "trajectory_seconds": 368.8030220861092,
+          "embedding_seconds": 6.827700153026501
+        },
+        "central": {
+          "step_seconds": 6.114336505648894,
+          "trajectory_seconds": 438.0035553954226,
+          "embedding_seconds": 9.75385736146643
+        },
+        "conservative": {
+          "step_seconds": 9.182444847482927,
+          "trajectory_seconds": 662.7711393238048,
+          "embedding_seconds": 19.50771472293286
+        }
+      },
+      "group": "A",
+      "round_id": 21
+    },
+    {
+      "input_id": "msa_380dc03e6277d1f4014c58bb",
+      "tokens": 533,
+      "atoms": 4098,
+      "effective_msa_depth_upper": 819,
+      "vram_central_gb": 10.986317166257935,
+      "vram_conservative_gb": 12.980763377086344,
+      "incremental_host_ram_conservative_gb": 7.012682380669501,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.434003486467469,
+          "trajectory_seconds": 315.3802440527228,
+          "embedding_seconds": 4.96188680898842
+        },
+        "central": {
+          "step_seconds": 5.2164746899617285,
+          "trajectory_seconds": 375.153228297321,
+          "embedding_seconds": 7.088409727126314
+        },
+        "conservative": {
+          "step_seconds": 7.167328603872914,
+          "trajectory_seconds": 521.713002271104,
+          "embedding_seconds": 14.176819454252628
+        }
+      },
+      "group": "B",
+      "round_id": 21
+    },
+    {
+      "input_id": "msa_06d9371116e836ea13c6a14b",
+      "tokens": 1201,
+      "atoms": 9361,
+      "effective_msa_depth_upper": 23,
+      "vram_central_gb": 30.40654908345123,
+      "vram_conservative_gb": 46.40566577141026,
+      "incremental_host_ram_conservative_gb": 15.85160124332795,
+      "runtime": {
+        "lower": {
+          "step_seconds": 9.152465859907284,
+          "trajectory_seconds": 645.6726101935099,
+          "embedding_seconds": 39.15049817172891
+        },
+        "central": {
+          "step_seconds": 10.76760689400857,
+          "trajectory_seconds": 763.7324825805998,
+          "embedding_seconds": 55.92928310246988
+        },
+        "conservative": {
+          "step_seconds": 23.271908048375327,
+          "trajectory_seconds": 1649.0335633862728,
+          "embedding_seconds": 111.85856620493976
+        }
+      },
+      "group": "A",
+      "round_id": 22
+    },
+    {
+      "input_id": "msa_7c7d24210434afc92d005299",
+      "tokens": 591,
+      "atoms": 4551,
+      "effective_msa_depth_upper": 1143,
+      "vram_central_gb": 12.477236766778807,
+      "vram_conservative_gb": 15.45884846525781,
+      "incremental_host_ram_conservative_gb": 8.398350072446979,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.80133141120281,
+          "trajectory_seconds": 341.0931987841967,
+          "embedding_seconds": 6.940319991192733
+        },
+        "central": {
+          "step_seconds": 5.648625189650365,
+          "trajectory_seconds": 405.40376327552553,
+          "embedding_seconds": 9.914742844561047
+        },
+        "conservative": {
+          "step_seconds": 8.073724931586002,
+          "trajectory_seconds": 585.1607452110201,
+          "embedding_seconds": 19.829485689122095
+        }
+      },
+      "group": "B",
+      "round_id": 22
+    },
+    {
+      "input_id": "msa_f3753b6f9596229162326ab8",
+      "tokens": 428,
+      "atoms": 3343,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 8.593072328363224,
+      "vram_conservative_gb": 9.016781008173725,
+      "incremental_host_ram_conservative_gb": 4.676900160935784,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.303011571570216
+        },
+        "central": {
+          "step_seconds": 5.005347114066926,
+          "trajectory_seconds": 360.3742979846848,
+          "embedding_seconds": 3.290016530814595
+        },
+        "conservative": {
+          "step_seconds": 6.256683892583657,
+          "trajectory_seconds": 457.96787248085604,
+          "embedding_seconds": 6.58003306162919
+        }
+      },
+      "group": "A",
+      "round_id": 23
+    },
+    {
+      "input_id": "msa_61beee34d9b30cc030fed5c9",
+      "tokens": 452,
+      "atoms": 3554,
+      "effective_msa_depth_upper": 11,
+      "vram_central_gb": 8.950443755412447,
+      "vram_conservative_gb": 9.631142605086989,
+      "incremental_host_ram_conservative_gb": 4.845372000728811,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.6027635543638037
+        },
+        "central": {
+          "step_seconds": 5.021133287770214,
+          "trajectory_seconds": 361.479330143915,
+          "embedding_seconds": 3.718233649091148
+        },
+        "conservative": {
+          "step_seconds": 6.276416609712767,
+          "trajectory_seconds": 459.34916267989365,
+          "embedding_seconds": 7.436467298182296
+        }
+      },
+      "group": "B",
+      "round_id": 23
+    },
+    {
+      "input_id": "msa_539c9ca2d8e1e06d243f1efc",
+      "tokens": 573,
+      "atoms": 4406,
+      "effective_msa_depth_upper": 1147,
+      "vram_central_gb": 12.086956959363667,
+      "vram_conservative_gb": 14.795747174152917,
+      "incremental_host_ram_conservative_gb": 8.15141677003788,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.6882571266157225,
+          "trajectory_seconds": 333.1779988631006,
+          "embedding_seconds": 6.431312471086345
+        },
+        "central": {
+          "step_seconds": 5.515596619547909,
+          "trajectory_seconds": 396.09176336835367,
+          "embedding_seconds": 9.187589244409065
+        },
+        "conservative": {
+          "step_seconds": 7.78241900665281,
+          "trajectory_seconds": 564.7693304656967,
+          "embedding_seconds": 18.37517848881813
+        }
+      },
+      "group": "A",
+      "round_id": 24
+    },
+    {
+      "input_id": "msa_c81c617563cc9448cecc9fcc",
+      "tokens": 572,
+      "atoms": 4431,
+      "effective_msa_depth_upper": 1442,
+      "vram_central_gb": 12.321677716171205,
+      "vram_conservative_gb": 15.143583110381805,
+      "incremental_host_ram_conservative_gb": 8.7094602368777,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.681951522584566,
+          "trajectory_seconds": 332.7366065809196,
+          "embedding_seconds": 6.842372303660044
+        },
+        "central": {
+          "step_seconds": 5.508178261864195,
+          "trajectory_seconds": 395.57247833049365,
+          "embedding_seconds": 9.774817576657206
+        },
+        "conservative": {
+          "step_seconds": 7.766499510468746,
+          "trajectory_seconds": 563.6549657328122,
+          "embedding_seconds": 19.549635153314412
+        }
+      },
+      "group": "B",
+      "round_id": 24
+    },
+    {
+      "input_id": "msa_a66db3b35d51f223e6391261",
+      "tokens": 574,
+      "atoms": 4411,
+      "effective_msa_depth_upper": 1151,
+      "vram_central_gb": 12.11203154467348,
+      "vram_conservative_gb": 14.837611666294782,
+      "incremental_host_ram_conservative_gb": 8.17321403403807,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.6945602058078695,
+          "trajectory_seconds": 333.61921440655084,
+          "embedding_seconds": 6.465191336222112
+        },
+        "central": {
+          "step_seconds": 5.523012006832787,
+          "trajectory_seconds": 396.61084047829513,
+          "embedding_seconds": 9.235987623174447
+        },
+        "conservative": {
+          "step_seconds": 7.798366309817109,
+          "trajectory_seconds": 565.8856416871977,
+          "embedding_seconds": 18.471975246348894
+        }
+      },
+      "group": "A",
+      "round_id": 25
+    },
+    {
+      "input_id": "msa_5c14b1e867484289d03ce6b9",
+      "tokens": 424,
+      "atoms": 3264,
+      "effective_msa_depth_upper": 752,
+      "vram_central_gb": 9.002756162274727,
+      "vram_conservative_gb": 9.618671267222568,
+      "incremental_host_ram_conservative_gb": 5.692908206600448,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.8493736757371058
+        },
+        "central": {
+          "step_seconds": 5.00263528347366,
+          "trajectory_seconds": 360.1844698431562,
+          "embedding_seconds": 4.07053382248158
+        },
+        "conservative": {
+          "step_seconds": 6.253294104342075,
+          "trajectory_seconds": 457.73058730394524,
+          "embedding_seconds": 8.14106764496316
+        }
+      },
+      "group": "B",
+      "round_id": 25
+    },
+    {
+      "input_id": "msa_e34da1ca3e2b83d0ea1d1be0",
+      "tokens": 591,
+      "atoms": 4551,
+      "effective_msa_depth_upper": 1151,
+      "vram_central_gb": 12.484417411606062,
+      "vram_conservative_gb": 15.469619432498693,
+      "incremental_host_ram_conservative_gb": 8.414378297507817,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.80133141120281,
+          "trajectory_seconds": 341.0931987841967,
+          "embedding_seconds": 6.953025044683604
+        },
+        "central": {
+          "step_seconds": 5.648625189650365,
+          "trajectory_seconds": 405.40376327552553,
+          "embedding_seconds": 9.932892920976577
+        },
+        "conservative": {
+          "step_seconds": 8.073724931586002,
+          "trajectory_seconds": 585.1607452110201,
+          "embedding_seconds": 19.865785841953155
+        }
+      },
+      "group": "A",
+      "round_id": 26
+    },
+    {
+      "input_id": "msa_d2804e727ab12e55d28f8642",
+      "tokens": 564,
+      "atoms": 4372,
+      "effective_msa_depth_upper": 22,
+      "vram_central_gb": 10.930580129045744,
+      "vram_conservative_gb": 13.023242084844526,
+      "incremental_host_ram_conservative_gb": 5.875092233152821,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.631415140277701,
+          "trajectory_seconds": 329.19905981943907,
+          "embedding_seconds": 4.557091416178313
+        },
+        "central": {
+          "step_seconds": 5.448723694444355,
+          "trajectory_seconds": 391.41065861110485,
+          "embedding_seconds": 6.510130594540447
+        },
+        "conservative": {
+          "step_seconds": 7.640144592284667,
+          "trajectory_seconds": 554.8101214599267,
+          "embedding_seconds": 13.020261189080895
+        }
+      },
+      "group": "B",
+      "round_id": 26
+    },
+    {
+      "input_id": "msa_39117a39f3b67ede98c4d005",
+      "tokens": 821,
+      "atoms": 6336,
+      "effective_msa_depth_upper": 19,
+      "vram_central_gb": 17.09402992846393,
+      "vram_conservative_gb": 23.588117527898806,
+      "incremental_host_ram_conservative_gb": 9.028054557440706,
+      "runtime": {
+        "lower": {
+          "step_seconds": 6.1852537922783695,
+          "trajectory_seconds": 437.96776545948586,
+          "embedding_seconds": 12.885799704468555
+        },
+        "central": {
+          "step_seconds": 7.276769167386317,
+          "trajectory_seconds": 519.3738417170422,
+          "embedding_seconds": 18.408285292097936
+        },
+        "conservative": {
+          "step_seconds": 12.58902238201093,
+          "trajectory_seconds": 901.2315667407651,
+          "embedding_seconds": 36.81657058419587
+        }
+      },
+      "group": "A",
+      "round_id": 27
+    },
+    {
+      "input_id": "msa_5aee4948f86ca29e14b2f59f",
+      "tokens": 398,
+      "atoms": 3188,
+      "effective_msa_depth_upper": 12,
+      "vram_central_gb": 8.155978725138919,
+      "vram_conservative_gb": 8.269266340643558,
+      "incremental_host_ram_conservative_gb": 4.439520121813094,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.9507216641313996
+        },
+        "central": {
+          "step_seconds": 4.984397382233047,
+          "trajectory_seconds": 358.9078167563133,
+          "embedding_seconds": 2.786745234473428
+        },
+        "conservative": {
+          "step_seconds": 6.2304967277913095,
+          "trajectory_seconds": 456.13477094539167,
+          "embedding_seconds": 5.573490468946856
+        }
+      },
+      "group": "B",
+      "round_id": 27
+    },
+    {
+      "input_id": "msa_c125c3d46180b077ea003480",
+      "tokens": 637,
+      "atoms": 4866,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.451882983360987,
+      "vram_conservative_gb": 15.630252550060138,
+      "incremental_host_ram_conservative_gb": 6.65879891360227,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.086787011012301,
+          "trajectory_seconds": 361.07509077086104,
+          "embedding_seconds": 6.324857141325672
+        },
+        "central": {
+          "step_seconds": 5.984455307073295,
+          "trajectory_seconds": 428.9118714951307,
+          "embedding_seconds": 9.035510201893818
+        },
+        "conservative": {
+          "step_seconds": 8.859105281319968,
+          "trajectory_seconds": 640.1373696923978,
+          "embedding_seconds": 18.071020403787635
+        }
+      },
+      "group": "A",
+      "round_id": 28
+    },
+    {
+      "input_id": "msa_1c65c53c9d8eae0f5240e309",
+      "tokens": 681,
+      "atoms": 5206,
+      "effective_msa_depth_upper": 837,
+      "vram_central_gb": 14.29773127326088,
+      "vram_conservative_gb": 18.614035971275328,
+      "incremental_host_ram_conservative_gb": 9.051229134550105,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.355431853221109,
+          "trajectory_seconds": 379.88022972547765,
+          "embedding_seconds": 9.318598587767472
+        },
+        "central": {
+          "step_seconds": 6.30050806261307,
+          "trajectory_seconds": 451.0355643829149,
+          "embedding_seconds": 13.312283696810676
+        },
+        "conservative": {
+          "step_seconds": 9.665396480190035,
+          "trajectory_seconds": 696.5777536133024,
+          "embedding_seconds": 26.62456739362135
+        }
+      },
+      "group": "B",
+      "round_id": 28
+    },
+    {
+      "input_id": "msa_7711c2f5fae031ece2e9d867",
+      "tokens": 590,
+      "atoms": 4527,
+      "effective_msa_depth_upper": 1322,
+      "vram_central_gb": 12.615462103793126,
+      "vram_conservative_gb": 15.661807798291749,
+      "incremental_host_ram_conservative_gb": 8.742074532200256,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.795070443752228,
+          "trajectory_seconds": 340.6549310626559,
+          "embedding_seconds": 7.194274115683608
+        },
+        "central": {
+          "step_seconds": 5.641259345590856,
+          "trajectory_seconds": 404.88815419135994,
+          "embedding_seconds": 10.277534450976583
+        },
+        "conservative": {
+          "step_seconds": 8.057304909757722,
+          "trajectory_seconds": 584.0113436830405,
+          "embedding_seconds": 20.555068901953167
+        }
+      },
+      "group": "A",
+      "round_id": 29
+    },
+    {
+      "input_id": "msa_6e921e460451e392525fbad4",
+      "tokens": 422,
+      "atoms": 3320,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 8.50461281124433,
+      "vram_conservative_gb": 8.865182985936144,
+      "incremental_host_ram_conservative_gb": 4.631391166503549,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.2302768920403575
+        },
+        "central": {
+          "step_seconds": 5.001270315473202,
+          "trajectory_seconds": 360.08892208312415,
+          "embedding_seconds": 3.1861098457719397
+        },
+        "conservative": {
+          "step_seconds": 6.251587894341503,
+          "trajectory_seconds": 457.6111526039052,
+          "embedding_seconds": 6.372219691543879
+        }
+      },
+      "group": "B",
+      "round_id": 29
+    },
+    {
+      "input_id": "msa_e90ed16a6e7e4922f3a052c1",
+      "tokens": 308,
+      "atoms": 2368,
+      "effective_msa_depth_upper": 636,
+      "vram_central_gb": 7.346853095511481,
+      "vram_conservative_gb": 6.819997159658493,
+      "incremental_host_ram_conservative_gb": 4.526495617193977,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.4654628282191582
+        },
+        "central": {
+          "step_seconds": 4.9111936283412465,
+          "trajectory_seconds": 353.78355398388726,
+          "embedding_seconds": 2.093518326027369
+        },
+        "conservative": {
+          "step_seconds": 6.138992035426558,
+          "trajectory_seconds": 449.729442479859,
+          "embedding_seconds": 4.187036652054738
+        }
+      },
+      "group": "A",
+      "round_id": 30
+    },
+    {
+      "input_id": "msa_cf8851678d097d93209ebc34",
+      "tokens": 573,
+      "atoms": 4403,
+      "effective_msa_depth_upper": 1151,
+      "vram_central_gb": 12.090437931856066,
+      "vram_conservative_gb": 14.800968632891516,
+      "incremental_host_ram_conservative_gb": 8.1591867979227,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.6882571266157225,
+          "trajectory_seconds": 333.1779988631006,
+          "embedding_seconds": 6.437283934618005
+        },
+        "central": {
+          "step_seconds": 5.515596619547909,
+          "trajectory_seconds": 396.09176336835367,
+          "embedding_seconds": 9.19611990659715
+        },
+        "conservative": {
+          "step_seconds": 7.78241900665281,
+          "trajectory_seconds": 564.7693304656967,
+          "embedding_seconds": 18.3922398131943
+        }
+      },
+      "group": "B",
+      "round_id": 30
+    },
+    {
+      "input_id": "msa_c5f7635da06c55f080c27fb9",
+      "tokens": 314,
+      "atoms": 2487,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 7.125365217282166,
+      "vram_conservative_gb": 6.501602095679045,
+      "incremental_host_ram_conservative_gb": 3.9209148351814718,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.2405445847492413
+        },
+        "central": {
+          "step_seconds": 4.916665370889708,
+          "trajectory_seconds": 354.1665759622796,
+          "embedding_seconds": 1.7722065496417734
+        },
+        "conservative": {
+          "step_seconds": 6.145831713612136,
+          "trajectory_seconds": 450.2082199528495,
+          "embedding_seconds": 3.5444130992835468
+        }
+      },
+      "group": "A",
+      "round_id": 31
+    },
+    {
+      "input_id": "msa_5b9320895dae157439f3c9f9",
+      "tokens": 602,
+      "atoms": 4588,
+      "effective_msa_depth_upper": 1129,
+      "vram_central_gb": 12.710587715330908,
+      "vram_conservative_gb": 15.857529688301033,
+      "incremental_host_ram_conservative_gb": 8.528246652308228,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.870042732848649,
+          "trajectory_seconds": 345.9029912994054,
+          "embedding_seconds": 7.246124349986793
+        },
+        "central": {
+          "step_seconds": 5.72946203864547,
+          "trajectory_seconds": 411.06234270518286,
+          "embedding_seconds": 10.351606214266848
+        },
+        "conservative": {
+          "step_seconds": 8.256180432392524,
+          "trajectory_seconds": 597.9326302674767,
+          "embedding_seconds": 20.703212428533696
+        }
+      },
+      "group": "B",
+      "round_id": 31
+    },
+    {
+      "input_id": "msa_b41da64b3a074ebeba9ee42b",
+      "tokens": 789,
+      "atoms": 6128,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 16.196908081879595,
+      "vram_conservative_gb": 22.05141934180037,
+      "incremental_host_ram_conservative_gb": 8.560495744527001,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.998651603095684,
+          "trajectory_seconds": 424.9056122166979,
+          "embedding_seconds": 11.488789472432217
+        },
+        "central": {
+          "step_seconds": 7.05723718011257,
+          "trajectory_seconds": 504.00660260787987,
+          "embedding_seconds": 16.412556389188882
+        },
+        "conservative": {
+          "step_seconds": 11.872714571178646,
+          "trajectory_seconds": 851.0900199825052,
+          "embedding_seconds": 32.825112778377765
+        }
+      },
+      "group": "A",
+      "round_id": 32
+    },
+    {
+      "input_id": "msa_54c276f5975f47410422d113",
+      "tokens": 946,
+      "atoms": 7307,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 20.913495994771907,
+      "vram_conservative_gb": 30.136232195257158,
+      "incremental_host_ram_conservative_gb": 10.973076927710819,
+      "runtime": {
+        "lower": {
+          "step_seconds": 6.898923982619655,
+          "trajectory_seconds": 487.92467878337584,
+          "embedding_seconds": 19.39763617934985
+        },
+        "central": {
+          "step_seconds": 8.116381156023124,
+          "trajectory_seconds": 578.1466809216187,
+          "embedding_seconds": 27.710908827642644
+        },
+        "conservative": {
+          "step_seconds": 15.659955761622355,
+          "trajectory_seconds": 1116.196903313565,
+          "embedding_seconds": 55.42181765528529
+        }
+      },
+      "group": "B",
+      "round_id": 32
+    },
+    {
+      "input_id": "msa_b71d32896fbc412289ae6a0a",
+      "tokens": 426,
+      "atoms": 3347,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 8.563447405688649,
+      "vram_conservative_gb": 8.9660110478632,
+      "incremental_host_ram_conservative_gb": 4.661659875222857,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.2785391903236327
+        },
+        "central": {
+          "step_seconds": 5.003994197978724,
+          "trajectory_seconds": 360.2795938585107,
+          "embedding_seconds": 3.255055986176618
+        },
+        "conservative": {
+          "step_seconds": 6.254992747473405,
+          "trajectory_seconds": 457.84949232313835,
+          "embedding_seconds": 6.510111972353236
+        }
+      },
+      "group": "A",
+      "round_id": 33
+    },
+    {
+      "input_id": "msa_b8e2ff83302572938e96d258",
+      "tokens": 354,
+      "atoms": 2784,
+      "effective_msa_depth_upper": 25,
+      "vram_central_gb": 7.589673527388973,
+      "vram_conservative_gb": 7.297131562420201,
+      "incremental_host_ram_conservative_gb": 4.161243193251573,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.541567255199091
+        },
+        "central": {
+          "step_seconds": 4.950808246756635,
+          "trajectory_seconds": 356.55657727296443,
+          "embedding_seconds": 2.2022389359987016
+        },
+        "conservative": {
+          "step_seconds": 6.188510308445794,
+          "trajectory_seconds": 453.1957215912056,
+          "embedding_seconds": 4.404477871997403
+        }
+      },
+      "group": "B",
+      "round_id": 33
+    },
+    {
+      "input_id": "msa_6cc56c64a4c056cb214a56d0",
+      "tokens": 329,
+      "atoms": 2600,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 7.292790924266981,
+      "vram_conservative_gb": 6.788500432737415,
+      "incremental_host_ram_conservative_gb": 4.007277583602658,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.3448735591383296
+        },
+        "central": {
+          "step_seconds": 4.929925176238747,
+          "trajectory_seconds": 355.0947623367123,
+          "embedding_seconds": 1.9212479416261854
+        },
+        "conservative": {
+          "step_seconds": 6.162406470298434,
+          "trajectory_seconds": 451.3684529208904,
+          "embedding_seconds": 3.842495883252371
+        }
+      },
+      "group": "A",
+      "round_id": 34
+    },
+    {
+      "input_id": "msa_8dcd0806c816d6d877278dc2",
+      "tokens": 1088,
+      "atoms": 8590,
+      "effective_msa_depth_upper": 866,
+      "vram_central_gb": 27.320259331139056,
+      "vram_conservative_gb": 40.817235131417966,
+      "incremental_host_ram_conservative_gb": 16.668779567377968,
+      "runtime": {
+        "lower": {
+          "step_seconds": 7.977922202969965,
+          "trajectory_seconds": 563.4545542078976,
+          "embedding_seconds": 33.794947486162556
+        },
+        "central": {
+          "step_seconds": 9.385790827023488,
+          "trajectory_seconds": 667.0053578916442,
+          "embedding_seconds": 48.278496408803655
+        },
+        "conservative": {
+          "step_seconds": 19.67567300516014,
+          "trajectory_seconds": 1397.2971103612097,
+          "embedding_seconds": 96.55699281760731
+        }
+      },
+      "group": "B",
+      "round_id": 34
+    },
+    {
+      "input_id": "msa_6d3a8f53ffed871657edf329",
+      "tokens": 647,
+      "atoms": 4983,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.674406717182627,
+      "vram_conservative_gb": 16.011643700953503,
+      "incremental_host_ram_conservative_gb": 6.772959077089744,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.148206897278685,
+          "trajectory_seconds": 365.374482809508,
+          "embedding_seconds": 6.6007620144792725
+        },
+        "central": {
+          "step_seconds": 6.056713996798454,
+          "trajectory_seconds": 433.9699797758918,
+          "embedding_seconds": 9.429660020684675
+        },
+        "conservative": {
+          "step_seconds": 9.037626094423358,
+          "trajectory_seconds": 652.633826609635,
+          "embedding_seconds": 18.85932004136935
+        }
+      },
+      "group": "A",
+      "round_id": 35
+    },
+    {
+      "input_id": "msa_90fc6a3acaee0c909607608b",
+      "tokens": 768,
+      "atoms": 5810,
+      "effective_msa_depth_upper": 1083,
+      "vram_central_gb": 16.87641652712662,
+      "vram_conservative_gb": 22.949454698642,
+      "incremental_host_ram_conservative_gb": 11.051403702007034,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.875250871223197,
+          "trajectory_seconds": 416.2675609856238,
+          "embedding_seconds": 13.503091374108541
+        },
+        "central": {
+          "step_seconds": 6.912059848497879,
+          "trajectory_seconds": 493.8441893948515,
+          "embedding_seconds": 19.290130534440774
+        },
+        "conservative": {
+          "step_seconds": 11.41811215482028,
+          "trajectory_seconds": 819.2678508374196,
+          "embedding_seconds": 38.58026106888155
+        }
+      },
+      "group": "B",
+      "round_id": 35
+    },
+    {
+      "input_id": "msa_a1a9d9b8b6f5a9fbe2a4ae62",
+      "tokens": 587,
+      "atoms": 4517,
+      "effective_msa_depth_upper": 1153,
+      "vram_central_gb": 12.397680508543692,
+      "vram_conservative_gb": 15.322043879123347,
+      "incremental_host_ram_conservative_gb": 8.361154664811547,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.776272906884943,
+          "trajectory_seconds": 339.339103481946,
+          "embedding_seconds": 6.839079431569753
+        },
+        "central": {
+          "step_seconds": 5.619144596335227,
+          "trajectory_seconds": 403.3401217434659,
+          "embedding_seconds": 9.770113473671076
+        },
+        "conservative": {
+          "step_seconds": 8.00821168615429,
+          "trajectory_seconds": 580.5748180308003,
+          "embedding_seconds": 19.540226947342152
+        }
+      },
+      "group": "A",
+      "round_id": 36
+    },
+    {
+      "input_id": "msa_e3631a6f652a6e62ab334a7c",
+      "tokens": 561,
+      "atoms": 4288,
+      "effective_msa_depth_upper": 1126,
+      "vram_central_gb": 11.812713255522807,
+      "vram_conservative_gb": 14.333928633454741,
+      "incremental_host_ram_conservative_gb": 7.944691417207332,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.612421671119572,
+          "trajectory_seconds": 327.86951697837003,
+          "embedding_seconds": 6.073351805519745
+        },
+        "central": {
+          "step_seconds": 5.4263784366112615,
+          "trajectory_seconds": 389.8464905627883,
+          "embedding_seconds": 8.676216865028207
+        },
+        "conservative": {
+          "step_seconds": 7.593220313139501,
+          "trajectory_seconds": 551.525421919765,
+          "embedding_seconds": 17.352433730056415
+        }
+      },
+      "group": "B",
+      "round_id": 36
+    },
+    {
+      "input_id": "msa_c58b32e015beec27ef4f73f0",
+      "tokens": 581,
+      "atoms": 4466,
+      "effective_msa_depth_upper": 1136,
+      "vram_central_gb": 12.250919856458085,
+      "vram_conservative_gb": 15.075920058664126,
+      "incremental_host_ram_conservative_gb": 8.24235462085019,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.738611516223611,
+          "trajectory_seconds": 336.7028061356528,
+          "embedding_seconds": 6.63996180811234
+        },
+        "central": {
+          "step_seconds": 5.57483707791013,
+          "trajectory_seconds": 400.23859545370914,
+          "embedding_seconds": 9.485659725874772
+        },
+        "conservative": {
+          "step_seconds": 7.910776027413751,
+          "trajectory_seconds": 573.7543219189625,
+          "embedding_seconds": 18.971319451749544
+        }
+      },
+      "group": "A",
+      "round_id": 37
+    },
+    {
+      "input_id": "msa_89dfc384883240bdedfd25d9",
+      "tokens": 591,
+      "atoms": 4546,
+      "effective_msa_depth_upper": 1151,
+      "vram_central_gb": 12.484417411606062,
+      "vram_conservative_gb": 15.469619432498693,
+      "incremental_host_ram_conservative_gb": 8.414378297507817,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.80133141120281,
+          "trajectory_seconds": 341.0931987841967,
+          "embedding_seconds": 6.953025044683604
+        },
+        "central": {
+          "step_seconds": 5.648625189650365,
+          "trajectory_seconds": 405.40376327552553,
+          "embedding_seconds": 9.932892920976577
+        },
+        "conservative": {
+          "step_seconds": 8.073724931586002,
+          "trajectory_seconds": 585.1607452110201,
+          "embedding_seconds": 19.865785841953155
+        }
+      },
+      "group": "B",
+      "round_id": 37
+    },
+    {
+      "input_id": "msa_3d9a08358e864ef1570a240c",
+      "tokens": 637,
+      "atoms": 4912,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.451882983360987,
+      "vram_conservative_gb": 15.630252550060138,
+      "incremental_host_ram_conservative_gb": 6.65879891360227,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.086787011012301,
+          "trajectory_seconds": 361.07509077086104,
+          "embedding_seconds": 6.324857141325672
+        },
+        "central": {
+          "step_seconds": 5.984455307073295,
+          "trajectory_seconds": 428.9118714951307,
+          "embedding_seconds": 9.035510201893818
+        },
+        "conservative": {
+          "step_seconds": 8.859105281319968,
+          "trajectory_seconds": 640.1373696923978,
+          "embedding_seconds": 18.071020403787635
+        }
+      },
+      "group": "A",
+      "round_id": 38
+    },
+    {
+      "input_id": "msa_c70df404743f988be5fc21d1",
+      "tokens": 1298,
+      "atoms": 9954,
+      "effective_msa_depth_upper": 19,
+      "vram_central_gb": 34.59613811308998,
+      "vram_conservative_gb": 53.58878203982894,
+      "incremental_host_ram_conservative_gb": 17.981403081231477,
+      "runtime": {
+        "lower": {
+          "step_seconds": 10.195848080041875,
+          "trajectory_seconds": 718.7093656029313,
+          "embedding_seconds": 49.236147539551425
+        },
+        "central": {
+          "step_seconds": 11.99511538828456,
+          "trajectory_seconds": 849.6580771799192,
+          "embedding_seconds": 70.33735362793061
+        },
+        "conservative": {
+          "step_seconds": 26.642155763227375,
+          "trajectory_seconds": 1884.9509034259163,
+          "embedding_seconds": 140.67470725586122
+        }
+      },
+      "group": "B",
+      "round_id": 38
+    },
+    {
+      "input_id": "msa_b8e61af79fbb2d2e55798b46",
+      "tokens": 474,
+      "atoms": 3645,
+      "effective_msa_depth_upper": 1176,
+      "vram_central_gb": 10.141958435710139,
+      "vram_conservative_gb": 11.493945799044265,
+      "incremental_host_ram_conservative_gb": 6.898056053539126,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 4.108060850039275
+        },
+        "central": {
+          "step_seconds": 5.034924847212327,
+          "trajectory_seconds": 362.4447393048629,
+          "embedding_seconds": 5.868658357198965
+        },
+        "conservative": {
+          "step_seconds": 6.34128054554647,
+          "trajectory_seconds": 463.8896381882529,
+          "embedding_seconds": 11.73731671439793
+        }
+      },
+      "group": "A",
+      "round_id": 39
+    },
+    {
+      "input_id": "msa_ffc119bebf1076b3ac2bf7d8",
+      "tokens": 577,
+      "atoms": 4432,
+      "effective_msa_depth_upper": 1133,
+      "vram_central_gb": 12.161246282441102,
+      "vram_conservative_gb": 14.92423610664603,
+      "incremental_host_ram_conservative_gb": 8.180192463610158,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.7134543483157305,
+          "trajectory_seconds": 334.9418043821011,
+          "embedding_seconds": 6.522187544866721
+        },
+        "central": {
+          "step_seconds": 5.545240409783212,
+          "trajectory_seconds": 398.16682868482485,
+          "embedding_seconds": 9.317410778381031
+        },
+        "conservative": {
+          "step_seconds": 7.846375061191408,
+          "trajectory_seconds": 569.2462542833986,
+          "embedding_seconds": 18.634821556762063
+        }
+      },
+      "group": "B",
+      "round_id": 39
+    },
+    {
+      "input_id": "msa_1a88824170b7b1e9568c6461",
+      "tokens": 343,
+      "atoms": 2689,
+      "effective_msa_depth_upper": 1474,
+      "vram_central_gb": 8.211429346958994,
+      "vram_conservative_gb": 8.20133914278118,
+      "incremental_host_ram_conservative_gb": 5.777515416351155,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.2268320516252427
+        },
+        "central": {
+          "step_seconds": 4.941796707891238,
+          "trajectory_seconds": 355.92576955238667,
+          "embedding_seconds": 3.1811886451789184
+        },
+        "conservative": {
+          "step_seconds": 6.177245884864048,
+          "trajectory_seconds": 452.40721194048336,
+          "embedding_seconds": 6.362377290357837
+        }
+      },
+      "group": "A",
+      "round_id": 40
+    },
+    {
+      "input_id": "msa_5965eff176ebfafd2399dd0d",
+      "tokens": 623,
+      "atoms": 4839,
+      "effective_msa_depth_upper": 1043,
+      "vram_central_gb": 13.110321267874562,
+      "vram_conservative_gb": 16.55250795931973,
+      "incremental_host_ram_conservative_gb": 8.654079153674504,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.0004257827733944,
+          "trajectory_seconds": 355.0298047941376,
+          "embedding_seconds": 7.751150204422676
+        },
+        "central": {
+          "step_seconds": 5.882853862086346,
+          "trajectory_seconds": 421.7997703460442,
+          "embedding_seconds": 11.073071720603824
+        },
+        "conservative": {
+          "step_seconds": 8.613847715654568,
+          "trajectory_seconds": 622.9693400958198,
+          "embedding_seconds": 22.14614344120765
+        }
+      },
+      "group": "B",
+      "round_id": 40
+    },
+    {
+      "input_id": "msa_1b853bdf1ccabea84b9bf2d4",
+      "tokens": 669,
+      "atoms": 5125,
+      "effective_msa_depth_upper": 87,
+      "vram_central_gb": 13.240150334936978,
+      "vram_conservative_gb": 16.967601486483662,
+      "incremental_host_ram_conservative_gb": 7.173207125570246,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.282570858322974,
+          "trajectory_seconds": 374.77996008260817,
+          "embedding_seconds": 7.366557079525888
+        },
+        "central": {
+          "step_seconds": 6.214789245085852,
+          "trajectory_seconds": 445.03524715600963,
+          "embedding_seconds": 10.52365297075127
+        },
+        "conservative": {
+          "step_seconds": 9.440159940293237,
+          "trajectory_seconds": 680.8111958205266,
+          "embedding_seconds": 21.04730594150254
+        }
+      },
+      "group": "A",
+      "round_id": 41
+    },
+    {
+      "input_id": "msa_2ba104e79696de4bd70bedc4",
+      "tokens": 457,
+      "atoms": 3528,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 9.03194169970456,
+      "vram_conservative_gb": 9.770240551547067,
+      "incremental_host_ram_conservative_gb": 4.891876992276226,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.6755771228940053
+        },
+        "central": {
+          "step_seconds": 5.024322420362541,
+          "trajectory_seconds": 361.7025694253779,
+          "embedding_seconds": 3.822253032705722
+        },
+        "conservative": {
+          "step_seconds": 6.280403025453176,
+          "trajectory_seconds": 459.6282117817223,
+          "embedding_seconds": 7.644506065411444
+        }
+      },
+      "group": "B",
+      "round_id": 41
+    },
+    {
+      "input_id": "msa_800b72ba604ec0a7ab71941d",
+      "tokens": 631,
+      "atoms": 4767,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 12.320029746687323,
+      "vram_conservative_gb": 15.4042652943001,
+      "incremental_host_ram_conservative_gb": 6.591150266335972,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.0498289496490525,
+          "trajectory_seconds": 358.4880264754337,
+          "embedding_seconds": 6.163405895886787
+        },
+        "central": {
+          "step_seconds": 5.940975234881238,
+          "trajectory_seconds": 425.86826644168667,
+          "embedding_seconds": 8.804865565552554
+        },
+        "conservative": {
+          "step_seconds": 8.753327528509177,
+          "trajectory_seconds": 632.7329269956424,
+          "embedding_seconds": 17.609731131105107
+        }
+      },
+      "group": "A",
+      "round_id": 42
+    },
+    {
+      "input_id": "msa_9ee765a2c3a638a3843c555d",
+      "tokens": 603,
+      "atoms": 4761,
+      "effective_msa_depth_upper": 8,
+      "vram_central_gb": 11.70653337199072,
+      "vram_conservative_gb": 14.355915828115045,
+      "incremental_host_ram_conservative_gb": 6.251153123942973,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.876274861761971,
+          "trajectory_seconds": 346.33924032333795,
+          "embedding_seconds": 5.423160193140031
+        },
+        "central": {
+          "step_seconds": 5.736793955014083,
+          "trajectory_seconds": 411.57557685098584,
+          "embedding_seconds": 7.747371704485759
+        },
+        "conservative": {
+          "step_seconds": 8.272934137983611,
+          "trajectory_seconds": 599.1053896588528,
+          "embedding_seconds": 15.494743408971518
+        }
+      },
+      "group": "B",
+      "round_id": 42
+    },
+    {
+      "input_id": "msa_483c44cc3d9e3cf463ac4407",
+      "tokens": 670,
+      "atoms": 5168,
+      "effective_msa_depth_upper": 25,
+      "vram_central_gb": 13.20036117660463,
+      "vram_conservative_gb": 16.912882221856282,
+      "incremental_host_ram_conservative_gb": 7.044498954435307,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.2886539959437435,
+          "trajectory_seconds": 375.20577971606207,
+          "embedding_seconds": 7.270391275673856
+        },
+        "central": {
+          "step_seconds": 6.2219458775808745,
+          "trajectory_seconds": 445.53621143066124,
+          "embedding_seconds": 10.386273250962653
+        },
+        "conservative": {
+          "step_seconds": 9.458776713560015,
+          "trajectory_seconds": 682.1143699492011,
+          "embedding_seconds": 20.772546501925305
+        }
+      },
+      "group": "A",
+      "round_id": 43
+    },
+    {
+      "input_id": "msa_b785cc3e4f855a1e4a00fd46",
+      "tokens": 1618,
+      "atoms": 12508,
+      "effective_msa_depth_upper": 43,
+      "vram_central_gb": 50.80930334375571,
+      "vram_conservative_gb": 81.36816313864232,
+      "incremental_host_ram_conservative_gb": 26.370879689562777,
+      "runtime": {
+        "lower": {
+          "step_seconds": 13.849897326867854,
+          "trajectory_seconds": 974.4928128807497,
+          "embedding_seconds": 95.08807761644682
+        },
+        "central": {
+          "step_seconds": 16.29399685513865,
+          "trajectory_seconds": 1150.5797798597057,
+          "embedding_seconds": 135.84011088063832
+        },
+        "conservative": {
+          "step_seconds": 39.6157804612829,
+          "trajectory_seconds": 2793.1046322898032,
+          "embedding_seconds": 271.68022176127664
+        }
+      },
+      "group": "B",
+      "round_id": 43
+    },
+    {
+      "input_id": "msa_2240d0ba77beddc959523788",
+      "tokens": 1024,
+      "atoms": 7866,
+      "effective_msa_depth_upper": 82,
+      "vram_central_gb": 23.67811517410621,
+      "vram_conservative_gb": 34.852870375296334,
+      "incremental_host_ram_conservative_gb": 12.566079828600294,
+      "runtime": {
+        "lower": {
+          "step_seconds": 7.333207606480991,
+          "trajectory_seconds": 518.3245324536693,
+          "embedding_seconds": 24.770256366055804
+        },
+        "central": {
+          "step_seconds": 8.627303066448224,
+          "trajectory_seconds": 613.9112146513756,
+          "embedding_seconds": 35.386080522936865
+        },
+        "conservative": {
+          "step_seconds": 17.79636605301383,
+          "trajectory_seconds": 1265.7456237109682,
+          "embedding_seconds": 70.77216104587373
+        }
+      },
+      "group": "A",
+      "round_id": 44
+    },
+    {
+      "input_id": "msa_943a4f10678f8b23344d8cbf",
+      "tokens": 584,
+      "atoms": 4505,
+      "effective_msa_depth_upper": 1129,
+      "vram_central_gb": 12.310358020217963,
+      "vram_conservative_gb": 15.178035357093068,
+      "incremental_host_ram_conservative_gb": 8.270901883615885,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.757453310843869,
+          "trajectory_seconds": 338.0217317590708,
+          "embedding_seconds": 6.714951942180231
+        },
+        "central": {
+          "step_seconds": 5.597003895110434,
+          "trajectory_seconds": 401.7902726577304,
+          "embedding_seconds": 9.592788488828901
+        },
+        "conservative": {
+          "step_seconds": 7.959368725372966,
+          "trajectory_seconds": 577.1558107761076,
+          "embedding_seconds": 19.185576977657803
+        }
+      },
+      "group": "B",
+      "round_id": 44
+    },
+    {
+      "input_id": "msa_b7c9f6662b0799da041c1377",
+      "tokens": 601,
+      "atoms": 4593,
+      "effective_msa_depth_upper": 1334,
+      "vram_central_gb": 12.875176055167055,
+      "vram_conservative_gb": 16.099951958425695,
+      "incremental_host_ram_conservative_gb": 8.931472550751456,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.863808227799444,
+          "trajectory_seconds": 345.4665759459611,
+          "embedding_seconds": 7.552530799569538
+        },
+        "central": {
+          "step_seconds": 5.722127326822875,
+          "trajectory_seconds": 410.54891287760125,
+          "embedding_seconds": 10.789329713670769
+        },
+        "conservative": {
+          "step_seconds": 8.239454533781668,
+          "trajectory_seconds": 596.7618173647168,
+          "embedding_seconds": 21.578659427341538
+        }
+      },
+      "group": "A",
+      "round_id": 45
+    },
+    {
+      "input_id": "msa_9d0480f58c9909d3141e20c2",
+      "tokens": 581,
+      "atoms": 4424,
+      "effective_msa_depth_upper": 89,
+      "vram_central_gb": 11.32705426573626,
+      "vram_conservative_gb": 13.690121672581391,
+      "incremental_host_ram_conservative_gb": 6.180154641560402,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.738611516223611,
+          "trajectory_seconds": 336.7028061356528,
+          "embedding_seconds": 5.032981719795563
+        },
+        "central": {
+          "step_seconds": 5.57483707791013,
+          "trajectory_seconds": 400.23859545370914,
+          "embedding_seconds": 7.1899738854222335
+        },
+        "conservative": {
+          "step_seconds": 7.910776027413751,
+          "trajectory_seconds": 573.7543219189625,
+          "embedding_seconds": 14.379947770844467
+        }
+      },
+      "group": "B",
+      "round_id": 45
+    },
+    {
+      "input_id": "msa_f3d9e3d13b73728a1ed144b5",
+      "tokens": 309,
+      "atoms": 2387,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 7.0712868603906855,
+      "vram_conservative_gb": 6.408935394551232,
+      "incremental_host_ram_conservative_gb": 3.893010013651685,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 1.2078925888483678
+        },
+        "central": {
+          "step_seconds": 4.91211252218217,
+          "trajectory_seconds": 353.8478765527519,
+          "embedding_seconds": 1.725560841211954
+        },
+        "conservative": {
+          "step_seconds": 6.1401406527277125,
+          "trajectory_seconds": 449.8098456909399,
+          "embedding_seconds": 3.451121682423908
+        }
+      },
+      "group": "A",
+      "round_id": 46
+    },
+    {
+      "input_id": "msa_830304201c3340b4024ad998",
+      "tokens": 667,
+      "atoms": 5152,
+      "effective_msa_depth_upper": 25,
+      "vram_central_gb": 13.130848462966918,
+      "vram_conservative_gb": 16.793741978370484,
+      "incremental_host_ram_conservative_gb": 7.00883714476463,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.270398318209568,
+          "trajectory_seconds": 373.9278822746698,
+          "embedding_seconds": 7.180647113616193
+        },
+        "central": {
+          "step_seconds": 6.200468609658316,
+          "trajectory_seconds": 444.0328026760821,
+          "embedding_seconds": 10.25806730516599
+        },
+        "conservative": {
+          "step_seconds": 9.40300981470038,
+          "trajectory_seconds": 678.2106870290266,
+          "embedding_seconds": 20.51613461033198
+        }
+      },
+      "group": "B",
+      "round_id": 46
+    },
+    {
+      "input_id": "msa_a4129256e9edc16b24668131",
+      "tokens": 780,
+      "atoms": 6061,
+      "effective_msa_depth_upper": 15,
+      "vram_central_gb": 15.95237979964776,
+      "vram_conservative_gb": 21.632271936067717,
+      "incremental_host_ram_conservative_gb": 8.435383365852461,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.94585904112423,
+          "trajectory_seconds": 421.2101328786961,
+          "embedding_seconds": 11.118931561270424
+        },
+        "central": {
+          "step_seconds": 6.995128283675564,
+          "trajectory_seconds": 499.65897985728947,
+          "embedding_seconds": 15.884187944672034
+        },
+        "conservative": {
+          "step_seconds": 11.67638338723527,
+          "trajectory_seconds": 837.3468371064688,
+          "embedding_seconds": 31.768375889344068
+        }
+      },
+      "group": "A",
+      "round_id": 47
+    },
+    {
+      "input_id": "msa_a9c18031f85f54496255e7a8",
+      "tokens": 457,
+      "atoms": 3550,
+      "effective_msa_depth_upper": 24,
+      "vram_central_gb": 9.038188313954667,
+      "vram_conservative_gb": 9.779610472922226,
+      "incremental_host_ram_conservative_gb": 4.905820327655926,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.4,
+          "trajectory_seconds": 313.0,
+          "embedding_seconds": 2.6841235867184876
+        },
+        "central": {
+          "step_seconds": 5.024322420362541,
+          "trajectory_seconds": 361.7025694253779,
+          "embedding_seconds": 3.834462266740697
+        },
+        "conservative": {
+          "step_seconds": 6.280403025453176,
+          "trajectory_seconds": 459.6282117817223,
+          "embedding_seconds": 7.668924533481394
+        }
+      },
+      "group": "B",
+      "round_id": 47
+    },
+    {
+      "input_id": "msa_8e3cc0a82035c29748199468",
+      "tokens": 780,
+      "atoms": 6018,
+      "effective_msa_depth_upper": 1210,
+      "vram_central_gb": 17.368005654868583,
+      "vram_conservative_gb": 23.75571071889895,
+      "incremental_host_ram_conservative_gb": 11.595262506970368,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.94585904112423,
+          "trajectory_seconds": 421.2101328786961,
+          "embedding_seconds": 14.42467130945863
+        },
+        "central": {
+          "step_seconds": 6.995128283675564,
+          "trajectory_seconds": 499.65897985728947,
+          "embedding_seconds": 20.606673299226614
+        },
+        "conservative": {
+          "step_seconds": 11.67638338723527,
+          "trajectory_seconds": 837.3468371064688,
+          "embedding_seconds": 41.21334659845323
+        }
+      },
+      "group": "A",
+      "round_id": 48
+    },
+    {
+      "input_id": "msa_6752582cb7578bcb90e5ac6e",
+      "tokens": 630,
+      "atoms": 4985,
+      "effective_msa_depth_upper": 1025,
+      "vram_central_gb": 13.25594394463794,
+      "vram_conservative_gb": 16.803461310949316,
+      "incremental_host_ram_conservative_gb": 8.717813674699263,
+      "runtime": {
+        "lower": {
+          "step_seconds": 5.043661449053822,
+          "trajectory_seconds": 358.05630143376754,
+          "embedding_seconds": 7.943246309521087
+        },
+        "central": {
+          "step_seconds": 5.933719351828026,
+          "trajectory_seconds": 425.36035462796184,
+          "embedding_seconds": 11.347494727887268
+        },
+        "conservative": {
+          "step_seconds": 8.735795227471531,
+          "trajectory_seconds": 631.5056659230072,
+          "embedding_seconds": 22.694989455774536
+        }
+      },
+      "group": "B",
+      "round_id": 48
+    },
+    {
+      "input_id": "msa_4decf1d66ce322a53bbac5ef",
+      "tokens": 566,
+      "atoms": 4354,
+      "effective_msa_depth_upper": 1149,
+      "vram_central_gb": 11.938532337150608,
+      "vram_conservative_gb": 14.54354956704572,
+      "incremental_host_ram_conservative_gb": 8.05765293839129,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.644064571314603,
+          "trajectory_seconds": 330.0845199920222,
+          "embedding_seconds": 6.241441546085335
+        },
+        "central": {
+          "step_seconds": 5.4636053780171805,
+          "trajectory_seconds": 392.4523764612026,
+          "embedding_seconds": 8.916345065836193
+        },
+        "conservative": {
+          "step_seconds": 7.671566479949282,
+          "trajectory_seconds": 557.0096535964498,
+          "embedding_seconds": 17.832690131672386
+        }
+      },
+      "group": "A",
+      "round_id": 49
+    },
+    {
+      "input_id": "msa_8223928eb3c1dcc25eaf451f",
+      "tokens": 614,
+      "atoms": 4707,
+      "effective_msa_depth_upper": 1133,
+      "vram_central_gb": 12.9873663229583,
+      "vram_conservative_gb": 16.32679886048573,
+      "incremental_host_ram_conservative_gb": 8.711313770501109,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.94467282753114,
+          "trajectory_seconds": 351.1270979271798,
+          "embedding_seconds": 7.623329345349645
+        },
+        "central": {
+          "step_seconds": 5.817262150036636,
+          "trajectory_seconds": 417.20835050256454,
+          "embedding_seconds": 10.890470493356636
+        },
+        "conservative": {
+          "step_seconds": 8.459060160181046,
+          "trajectory_seconds": 612.1342112126732,
+          "embedding_seconds": 21.780940986713272
+        }
+      },
+      "group": "B",
+      "round_id": 49
+    },
+    {
+      "input_id": "msa_74de876157cea46ae5cce6ec",
+      "tokens": 607,
+      "atoms": 4643,
+      "effective_msa_depth_upper": 1149,
+      "vram_central_gb": 12.842189986277075,
+      "vram_conservative_gb": 16.07734552078903,
+      "incremental_host_ram_conservative_gb": 8.641901869046379,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.901179712666504,
+          "trajectory_seconds": 348.0825798866553,
+          "embedding_seconds": 7.432345778365265
+        },
+        "central": {
+          "step_seconds": 5.766093779607652,
+          "trajectory_seconds": 413.62656457253564,
+          "embedding_seconds": 10.617636826236094
+        },
+        "conservative": {
+          "step_seconds": 8.340227030150311,
+          "trajectory_seconds": 603.8158921105218,
+          "embedding_seconds": 21.235273652472188
+        }
+      },
+      "group": "A",
+      "round_id": 50
+    },
+    {
+      "input_id": "msa_23b44fc98b96890aea6bceae",
+      "tokens": 577,
+      "atoms": 4422,
+      "effective_msa_depth_upper": 1143,
+      "vram_central_gb": 12.17000946362834,
+      "vram_conservative_gb": 14.937380878426886,
+      "incremental_host_ram_conservative_gb": 8.1997531359031,
+      "runtime": {
+        "lower": {
+          "step_seconds": 4.7134543483157305,
+          "trajectory_seconds": 334.9418043821011,
+          "embedding_seconds": 6.537325359239897
+        },
+        "central": {
+          "step_seconds": 5.545240409783212,
+          "trajectory_seconds": 398.16682868482485,
+          "embedding_seconds": 9.339036227485568
+        },
+        "conservative": {
+          "step_seconds": 7.846375061191408,
+          "trajectory_seconds": 569.2462542833986,
+          "embedding_seconds": 18.678072454971137
+        }
+      },
+      "group": "B",
+      "round_id": 50
+    }
+  ]
+}

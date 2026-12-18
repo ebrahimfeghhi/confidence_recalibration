@@ -1,0 +1,14 @@
+test_exact_disjoint (test_matching.Matching.test_exact_disjoint) ... ok
+test_excluded_option (test_matching.Matching.test_excluded_option) ... ok
+test_nonzero_optimum (test_matching.Matching.test_nonzero_optimum) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.153s
+
+OK
+test_gap_boundary_and_iptm_tie (test_selection.Selection.test_gap_boundary_and_iptm_tie) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

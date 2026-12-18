@@ -1,0 +1,116 @@
+{
+  "selection_audit": {
+    "seed": 2026121825,
+    "train_inputs": 2135,
+    "distinct_sequence_signatures": 2131,
+    "eligible_preparation_inputs": 2109,
+    "eligible_preparation_complexes": 2105,
+    "input_exclusions": {
+      "msa_11546d68b447d3ad64abf0af": "nonstandard protein residues",
+      "msa_23e367adabae1d1046d3af5d": "nonstandard protein residues",
+      "msa_24d024a08540cb73a8d7d520": "nonstandard protein residues",
+      "msa_2968165514b6929634f5dea9": "nonstandard protein residues",
+      "msa_2ada072c3e1d2c6046c3dcbd": "nonstandard protein residues",
+      "msa_44cfcd664007e4729a867588": "nonstandard protein residues",
+      "msa_50c2eb5495ccdbd5ef2617e1": "nonstandard protein residues",
+      "msa_5ebd6d9fa85a8ebbe491b9a0": "nonstandard protein residues",
+      "msa_5f1da8b62a9dd21c984737da": "nonstandard protein residues",
+      "msa_61397e9bbd3a7590a4e3deaf": "nonstandard protein residues",
+      "msa_621baa7bbfadffc3ba28fc67": "nonstandard protein residues",
+      "msa_68c12819ef30c2c9f5a870cf": "nonstandard protein residues",
+      "msa_72a78fb024dac5a74db3c73f": "nonstandard protein residues",
+      "msa_7622987692ab67a649cfae84": "nonstandard protein residues",
+      "msa_8669862dd7f03298dab59db6": "nonstandard protein residues",
+      "msa_ad586032cf687c5f37af6271": "nonstandard protein residues",
+      "msa_cc4e124150ca28c9ecbb2a6a": "nonstandard protein residues",
+      "msa_ccb89012d468a4b74c8e6ffd": "nonstandard protein residues",
+      "msa_d550a2c2087f3d6f42b97205": "original pilot or duplicate representation",
+      "msa_da96c47f3ec84835bc0750c8": "nonstandard protein residues",
+      "msa_dc60466c96e45699a581a5ba": "nonstandard protein residues",
+      "msa_e7b46c690e767c387689e6f6": "nonstandard protein residues",
+      "msa_ec88887e5a75588fe00d1277": "nonstandard protein residues",
+      "msa_f3ae48812227a3cc4e3d4e61": "nonstandard protein residues",
+      "msa_fb126b6c4c810125101f8c16": "nonstandard protein residues",
+      "msa_fef24181ba56cf16a4e847e0": "nonstandard protein residues"
+    },
+    "input_exclusion_counts": {
+      "nonstandard protein residues": 25,
+      "original pilot or duplicate representation": 1
+    },
+    "eligibility": {
+      "neither": 952,
+      "both": 973,
+      "B_only": 178,
+      "A_only": 2
+    },
+    "row_and_pair_audit": {
+      "scored_rows": 3022200,
+      "verified_score_rows": 3002550,
+      "cross_threshold_pairs_meeting_gap": 54004717,
+      "exact_iptm_ties_meeting_gap": 22,
+      "missing_or_unrecognized_mapping_method_rows": 19650,
+      "non_scored_rows": 309600,
+      "excluded_input_score_rows": 33300
+    },
+    "duplicate_signature_input_count": 4
+  },
+  "matching": {
+    "objective_milli": 0,
+    "method": "seeded exact-gap matching (global optimum zero)",
+    "target": 50
+  },
+  "matching_iterations": 1,
+  "preparation_exceptions": [],
+  "round_count": 50,
+  "complex_count": 100,
+  "pose_count": 200,
+  "A_gap_summary": {
+    "min": 0.303,
+    "q1": 0.3365,
+    "median": 0.3845,
+    "q3": 0.51975,
+    "max": 0.863,
+    "mean": 0.4607199999999999
+  },
+  "B_gap_summary": {
+    "min": 0.303,
+    "q1": 0.3365,
+    "median": 0.3845,
+    "q3": 0.51975,
+    "max": 0.863,
+    "mean": 0.4607199999999999
+  },
+  "median_absolute_round_gap_difference": 0.0,
+  "maximum_absolute_round_gap_difference": 0.0,
+  "primary_mask_unready": [],
+  "pose_specific_masks_unready": [
+    {
+      "input_id": "msa_88d136fe15a2022f37266512",
+      "group": "B",
+      "reference_instance": "pdb_00008gv6_G_H"
+    },
+    {
+      "input_id": "msa_aa31ffd318892be9500f3ad4",
+      "group": "A",
+      "reference_instance": "pdb_00004hem_F_+"
+    },
+    {
+      "input_id": "msa_03913cef1e1e8eaac0a8073a",
+      "group": "B",
+      "reference_instance": "pdb_00008yvk_G_H"
+    },
+    {
+      "input_id": "msa_06d9371116e836ea13c6a14b",
+      "group": "A",
+      "reference_instance": "pdb_00008u44_U_W"
+    },
+    {
+      "input_id": "msa_8dcd0806c816d6d877278dc2",
+      "group": "B",
+      "reference_instance": "pdb_00003ri5_I_O"
+    }
+  ],
+  "cpu_verified_option_count": 100,
+  "cpu_torch": "2.13.0+cpu",
+  "max_coordinate_error_angstrom": 7.598876948122779e-06
+}
