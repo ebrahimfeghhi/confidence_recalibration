@@ -10,6 +10,14 @@ How much of the gain from additional diffusion samples can a ranker recover whil
 - [Clifford et al. · Pocket restraints guided by B-cell epitope prediction improve Chai-1 antibody–antigen structure modeling](https://pmc.ncbi.nlm.nih.gov/articles/PMC13393073/) — Figure 1a compares the highest-confidence pose with the best DockQ among five poses across 1,628 antibody–antigen complexes. The AF3 predictions share a single trunk, giving a fixed-budget comparison.
 - [Jing et al. · Promera (bioRxiv, 2026)](https://www.biorxiv.org/content/10.64898/2026.06.07.729267v1.full.pdf#page=18) — Figure 11 separates ipTM–DockQ correlation within a seed from correlation between seed averages. For Protenix-v1 on antibodies, Pearson correlation was 0.08 within seeds and 0.23 across seeds.
 
+## Pose diversity and shortlists for molecular dynamics
+
+- [Raouraoua et al. · MassiveFold at CAPRI Round 55 (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC13648903/) — The authors grouped AF2 predictions into five clusters by TM-score relative to the highest-confidence prediction and kept the most confident pose in each cluster. Across three antibody–antigen targets, best-of-five DockQ was generally similar to the AF2 baseline (Fig. 1). This comparison did not isolate the effect of diversity against the five highest-confidence poses from the same pool.
+- [Scafuri et al. · Enhanced Molecular Dynamics Method to Efficiently Increase the Discrimination Capability of Computational Protein–Protein Docking (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8582249/) — The authors used scaled molecular dynamics to rerank cluster representatives. All eight systems already had a near-native representative among the 20 highest-ranked clusters. This selection criterion limits what the study can tell us about how often a shortlist captures a near-native pose.
+- [Costa et al. · Overcoming structural complexity in Galectin-3BP through an integrative computational antibody design workflow (2026)](https://doi.org/10.1016/j.compbiomed.2026.111550) — The authors selected candidates using several combinations of REF15 and ΔHADDOCK scores before heated molecular dynamics (§§2.5–2.6). This single-antigen study diversified candidates through scoring criteria and did not benchmark structural clustering at a fixed budget of five poses.
+
+**Open question.** For the same pool of Protenix v2 predictions, how often does a structurally diverse shortlist of five contain an acceptable, medium or high-quality pose compared with the top five by ipTM? Report success across all targets separately from recovery among targets where the full pool contains a qualifying pose.
+
 ## Reranking baselines
 
 - [ABAG-Rank](https://pmc.ncbi.nlm.nih.gov/articles/PMC13588714/) — Uses pooled inter-chain PAE and Cα distance statistics across 50 AF3 poses per complex, generated with 10 seeds and five diffusion samples per seed.
