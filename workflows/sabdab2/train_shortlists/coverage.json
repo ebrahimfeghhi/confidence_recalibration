@@ -1,0 +1,96 @@
+{
+  "snapshot": {
+    "source": "train_pose15/sabdab2_train_val_master.csv",
+    "source_size_bytes": 728396199,
+    "source_mtime_utc": "2026-12-18T17:18:23Z",
+    "snapshot_file": "train15_scores.csv.gz",
+    "snapshot_sha256_uncompressed_csv": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+    "snapshot_compressed_bytes": 55457181,
+    "train_rows": 3365100,
+    "seed_range": [
+      500000,
+      500014
+    ],
+    "completed_train_marker": {
+      "inputs": 2135,
+      "poses_per_seed": 30,
+      "rows": 3365100,
+      "seeds_per_input": 15,
+      "total_seed_bundles": 32025,
+      "wave": 2
+    },
+    "inventory_sha256": "84f7b77a9b8afa81356a2bd7fd1d94dc89d9c48717633ecc6409b3e903806e83"
+  },
+  "coverage": {
+    "distinct_predictions": 960750,
+    "interfaces_expected": 7478,
+    "native_interfaces_expected": 6784,
+    "mapping_method_ost_global": 2377396,
+    "conflicting_pose_reference_mappings": 0,
+    "duplicate_pose_interface_rows": 0,
+    "missing_pose_interface_rows": 0,
+    "scored_interfaces": 6784,
+    "scored_rows": 3052800,
+    "blank_mapping_method_rows": 19800,
+    "noncontact_interfaces": 694,
+    "noncontact_rows": 312300,
+    "mapping_method_max_total_dockq": 459900,
+    "mapping_method_unique_sequence": 195704,
+    "train_inputs": 2135,
+    "all_reference_instances": 3662,
+    "scored_reference_instances": 3662,
+    "missing_distinct_predictions": 0,
+    "inputs_without_complete_prediction_grid": 0,
+    "excluded_native_interfaces": 0,
+    "total_csv_rows": 3365100,
+    "expected_predictions": 960750,
+    "inputs_with_450_predictions": 2135,
+    "scored_inputs": 2135,
+    "inputs_without_scored_interfaces": 0,
+    "expected_noncontact_interfaces": 694,
+    "missing_or_invalid_native_score_rows": 0,
+    "equivalent_chain_provenance_errors": 0,
+    "unexpected_interface_groups": 0,
+    "missing_interface_groups": 0
+  },
+  "exclusions": [],
+  "weighting": "interface within reference, reference within input, equal distinct model input; interface-only sensitivity also provided",
+  "thresholds_inclusive": [
+    0.23,
+    0.49,
+    0.8
+  ],
+  "prefixes": [
+    1,
+    5,
+    10,
+    15
+  ],
+  "monotonicity_and_oracle_checks": "passed",
+  "gains": [
+    {
+      "from_K": 1,
+      "to_K": 5,
+      "success_dockq_ge_0.23_pp": 2.329922275396264,
+      "success_dockq_ge_0.49_pp": 2.1686578646664145,
+      "success_dockq_ge_0.80_pp": 5.227599455082569,
+      "mean_best_dockq_gain": 0.03137286589609334
+    },
+    {
+      "from_K": 5,
+      "to_K": 10,
+      "success_dockq_ge_0.23_pp": 1.6447187484250776,
+      "success_dockq_ge_0.49_pp": 0.7380952380952479,
+      "success_dockq_ge_0.80_pp": 1.0543065313557136,
+      "mean_best_dockq_gain": 0.013364822204546933
+    },
+    {
+      "from_K": 10,
+      "to_K": 15,
+      "success_dockq_ge_0.23_pp": 1.344681339997507,
+      "success_dockq_ge_0.49_pp": 0.6217798594847679,
+      "success_dockq_ge_0.80_pp": 0.4746291959406719,
+      "mean_best_dockq_gain": 0.008924834862767739
+    }
+  ]
+}
