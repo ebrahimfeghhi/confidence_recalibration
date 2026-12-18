@@ -1,0 +1,80 @@
+{
+  "completed_rounds": 5,
+  "A_rescue": {
+    "attempted": 5,
+    "success": 2,
+    "reversal": 3,
+    "tie": 0,
+    "invalid": 0,
+    "geometry_flagged": 2,
+    "success_rate_all": 0.4,
+    "wilson95_all": [
+      0.11762077423264783,
+      0.769275718723987
+    ],
+    "success_rate_valid_nontied": 0.4,
+    "wilson95_valid_nontied": [
+      0.11762077423264783,
+      0.769275718723987
+    ],
+    "strict_physical_nontied": 3,
+    "strict_physical_successes": 2,
+    "strict_physical_success_rate": 0.6666666666666666,
+    "wilson95_strict": [
+      0.2076596008020477,
+      0.9385080552796037
+    ]
+  },
+  "B_retention": {
+    "attempted": 5,
+    "success": 5,
+    "reversal": 0,
+    "tie": 0,
+    "invalid": 0,
+    "geometry_flagged": 2,
+    "success_rate_all": 1.0,
+    "wilson95_all": [
+      0.5655175352168251,
+      1
+    ],
+    "success_rate_valid_nontied": 1.0,
+    "wilson95_valid_nontied": [
+      0.5655175352168251,
+      1
+    ],
+    "strict_physical_nontied": 3,
+    "strict_physical_successes": 3,
+    "strict_physical_success_rate": 1.0,
+    "wilson95_strict": [
+      0.4385029682449546,
+      1
+    ]
+  },
+  "eta": {
+    "central_hours_remaining": 14.766841285282759,
+    "lower_hours_remaining": 12.642147277763696,
+    "upper_hours_remaining": 17.599766628641508,
+    "estimated_finish_est": "Dec 19, 5:17 AM EST",
+    "observed_size_rates": {
+      "353": 4.95,
+      "448": 6.385796014705141,
+      "508": 7.2725358207643565,
+      "582": 8.53748611963487,
+      "593": 8.69502379742584,
+      "611": 8.94785628034068,
+      "713": 10.927004871716989,
+      "737": 11.39086936873916,
+      "786": 12.282848772406577,
+      "819": 13.004943361692131,
+      "901": 14.898935157779071
+    },
+    "size_power_exponent": 1.1727948725853026,
+    "notes": "Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval."
+  },
+  "resources": {
+    "current_account_ram_gb": 106.321444864,
+    "peak_account_ram_gb": 107.702145024,
+    "peak_account_cpu_cores": 7.60175748262609,
+    "peak_workspace_gb": 14.207504384
+  }
+}
