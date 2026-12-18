@@ -92,17 +92,21 @@ def load_poses(items, device, skip=(), check_layout=False):
             all_xyz, bb_xyz, seg = [], [], []
             layout = []
             for ri, res in enumerate(chain):
+                atoms = sorted(res, key=lambda at: (at.name, at.element.name)) if check_layout else res
                 if check_layout:
-                    layout.append((res.name, tuple((at.name, at.element.name) for at in res
+                    layout.append((res.name, tuple((at.name, at.element.name) for at in atoms
                                                    if at.name not in skip)))
                 bb = {}
-                for at in res:
+                for at in atoms:
                     if at.name in skip:
                         continue
                     all_xyz.append([at.pos.x, at.pos.y, at.pos.z]); seg.append(ri)
                     if at.name in BACKBONE:
                         bb[at.name] = [at.pos.x, at.pos.y, at.pos.z]
-                # a residue missing a backbone atom would break the fixed shape; use CA as filler
+                # Strict verified-pose mode must not invent backbone coordinates.
+                if check_layout and any(name not in bb for name in BACKBONE):
+                    raise ValueError(f"{p}: required backbone atom missing in chain {ch1}/{ch2}, residue {ri+1}")
+                # The older non-strict caller retains its historical fallback.
                 ca = bb.get("CA", [0.0, 0.0, 0.0])
                 bb_xyz.append([bb.get(a, ca) for a in BACKBONE])
             out.append((np.asarray(all_xyz, np.float32), np.asarray(bb_xyz, np.float32),
