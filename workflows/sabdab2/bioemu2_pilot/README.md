@@ -1,5 +1,7 @@
 # BioEmu2 matched-pose feasibility study (issue #24)
 
+**Update:** The approved pilot finished on 18 December 2026. See [RESULTS.md](RESULTS.md) for outcomes and folding restoration, and [pilot-results.json](pilot-results.json) for complete metrics. The original CPU-only review plan is preserved below.
+
 **Review only.** CPU preparation is complete. This directory contains a disabled experiment specification, not a job launcher. No inference (CPU or GPU), device probe, GPU reservation, benchmark or scheduled job was performed. Approval is required for the plan, experimental coordinate conversion and subsequent GPU setup. Folding and scoring were left running.
 
 ## Exact input and setup checks
