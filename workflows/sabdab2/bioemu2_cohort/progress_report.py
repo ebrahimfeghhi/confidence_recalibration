@@ -66,7 +66,10 @@ def eta(result):
 
 def plot_scores(result,dest):
     rows=[r for r in result['round_comparisons'] if r['comparison']!='invalid'];n=result['completed_rounds']
-    lim=max([max(r['acceptable_mean_irmsd'],r['incorrect_mean_irmsd']) for r in rows]+[1])*1.12
+    pilot=json.loads((HERE/'pilot_shared_union_reference.json').read_text())
+    pilot_x=pilot['poses']['good']['summary']['replica_averaged_mean']
+    pilot_y=pilot['poses']['bad']['summary']['replica_averaged_mean']
+    lim=max([max(r['acceptable_mean_irmsd'],r['incorrect_mean_irmsd']) for r in rows]+[1,pilot_x,pilot_y])*1.12
     fig,axes=plt.subplots(1,2,figsize=(10.1,5.0),sharex=True,sharey=True)
     fig.patch.set_facecolor('white')
     palette={'success':'#176D68','reversal':'#B85A42','tie':'#808080'}
@@ -79,6 +82,9 @@ def plot_scores(result,dest):
             c=palette[row['comparison']];hollow=row['geometry_flagged']
             ax.scatter(row['acceptable_mean_irmsd'],row['incorrect_mean_irmsd'],s=47,facecolor='none' if hollow else c,
                        edgecolor=c,linewidth=1.7 if hollow else .65,zorder=3,alpha=.9)
+        if g=='A':
+            ax.scatter(pilot_x,pilot_y,s=155,marker='*',color='#6D5191',edgecolor='white',linewidth=1.0,zorder=5)
+            ax.annotate('Original pilot',(pilot_x,pilot_y),xytext=(8,-2),textcoords='offset points',fontsize=9,color='#6D5191',va='center',zorder=6)
         metric=result['A_rescue' if g=='A' else 'B_retention']
         ax.set_title(title,loc='left',fontsize=12,fontweight='bold',pad=12)
         ax.text(.045,.95,f'{metric["success"]}/{metric["attempted"]} correct',transform=ax.transAxes,fontsize=11,va='top',color='#175B55',fontweight='bold',bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=2))
@@ -86,8 +92,8 @@ def plot_scores(result,dest):
         ax.spines[['top','right']].set_visible(False)
     axes[0].set_ylabel('Incorrect pose mean iRMSD (Å)',fontsize=10)
     fig.suptitle(f'BioEmu2 pose stability  |  {n}/50 matched rounds',fontsize=17,fontweight='bold',x=.51,y=.99)
-    fig.text(.5,.019,'Above diagonal = acceptable pose is more stable  ·  Hollow markers = at least one flagged geometry frame',ha='center',fontsize=9,color='#465254')
-    fig.tight_layout(rect=[0,.06,1,.93]);fig.savefig(dest/'bioemu2_scores.png',dpi=180,bbox_inches='tight');plt.close(fig)
+    fig.text(.5,.019,'Above diagonal = acceptable pose is more stable  ·  Hollow markers = geometry flagged\nPurple star = original pilot, three-replica mean on the shared union mask',ha='center',fontsize=9,color='#465254')
+    fig.tight_layout(rect=[0,.10,1,.93]);fig.savefig(dest/'bioemu2_scores.png',dpi=180,bbox_inches='tight');plt.close(fig)
 
 
 def plot_rates(result,dest):
@@ -129,7 +135,7 @@ def publish(n):
         a,b=summary['A_rescue'],summary['B_retention']
         status={**summary,'eta':est,'resources':resources};atomic(dest/'status.json',status)
         eta_text=f'**{est["central_hours_remaining"]:.1f} h remaining**, approximately {est["estimated_finish_est"]} (scenario {est["lower_hours_remaining"]:.1f}–{est["upper_hours_remaining"]:.1f} h).' if n<50 else 'All rounds complete.'
-        body=f'''## Progress — {n}/50 rounds\n\n| Metric | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success | {format_rate(a)} | {format_rate(b)} |\n| Ties / invalid | {a['tie']} / {a['invalid']} | {b['tie']} / {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nETA: {eta_text}\n\nAccount RAM {resources['current_account_ram_gb']:.1f} GB, observed peak {resources['peak_account_ram_gb']:.1f} GB. Folding restoration is armed.\n\nThe score plot compares mean interface RMSD for each pair; points above the diagonal favor the acceptable pose. Cumulative rates include ties and invalid outcomes in the denominator.\n'''
+        body=f'''## Progress — {n}/50 rounds\n\n| Metric | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success | {format_rate(a)} | {format_rate(b)} |\n| Ties / invalid | {a['tie']} / {a['invalid']} | {b['tie']} / {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nETA: {eta_text}\n\nAccount RAM {resources['current_account_ram_gb']:.1f} GB, observed peak {resources['peak_account_ram_gb']:.1f} GB. Folding restoration is armed.\n\nThe score plot compares mean interface RMSD for each pair; points above the diagonal favor the acceptable pose. The purple star is the original issue #24 pilot remeasured on the same type of shared union mask (three-replica mean). Cohort rates use the 50 matched rounds. Cumulative rates include ties and invalid outcomes in the denominator.\n'''
         (dest/'README.md').write_text(body+'\n[Pose stability plot](bioemu2_scores.png) · [Cumulative rate plot](bioemu2_rates.png)\n')
         repo=HERE.parents[2];sp.run(['git','-C',str(repo),'add',str(dest)],check=True,timeout=60)
         if sp.run(['git','-C',str(repo),'diff','--cached','--quiet'],timeout=10).returncode==1:
