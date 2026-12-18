@@ -24,6 +24,15 @@ def main():
         if ram>=MAX_RAM or host<150e9 or disk>=MAX_DISK or time.time()-state['started']>=24*3600:
             h.log('Independent resource/time guard requested safe stop')
             sp.run(['systemctl','--user','stop','--no-block',h.PILOT],check=True,timeout=20)
+            return
+        progress=OUTPUT/'progress.json'
+        published=OUTPUT/'published-progress-rounds.json'
+        if progress.exists():
+            n=json.loads(progress.read_text())['completed_rounds']
+            posted=json.loads(published.read_text()) if published.exists() else []
+            if any(i not in posted for i in range(5,n+1,5)):
+                env={**os.environ,'CUDA_VISIBLE_DEVICES':'','HIP_VISIBLE_DEVICES':'','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1','MPLCONFIGDIR':str(ROOT/'cache/matplotlib')}
+                sp.run([str(Path.home()/'Protenix/.venv/bin/python'),'-B',str(HERE/'progress_report.py'),'--publish'],env=env,check=True,timeout=300)
         return
     if current=='deactivating':return # ExecStopPost is restoring/publishing.
     # An inactive/failed unit has no remaining worker processes; the idempotent

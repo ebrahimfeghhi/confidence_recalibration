@@ -1,5 +1,7 @@
 """After any exit, restore folding first and publish the completed/partial cohort report."""
 import json
+import fcntl
+import os
 from pathlib import Path
 import re
 import subprocess as sp
@@ -53,6 +55,10 @@ def publish(restoration_error):
     report=f'''# BioEmu2 balanced cohort execution\n\nStatus: {run_status}. Completed matched rounds: {done}/50. Folding restored: **{restored}**.\n\n| Outcome | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success / attempted | {rate(a)} | {rate(b)} |\n| 95% Wilson interval | {interval(a)} | {interval(b)} |\n| Reversal | {a['reversal']} | {b['reversal']} |\n| Tie | {a['tie']} | {b['tie']} |\n| Invalid | {a['invalid']} | {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nMean iRMSD uses the shared union of original contact residue CA atoms in the selected model pair. Lower is favorable. One sequential 70-step trajectory per original pose. See `results.json` for replica-level and per-frame values, physicality, and strict sensitivities. `cumulative.csv` reports every completed matched round. Partial records after the last completed barrier are retained separately. This deliberately balanced cohort does not estimate natural prevalence.\n\nSampling wall time: {result['execution']['sampling_wall_seconds']/3600:.2f} h. Observed resource peaks (bytes unless explicitly labeled): `{json.dumps(peaks)}`. Folding progress after restoration: `{json.dumps(state.get('restore_progress',{}))}`.\n'''
     if state.get('failure'):report+='\nRun stopped: '+clean(state['failure'])+'\n'
     if restoration_error:report+='\nRestoration verification issue: '+clean(restoration_error)+'\n'
+    if done:
+        env={**os.environ,'CUDA_VISIBLE_DEVICES':'','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1','MPLCONFIGDIR':str(ROOT/'cache/matplotlib')}
+        plotted=sp.run([str(Path.home()/'Protenix/.venv/bin/python'),'-B',str(HERE/'progress_report.py'),'--rounds',str(done),'--preview-dir',str(directory)],env=env,check=False,timeout=90)
+        if plotted.returncode==0:report+='\n[Pose stability plot](bioemu2_scores.png) · [Cumulative rates](bioemu2_rates.png)\n'
     (directory/'README.md').write_text(report)
     review=HERE.parents[2]
     sp.run(['git','-C',str(review),'add',str(directory)],check=True,timeout=60)
@@ -70,6 +76,8 @@ if __name__=='__main__':
     restore_error=None
     try:h.restore()
     except Exception as exc:restore_error=str(exc)
-    publish(restore_error)
+    with (OUTPUT/'progress-publish.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        publish(restore_error)
     if h.STATE.exists() and json.loads(h.STATE.read_text()).get('restored'):
         sp.run(['systemctl','--user','stop','bioemu2-cohort25-fallback.timer','bioemu2-cohort25-watchdog.timer'],timeout=15,check=False)
