@@ -17,7 +17,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter,MaxNLocator
 
-from round_results import collect,atomic,OUTPUT,HERE
+from round_results import collect,atomic,OUTPUT,HERE,wilson
 
 REPO='ebrahimfeghhi/confidence_recalibration'
 MANIFEST=HERE/'cohort_manifest.json'
@@ -29,6 +29,20 @@ def snapshot(n):
     out=collect(m)
     if out['completed_rounds']!=n:raise RuntimeError('Requested round snapshot is incomplete')
     return out
+
+
+def include_first(metric):
+    # Display the combined rescue count while retaining matched-cohort statistics.
+    m=dict(metric)
+    m['attempted']+=1;m['success']+=1
+    m['success_rate_all']=m['success']/m['attempted']
+    m['wilson95_all']=wilson(m['success'],m['attempted'])
+    valid=m['success']+m['reversal']
+    m['success_rate_valid_nontied']=m['success']/valid;m['wilson95_valid_nontied']=wilson(m['success'],valid)
+    m['strict_physical_nontied']+=1;m['strict_physical_successes']+=1
+    m['strict_physical_success_rate']=m['strict_physical_successes']/m['strict_physical_nontied']
+    m['wilson95_strict']=wilson(m['strict_physical_successes'],m['strict_physical_nontied'])
+    return m
 
 
 def eta(result):
@@ -84,33 +98,36 @@ def plot_scores(result,dest):
                        edgecolor=c,linewidth=1.7 if hollow else .65,zorder=3,alpha=.9)
         if g=='A':
             ax.scatter(pilot_x,pilot_y,s=155,marker='*',color='#6D5191',edgecolor='white',linewidth=1.0,zorder=5)
-            ax.annotate('Original pilot',(pilot_x,pilot_y),xytext=(8,-2),textcoords='offset points',fontsize=9,color='#6D5191',va='center',zorder=6)
-        metric=result['A_rescue' if g=='A' else 'B_retention']
+            ax.annotate('First comparison',(pilot_x,pilot_y),xytext=(8,-2),textcoords='offset points',fontsize=9,color='#6D5191',va='center',zorder=6)
+        metric=include_first(result['A_rescue']) if g=='A' else result['B_retention']
         ax.set_title(title,loc='left',fontsize=12,fontweight='bold',pad=12)
         ax.text(.045,.95,f'{metric["success"]}/{metric["attempted"]} correct',transform=ax.transAxes,fontsize=11,va='top',color='#175B55',fontweight='bold',bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=2))
         ax.set_xlabel('Acceptable pose mean iRMSD (Å)',fontsize=10);ax.set_xlim(0,lim);ax.set_ylim(0,lim);ax.set_aspect('equal',adjustable='box');ax.grid(lw=.5,alpha=.18)
         ax.spines[['top','right']].set_visible(False)
     axes[0].set_ylabel('Incorrect pose mean iRMSD (Å)',fontsize=10)
     fig.suptitle(f'BioEmu2 pose stability  |  {n}/50 matched rounds',fontsize=17,fontweight='bold',x=.51,y=.99)
-    fig.text(.5,.019,'Above diagonal = acceptable pose is more stable  ·  Hollow markers = geometry flagged\nPurple star = original pilot, three-replica mean on the shared union mask',ha='center',fontsize=9,color='#465254')
+    fig.text(.5,.019,'Above diagonal = acceptable pose is more stable  ·  Hollow markers = geometry flagged\nPurple star = first comparison (three-replica mean); included in rescue count',ha='center',fontsize=9,color='#465254')
     fig.tight_layout(rect=[0,.10,1,.93]);fig.savefig(dest/'bioemu2_scores.png',dpi=180,bbox_inches='tight');plt.close(fig)
 
 
 def plot_rates(result,dest):
     cumul=result['cumulative'];n=result['completed_rounds'];fig,ax=plt.subplots(figsize=(8.7,4.5))
     for name,label,c in [('A_rescue','Rescue iPTM mistakes','#247883'),('B_retention','Retain correct selections','#B85A42')]:
-        x=np.array([r['completed_rounds'] for r in cumul]);y=np.array([r[name]['success_rate_all'] for r in cumul]);bounds=np.array([r[name]['wilson95_all'] for r in cumul]);
+        x=np.array([r['completed_rounds'] for r in cumul]);metrics=[include_first(r[name]) if name=='A_rescue' else r[name] for r in cumul]
+        y=np.array([m['success_rate_all'] for m in metrics]);bounds=np.array([m['wilson95_all'] for m in metrics])
+        if name=='A_rescue':
+            x=np.r_[0,x];y=np.r_[1,y];bounds=np.vstack([wilson(1,1),bounds])
         ax.plot(x,y,color=c,lw=2.2,marker='o',ms=3,label=label);ax.fill_between(x,bounds[:,0],bounds[:,1],color=c,alpha=.12,lw=0)
     ax.set(xlabel='Completed matched rounds',ylabel='Success rate',xlim=(0,50),ylim=(0,1.03));ax.yaxis.set_major_formatter(PercentFormatter(1));ax.xaxis.set_major_locator(MaxNLocator(integer=True,nbins=10))
     ax.grid(axis='y',alpha=.25);ax.spines[['top','right']].set_visible(False);ax.legend(loc='center right',frameon=False);ax.set_title(f'Running BioEmu2 accuracy  |  {n}/50 rounds',loc='left',fontsize=15,fontweight='bold')
-    fig.text(.12,.01,'Shaded bands: 95% Wilson intervals. Invalid or tied comparisons remain in the denominator.',fontsize=9,color='#4a4a4a')
+    fig.text(.12,.01,'Rescue includes the first comparison. Shaded bands: 95% Wilson intervals; ties/invalid remain in denominator.',fontsize=9,color='#4a4a4a')
     fig.tight_layout(rect=[0,.05,1,1]);fig.savefig(dest/'bioemu2_rates.png',dpi=180,bbox_inches='tight');plt.close(fig)
 
 
 def make(n,dest):
     dest.mkdir(parents=True,exist_ok=True);result=snapshot(n);est=eta(result)
     plot_scores(result,dest);plot_rates(result,dest)
-    return {k:result[k] for k in ('completed_rounds','A_rescue','B_retention')},est
+    return {**{k:result[k] for k in ('completed_rounds','A_rescue','B_retention')},'A_rescue_including_first':include_first(result['A_rescue'])},est
 
 
 def telemetry():
@@ -132,10 +149,10 @@ def publish(n):
         marker=OUTPUT/'published-progress-rounds.json';posted=json.loads(marker.read_text()) if marker.exists() else []
         if n in posted:return
         dest=HERE/'live_progress';summary,est=make(n,dest);resources=telemetry()
-        a,b=summary['A_rescue'],summary['B_retention']
+        a,b=summary['A_rescue_including_first'],summary['B_retention']
         status={**summary,'eta':est,'resources':resources};atomic(dest/'status.json',status)
         eta_text=f'**{est["central_hours_remaining"]:.1f} h remaining**, approximately {est["estimated_finish_est"]} (scenario {est["lower_hours_remaining"]:.1f}–{est["upper_hours_remaining"]:.1f} h).' if n<50 else 'All rounds complete.'
-        body=f'''## Progress — {n}/50 rounds\n\n| Metric | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success | {format_rate(a)} | {format_rate(b)} |\n| Ties / invalid | {a['tie']} / {a['invalid']} | {b['tie']} / {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nETA: {eta_text}\n\nAccount RAM {resources['current_account_ram_gb']:.1f} GB, observed peak {resources['peak_account_ram_gb']:.1f} GB. Folding restoration is armed.\n\nThe score plot compares mean interface RMSD for each pair; points above the diagonal favor the acceptable pose. The purple star is the original issue #24 pilot remeasured on the same type of shared union mask (three-replica mean). Cohort rates use the 50 matched rounds. Cumulative rates include ties and invalid outcomes in the denominator.\n'''
+        body=f'''## Progress — {n}/50 rounds\n\n| Metric | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success | {format_rate(a)} | {format_rate(b)} |\n| Ties / invalid | {a['tie']} / {a['invalid']} | {b['tie']} / {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nETA: {eta_text}\n\nAccount RAM {resources['current_account_ram_gb']:.1f} GB, observed peak {resources['peak_account_ram_gb']:.1f} GB. Folding restoration is armed.\n\nThe score plot compares mean interface RMSD for each pair; points above the diagonal favor the acceptable pose. The purple star is the first comparison remeasured on the same type of shared union mask (three-replica mean), and is included in the displayed rescue rate. Matched-cohort-only rescue is retained in the progress data. Cumulative rates include ties and invalid outcomes in the denominator.\n'''
         (dest/'README.md').write_text(body+'\n[Pose stability plot](bioemu2_scores.png) · [Cumulative rate plot](bioemu2_rates.png)\n')
         repo=HERE.parents[2];sp.run(['git','-C',str(repo),'add',str(dest)],check=True,timeout=60)
         if sp.run(['git','-C',str(repo),'diff','--cached','--quiet'],timeout=10).returncode==1:
