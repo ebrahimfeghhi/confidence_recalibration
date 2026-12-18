@@ -8,7 +8,7 @@ import subprocess as sp
 import time
 
 from launch_cohort import h, HERE, ROOT, OUTPUT, MAX_RAM
-from round_results import collect, csv_for
+from round_results import collect, csv_for, wilson
 
 REPO_NAME='ebrahimfeghhi/confidence_recalibration'
 
@@ -39,6 +39,11 @@ def publish(restoration_error):
         peaks['min_host_available_ram_bytes']=min(r['available_ram_bytes'] for r in samples)
         peaks['max_gpu_used_mib']={str(c):max(r['cards'][str(c)]['memory_mib'] for r in samples) for c in h.CARDS}
     run_status=state.get('status','unknown');restored=bool(state.get('restored'))
+    rescue=result['A_rescue'];combined=dict(rescue);combined['attempted']+=1;combined['success']+=1
+    combined['success_rate_all']=combined['success']/combined['attempted'];combined['wilson95_all']=wilson(combined['success'],combined['attempted'])
+    valid=combined['success']+combined['reversal'];combined['success_rate_valid_nontied']=combined['success']/valid;combined['wilson95_valid_nontied']=wilson(combined['success'],valid)
+    combined['strict_physical_nontied']+=1;combined['strict_physical_successes']+=1;combined['strict_physical_success_rate']=combined['strict_physical_successes']/combined['strict_physical_nontied'];combined['wilson95_strict']=wilson(combined['strict_physical_successes'],combined['strict_physical_nontied'])
+    result['A_rescue_including_first']=combined
     result['execution']={'status':run_status,'failure':state.get('failure'),'sampled_peaks':peaks,'folding_restored':restored,
                          'restoration_error':restoration_error,'new_completed_folds_after_resume':state.get('restore_progress',{}),
                          'sampling_wall_seconds':(state.get('ended',time.time())-state.get('sampling_started',state['started']))}
@@ -49,10 +54,10 @@ def publish(restoration_error):
     for entry in result['cumulative']:
         for group,label in [('A','A_rescue'),('B','B_retention')]:rows.append({'round':entry['completed_rounds'],'group':group,**entry[label]})
     csv_for(directory/'cumulative.csv',rows)
-    a,b=result['A_rescue'],result['B_retention'];done=result['completed_rounds']
+    a,b=result['A_rescue_including_first'],result['B_retention'];done=result['completed_rounds']
     def rate(v):return f'{v["success"]}/{v["attempted"]} ({100*v["success_rate_all"]:.1f}%)' if v['attempted'] else 'n/a'
     def interval(v):return f'{100*v["wilson95_all"][0]:.1f}–{100*v["wilson95_all"][1]:.1f}%' if v['wilson95_all'] else 'n/a'
-    report=f'''# BioEmu2 balanced cohort execution\n\nStatus: {run_status}. Completed matched rounds: {done}/50. Folding restored: **{restored}**.\n\n| Outcome | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success / attempted | {rate(a)} | {rate(b)} |\n| 95% Wilson interval | {interval(a)} | {interval(b)} |\n| Reversal | {a['reversal']} | {b['reversal']} |\n| Tie | {a['tie']} | {b['tie']} |\n| Invalid | {a['invalid']} | {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nMean iRMSD uses the shared union of original contact residue CA atoms in the selected model pair. Lower is favorable. One sequential 70-step trajectory per original pose. See `results.json` for replica-level and per-frame values, physicality, and strict sensitivities. `cumulative.csv` reports every completed matched round. Partial records after the last completed barrier are retained separately. This deliberately balanced cohort does not estimate natural prevalence.\n\nSampling wall time: {result['execution']['sampling_wall_seconds']/3600:.2f} h. Observed resource peaks (bytes unless explicitly labeled): `{json.dumps(peaks)}`. Folding progress after restoration: `{json.dumps(state.get('restore_progress',{}))}`.\n'''
+    report=f'''# BioEmu2 balanced cohort execution\n\nStatus: {run_status}. Completed matched rounds: {done}/50. Folding restored: **{restored}**.\n\n| Outcome | Group A rescue including first comparison | Group B retention |\n|---|---:|---:|\n| Success / attempted | {rate(a)} | {rate(b)} |\n| 95% Wilson interval | {interval(a)} | {interval(b)} |\n| Reversal | {a['reversal']} | {b['reversal']} |\n| Tie | {a['tie']} | {b['tie']} |\n| Invalid | {a['invalid']} | {b['invalid']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nMean iRMSD uses the shared union of original contact residue CA atoms in the selected model pair. Lower is favorable. One sequential 70-step trajectory per original pose. See `results.json` for replica-level and per-frame values, physicality, and strict sensitivities. `cumulative.csv` reports every completed matched round. Partial records after the last completed barrier are retained separately. The first comparison is included in the displayed rescue count. Matched-cohort rescue alone is {rescue['success']}/{rescue['attempted']}. The balanced cohort measures conditional rescue and retention rates.\n\nSampling wall time: {result['execution']['sampling_wall_seconds']/3600:.2f} h. Observed resource peaks (bytes unless explicitly labeled): `{json.dumps(peaks)}`. Folding progress after restoration: `{json.dumps(state.get('restore_progress',{}))}`.\n'''
     if state.get('failure'):report+='\nRun stopped: '+clean(state['failure'])+'\n'
     if restoration_error:report+='\nRestoration verification issue: '+clean(restoration_error)+'\n'
     if done:
