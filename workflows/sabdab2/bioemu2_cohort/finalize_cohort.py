@@ -72,4 +72,4 @@ if __name__=='__main__':
     except Exception as exc:restore_error=str(exc)
     publish(restore_error)
     if h.STATE.exists() and json.loads(h.STATE.read_text()).get('restored'):
-        sp.run(['systemctl','--user','stop','bioemu2-cohort25-fallback.timer'],timeout=15,check=False)
+        sp.run(['systemctl','--user','stop','bioemu2-cohort25-fallback.timer','bioemu2-cohort25-watchdog.timer'],timeout=15,check=False)
