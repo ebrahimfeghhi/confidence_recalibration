@@ -18,11 +18,13 @@ The job runs in its own user systemd service, capped at 36 CPU cores, 45 GiB sof
 
 ## Run and resume
 
-Define `FOLD_ROOT` as the existing fold-preflight data root and `OUTPUT` as its `training_ready/pose-to-pose-dockq-15seeds` directory (with `plans`, `train`, `val`, `tmp`, `logs` subdirectories). Use the existing Protenix Python and ensure GPU devices remain hidden. 
+Define `FOLD_ROOT` as the existing fold-preflight data root and `OUTPUT` as its `training_ready/pose-to-pose-dockq-15seeds` directory (with `plans`, `train`, `val`, `tmp`, `logs` subdirectories). Use the existing Protenix Python and ensure GPU devices remain hidden.
 
 ```bash
 python prepare.py "$FOLD_ROOT" "$OUTPUT"
 bash run.sh "$FOLD_ROOT" "$OUTPUT"
 ```
 
-After Val catch-up completes, create a renewed immutable snapshot with `prepare.py ... --refresh` and rerun the same bounded service. Only changed plan hashes recompute. `progress.json`, `summary.json`, `logs/results.jsonl` and `master_link_summary.json` are written in the matrix output directory. The raw matrix artifacts and snapshots remain server-side, outside Git.
+After Val catch-up completes, create a renewed immutable snapshot with `prepare.py ... --refresh` (the default scope remains seeds 500000–500014, even if later folding waves have begun) and rerun the same bounded service. Only changed plan hashes recompute. `progress.json`, `summary.json`, `logs/results.jsonl` and `master_link_summary.json` are written in the matrix output directory. The raw matrix artifacts and snapshots remain server-side, outside Git.
+
+Initial runtime verification: the first completed 450-pose input (`msa_f96b9cbc049e50074ff97108`) reproduced every old 150 × 150 directional DockQ value exactly (maximum absolute difference 0.0) with matching pose axes, model maps and no-contact flags. A separate master-link test confirmed all 450 scored rows link to their exact matrix indices and 450 no-native-contact rows retain their explicit status.

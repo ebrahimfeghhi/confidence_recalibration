@@ -9,7 +9,7 @@ def atomic_json(path,value):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(value,indent=2)+'\n');tmp.replace(path)
 
 
-def prepare(fold,output,refresh=False):
+def prepare(fold,output,refresh=False,max_seeds=15):
     source=fold/'train_pose15/sabdab2_train_val_master.csv';inventory=fold/'train_pose15/inventory_train_val.json'
     inv=json.loads(inventory.read_text());meta_path=output/'snapshot.json';snapshot=output/'scores_snapshot.csv.gz'
     if refresh or not snapshot.exists():
@@ -19,12 +19,13 @@ def prepare(fold,output,refresh=False):
             with gzip.GzipFile(filename='',fileobj=raw,mode='wb',compresslevel=1,mtime=0) as dest:
                 dest.write(head)
                 for line in f:
-                    split=line.split(b',',1)[0]
+                    fields=line.split(b',',4);split=fields[0]
                     if split not in (b'train',b'val'):raise ValueError('Unexpected split in source')
+                    if not 500000<=int(fields[3])<500000+max_seeds:continue
                     counts[split.decode()]+=1;h.update(line);dest.write(line)
             after=os.fstat(f.fileno());assert (before.st_ino,before.st_size,before.st_mtime_ns)==(after.st_ino,after.st_size,after.st_mtime_ns)
-        tmp.replace(snapshot);atomic_json(meta_path,{'source':'train_pose15/sabdab2_train_val_master.csv','source_sha256':h.hexdigest(),'source_mtime_ns':before.st_mtime_ns,'rows':dict(counts),'inventory_sha256':hashlib.sha256(inventory.read_bytes()).hexdigest()})
-    meta=json.loads(meta_path.read_text());assert hashlib.sha256(inventory.read_bytes()).hexdigest()==meta['inventory_sha256']
+        tmp.replace(snapshot);atomic_json(meta_path,{'source':'train_pose15/sabdab2_train_val_master.csv','source_sha256':h.hexdigest(),'source_mtime_ns':before.st_mtime_ns,'max_seeds':max_seeds,'rows':dict(counts),'inventory_sha256':hashlib.sha256(inventory.read_bytes()).hexdigest()})
+    meta=json.loads(meta_path.read_text());assert meta.get('max_seeds',15)==max_seeds;assert hashlib.sha256(inventory.read_bytes()).hexdigest()==meta['inventory_sha256']
     with gzip.open(snapshot,'rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==meta['source_sha256']
     df=pd.read_csv(snapshot,keep_default_na=False,dtype={k:str for k in ('ref_chain1','ref_chain2','model_chain1','model_chain2','dockq','iptm','mapping_method')})
     assert set(df.split)=={'train','val'} and set(df.input_id)==set(inv['inputs'])
@@ -33,7 +34,7 @@ def prepare(fold,output,refresh=False):
         split=inv['split_by_input'][ident];assert set(rows.split)=={split};plan=inv['inputs'][ident]
         seed_ids=sorted(set(map(int,rows.seed)));grid={(s,p) for s in seed_ids for p in range(30)}
         assert seed_ids==list(range(500000,500000+len(seed_ids)))
-        if split=='train':assert len(seed_ids)==15
+        if split=='train':assert len(seed_ids)==max_seeds
         assert set(zip(rows.seed,rows.sample_id))==grid
         expected={(instance,*sorted(pair)):tuple(sorted(pair)) in {tuple(sorted(x)) for x in inv['native'][instance]} for instance in plan['instances'] for pair in inv['chains'][instance]}
         poses={};by_iface=defaultdict(dict);seen=defaultdict(set);maps=defaultdict(dict);reverse=defaultdict(dict)
@@ -74,4 +75,4 @@ def prepare(fold,output,refresh=False):
     print(json.dumps(stats,indent=2),flush=True)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('fold',type=Path);p.add_argument('output',type=Path);p.add_argument('--refresh',action='store_true');a=p.parse_args();prepare(a.fold,a.output,a.refresh)
+    p=argparse.ArgumentParser();p.add_argument('fold',type=Path);p.add_argument('output',type=Path);p.add_argument('--refresh',action='store_true');p.add_argument('--max-seeds',type=int,default=15);a=p.parse_args();prepare(a.fold,a.output,a.refresh,a.max_seeds)
