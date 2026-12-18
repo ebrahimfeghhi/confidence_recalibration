@@ -1,90 +1,92 @@
 {
-  "completed_rounds": 10,
+  "completed_rounds": 15,
   "A_rescue": {
-    "attempted": 10,
-    "success": 5,
-    "reversal": 5,
+    "attempted": 15,
+    "success": 7,
+    "reversal": 8,
     "tie": 0,
     "invalid": 0,
-    "geometry_flagged": 4,
-    "success_rate_all": 0.5,
+    "geometry_flagged": 7,
+    "success_rate_all": 0.4666666666666667,
     "wilson95_all": [
-      0.236593090512564,
-      0.7634069094874361
+      0.24809535365737387,
+      0.698830199745016
     ],
-    "success_rate_valid_nontied": 0.5,
+    "success_rate_valid_nontied": 0.4666666666666667,
     "wilson95_valid_nontied": [
-      0.236593090512564,
-      0.7634069094874361
+      0.24809535365737387,
+      0.698830199745016
     ],
-    "strict_physical_nontied": 6,
+    "strict_physical_nontied": 8,
     "strict_physical_successes": 4,
-    "strict_physical_success_rate": 0.6666666666666666,
+    "strict_physical_success_rate": 0.5,
     "wilson95_strict": [
-      0.299993315138392,
-      0.9032285888942195
+      0.21521606221387757,
+      0.7847839377861224
     ]
   },
   "B_retention": {
-    "attempted": 10,
-    "success": 9,
-    "reversal": 1,
+    "attempted": 15,
+    "success": 11,
+    "reversal": 4,
     "tie": 0,
     "invalid": 0,
-    "geometry_flagged": 5,
-    "success_rate_all": 0.9,
+    "geometry_flagged": 8,
+    "success_rate_all": 0.7333333333333333,
     "wilson95_all": [
-      0.5958499732047615,
-      0.9821237869049271
+      0.4804956594401943,
+      0.8910254667430761
     ],
-    "success_rate_valid_nontied": 0.9,
+    "success_rate_valid_nontied": 0.7333333333333333,
     "wilson95_valid_nontied": [
-      0.5958499732047615,
-      0.9821237869049271
+      0.4804956594401943,
+      0.8910254667430761
     ],
-    "strict_physical_nontied": 5,
-    "strict_physical_successes": 5,
-    "strict_physical_success_rate": 1.0,
+    "strict_physical_nontied": 7,
+    "strict_physical_successes": 6,
+    "strict_physical_success_rate": 0.8571428571428571,
     "wilson95_strict": [
-      0.5655175352168251,
-      1
+      0.4868721707256811,
+      0.9743203756552565
     ]
   },
   "A_rescue_including_first": {
-    "attempted": 11,
-    "success": 6,
-    "reversal": 5,
+    "attempted": 16,
+    "success": 8,
+    "reversal": 8,
     "tie": 0,
     "invalid": 0,
-    "geometry_flagged": 4,
-    "success_rate_all": 0.5454545454545454,
+    "geometry_flagged": 7,
+    "success_rate_all": 0.5,
     "wilson95_all": [
-      0.280091537409322,
-      0.7872872837754024
+      0.27999563610326017,
+      0.7200043638967398
     ],
-    "success_rate_valid_nontied": 0.5454545454545454,
+    "success_rate_valid_nontied": 0.5,
     "wilson95_valid_nontied": [
-      0.280091537409322,
-      0.7872872837754024
+      0.27999563610326017,
+      0.7200043638967398
     ],
-    "strict_physical_nontied": 7,
+    "strict_physical_nontied": 9,
     "strict_physical_successes": 5,
-    "strict_physical_success_rate": 0.7142857142857143,
+    "strict_physical_success_rate": 0.5555555555555556,
     "wilson95_strict": [
-      0.35893445183261935,
-      0.9177810759959433
+      0.26665129349549305,
+      0.8112214789023355
     ]
   },
   "eta": {
-    "central_hours_remaining": 12.960608662445456,
-    "lower_hours_remaining": 11.097549513070849,
-    "upper_hours_remaining": 15.444687528278262,
-    "estimated_finish_est": "Dec 19, 5:09 AM EST",
+    "central_hours_remaining": 11.205434163035358,
+    "lower_hours_remaining": 9.594950546944334,
+    "upper_hours_remaining": 13.352745651156715,
+    "estimated_finish_est": "Dec 19, 5:15 AM EST",
     "observed_size_rates": {
       "353": 4.95,
       "448": 6.385796014705141,
       "484": 6.904572281381116,
       "508": 7.2725358207643565,
+      "530": 7.799718740209937,
+      "536": 7.838650836389778,
       "566": 8.266075699383926,
       "581": 8.485808192605951,
       "582": 8.53748611963487,
@@ -92,24 +94,30 @@
       "588": 8.541984677727202,
       "593": 8.69502379742584,
       "607": 8.873739557480441,
+      "610": 8.963456494334553,
       "611": 8.94785628034068,
       "630": 9.34185309706788,
       "643": 9.662677417928354,
       "646": 9.708832751128025,
-      "660": 9.831995714748544,
+      "647": 9.74096566118034,
+      "660": 9.848980505079297,
+      "667": 10.231855598098731,
       "713": 10.927004871716989,
       "737": 11.39086936873916,
+      "744": 11.346875430111375,
       "786": 12.282848772406577,
       "819": 13.004943361692131,
-      "901": 14.898935157779071
+      "901": 14.898935157779071,
+      "1008": 17.103725245182538,
+      "1130": 20.585224321664178
     },
-    "size_power_exponent": 1.1760498562376065,
+    "size_power_exponent": 1.2220428978639741,
     "notes": "Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval."
   },
   "resources": {
-    "current_account_ram_gb": 105.456431104,
+    "current_account_ram_gb": 98.456338432,
     "peak_account_ram_gb": 110.3876096,
     "peak_account_cpu_cores": 7.60175748262609,
-    "peak_workspace_gb": 14.283124736
+    "peak_workspace_gb": 14.371774464
   }
 }
