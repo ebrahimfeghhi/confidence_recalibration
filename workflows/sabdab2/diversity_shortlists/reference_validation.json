@@ -1,0 +1,754 @@
+{
+  "pairs": 12,
+  "defined_directions": 23,
+  "undefined_directions": 1,
+  "max_absolute_difference_ost_rounded": 0.0004949002265930424,
+  "tolerance": 0.002,
+  "cases": [
+    {
+      "input_id": "msa_c674dac2ba2f2cc697f7c791",
+      "interface": [
+        "pdb_00007xcz_D_E",
+        "A",
+        "B"
+      ],
+      "pose_indices": [
+        299,
+        10
+      ],
+      "seed_sample": [
+        [
+          500009,
+          29
+        ],
+        [
+          500000,
+          10
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.5462877750396729,
+        0.4587632119655609
+      ],
+      "ost": [
+        {
+          "nnat": 32,
+          "nmdl": 43,
+          "fnat": 0.6875,
+          "fnonnat": 0.4883720930232558,
+          "irmsd": 1.844,
+          "lrmsd": 7.639,
+          "DockQ": 0.546
+        },
+        {
+          "nnat": 43,
+          "nmdl": 32,
+          "fnat": 0.5116279069767442,
+          "fnonnat": 0.3125,
+          "irmsd": 2.23,
+          "lrmsd": 7.639,
+          "DockQ": 0.459
+        }
+      ]
+    },
+    {
+      "input_id": "msa_c674dac2ba2f2cc697f7c791",
+      "interface": [
+        "pdb_00007xcz_D_E",
+        "A",
+        "B"
+      ],
+      "pose_indices": [
+        325,
+        0
+      ],
+      "seed_sample": [
+        [
+          500010,
+          25
+        ],
+        [
+          500000,
+          0
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "undefined reference",
+      "reference_flags": [
+        true,
+        false
+      ],
+      "cached": [
+        0.0,
+        0.008462443947792053
+      ],
+      "ost": [
+        {
+          "nnat": 0,
+          "nmdl": 47,
+          "fnat": 0,
+          "fnonnat": 1.0,
+          "irmsd": 0.0,
+          "lrmsd": 67.159,
+          "DockQ": 0.339
+        },
+        {
+          "nnat": 47,
+          "nmdl": 0,
+          "fnat": 0.0,
+          "fnonnat": 0,
+          "irmsd": 15.219,
+          "lrmsd": 67.159,
+          "DockQ": 0.008
+        }
+      ]
+    },
+    {
+      "input_id": "msa_c674dac2ba2f2cc697f7c791",
+      "interface": [
+        "pdb_00007xcz_D_E",
+        "A",
+        "C"
+      ],
+      "pose_indices": [
+        434,
+        198
+      ],
+      "seed_sample": [
+        [
+          500014,
+          14
+        ],
+        [
+          500006,
+          18
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.01830456592142582,
+        0.015416175127029419
+      ],
+      "ost": [
+        {
+          "nnat": 9,
+          "nmdl": 20,
+          "fnat": 0.0,
+          "fnonnat": 1.0,
+          "irmsd": 12.024,
+          "lrmsd": 41.866,
+          "DockQ": 0.018
+        },
+        {
+          "nnat": 20,
+          "nmdl": 9,
+          "fnat": 0.0,
+          "fnonnat": 1.0,
+          "irmsd": 18.319,
+          "lrmsd": 41.866,
+          "DockQ": 0.015
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003nig_H_L",
+        "A",
+        "G"
+      ],
+      "pose_indices": [
+        300,
+        1
+      ],
+      "seed_sample": [
+        [
+          500010,
+          0
+        ],
+        [
+          500000,
+          1
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.992419958114624,
+        0.9831625819206238
+      ],
+      "ost": [
+        {
+          "nnat": 35,
+          "nmdl": 36,
+          "fnat": 1.0,
+          "fnonnat": 0.027777777777777776,
+          "irmsd": 0.111,
+          "lrmsd": 1.127,
+          "DockQ": 0.992
+        },
+        {
+          "nnat": 36,
+          "nmdl": 35,
+          "fnat": 0.9722222222222222,
+          "fnonnat": 0.0,
+          "irmsd": 0.111,
+          "lrmsd": 1.127,
+          "DockQ": 0.983
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003nig_H_L",
+        "A",
+        "H"
+      ],
+      "pose_indices": [
+        243,
+        30
+      ],
+      "seed_sample": [
+        [
+          500008,
+          3
+        ],
+        [
+          500001,
+          0
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.972494900226593,
+        0.960599958896637
+      ],
+      "ost": [
+        {
+          "nnat": 27,
+          "nmdl": 28,
+          "fnat": 1.0,
+          "fnonnat": 0.03571428571428571,
+          "irmsd": 0.11,
+          "lrmsd": 2.458,
+          "DockQ": 0.972
+        },
+        {
+          "nnat": 28,
+          "nmdl": 27,
+          "fnat": 0.9642857142857143,
+          "fnonnat": 0.0,
+          "irmsd": 0.109,
+          "lrmsd": 2.458,
+          "DockQ": 0.961
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003t3m_H_L",
+        "A",
+        "G"
+      ],
+      "pose_indices": [
+        14,
+        110
+      ],
+      "seed_sample": [
+        [
+          500000,
+          14
+        ],
+        [
+          500003,
+          20
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.9871304631233215,
+        0.9963420033454895
+      ],
+      "ost": [
+        {
+          "nnat": 36,
+          "nmdl": 35,
+          "fnat": 0.9722222222222222,
+          "fnonnat": 0.0,
+          "irmsd": 0.125,
+          "lrmsd": 0.535,
+          "DockQ": 0.987
+        },
+        {
+          "nnat": 35,
+          "nmdl": 36,
+          "fnat": 1.0,
+          "fnonnat": 0.027777777777777776,
+          "irmsd": 0.126,
+          "lrmsd": 0.535,
+          "DockQ": 0.996
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003t3m_H_L",
+        "A",
+        "H"
+      ],
+      "pose_indices": [
+        325,
+        278
+      ],
+      "seed_sample": [
+        [
+          500010,
+          25
+        ],
+        [
+          500009,
+          8
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.9790251851081848,
+        0.990929901599884
+      ],
+      "ost": [
+        {
+          "nnat": 28,
+          "nmdl": 27,
+          "fnat": 0.9642857142857143,
+          "fnonnat": 0.0,
+          "irmsd": 0.066,
+          "lrmsd": 1.369,
+          "DockQ": 0.979
+        },
+        {
+          "nnat": 27,
+          "nmdl": 28,
+          "fnat": 1.0,
+          "fnonnat": 0.03571428571428571,
+          "irmsd": 0.066,
+          "lrmsd": 1.369,
+          "DockQ": 0.991
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003zdx_E_F",
+        "C",
+        "E"
+      ],
+      "pose_indices": [
+        323,
+        183
+      ],
+      "seed_sample": [
+        [
+          500010,
+          23
+        ],
+        [
+          500006,
+          3
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.9827296733856201,
+        0.9914948344230652
+      ],
+      "ost": [
+        {
+          "nnat": 37,
+          "nmdl": 36,
+          "fnat": 0.972972972972973,
+          "fnonnat": 0.0,
+          "irmsd": 0.125,
+          "lrmsd": 1.146,
+          "DockQ": 0.983
+        },
+        {
+          "nnat": 36,
+          "nmdl": 37,
+          "fnat": 1.0,
+          "fnonnat": 0.02702702702702703,
+          "irmsd": 0.132,
+          "lrmsd": 1.146,
+          "DockQ": 0.991
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003zdx_E_F",
+        "C",
+        "F"
+      ],
+      "pose_indices": [
+        118,
+        386
+      ],
+      "seed_sample": [
+        [
+          500003,
+          28
+        ],
+        [
+          500012,
+          26
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.9973220825195312,
+        0.9973297119140625
+      ],
+      "ost": [
+        {
+          "nnat": 28,
+          "nmdl": 28,
+          "fnat": 1.0,
+          "fnonnat": 0.0,
+          "irmsd": 0.063,
+          "lrmsd": 0.677,
+          "DockQ": 0.997
+        },
+        {
+          "nnat": 28,
+          "nmdl": 28,
+          "fnat": 1.0,
+          "fnonnat": 0.0,
+          "irmsd": 0.062,
+          "lrmsd": 0.677,
+          "DockQ": 0.997
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003zdz_E_F",
+        "C",
+        "E"
+      ],
+      "pose_indices": [
+        322,
+        206
+      ],
+      "seed_sample": [
+        [
+          500010,
+          22
+        ],
+        [
+          500006,
+          26
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "random",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.9674937129020691,
+        0.9584361910820007
+      ],
+      "ost": [
+        {
+          "nnat": 36,
+          "nmdl": 37,
+          "fnat": 1.0,
+          "fnonnat": 0.02702702702702703,
+          "irmsd": 0.105,
+          "lrmsd": 2.716,
+          "DockQ": 0.967
+        },
+        {
+          "nnat": 37,
+          "nmdl": 36,
+          "fnat": 0.972972972972973,
+          "fnonnat": 0.0,
+          "irmsd": 0.107,
+          "lrmsd": 2.716,
+          "DockQ": 0.958
+        }
+      ]
+    },
+    {
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "interface": [
+        "pdb_00003zdz_E_F",
+        "C",
+        "E"
+      ],
+      "pose_indices": [
+        142,
+        395
+      ],
+      "seed_sample": [
+        [
+          500004,
+          22
+        ],
+        [
+          500013,
+          5
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "C",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "near threshold",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.892289936542511,
+        0.89225834608078
+      ],
+      "ost": [
+        {
+          "nnat": 37,
+          "nmdl": 37,
+          "fnat": 0.972972972972973,
+          "fnonnat": 0.02702702702702703,
+          "irmsd": 0.155,
+          "lrmsd": 5.374,
+          "DockQ": 0.892
+        },
+        {
+          "nnat": 37,
+          "nmdl": 37,
+          "fnat": 0.972972972972973,
+          "fnonnat": 0.02702702702702703,
+          "irmsd": 0.155,
+          "lrmsd": 5.374,
+          "DockQ": 0.892
+        }
+      ]
+    },
+    {
+      "input_id": "msa_4b82710739d4b27f3bcffe86",
+      "interface": [
+        "pdb_00002ht3_C_D",
+        "A",
+        "C"
+      ],
+      "pose_indices": [
+        0,
+        30
+      ],
+      "seed_sample": [
+        [
+          500000,
+          0
+        ],
+        [
+          500001,
+          0
+        ]
+      ],
+      "model_pairs": [
+        [
+          "C",
+          "A"
+        ],
+        [
+          "D",
+          "A"
+        ]
+      ],
+      "atom_policy": "all_atoms",
+      "reason": "equivalent-copy remapping",
+      "reference_flags": [
+        false,
+        false
+      ],
+      "cached": [
+        0.8182222247123718,
+        0.6426272392272949
+      ],
+      "ost": [
+        {
+          "nnat": 21,
+          "nmdl": 26,
+          "fnat": 1.0,
+          "fnonnat": 0.19230769230769232,
+          "irmsd": 1.232,
+          "lrmsd": 3.463,
+          "DockQ": 0.818
+        },
+        {
+          "nnat": 26,
+          "nmdl": 21,
+          "fnat": 0.8076923076923077,
+          "fnonnat": 0.0,
+          "irmsd": 2.514,
+          "lrmsd": 3.463,
+          "DockQ": 0.643
+        }
+      ]
+    }
+  ],
+  "reference": "OST mol.alg.dockq.DockQ, explicit corresponding chain order and residue numbers, atom policy identical; OST reports rounded 3-decimal values. Undefined directions are flagged by zero reference contacts."
+}
