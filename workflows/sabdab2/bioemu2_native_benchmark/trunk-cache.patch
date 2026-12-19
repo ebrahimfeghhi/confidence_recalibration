@@ -1,0 +1,133 @@
+diff --git a/bioemu2/src/bioemu2.cu b/bioemu2/src/bioemu2.cu
+index edafa5e..1fee3af 100644
+--- a/bioemu2/src/bioemu2.cu
++++ b/bioemu2/src/bioemu2.cu
+@@ -287,6 +287,44 @@ __global__ void contactProbsK(const float* logits, float* out, size_t pairs, int
+ }
+ 
+ static bool FAST_PATH = false;
++
++// Only used by a resident, single-GPU plain-EDM worker. Keep the raw trunk
++// outputs in host memory so the denoiser can still consume its working pair
++// buffer in-place and the largest jobs retain their normal VRAM budget.
++// Every non-pose input tensor and its metadata must match exactly. Weights,
++// fast/exact mode and FP8 configuration are immutable in this worker.
++using TrunkKey = std::map<std::string, std::string>;
++struct TrunkCache {
++  TrunkKey key;
++  std::vector<float> inputs, single, pair;
++  size_t hits = 0, misses = 0;
++  bool valid = false;
++  void clear() {
++    key.clear(); std::vector<float>().swap(inputs);
++    std::vector<float>().swap(single); std::vector<float>().swap(pair);
++    valid = false;
++  }
++};
++static TrunkCache TRUNK_CACHE;
++static bool CACHE_TRUNK = false;
++
++static TrunkKey trunkKey(const Opts& o) {
++  TrunkKey key;
++  const int inputSeg = (int)M.segs.size() - 1;
++  // Coordinates enter staticContext/setDynamics and propagate/sample, never
++  // inputEmbedder, trunkInit or trunkPass. Noise seed is also sampler-only.
++  for (const auto& [name, e] : M.index) {
++    if (e.seg != inputSeg || name == "x0" || name == "coords_cond" || name == "job.seed") continue;
++    std::string value(1, e.kind);
++    if (e.kind == 'm') value.append(reinterpret_cast<const char*>(&e.value), sizeof(e.value));
++    else value.append(reinterpret_cast<const char*>(M.f(name)), e.length * sizeof(float));
++    key.emplace(name, std::move(value));
++  }
++  key.emplace("@passes", std::to_string(o.passes));
++  key.emplace("@pdb_template", readText(o.dir + "/pdb.template"));
++  key.emplace("@confidence_template", readText(o.dir + "/confidence.template.json"));
++  return key;
++}
+ // a denoiser output against the oracle's over the REAL atoms: a padding atom's coordinates are undefined on both sides
+ static double checkRealAtoms(const char* label, const float* d, const std::string& oracle) {
+   const size_t n = (size_t)M.meta("meta/real_atoms") * 3;
+@@ -321,12 +359,36 @@ static int foldInput(const Opts& given) {
+   const int Si = 455, Cs = 384, C = 256;
+   size_t Pn = (size_t)T * T;
+   const bool reuseZ = !check && o.sampler == "edm";
+-  float* sInputs = dalloc((size_t)T * Si);
++  float *sInputs = nullptr, *s = nullptr, *z = nullptr;
++  TrunkKey key;
++  bool cacheHit = false;
++  if (CACHE_TRUNK) {
++    if (check || !reuseZ || !equilibrium || chain != 1 || o.samples != 1) {
++      fprintf(stderr, "--cache-trunk requires one unsteered equilibrium propagation endpoint\n");
++      return 1;
++    }
++    key = trunkKey(o);
++    cacheHit = TRUNK_CACHE.valid && TRUNK_CACHE.key == key;
++    if (!cacheHit) {
++      if (TRUNK_CACHE.valid) printf("trunk cache invalidate (input changed)\n");
++      TRUNK_CACHE.clear();
++      ++TRUNK_CACHE.misses;
++    } else ++TRUNK_CACHE.hits;
++    printf("trunk cache %s (hits=%zu, misses=%zu)\n", cacheHit ? "hit" : "miss", TRUNK_CACHE.hits, TRUNK_CACHE.misses);
++  }
++  if (cacheHit) {
++    sInputs = upload(TRUNK_CACHE.inputs.data(), TRUNK_CACHE.inputs.size());
++    s = upload(TRUNK_CACHE.single.data(), TRUNK_CACHE.single.size());
++    z = upload(TRUNK_CACHE.pair.data(), TRUNK_CACHE.pair.size());
++    CK(cudaStreamSynchronize(STREAM));
++    printf("trunk cache restore %.1f ms\n", ms(t0));
++  } else {
++  sInputs = dalloc((size_t)T * Si);
+   inputEmbedder(sInputs, Si, tap);
+   float* sInit = dalloc((size_t)T * Cs);
+   float* zInit = (reuseZ && Pn > ((size_t)1 << 20)) ? nullptr : dalloc(Pn * C);
+   trunkInit(sInputs, Si, sInit, zInit, tap);
+-  float* s = dalloc((size_t)T * Cs); float* z = dalloc(Pn * C);
++  s = dalloc((size_t)T * Cs); z = dalloc(Pn * C);
+   CK(cudaMemsetAsync(s, 0, (size_t)T * Cs * 4, STREAM)); CK(cudaMemsetAsync(z, 0, Pn * C * 4, STREAM));
+   CK(cudaStreamSynchronize(STREAM));
+   printf("inputs %.1f ms\n", ms(t0)); t0 = std::chrono::steady_clock::now();
+@@ -340,6 +402,16 @@ static int foldInput(const Opts& given) {
+   memReport("trunk");      // (--mem: af3/src/common.cuh)
+   printf("trunk %.1f ms (%d passes)\n", ms(t0), o.passes); t0 = std::chrono::steady_clock::now();
+   CK(cudaFree(sInit)); if (zInit) CK(cudaFree(zInit));
++  if (CACHE_TRUNK) {
++    TRUNK_CACHE.inputs = download(sInputs, (size_t)T * Si);
++    TRUNK_CACHE.single = download(s, (size_t)T * Cs);
++    TRUNK_CACHE.pair = download(z, Pn * C);
++    TRUNK_CACHE.key = std::move(key);
++    TRUNK_CACHE.valid = true;
++    printf("trunk cache store %.1f ms\n", ms(t0));
++  }
++  }
++  t0 = std::chrono::steady_clock::now();
+   releaseScratch();      // (the trunk's buffers - a gigabyte of triangle operands at 500 tokens - are the denoiser's room)
+   const int B = dimP("distogram_module/distogram/weight", 0);
+   std::vector<float> contacts;
+@@ -542,10 +614,12 @@ static int foldMain(int argc, char** argv) {
+     else if (!a.compare(0, 9, "--oracle=")) o.oracle = a.substr(9);
+     else if (a == "--fast" || a == "--exact") {}   // (above)
+     else if (!a.compare(0, 8, "--serve=")) serveDir = a.substr(8);
++    else if (a == "--cache-trunk") CACHE_TRUNK = true;
+     else if (!flagInto(a, o)) { fprintf(stderr, "Error: unknown flag %s (--help lists every flag)\n", argv[i]); return 1; }
+   }
+   if (weights.empty()) { fprintf(stderr, "--weights=<dir holding bioemu2*.bin.zst>\n"); return 1; }
+   if (!optsValid(o)) return 1;
++  if (CACHE_TRUNK && serveDir.empty()) { fprintf(stderr, "--cache-trunk requires --serve\n"); return 1; }
+   auto tStart = std::chrono::steady_clock::now();
+   M.loadBundle(weights, "w");
+   for (int sgi = 0; sgi < (int)M.segs.size(); ++sgi) M.upload(sgi);
+@@ -578,11 +652,14 @@ static int foldMain(int argc, char** argv) {
+       if (!optsValid(j)) return 1;
+       int seg = (int)M.segs.size();
+       M.load(input);
++      // Use the same input upload path as a standalone cold fold.
++      if (CACHE_TRUNK) M.upload(seg);
+       int code = foldInput(j);
+       CK(cudaStreamSynchronize(STREAM));
+       forgetEntries(M.unload(seg));
+       return code;
+     });
++    TRUNK_CACHE.clear();
+     finish(0);
+   }
+   if (waitInput) {          // the exporter writes model.idx last, by a rename
