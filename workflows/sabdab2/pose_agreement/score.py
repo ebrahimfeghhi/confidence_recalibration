@@ -74,15 +74,27 @@ def quota(fold):
 
 
 def resource(previous,fold,output):
-    cg=Path(f'/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice');now=time.monotonic();ram=int((cg/'memory.current').read_text());host=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'));cpu=int((cg/'cpu.stat').read_text().splitlines()[0].split()[1]);cores=(cpu-previous[1])/1e6/(now-previous[0]) if previous else 0;free=quota(fold)
+    cg=Path(f'/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice');now=time.monotonic();ram=int((cg/'memory.current').read_text());host=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'));cpu=int((cg/'cpu.stat').read_text().splitlines()[0].split()[1]);free=quota(fold)
+    if previous is None:previous=(now,cpu,0.)
+    elif now-previous[0]>=2.0:previous=(now,cpu,(cpu-previous[1])/1e6/(now-previous[0]))
+    cores=previous[2]
     with (output/'logs/resource.jsonl').open('a') as f:f.write(json.dumps({'time':time.time(),'account_ram':ram,'host_available':host,'account_cores':cores,'free_quota':free})+'\n')
     if ram>=170e9 or host<200e9 or cores>64 or free<115e9:raise RuntimeError(f'Agreement safety stop: RAM {ram/1e9:.1f} GB, host {host/1e9:.1f} GB, CPU {cores:.1f}, quota free {free/1e9:.1f} GB')
-    return (now,cpu),ram,cores
+    return previous,ram,cores
 
 
 def run(fold,output,workers):
     index=json.loads((output/'plan_index.json').read_text());entries=sorted(index['inputs'],key=lambda d:(d['split']!='train',-d['estimated_peak_bytes'],d['input_id']))
-    pending=list(entries);active={};results=[];previous=None;start=time.monotonic();pool=ProcessPoolExecutor(max_workers=workers,initializer=initialize);limit=min(24,workers)
+    pending=[];results=[]
+    for e in entries:
+        path=output/e['split']/f"{e['input_id']}.npz"
+        if path.exists():
+            with np.load(path,allow_pickle=False) as z:
+                if str(z['source_hash'])==e['source_hash'] and len(z['seed_ids'])==e['poses'] and len(z['interfaces'])==e['interfaces']:
+                    results.append({**e,'status':'reused','seconds':0});continue
+        pending.append(e)
+    print(f"Resuming with {len(results)} verified existing matrices and {len(pending)} remaining inputs",flush=True)
+    active={};previous=None;start=time.monotonic();pool=ProcessPoolExecutor(max_workers=workers,initializer=initialize);limit=min(24,workers)
     try:
         while pending or active:
             previous,ram,cores=resource(previous,fold,output)
