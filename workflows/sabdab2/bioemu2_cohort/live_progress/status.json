@@ -2,113 +2,113 @@
   "metric": "pose_specific",
   "score_statistic": "mean",
   "mask_definition": "Each pose's own initial 8 \u00c5 interface C\u03b1 mask, fixed across frames and fitted to its own initial coordinates; mean over frames at 1\u201370 ns.",
-  "completed_rounds": 27,
+  "completed_rounds": 30,
   "A_rescue": {
-    "planned": 27,
+    "planned": 30,
     "excluded_no_contact": 2,
-    "attempted": 25,
-    "success": 13,
-    "reversal": 12,
+    "attempted": 28,
+    "success": 14,
+    "reversal": 14,
     "tie": 0,
     "invalid": 0,
-    "evaluable": 25,
+    "evaluable": 28,
     "missing_mask_comparisons": 0,
     "missing_mask_poses": 0,
     "geometry_flagged": 12,
     "geometry_flagged_evaluable": 12,
-    "success_rate_all": 0.52,
+    "success_rate_all": 0.5,
     "wilson95_all": [
-      0.3349851695035678,
-      0.6996871404588704
+      0.32633127457293465,
+      0.6736687254270654
     ],
-    "success_rate_evaluable": 0.52,
+    "success_rate_evaluable": 0.5,
     "wilson95_evaluable": [
-      0.3349851695035678,
-      0.6996871404588704
+      0.32633127457293465,
+      0.6736687254270654
     ],
-    "success_rate_valid_nontied": 0.52,
+    "success_rate_valid_nontied": 0.5,
     "wilson95_valid_nontied": [
-      0.3349851695035678,
-      0.6996871404588704
+      0.32633127457293465,
+      0.6736687254270654
     ],
-    "strict_physical_nontied": 13,
-    "strict_physical_successes": 6,
-    "strict_physical_success_rate": 0.46153846153846156,
+    "strict_physical_nontied": 16,
+    "strict_physical_successes": 7,
+    "strict_physical_success_rate": 0.4375,
     "wilson95_strict": [
-      0.23206067809538303,
-      0.7085620428549398
+      0.23098652405492354,
+      0.6682144360118811
     ]
   },
   "A_rescue_including_first": {
-    "planned": 28,
+    "planned": 31,
     "excluded_no_contact": 2,
-    "attempted": 26,
-    "success": 14,
-    "reversal": 12,
+    "attempted": 29,
+    "success": 15,
+    "reversal": 14,
     "tie": 0,
     "invalid": 0,
-    "evaluable": 26,
+    "evaluable": 29,
     "missing_mask_comparisons": 0,
     "missing_mask_poses": 0,
     "geometry_flagged": 12,
     "geometry_flagged_evaluable": 12,
-    "success_rate_all": 0.5384615384615384,
+    "success_rate_all": 0.5172413793103449,
     "wilson95_all": [
-      0.35457938746858797,
-      0.7124414646960878
+      0.34431021881994717,
+      0.6861390984731652
     ],
-    "success_rate_evaluable": 0.5384615384615384,
+    "success_rate_evaluable": 0.5172413793103449,
     "wilson95_evaluable": [
-      0.35457938746858797,
-      0.7124414646960878
+      0.34431021881994717,
+      0.6861390984731652
     ],
-    "success_rate_valid_nontied": 0.5384615384615384,
+    "success_rate_valid_nontied": 0.5172413793103449,
     "wilson95_valid_nontied": [
-      0.35457938746858797,
-      0.7124414646960878
+      0.34431021881994717,
+      0.6861390984731652
     ],
-    "strict_physical_nontied": 14,
-    "strict_physical_successes": 7,
-    "strict_physical_success_rate": 0.5,
+    "strict_physical_nontied": 17,
+    "strict_physical_successes": 8,
+    "strict_physical_success_rate": 0.47058823529411764,
     "wilson95_strict": [
-      0.26799202452413634,
-      0.7320079754758637
+      0.26165106442409436,
+      0.6903676493999558
     ]
   },
   "B_retention": {
-    "planned": 27,
+    "planned": 30,
     "excluded_no_contact": 2,
-    "attempted": 25,
-    "success": 20,
-    "reversal": 5,
+    "attempted": 28,
+    "success": 21,
+    "reversal": 7,
     "tie": 0,
     "invalid": 0,
-    "evaluable": 25,
+    "evaluable": 28,
     "missing_mask_comparisons": 0,
     "missing_mask_poses": 0,
-    "geometry_flagged": 11,
-    "geometry_flagged_evaluable": 11,
-    "success_rate_all": 0.8,
+    "geometry_flagged": 12,
+    "geometry_flagged_evaluable": 12,
+    "success_rate_all": 0.75,
     "wilson95_all": [
-      0.6086904963045967,
-      0.9113941531319742
+      0.5664432968100104,
+      0.8732350508070668
     ],
-    "success_rate_evaluable": 0.8,
+    "success_rate_evaluable": 0.75,
     "wilson95_evaluable": [
-      0.6086904963045967,
-      0.9113941531319742
+      0.5664432968100104,
+      0.8732350508070668
     ],
-    "success_rate_valid_nontied": 0.8,
+    "success_rate_valid_nontied": 0.75,
     "wilson95_valid_nontied": [
-      0.6086904963045967,
-      0.9113941531319742
+      0.5664432968100104,
+      0.8732350508070668
     ],
-    "strict_physical_nontied": 14,
+    "strict_physical_nontied": 16,
     "strict_physical_successes": 11,
-    "strict_physical_success_rate": 0.7857142857142857,
+    "strict_physical_success_rate": 0.6875,
     "wilson95_strict": [
-      0.524107694133997,
-      0.9242861328730683
+      0.44404355834740666,
+      0.8583535614521796
     ]
   },
   "first_comparison": {
@@ -151,113 +151,113 @@
     "metric": "pose_specific",
     "score_statistic": "final",
     "mask_definition": "Each pose's own initial 8 \u00c5 interface C\u03b1 mask, fixed across frames and fitted to its own initial coordinates; mean over frames at 1\u201370 ns.",
-    "completed_rounds": 27,
+    "completed_rounds": 30,
     "A_rescue": {
-      "planned": 27,
+      "planned": 30,
       "excluded_no_contact": 2,
-      "attempted": 25,
-      "success": 10,
-      "reversal": 15,
+      "attempted": 28,
+      "success": 11,
+      "reversal": 17,
       "tie": 0,
       "invalid": 0,
-      "evaluable": 25,
+      "evaluable": 28,
       "missing_mask_comparisons": 0,
       "missing_mask_poses": 0,
       "geometry_flagged": 12,
       "geometry_flagged_evaluable": 12,
-      "success_rate_all": 0.4,
+      "success_rate_all": 0.39285714285714285,
       "wilson95_all": [
-        0.2340330237774797,
-        0.5926054264103301
+        0.2356568654157959,
+        0.5759095570340281
       ],
-      "success_rate_evaluable": 0.4,
+      "success_rate_evaluable": 0.39285714285714285,
       "wilson95_evaluable": [
-        0.2340330237774797,
-        0.5926054264103301
+        0.2356568654157959,
+        0.5759095570340281
       ],
-      "success_rate_valid_nontied": 0.4,
+      "success_rate_valid_nontied": 0.39285714285714285,
       "wilson95_valid_nontied": [
-        0.2340330237774797,
-        0.5926054264103301
+        0.2356568654157959,
+        0.5759095570340281
       ],
-      "strict_physical_nontied": 13,
-      "strict_physical_successes": 4,
-      "strict_physical_success_rate": 0.3076923076923077,
+      "strict_physical_nontied": 16,
+      "strict_physical_successes": 5,
+      "strict_physical_success_rate": 0.3125,
       "wilson95_strict": [
-        0.12680703655710515,
-        0.5763065681945096
+        0.14164643854782039,
+        0.5559564416525933
       ]
     },
     "A_rescue_including_first": {
-      "planned": 28,
+      "planned": 31,
       "excluded_no_contact": 2,
-      "attempted": 26,
-      "success": 11,
-      "reversal": 15,
+      "attempted": 29,
+      "success": 12,
+      "reversal": 17,
       "tie": 0,
       "invalid": 0,
-      "evaluable": 26,
+      "evaluable": 29,
       "missing_mask_comparisons": 0,
       "missing_mask_poses": 0,
       "geometry_flagged": 12,
       "geometry_flagged_evaluable": 12,
-      "success_rate_all": 0.4230769230769231,
+      "success_rate_all": 0.41379310344827586,
       "wilson95_all": [
-        0.2554444331365656,
-        0.6105138625340828
+        0.255131773413224,
+        0.5926216401212141
       ],
-      "success_rate_evaluable": 0.4230769230769231,
+      "success_rate_evaluable": 0.41379310344827586,
       "wilson95_evaluable": [
-        0.2554444331365656,
-        0.6105138625340828
+        0.255131773413224,
+        0.5926216401212141
       ],
-      "success_rate_valid_nontied": 0.4230769230769231,
+      "success_rate_valid_nontied": 0.41379310344827586,
       "wilson95_valid_nontied": [
-        0.2554444331365656,
-        0.6105138625340828
+        0.255131773413224,
+        0.5926216401212141
       ],
-      "strict_physical_nontied": 14,
-      "strict_physical_successes": 5,
-      "strict_physical_success_rate": 0.35714285714285715,
+      "strict_physical_nontied": 17,
+      "strict_physical_successes": 6,
+      "strict_physical_success_rate": 0.35294117647058826,
       "wilson95_strict": [
-        0.1634473175355414,
-        0.612355768960926
+        0.17309720397243744,
+        0.5869963651478132
       ]
     },
     "B_retention": {
-      "planned": 27,
+      "planned": 30,
       "excluded_no_contact": 2,
-      "attempted": 25,
-      "success": 20,
-      "reversal": 5,
+      "attempted": 28,
+      "success": 22,
+      "reversal": 6,
       "tie": 0,
       "invalid": 0,
-      "evaluable": 25,
+      "evaluable": 28,
       "missing_mask_comparisons": 0,
       "missing_mask_poses": 0,
-      "geometry_flagged": 11,
-      "geometry_flagged_evaluable": 11,
-      "success_rate_all": 0.8,
+      "geometry_flagged": 12,
+      "geometry_flagged_evaluable": 12,
+      "success_rate_all": 0.7857142857142857,
       "wilson95_all": [
-        0.6086904963045967,
-        0.9113941531319742
+        0.6046141434627812,
+        0.8978753966710211
       ],
-      "success_rate_evaluable": 0.8,
+      "success_rate_evaluable": 0.7857142857142857,
       "wilson95_evaluable": [
-        0.6086904963045967,
-        0.9113941531319742
+        0.6046141434627812,
+        0.8978753966710211
       ],
-      "success_rate_valid_nontied": 0.8,
+      "success_rate_valid_nontied": 0.7857142857142857,
       "wilson95_valid_nontied": [
-        0.6086904963045967,
-        0.9113941531319742
+        0.6046141434627812,
+        0.8978753966710211
       ],
-      "strict_physical_nontied": 14,
-      "strict_physical_successes": 11,
-      "strict_physical_success_rate": 0.7857142857142857,
+      "strict_physical_nontied": 16,
+      "strict_physical_successes": 12,
+      "strict_physical_success_rate": 0.75,
       "wilson95_strict": [
-        0.524107694133997,
-        0.9242861328730683
+        0.5050168346449122,
+        0.8981793250878696
       ]
     },
     "first_comparison": {
@@ -298,14 +298,16 @@
     "first_comparison_included": true
   },
   "eta": {
-    "central_hours_remaining": 7.26631819096803,
-    "lower_hours_remaining": 6.2095321253878675,
-    "upper_hours_remaining": 8.675366278408244,
-    "estimated_finish_est": "Dec 19, 5:04 AM EST",
+    "central_hours_remaining": 6.541869730658883,
+    "lower_hours_remaining": 5.6009300353700855,
+    "upper_hours_remaining": 7.79645599104394,
+    "estimated_finish_est": "Dec 19, 5:03 AM EST",
     "observed_size_rates": {
+      "308": 4.303746541955375,
       "344": 4.8129014773227805,
       "353": 4.95,
       "398": 5.758478503368263,
+      "422": 6.017969911425773,
       "424": 5.924828134643446,
       "428": 6.219445607604991,
       "448": 6.385796014705141,
@@ -328,19 +330,21 @@
       "582": 8.53748611963487,
       "584": 8.459678487326684,
       "588": 8.55268721949043,
-      "590": 8.685187812442226,
+      "590": 8.667628062004223,
       "591": 8.670525902782433,
       "593": 8.69502379742584,
       "607": 8.873739557480441,
       "610": 8.963456494334553,
       "611": 8.94785628034068,
       "630": 9.34185309706788,
+      "637": 9.427162407817585,
       "643": 9.662677417928354,
       "646": 9.708832751128025,
       "647": 9.74096566118034,
       "655": 9.833717275217975,
       "660": 9.848980505079297,
       "667": 10.231855598098731,
+      "681": 10.414546207744362,
       "713": 10.927004871716989,
       "737": 11.39086936873916,
       "744": 11.346875430111375,
@@ -353,13 +357,13 @@
       "1130": 20.585224321664178,
       "1201": 22.39803497801934
     },
-    "size_power_exponent": 1.2012257901190349,
+    "size_power_exponent": 1.187383194878766,
     "notes": "Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval."
   },
   "resources": {
-    "current_account_ram_gb": 134.212079616,
+    "current_account_ram_gb": 107.17325312,
     "peak_account_ram_gb": 156.383039488,
     "peak_account_cpu_cores": 43.52745657111189,
-    "peak_workspace_gb": 14.549659648
+    "peak_workspace_gb": 14.592335872
   }
 }
