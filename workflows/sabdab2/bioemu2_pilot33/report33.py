@@ -30,7 +30,8 @@ def progress_body(status):
     remaining=status['eta_seconds'];lat=[]
     for card,v in sorted(status['cards'].items()):
         rate=v['median_seconds_per_pose'];lat.append(f'GPU {card}: {v["tokens"]} tokens, {v["completed_in_group"]}/450, '+(f'{rate:.2f} s/pose' if rate else 'initializing'))
-    return f'### Progress — {est(time.time())}\n\n{status["completed"]:,}/22,500 verified endpoints ({status["completed"]/22500:.1%}), {status["complexes_completed"]}/50 complete complexes.\n\n'+ '\n'.join('- '+x for x in lat)+f'\n\nMeasured size-regime ETA: approximately {remaining/3600:.2f} hours remaining ({est(time.time()+remaining)}). The native sampler has a slower path over 1,024 tokens; smaller-group rates are updated as observed. Both the folding restoration guard and postprocessing queue remain armed.'
+    variant='The validated large-token attention-bias cache is active.' if status.get('optimized_backend_accepted') else 'The original native sampler uses a slower path above 1,024 tokens.'
+    return f'### Progress — {est(time.time())}\n\n{status["completed"]:,}/22,500 verified endpoints ({status["completed"]/22500:.1%}), {status["complexes_completed"]}/50 complete complexes.\n\n'+ '\n'.join('- '+x for x in lat)+f'\n\nMeasured size-regime ETA: approximately {remaining/3600:.2f} hours remaining ({est(time.time()+remaining)}). {variant} Both the folding restoration guard and postprocessing queue remain armed.'
 
 
 def fmt(v,places=4):return 'undefined' if v is None else f'{v:.{places}f}'
