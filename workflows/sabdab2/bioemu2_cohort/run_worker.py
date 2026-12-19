@@ -13,6 +13,7 @@ import time
 import numpy as np
 
 from verify_cohort import read_coordinates
+from round_results import barrier_record
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'bioemu2_pilot'))
 from metrics import fitted_rmsd
 from run_pilot import offline
@@ -90,7 +91,16 @@ def summarize_trace(values):
 
 
 def worker(round_id,group,labels,attempt,memory_saving):
-    validate_gate();offline()
+    validate_gate()
+    round_=json.loads((HERE/'cohort_manifest.json').read_text())['rounds'][round_id-1];assert round_['round_id']==round_id
+    option=round_[group]
+    if not option['incorrect']['contact_ca_mask']:
+        for label in labels:
+            path=path_for(round_id,group,label)
+            if not path.exists():atomic(path,{'round_id':round_id,'group':group,'pose_type':label,'input_id':option['input_id'],'status':'excluded_no_contact','reason':'incorrect pose has zero initial interface contacts within 8 Å','attempt':attempt})
+        print(f'Round {round_id:02d} {group}: excluded before GPU initialization (incorrect pose has no initial contacts)',flush=True)
+        return
+    offline()
     import torch
     import bioemu2
     from bioemu2.propagation import simulate_trajectory_with_embeddings
@@ -100,8 +110,7 @@ def worker(round_id,group,labels,attempt,memory_saving):
     torch.set_num_threads(1);torch.set_num_interop_threads(1)
     total=torch.cuda.get_device_properties(0).total_memory
     torch.cuda.set_per_process_memory_fraction(min(.9,74_000_000_000/total),device=0)
-    round_=json.loads((HERE/'cohort_manifest.json').read_text())['rounds'][round_id-1];assert round_['round_id']==round_id
-    option=round_[group];seed=2026122500+2*round_id+(group=='B');start=time.monotonic()
+    seed=2026122500+2*round_id+(group=='B');start=time.monotonic()
     pending=[l for l in labels if not path_for(round_id,group,l).exists()]
     if not pending:return
     try:
@@ -112,9 +121,6 @@ def worker(round_id,group,labels,attempt,memory_saving):
         embedding=model.embed(system,msa=msa,mode='equilibrium',contacts=None);torch.cuda.synchronize();embedded=time.monotonic()
         sampler=bioemu2.EDMSampler(num_steps=200,step_scale=1.0,noise_scale=1.0)
         lookup={k:i for i,k in enumerate(keys)}
-        shared=[lookup[tuple(k)] for k in option['common_union_ca_mask']]
-        inter=set(map(tuple,option['acceptable']['contact_ca_mask']))&set(map(tuple,option['incorrect']['contact_ca_mask']))
-        intersection=[lookup[k] for k in sorted(inter)]
         with tempfile.TemporaryDirectory(prefix=f'r{round_id:02d}-{group}-',dir=OUTPUT/'tmp') as temp:
             for label in pending:
                 prefix=OUTPUT/'poses'/f'r{round_id:02d}-{group}-{label}'
@@ -132,10 +138,8 @@ def worker(round_id,group,labels,attempt,memory_saving):
                     protein_idx=tr.topology.select('protein');protein=tr.atom_slice(protein_idx);protein.topology.create_standard_bonds()
                     extra=_select_expected_extra_bonds(expected_extra_bonds_from_system(system,tr.topology),protein_idx,tr.n_atoms)
                     valid,stats,reasons=check_allatom_physicality(protein,mode=PhysicalityFilterMode.HIGH_QUALITY,expected_extra_bonds=extra)
-                    masks={'shared_union':shared}
                     own=[lookup[tuple(k)] for k in option[label]['contact_ca_mask']]
-                    if len(own)>=3:masks['pose_specific']=own
-                    if len(intersection)>=3 and len({k[0] for k in inter})==2:masks['shared_intersection']=intersection
+                    masks={'pose_specific':own} if len(own)>=3 else {}
                     values={name:[fitted_rmsd(frame[indices].astype(float)*10,x0.xyz[0,indices].astype(float)*10) for frame in tr.xyz] for name,indices in masks.items()}
                     result={'round_id':round_id,'group':group,'pose_type':label,'input_id':option['input_id'],'status':'complete',
                             'seed':seed,'attempt':attempt,'kernel_variant':'memory_saving' if memory_saving else 'default','tokens':option['tokens'],'n_atoms':tr.n_atoms,'steps':70,'lag_ns':1.0,
@@ -149,8 +153,10 @@ def worker(round_id,group,labels,attempt,memory_saving):
                             'peak_allocated_bytes':torch.cuda.max_memory_allocated(),'peak_reserved_bytes':torch.cuda.max_memory_reserved()}
                     raw=prefix.with_suffix('.npz');tmp=raw.with_suffix('.tmp')
                     with tmp.open('wb') as stream:np.savez_compressed(stream,xyz_nm=tr.xyz,time_ps=tr.time)
-                    tmp.replace(raw);atomic(prefix.with_suffix('.json'),result)
-                    print(f'Round {round_id:02d} {group} {label}: {elapsed:.1f}s, mean {result["irmsd"]["shared_union"]["mean"]:.4f} Å, valid {valid.sum()}/71',flush=True)
+                    tmp.replace(raw);atomic(prefix.with_suffix('.json'),barrier_record(result))
+                    score=result['irmsd'].get('pose_specific')
+                    text=f"{score['mean']:.4f} Å" if score else 'undefined (insufficient initial contacts)'
+                    print(f'Round {round_id:02d} {group} {label}: {elapsed:.1f}s, pose-specific mean {text}, valid {valid.sum()}/71',flush=True)
                     del tr,traces,protein,x0
                 except Exception as exc:
                     # Keep the other pose eligible for processing; each terminal outcome is durable.

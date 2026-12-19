@@ -1,0 +1,67 @@
+{
+  "source": "issue #24 matched-pose pilot, CPU remeasurement of saved trajectories",
+  "input_id": "msa_d550a2c2087f3d6f42b97205",
+  "reference_instance": "pdb_00001jhl_H_L",
+  "model_pair": [
+    "B",
+    "C"
+  ],
+  "mask_definition": "each pose\u2019s own initial 8 \u00c5 contact-residue CA mask for selected model chain pair",
+  "pose_specific_CA_counts": {
+    "good": 38,
+    "bad": 34
+  },
+  "replicas_per_pose": 1,
+  "coordinate_units": "angstrom",
+  "poses": {
+    "good": {
+      "summary": {
+        "replicas": [
+          {
+            "mean": 1.0166488660993318,
+            "sd": 0.2473144334797741,
+            "max": 1.7490776898768428
+          }
+        ],
+        "replica_averaged_mean": 1.0166488660993318,
+        "replica_averaged_sd": 0.2473144334797741,
+        "replica_averaged_max": 1.7490776898768428
+      },
+      "trajectory_records": [
+        {
+          "replica": 0,
+          "trajectory_file": "full-r0-good.npz",
+          "trajectory_sha256": "9640ffd5ad1ffb5f1f77c95c2586e13de18aa09c94d91edbee8ff69a39681412",
+          "t0_max_error_angstrom": 2.246856688259413e-06
+        }
+      ],
+      "dockq": 0.941,
+      "iptm": 0.26718001471933467
+    },
+    "bad": {
+      "summary": {
+        "replicas": [
+          {
+            "mean": 2.9508430868786872,
+            "sd": 0.9512770385826922,
+            "max": 5.11211255562693
+          }
+        ],
+        "replica_averaged_mean": 2.9508430868786872,
+        "replica_averaged_sd": 0.9512770385826922,
+        "replica_averaged_max": 5.11211255562693
+      },
+      "trajectory_records": [
+        {
+          "replica": 0,
+          "trajectory_file": "full-r0-bad.npz",
+          "trajectory_sha256": "372634beaae4a419fd5cd87a31816bf2c444f2314df2ae997e4a7b5372958f0b",
+          "t0_max_error_angstrom": 3.311157229290984e-06
+        }
+      ],
+      "dockq": 0.012,
+      "iptm": 0.8627040524173666
+    }
+  },
+  "signed_delta": -1.9341942207793554
+}

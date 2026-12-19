@@ -6,6 +6,7 @@ import subprocess as sp
 import time
 
 from launch_cohort import h, HERE, ROOT, OUTPUT, MAX_RAM, MAX_DISK
+from correct_live import refresh
 
 
 def status():
@@ -28,7 +29,7 @@ def main():
         progress=OUTPUT/'progress.json'
         published=OUTPUT/'published-progress-rounds.json'
         if progress.exists():
-            n=json.loads(progress.read_text())['completed_rounds']
+            n=refresh()
             posted=json.loads(published.read_text()) if published.exists() else []
             if any(i not in posted for i in range(5,n+1,5)):
                 env={**os.environ,'CUDA_VISIBLE_DEVICES':'','HIP_VISIBLE_DEVICES':'','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1','MPLCONFIGDIR':str(ROOT/'cache/matplotlib')}
