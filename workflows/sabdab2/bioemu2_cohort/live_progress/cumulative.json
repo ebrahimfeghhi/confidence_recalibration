@@ -3871,5 +3871,560 @@
         0.8269027960275627
       ]
     }
+  },
+  {
+    "completed_rounds": 36,
+    "A_rescue": {
+      "planned": 36,
+      "excluded_no_contact": 2,
+      "attempted": 34,
+      "success": 18,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 34,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 13,
+      "geometry_flagged_evaluable": 13,
+      "success_rate_all": 0.5294117647058824,
+      "wilson95_all": [
+        0.3673671298006892,
+        0.6854849552491152
+      ],
+      "success_rate_evaluable": 0.5294117647058824,
+      "wilson95_evaluable": [
+        0.3673671298006892,
+        0.6854849552491152
+      ],
+      "success_rate_valid_nontied": 0.5294117647058824,
+      "wilson95_valid_nontied": [
+        0.3673671298006892,
+        0.6854849552491152
+      ],
+      "strict_physical_nontied": 21,
+      "strict_physical_successes": 10,
+      "strict_physical_success_rate": 0.47619047619047616,
+      "wilson95_strict": [
+        0.2834400610153417,
+        0.6763046541715557
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 37,
+      "excluded_no_contact": 2,
+      "attempted": 35,
+      "success": 19,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 35,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 13,
+      "geometry_flagged_evaluable": 13,
+      "success_rate_all": 0.5428571428571428,
+      "wilson95_all": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "success_rate_evaluable": 0.5428571428571428,
+      "wilson95_evaluable": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "success_rate_valid_nontied": 0.5428571428571428,
+      "wilson95_valid_nontied": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "strict_physical_nontied": 22,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.5,
+      "wilson95_strict": [
+        0.3072210627372502,
+        0.6927789372627497
+      ]
+    },
+    "B_retention": {
+      "planned": 36,
+      "excluded_no_contact": 3,
+      "attempted": 33,
+      "success": 22,
+      "reversal": 11,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 33,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.6666666666666666,
+      "wilson95_all": [
+        0.4960789442780561,
+        0.8024977232077931
+      ],
+      "success_rate_evaluable": 0.6666666666666666,
+      "wilson95_evaluable": [
+        0.4960789442780561,
+        0.8024977232077931
+      ],
+      "success_rate_valid_nontied": 0.6666666666666666,
+      "wilson95_valid_nontied": [
+        0.4960789442780561,
+        0.8024977232077931
+      ],
+      "strict_physical_nontied": 18,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.6111111111111112,
+      "wilson95_strict": [
+        0.3861904160223791,
+        0.7969475342783638
+      ]
+    }
+  },
+  {
+    "completed_rounds": 37,
+    "A_rescue": {
+      "planned": 37,
+      "excluded_no_contact": 2,
+      "attempted": 35,
+      "success": 19,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 35,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 14,
+      "geometry_flagged_evaluable": 14,
+      "success_rate_all": 0.5428571428571428,
+      "wilson95_all": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "success_rate_evaluable": 0.5428571428571428,
+      "wilson95_evaluable": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "success_rate_valid_nontied": 0.5428571428571428,
+      "wilson95_valid_nontied": [
+        0.38189725068483754,
+        0.6953398071159278
+      ],
+      "strict_physical_nontied": 21,
+      "strict_physical_successes": 10,
+      "strict_physical_success_rate": 0.47619047619047616,
+      "wilson95_strict": [
+        0.2834400610153417,
+        0.6763046541715557
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 38,
+      "excluded_no_contact": 2,
+      "attempted": 36,
+      "success": 20,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 36,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 14,
+      "geometry_flagged_evaluable": 14,
+      "success_rate_all": 0.5555555555555556,
+      "wilson95_all": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "success_rate_evaluable": 0.5555555555555556,
+      "wilson95_evaluable": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "success_rate_valid_nontied": 0.5555555555555556,
+      "wilson95_valid_nontied": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "strict_physical_nontied": 22,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.5,
+      "wilson95_strict": [
+        0.3072210627372502,
+        0.6927789372627497
+      ]
+    },
+    "B_retention": {
+      "planned": 37,
+      "excluded_no_contact": 3,
+      "attempted": 34,
+      "success": 22,
+      "reversal": 12,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 34,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 16,
+      "geometry_flagged_evaluable": 16,
+      "success_rate_all": 0.6470588235294118,
+      "wilson95_all": [
+        0.47913963119781733,
+        0.785120794051205
+      ],
+      "success_rate_evaluable": 0.6470588235294118,
+      "wilson95_evaluable": [
+        0.47913963119781733,
+        0.785120794051205
+      ],
+      "success_rate_valid_nontied": 0.6470588235294118,
+      "wilson95_valid_nontied": [
+        0.47913963119781733,
+        0.785120794051205
+      ],
+      "strict_physical_nontied": 18,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.6111111111111112,
+      "wilson95_strict": [
+        0.3861904160223791,
+        0.7969475342783638
+      ]
+    }
+  },
+  {
+    "completed_rounds": 38,
+    "A_rescue": {
+      "planned": 38,
+      "excluded_no_contact": 2,
+      "attempted": 36,
+      "success": 20,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 36,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5555555555555556,
+      "wilson95_all": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "success_rate_evaluable": 0.5555555555555556,
+      "wilson95_evaluable": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "success_rate_valid_nontied": 0.5555555555555556,
+      "wilson95_valid_nontied": [
+        0.395810617556973,
+        0.7045873125991978
+      ],
+      "strict_physical_nontied": 21,
+      "strict_physical_successes": 10,
+      "strict_physical_success_rate": 0.47619047619047616,
+      "wilson95_strict": [
+        0.2834400610153417,
+        0.6763046541715557
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 39,
+      "excluded_no_contact": 2,
+      "attempted": 37,
+      "success": 21,
+      "reversal": 16,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 37,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5675675675675675,
+      "wilson95_all": [
+        0.4091418109016808,
+        0.7132828072284269
+      ],
+      "success_rate_evaluable": 0.5675675675675675,
+      "wilson95_evaluable": [
+        0.4091418109016808,
+        0.7132828072284269
+      ],
+      "success_rate_valid_nontied": 0.5675675675675675,
+      "wilson95_valid_nontied": [
+        0.4091418109016808,
+        0.7132828072284269
+      ],
+      "strict_physical_nontied": 22,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.5,
+      "wilson95_strict": [
+        0.3072210627372502,
+        0.6927789372627497
+      ]
+    },
+    "B_retention": {
+      "planned": 38,
+      "excluded_no_contact": 3,
+      "attempted": 35,
+      "success": 22,
+      "reversal": 13,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 35,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 17,
+      "geometry_flagged_evaluable": 17,
+      "success_rate_all": 0.6285714285714286,
+      "wilson95_all": [
+        0.4633693684359532,
+        0.7683418049663429
+      ],
+      "success_rate_evaluable": 0.6285714285714286,
+      "wilson95_evaluable": [
+        0.4633693684359532,
+        0.7683418049663429
+      ],
+      "success_rate_valid_nontied": 0.6285714285714286,
+      "wilson95_valid_nontied": [
+        0.4633693684359532,
+        0.7683418049663429
+      ],
+      "strict_physical_nontied": 18,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.6111111111111112,
+      "wilson95_strict": [
+        0.3861904160223791,
+        0.7969475342783638
+      ]
+    }
+  },
+  {
+    "completed_rounds": 39,
+    "A_rescue": {
+      "planned": 39,
+      "excluded_no_contact": 2,
+      "attempted": 37,
+      "success": 20,
+      "reversal": 17,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 37,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5405405405405406,
+      "wilson95_all": [
+        0.3838404689217949,
+        0.6896143019562697
+      ],
+      "success_rate_evaluable": 0.5405405405405406,
+      "wilson95_evaluable": [
+        0.3838404689217949,
+        0.6896143019562697
+      ],
+      "success_rate_valid_nontied": 0.5405405405405406,
+      "wilson95_valid_nontied": [
+        0.3838404689217949,
+        0.6896143019562697
+      ],
+      "strict_physical_nontied": 22,
+      "strict_physical_successes": 10,
+      "strict_physical_success_rate": 0.45454545454545453,
+      "wilson95_strict": [
+        0.2692029418081331,
+        0.6534020467926505
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 40,
+      "excluded_no_contact": 2,
+      "attempted": 38,
+      "success": 21,
+      "reversal": 17,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 38,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5526315789473685,
+      "wilson95_all": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "success_rate_evaluable": 0.5526315789473685,
+      "wilson95_evaluable": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "success_rate_valid_nontied": 0.5526315789473685,
+      "wilson95_valid_nontied": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "strict_physical_nontied": 23,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.4782608695652174,
+      "wilson95_strict": [
+        0.29237157416646653,
+        0.6703726266357259
+      ]
+    },
+    "B_retention": {
+      "planned": 39,
+      "excluded_no_contact": 3,
+      "attempted": 36,
+      "success": 23,
+      "reversal": 13,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 36,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 17,
+      "geometry_flagged_evaluable": 17,
+      "success_rate_all": 0.6388888888888888,
+      "wilson95_all": [
+        0.4757507548555804,
+        0.7752440705348462
+      ],
+      "success_rate_evaluable": 0.6388888888888888,
+      "wilson95_evaluable": [
+        0.4757507548555804,
+        0.7752440705348462
+      ],
+      "success_rate_valid_nontied": 0.6388888888888888,
+      "wilson95_valid_nontied": [
+        0.4757507548555804,
+        0.7752440705348462
+      ],
+      "strict_physical_nontied": 19,
+      "strict_physical_successes": 12,
+      "strict_physical_success_rate": 0.631578947368421,
+      "wilson95_strict": [
+        0.41039533164803066,
+        0.8085048725486492
+      ]
+    }
+  },
+  {
+    "completed_rounds": 40,
+    "A_rescue": {
+      "planned": 40,
+      "excluded_no_contact": 2,
+      "attempted": 38,
+      "success": 21,
+      "reversal": 17,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 38,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5526315789473685,
+      "wilson95_all": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "success_rate_evaluable": 0.5526315789473685,
+      "wilson95_evaluable": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "success_rate_valid_nontied": 0.5526315789473685,
+      "wilson95_valid_nontied": [
+        0.39706297121992484,
+        0.6985359900194875
+      ],
+      "strict_physical_nontied": 23,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.4782608695652174,
+      "wilson95_strict": [
+        0.29237157416646653,
+        0.6703726266357259
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 41,
+      "excluded_no_contact": 2,
+      "attempted": 39,
+      "success": 22,
+      "reversal": 17,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 39,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 15,
+      "geometry_flagged_evaluable": 15,
+      "success_rate_all": 0.5641025641025641,
+      "wilson95_all": [
+        0.40975691648669477,
+        0.7069524612431037
+      ],
+      "success_rate_evaluable": 0.5641025641025641,
+      "wilson95_evaluable": [
+        0.40975691648669477,
+        0.7069524612431037
+      ],
+      "success_rate_valid_nontied": 0.5641025641025641,
+      "wilson95_valid_nontied": [
+        0.40975691648669477,
+        0.7069524612431037
+      ],
+      "strict_physical_nontied": 24,
+      "strict_physical_successes": 12,
+      "strict_physical_success_rate": 0.5,
+      "wilson95_strict": [
+        0.3142742581957335,
+        0.6857257418042665
+      ]
+    },
+    "B_retention": {
+      "planned": 40,
+      "excluded_no_contact": 3,
+      "attempted": 37,
+      "success": 24,
+      "reversal": 13,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 37,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 17,
+      "geometry_flagged_evaluable": 17,
+      "success_rate_all": 0.6486486486486487,
+      "wilson95_all": [
+        0.4875902312255084,
+        0.7817439286607287
+      ],
+      "success_rate_evaluable": 0.6486486486486487,
+      "wilson95_evaluable": [
+        0.4875902312255084,
+        0.7817439286607287
+      ],
+      "success_rate_valid_nontied": 0.6486486486486487,
+      "wilson95_valid_nontied": [
+        0.4875902312255084,
+        0.7817439286607287
+      ],
+      "strict_physical_nontied": 20,
+      "strict_physical_successes": 13,
+      "strict_physical_success_rate": 0.65,
+      "wilson95_strict": [
+        0.4328542766852363,
+        0.8188081758989179
+      ]
+    }
   }
 ]
