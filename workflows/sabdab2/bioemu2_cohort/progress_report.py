@@ -26,9 +26,9 @@ MANIFEST=HERE/'cohort_manifest.json'
 PROFILES=HERE/'resource_estimates.json'
 
 
-def snapshot(n):
+def snapshot(n,statistic="mean"):
     m=json.loads(MANIFEST.read_text());m['rounds']=m['rounds'][:n]
-    out=collect(m)
+    out=collect(m,statistic)
     if out['completed_rounds']!=n:raise RuntimeError('Requested round snapshot is incomplete')
     return out
 
@@ -69,11 +69,12 @@ def eta(result):
             'size_power_exponent':slope,'notes':'Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval.'}
 
 
-def plot_scores(result,dest):
+def plot_scores(result,dest,filename="bioemu2_scores.png"):
+    stat=result["score_statistic"];label="Final-frame" if stat=="final" else "Mean"
     rows=[r for r in result['round_comparisons'] if r['comparison'] in ('success','reversal','tie')]
     n=result['completed_rounds'];pilot=result['first_comparison'];included=result['first_comparison_included']
-    pilot_x=pilot.get('acceptable_mean_irmsd');pilot_y=pilot.get('incorrect_mean_irmsd')
-    lim=max([max(r['acceptable_mean_irmsd'],r['incorrect_mean_irmsd']) for r in rows]+[1]+([pilot_x,pilot_y] if included else []))*1.08
+    pilot_x=pilot.get(f'acceptable_{stat}_irmsd');pilot_y=pilot.get(f'incorrect_{stat}_irmsd')
+    lim=max([max(r[f'acceptable_{stat}_irmsd'],r[f'incorrect_{stat}_irmsd']) for r in rows]+[1]+([pilot_x,pilot_y] if included else []))*1.08
     fig,axes=plt.subplots(1,2,figsize=(10.2,5.6),sharex=True,sharey=True)
     palette={'success':'#176D68','reversal':'#B85A42','tie':'#808080'}
     for ax,g,title in zip(axes,('A','B'),('A. Rescue iPTM mistakes','B. Retain correct iPTM selections')):
@@ -82,25 +83,26 @@ def plot_scores(result,dest):
         ax.plot([0,lim],[0,lim],color='#777777',lw=1,ls='--')
         for row in (r for r in rows if r['group']==g):
             c=palette[row['comparison']];hollow=row['geometry_flagged']
-            ax.scatter(row['acceptable_mean_irmsd'],row['incorrect_mean_irmsd'],s=44,facecolor='none' if hollow else c,edgecolor=c,linewidth=1.6 if hollow else .65,zorder=3,alpha=.9)
+            ax.scatter(row[f'acceptable_{stat}_irmsd'],row[f'incorrect_{stat}_irmsd'],s=44,facecolor='none' if hollow else c,edgecolor=c,linewidth=1.6 if hollow else .65,zorder=3,alpha=.9)
         if g=='A' and included:ax.scatter(pilot_x,pilot_y,s=145,marker='*',color='#6D5191',edgecolor='white',linewidth=1.0,zorder=5)
         m=result['A_rescue_including_first'] if g=='A' else result['B_retention']
         rate=f'{m["success"]}/{m["evaluable"]} correct ({100*m["success_rate_evaluable"]:.1f}%)' if m['evaluable'] else 'No evaluable comparisons'
         if m['invalid']:rate+=f' · {m["invalid"]} undefined'
         ax.set_title(title+'\n'+rate,loc='left',fontsize=11.5,fontweight='bold',pad=10,linespacing=1.5)
-        ax.set_xlabel('Acceptable pose iRMSD (Å)',fontsize=10);ax.set_xlim(0,lim);ax.set_ylim(0,lim);ax.set_aspect('equal',adjustable='box');ax.grid(lw=.5,alpha=.18)
+        ax.set_xlabel(f'Acceptable pose {label.lower()} iRMSD (Å)',fontsize=10);ax.set_xlim(0,lim);ax.set_ylim(0,lim);ax.set_aspect('equal',adjustable='box');ax.grid(lw=.5,alpha=.18)
         ax.spines[['top','right']].set_visible(False)
-    axes[0].set_ylabel('Incorrect pose iRMSD (Å)',fontsize=10)
-    fig.suptitle(f'BioEmu2 pose-specific stability  |  {n}/50 rounds',fontsize=16,fontweight='bold',y=.97)
+    axes[0].set_ylabel(f'Incorrect pose {label.lower()} iRMSD (Å)',fontsize=10)
+    fig.suptitle(f'BioEmu2 {label.lower()} iRMSD  |  {n}/50 rounds',fontsize=16,fontweight='bold',y=.97)
     handles=[Line2D([],[],marker='o',linestyle='none',markerfacecolor=palette['success'],color=palette['success'],label='Correct'),Line2D([],[],marker='o',linestyle='none',markerfacecolor=palette['reversal'],color=palette['reversal'],label='Reversed'),Line2D([],[],marker='o',linestyle='none',markerfacecolor='none',color='#666666',label='Geometry flagged')]
     if included:handles.append(Line2D([],[],marker='*',markersize=10,linestyle='none',color='#6D5191',label='Pilot (first replica)'))
     fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,.065),ncol=len(handles),frameon=False,fontsize=9.5)
     fig.text(.5,.035,'Above the diagonal = acceptable pose is more stable. Zero-contact incorrect poses excluded.',ha='center',fontsize=9,color='#465254')
     fig.subplots_adjust(left=.105,right=.97,top=.81,bottom=.21,wspace=.15)
-    fig.savefig(dest/'bioemu2_scores.png',dpi=180,bbox_inches='tight');plt.close(fig)
+    fig.savefig(dest/filename,dpi=180,bbox_inches='tight');plt.close(fig)
 
 
-def plot_rates(result,dest):
+def plot_rates(result,dest,filename="bioemu2_rates.png"):
+    stat=result["score_statistic"];measure="Final-frame" if stat=="final" else "Mean"
     cumul=result['cumulative'];n=result['completed_rounds'];fig,ax=plt.subplots(figsize=(8.7,5.1))
     for name,label,c in [('A_rescue','Rescue','#247883'),('B_retention','Retention','#B85A42')]:
         x=np.array([r['completed_rounds'] for r in cumul]);metrics=[r['A_rescue_including_first'] if name=='A_rescue' else r[name] for r in cumul]
@@ -111,11 +113,11 @@ def plot_rates(result,dest):
         ax.plot(x,y,color=c,lw=2.2,marker='o',ms=3,label=label);ax.fill_between(x,bounds[:,0],bounds[:,1],color=c,alpha=.12,lw=0)
     ax.set(xlabel='Completed matched rounds',ylabel='Success rate',xlim=(0,50),ylim=(0,1.03));ax.yaxis.set_major_formatter(PercentFormatter(1));ax.xaxis.set_major_locator(MaxNLocator(integer=True,nbins=10))
     ax.grid(axis='y',alpha=.25);ax.spines[['top','right']].set_visible(False)
-    fig.suptitle(f'BioEmu2 pose-specific ranking  |  {n}/50 rounds',fontsize=15,fontweight='bold',y=.97)
+    fig.suptitle(f'BioEmu2 {measure.lower()} iRMSD ranking  |  {n}/50 rounds',fontsize=15,fontweight='bold',y=.97)
     fig.legend(loc='upper center',bbox_to_anchor=(.5,.90),ncol=2,frameon=False,fontsize=10)
     fig.text(.5,.035,'Shading: 95% Wilson intervals. Zero-contact incorrect poses excluded.',ha='center',fontsize=9,color='#465254')
     fig.subplots_adjust(left=.12,right=.97,top=.79,bottom=.17)
-    fig.savefig(dest/'bioemu2_rates.png',dpi=180,bbox_inches='tight');plt.close(fig)
+    fig.savefig(dest/filename,dpi=180,bbox_inches='tight');plt.close(fig)
 
 
 def make(n,dest):
@@ -123,7 +125,11 @@ def make(n,dest):
     plot_scores(result,dest);plot_rates(result,dest)
     csv_for(dest/'comparisons.csv',result['round_comparisons'])
     atomic(dest/'cumulative.json',result['cumulative'])
-    return {k:result[k] for k in ('metric','mask_definition','completed_rounds','A_rescue','A_rescue_including_first','B_retention','first_comparison','first_comparison_included')},est
+    keys=('metric','score_statistic','mask_definition','completed_rounds','A_rescue','A_rescue_including_first','B_retention','first_comparison','first_comparison_included')
+    final=snapshot(n,'final');plot_scores(final,dest,'bioemu2_final_scores.png');plot_rates(final,dest,'bioemu2_final_rates.png')
+    csv_for(dest/'final_comparisons.csv',final['round_comparisons']);atomic(dest/'final_cumulative.json',final['cumulative'])
+    summary={k:result[k] for k in keys};summary['final_frame']={k:final[k] for k in keys}
+    return summary,est
 
 
 def telemetry():
@@ -149,14 +155,16 @@ def publish(n,force=False):
         status={**summary,'eta':est,'resources':resources};atomic(dest/'status.json',status)
         eta_text=f'**{est["central_hours_remaining"]:.1f} h remaining**, approximately {est["estimated_finish_est"]} (scenario {est["lower_hours_remaining"]:.1f}–{est["upper_hours_remaining"]:.1f} h).' if n<50 else 'All rounds complete.'
         body=f'''## Pose-specific progress — {n}/50 rounds\n\n| Metric | Group A rescue | Group B retention |\n|---|---:|---:|\n| Success | {format_rate(a)} | {format_rate(b)} |\n| Ties / invalid | {a['tie']} / {a['invalid']} | {b['tie']} / {b['invalid']} |\n| Completed planned comparisons | {a['planned']} | {b['planned']} |\n| Excluded: incorrect pose has zero contacts | {a['excluded_no_contact']} | {b['excluded_no_contact']} |\n| Missing/insufficient masks (comparisons) | {a['missing_mask_comparisons']} | {b['missing_mask_comparisons']} |\n| Geometry flagged | {a['geometry_flagged']} | {b['geometry_flagged']} |\n\nETA: {eta_text}\n\nAccount RAM {resources['current_account_ram_gb']:.1f} GB, observed peak {resources['peak_account_ram_gb']:.1f} GB. Folding restoration is armed.\n\nEach score uses its pose's own initial 8 Å interface Cα mask, held fixed across frames and fitted to its own starting structure. Points above the diagonal favor the acceptable pose. The purple star uses the pilot's first replica only. Matched-cohort-only counts and both attempted and evaluable confidence intervals are in the progress data. Comparisons whose incorrect pose has zero initial antibody–antigen contacts within 8 Å are excluded from figures and rates; both trajectories are skipped for remaining such comparisons. Other undefined outcomes are reported separately. Earlier plots and rates are superseded.\n'''
-        (dest/'README.md').write_text(body+'\n[Pose stability plot](bioemu2_scores.png) · [Cumulative rate plot](bioemu2_rates.png)\n')
+        fa,fb=summary['final_frame']['A_rescue_including_first'],summary['final_frame']['B_retention']
+        body+=f'\nFinal 70 ns frame alone (secondary): rescue {format_rate(fa)}, retention {format_rate(fb)}.\n'
+        (dest/'README.md').write_text(body+'\n[Pose stability plot](bioemu2_scores.png) · [Cumulative rate plot](bioemu2_rates.png) · [Final-frame score plot](bioemu2_final_scores.png) · [Final-frame rates](bioemu2_final_rates.png)\n')
         repo=HERE.parents[2];sp.run(['git','-C',str(repo),'add',str(dest)],check=True,timeout=60)
         if sp.run(['git','-C',str(repo),'diff','--cached','--quiet'],timeout=10).returncode==1:
             sp.run(['git','-C',str(repo),'commit','-m',f'BioEmu2 cohort progress: {n}/50 matched rounds'],check=True,timeout=60)
         sp.run(['git','-C',str(repo),'push'],check=True,timeout=120)
         rev=sp.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
         base=f'https://github.com/{REPO}/blob/{rev}/workflows/sabdab2/bioemu2_cohort/live_progress'
-        body+=f'\n[Pose stability plot]({base}/bioemu2_scores.png) · [Cumulative rate plot]({base}/bioemu2_rates.png) · [Progress data]({base}/status.json) · [Per-round comparisons]({base}/comparisons.csv) · [Cumulative counts]({base}/cumulative.json)\n'
+        body+=f'\n[Pose stability plot]({base}/bioemu2_scores.png) · [Cumulative rate plot]({base}/bioemu2_rates.png) · [Progress data]({base}/status.json) · [Per-round comparisons]({base}/comparisons.csv) · [Cumulative counts]({base}/cumulative.json) · [Final-frame score plot]({base}/bioemu2_final_scores.png) · [Final-frame rates]({base}/bioemu2_final_rates.png)\n'
         msg=OUTPUT/'progress-message.md';msg.write_text(body)
         # Check the issue for this exact milestone heading before posting after a retry.
         previous=sp.check_output(['gh','api',f'repos/{REPO}/issues/25/comments','--paginate','--jq','.[].body'],text=True,timeout=45)

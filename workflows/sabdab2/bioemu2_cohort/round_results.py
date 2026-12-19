@@ -34,9 +34,9 @@ def pose_score(record):
     if not isinstance(trace,list) or len(trace)!=71 or not all(math.isfinite(x) for x in trace):return None,'missing_or_invalid_trace'
     if record.get('time_ns')!=list(range(71)):return None,'invalid_time_grid'
     if abs(trace[0])>1e-3:return None,'invalid_initial_fit'
-    post=trace[1:];summary={'mean':statistics.fmean(post),'sd':statistics.pstdev(post),'max':max(post)}
+    post=trace[1:];summary={'mean':statistics.fmean(post),'sd':statistics.pstdev(post),'max':max(post),'final':post[-1]}
     saved=record.get('irmsd',{}).get(METRIC)
-    if saved is not None and any(not math.isclose(summary[k],saved[k],rel_tol=1e-10,abs_tol=1e-10) for k in summary):raise ValueError('Saved pose-specific summary differs from trace')
+    if saved is not None and any(not math.isclose(summary[k],saved[k],rel_tol=1e-10,abs_tol=1e-10) for k in ('mean','sd','max')):raise ValueError('Saved pose-specific summary differs from trace')
     return summary,None
 
 
@@ -70,13 +70,13 @@ def barrier_record(record):
     return out
 
 
-def comparison(round_,group,records):
+def comparison(round_,group,records,statistic="mean"):
     option=round_[group]
     row={'round_id':round_['round_id'],'group':group,'input_id':option['input_id'],'reference_instance':option['reference_instance'],
          'tokens':option['tokens'],'dockq_gap':option['gap_milli']/1000,
          'acceptable_dockq':option['acceptable']['dockq'],'incorrect_dockq':option['incorrect']['dockq'],
          'acceptable_iptm':option['acceptable']['iptm'],'incorrect_iptm':option['incorrect']['iptm'],
-         'acceptable_mean_irmsd':None,'incorrect_mean_irmsd':None,'signed_delta':None,'geometry_flagged':None,'comparison':'invalid'}
+         'score_statistic':statistic,'acceptable_mean_irmsd':None,'incorrect_mean_irmsd':None,'signed_delta':None,'geometry_flagged':None,'comparison':'invalid'}
     if option['incorrect'].get('contact_ca_mask')==[]:
         row['comparison']='excluded_no_contact';row['exclusion_reason']='incorrect_pose_zero_initial_8A_contacts'
         for label,record in records.items():
@@ -93,7 +93,7 @@ def comparison(round_,group,records):
             for metric,value in summary.items():row[f'{label}_{metric}_irmsd']=value
     row['geometry_flagged']=any(flags) if flags else None
     if any(row[f'{label}_invalid_reason'] is not None for label in records):return row
-    delta=row['acceptable_mean_irmsd']-row['incorrect_mean_irmsd'];row['signed_delta']=delta
+    delta=row[f'acceptable_{statistic}_irmsd']-row[f'incorrect_{statistic}_irmsd'];row['signed_delta']=delta
     row['comparison']='tie' if abs(delta)<=1e-6 else 'success' if delta<0 else 'reversal'
     return row
 
@@ -113,7 +113,7 @@ def group_metrics(rows,g):
             'strict_physical_success_rate':strict_s/len(strict) if strict else None,'wilson95_strict':wilson(strict_s,len(strict))}
 
 
-def first_comparison():
+def first_comparison(statistic="mean"):
     """The original experiment's first replica and own light–antigen mask."""
     source=ROOT/'pilot-results';audit=json.loads((HERE.parent/'bioemu2_pilot/autohmd_audit.json').read_text())
     manifest=json.loads((HERE.parent/'bioemu2_pilot/input_verification.json').read_text());records={}
@@ -125,22 +125,22 @@ def first_comparison():
             records[label]={'status':'complete','mask_counts':{METRIC:expected},'irmsd_angstrom':{METRIC:raw['irmsd_angstrom']['original_light_antigen']},'time_ns':raw['time_ns'],'physicality_passed':raw['physicality_passed']}
         scores={label:{'dockq':float(manifest['poses'][old]['scores']['light']['dockq']),'iptm':float(manifest['poses'][old]['scores']['light']['iptm'])} for label,old in [('acceptable','good'),('incorrect','bad')]}
         option={'input_id':manifest['input_id'],'reference_instance':manifest['instance'],'tokens':353,'gap_milli':round((scores['acceptable']['dockq']-scores['incorrect']['dockq'])*1000),**scores}
-        result=comparison({'round_id':0,'A':option},'A',records);result['replica']=0
+        result=comparison({'round_id':0,'A':option},'A',records,statistic);result['replica']=0
         return result
     except (OSError,KeyError,ValueError,TypeError) as exc:
         return {'comparison':'invalid','error':str(exc),'round_id':0,'group':'A'}
 
 
-def collect(manifest):
-    rows=[];cumulative=[];poses=[];first=first_comparison();included=first['comparison']!='invalid';initial=[first] if included else []
+def collect(manifest,statistic="mean"):
+    rows=[];cumulative=[];poses=[];first=first_comparison(statistic);included=first['comparison']!='invalid';initial=[first] if included else []
     for r in manifest['rounds']:
         rid=r['round_id'];paths={(g,l):OUTPUT/'poses'/f'r{rid:02d}-{g}-{l}.json' for g in ('A','B') for l in ('acceptable','incorrect')}
         if not all(p.exists() for p in paths.values()):break
         records={k:json.loads(p.read_text()) for k,p in paths.items()}
         poses.extend(clean_pose(record) for record in records.values())
-        for g in ('A','B'):rows.append(comparison(r,g,{l:records[(g,l)] for l in ('acceptable','incorrect')}))
+        for g in ('A','B'):rows.append(comparison(r,g,{l:records[(g,l)] for l in ('acceptable','incorrect')},statistic))
         cumulative.append({'completed_rounds':rid,'A_rescue':group_metrics(rows,'A'),'A_rescue_including_first':group_metrics(initial+rows,'A'),'B_retention':group_metrics(rows,'B')})
-    return {'metric':METRIC,'mask_definition':MASK_DEFINITION,'completed_rounds':len(cumulative),'total_rounds':len(manifest['rounds']),'round_comparisons':rows,'cumulative':cumulative,'poses':poses,
+    return {'metric':METRIC,'score_statistic':statistic,'mask_definition':MASK_DEFINITION,'completed_rounds':len(cumulative),'total_rounds':len(manifest['rounds']),'round_comparisons':rows,'cumulative':cumulative,'poses':poses,
             'first_comparison':first,'first_comparison_included':included,'A_rescue':group_metrics(rows,'A'),'A_rescue_including_first':group_metrics(initial+rows,'A'),'B_retention':group_metrics(rows,'B')}
 
 
