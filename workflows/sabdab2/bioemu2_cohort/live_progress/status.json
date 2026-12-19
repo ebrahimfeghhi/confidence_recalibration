@@ -1,5 +1,6 @@
 {
   "metric": "pose_specific",
+  "score_statistic": "mean",
   "mask_definition": "Each pose's own initial 8 \u00c5 interface C\u03b1 mask, fixed across frames and fitted to its own initial coordinates; mean over frames at 1\u201370 ns.",
   "completed_rounds": 27,
   "A_rescue": {
@@ -121,6 +122,7 @@
     "incorrect_dockq": 0.012,
     "acceptable_iptm": 0.26718001471933467,
     "incorrect_iptm": 0.8627040524173666,
+    "score_statistic": "mean",
     "acceptable_mean_irmsd": 1.0166489076370746,
     "incorrect_mean_irmsd": 2.950843014553625,
     "signed_delta": -1.9341941069165502,
@@ -133,6 +135,7 @@
     "acceptable_kernel_variant": "default",
     "acceptable_sd_irmsd": 0.2473144333558822,
     "acceptable_max_irmsd": 1.7490777139152143,
+    "acceptable_final_irmsd": 0.8694763420978192,
     "incorrect_status": "complete",
     "incorrect_invalid_reason": null,
     "incorrect_mask_count": 34,
@@ -140,13 +143,164 @@
     "incorrect_kernel_variant": "default",
     "incorrect_sd_irmsd": 0.9512770456222056,
     "incorrect_max_irmsd": 5.112112506713664,
+    "incorrect_final_irmsd": 5.112112506713664,
     "replica": 0
   },
   "first_comparison_included": true,
+  "final_frame": {
+    "metric": "pose_specific",
+    "score_statistic": "final",
+    "mask_definition": "Each pose's own initial 8 \u00c5 interface C\u03b1 mask, fixed across frames and fitted to its own initial coordinates; mean over frames at 1\u201370 ns.",
+    "completed_rounds": 27,
+    "A_rescue": {
+      "planned": 27,
+      "excluded_no_contact": 2,
+      "attempted": 25,
+      "success": 10,
+      "reversal": 15,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 25,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 12,
+      "geometry_flagged_evaluable": 12,
+      "success_rate_all": 0.4,
+      "wilson95_all": [
+        0.2340330237774797,
+        0.5926054264103301
+      ],
+      "success_rate_evaluable": 0.4,
+      "wilson95_evaluable": [
+        0.2340330237774797,
+        0.5926054264103301
+      ],
+      "success_rate_valid_nontied": 0.4,
+      "wilson95_valid_nontied": [
+        0.2340330237774797,
+        0.5926054264103301
+      ],
+      "strict_physical_nontied": 13,
+      "strict_physical_successes": 4,
+      "strict_physical_success_rate": 0.3076923076923077,
+      "wilson95_strict": [
+        0.12680703655710515,
+        0.5763065681945096
+      ]
+    },
+    "A_rescue_including_first": {
+      "planned": 28,
+      "excluded_no_contact": 2,
+      "attempted": 26,
+      "success": 11,
+      "reversal": 15,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 26,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 12,
+      "geometry_flagged_evaluable": 12,
+      "success_rate_all": 0.4230769230769231,
+      "wilson95_all": [
+        0.2554444331365656,
+        0.6105138625340828
+      ],
+      "success_rate_evaluable": 0.4230769230769231,
+      "wilson95_evaluable": [
+        0.2554444331365656,
+        0.6105138625340828
+      ],
+      "success_rate_valid_nontied": 0.4230769230769231,
+      "wilson95_valid_nontied": [
+        0.2554444331365656,
+        0.6105138625340828
+      ],
+      "strict_physical_nontied": 14,
+      "strict_physical_successes": 5,
+      "strict_physical_success_rate": 0.35714285714285715,
+      "wilson95_strict": [
+        0.1634473175355414,
+        0.612355768960926
+      ]
+    },
+    "B_retention": {
+      "planned": 27,
+      "excluded_no_contact": 2,
+      "attempted": 25,
+      "success": 20,
+      "reversal": 5,
+      "tie": 0,
+      "invalid": 0,
+      "evaluable": 25,
+      "missing_mask_comparisons": 0,
+      "missing_mask_poses": 0,
+      "geometry_flagged": 11,
+      "geometry_flagged_evaluable": 11,
+      "success_rate_all": 0.8,
+      "wilson95_all": [
+        0.6086904963045967,
+        0.9113941531319742
+      ],
+      "success_rate_evaluable": 0.8,
+      "wilson95_evaluable": [
+        0.6086904963045967,
+        0.9113941531319742
+      ],
+      "success_rate_valid_nontied": 0.8,
+      "wilson95_valid_nontied": [
+        0.6086904963045967,
+        0.9113941531319742
+      ],
+      "strict_physical_nontied": 14,
+      "strict_physical_successes": 11,
+      "strict_physical_success_rate": 0.7857142857142857,
+      "wilson95_strict": [
+        0.524107694133997,
+        0.9242861328730683
+      ]
+    },
+    "first_comparison": {
+      "round_id": 0,
+      "group": "A",
+      "input_id": "msa_d550a2c2087f3d6f42b97205",
+      "reference_instance": "pdb_00001jhl_H_L",
+      "tokens": 353,
+      "dockq_gap": 0.929,
+      "acceptable_dockq": 0.941,
+      "incorrect_dockq": 0.012,
+      "acceptable_iptm": 0.26718001471933467,
+      "incorrect_iptm": 0.8627040524173666,
+      "score_statistic": "final",
+      "acceptable_mean_irmsd": 1.0166489076370746,
+      "incorrect_mean_irmsd": 2.950843014553625,
+      "signed_delta": -4.242636164615845,
+      "geometry_flagged": false,
+      "comparison": "success",
+      "acceptable_status": "complete",
+      "acceptable_invalid_reason": null,
+      "acceptable_mask_count": 38,
+      "acceptable_valid_frames": 71,
+      "acceptable_kernel_variant": "default",
+      "acceptable_sd_irmsd": 0.2473144333558822,
+      "acceptable_max_irmsd": 1.7490777139152143,
+      "acceptable_final_irmsd": 0.8694763420978192,
+      "incorrect_status": "complete",
+      "incorrect_invalid_reason": null,
+      "incorrect_mask_count": 34,
+      "incorrect_valid_frames": 71,
+      "incorrect_kernel_variant": "default",
+      "incorrect_sd_irmsd": 0.9512770456222056,
+      "incorrect_max_irmsd": 5.112112506713664,
+      "incorrect_final_irmsd": 5.112112506713664,
+      "replica": 0
+    },
+    "first_comparison_included": true
+  },
   "eta": {
-    "central_hours_remaining": 7.294267476673914,
-    "lower_hours_remaining": 6.237481411093752,
-    "upper_hours_remaining": 8.703315564114128,
+    "central_hours_remaining": 7.26631819096803,
+    "lower_hours_remaining": 6.2095321253878675,
+    "upper_hours_remaining": 8.675366278408244,
     "estimated_finish_est": "Dec 19, 5:04 AM EST",
     "observed_size_rates": {
       "344": 4.8129014773227805,
@@ -203,9 +357,9 @@
     "notes": "Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval."
   },
   "resources": {
-    "current_account_ram_gb": 134.49746432,
+    "current_account_ram_gb": 134.212079616,
     "peak_account_ram_gb": 156.383039488,
     "peak_account_cpu_cores": 43.52745657111189,
-    "peak_workspace_gb": 14.54876672
+    "peak_workspace_gb": 14.549659648
   }
 }
