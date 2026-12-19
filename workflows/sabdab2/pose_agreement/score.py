@@ -15,6 +15,16 @@ def initialize():
     torch.set_num_threads(1);torch.set_num_interop_threads(1)
 
 
+def release_file_cache(path):
+    """Advise Linux that this work unit is finished reading a file."""
+    if hasattr(os, 'posix_fadvise'):
+        try:
+            with path.open('rb') as handle:
+                os.posix_fadvise(handle.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        except OSError:
+            pass  # An advisory optimization; resource guards remain authoritative.
+
+
 def plan_load(output,ident):
     with gzip.open(output/'plans'/f'{ident}.json.gz','rt') as f:return json.load(f)
 
@@ -38,6 +48,7 @@ def score_input(fold,output,entry):
             if len(set(members))!=len(members) or any(Path(m).is_absolute() or '..' in Path(m).parts for m in members):raise ValueError('Unsafe or duplicate archive members')
             with source.open('rb') as f:archive_hashes[key]=hashlib.file_digest(f,'sha256').hexdigest()
             sp.run(['tar','--zstd','-xf',str(source),'-C',str(target),'--',*members],check=True,stdout=sp.DEVNULL,stderr=sp.PIPE,timeout=180)
+            release_file_cache(source)
             for i,r in rows:
                 p=target/r['member'];assert p.is_file() and p.stat().st_size>0;coords[i]=p
         assert all(coords)
@@ -62,6 +73,7 @@ def score_input(fold,output,entry):
         with tmp.open('wb') as f:
             np.savez_compressed(f,source_hash=doc['source_hash'],input_id=ident,seed_ids=np.array([p['seed'] for p in doc['poses']]),sample_ids=np.array([p['sample'] for p in doc['poses']]),interfaces=np.asarray([i['key'] for i in doc['interfaces']],str).reshape(count,3),model_chain_pairs=np.asarray([i['model_pairs'] for i in doc['interfaces']],str).reshape(count,n,2),dockq=matrices,native_dockq=np.asarray([i['native_dockq'] for i in doc['interfaces']],np.float32),shipped_iptm=np.asarray([i['shipped_iptm'] for i in doc['interfaces']],np.float64),no_contact_reference=no_contact,atom_policy=np.asarray(policy,str),archive_sha256_json=json.dumps(archive_hashes,sort_keys=True));f.flush();os.fsync(f.fileno())
         tmp.replace(path)
+        release_file_cache(path)
     return {'input_id':ident,'split':doc['split'],'status':'complete','seconds':time.monotonic()-start,'poses':n,'interfaces':count,'oxt_omitted_interfaces':policy.count('omit_terminal_OXT')}
 
 
@@ -122,4 +134,4 @@ def run(fold,output,workers):
     failed=[r for r in results if r['status']=='failed'];atomic_json(output/'summary.json',{'coverage':index['coverage'],'completed_inputs':len(results)-len(failed),'failures':failed,'elapsed_seconds':time.monotonic()-start});print(f'Finished {len(results)} inputs, failures={len(failed)}',flush=True)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('fold',type=Path);p.add_argument('output',type=Path);p.add_argument('--workers',type=int,default=36);a=p.parse_args();assert 1<=a.workers<=36;run(a.fold,a.output,a.workers)
+    p=argparse.ArgumentParser();p.add_argument('fold',type=Path);p.add_argument('output',type=Path);p.add_argument('--workers',type=int,default=32);a=p.parse_args();assert 1<=a.workers<=36;run(a.fold,a.output,a.workers)

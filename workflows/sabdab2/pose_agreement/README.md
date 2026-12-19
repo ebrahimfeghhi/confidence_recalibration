@@ -14,7 +14,7 @@ The initial snapshot contains 2,135 Train model inputs with 450 poses each (960,
 
 ## Resource safeguards
 
-The job runs in its own user systemd service, capped at 36 CPU cores, 45 GiB soft / 55 GiB hard memory, one numerical thread per worker. The initial admission limit is 24 workers, reduced further by a conservative 45 GB predicted working-memory envelope across admitted inputs. It rises to at most 36 only when measured account RAM and CPU permit. Resource checks stop the scoring job if total account memory reaches 170 GB, host available RAM falls below 200 GB, account CPU exceeds 64 cores or quota headroom drops below 115 GB. The GPU workflow has its own independent, higher account guard. Temporary pose files are removed per input. No GPU use or other job changes are required.
+The job runs in its own user systemd service, capped at 32 CPU cores after the resumed run, 45 GiB soft / 55 GiB hard memory, one numerical thread per worker. The initial admission limit is 24 workers, reduced further by a conservative 45 GB predicted working-memory envelope across admitted inputs. It rises to at most 32 only when measured account RAM and CPU permit. Resource checks stop the scoring job if total account memory reaches 170 GB, host available RAM falls below 200 GB, account CPU exceeds 64 cores or quota headroom drops below 115 GB. The GPU workflow has its own independent, higher account guard. Temporary pose files are removed per input. Completed archive reads and flushed matrix writes now release their cached pages using file-specific Linux advice. No GPU use or other job changes are required.
 
 ## Run and resume
 
@@ -28,3 +28,5 @@ bash run.sh "$FOLD_ROOT" "$OUTPUT"
 After Val catch-up completes, create a renewed immutable snapshot with `prepare.py ... --refresh` (the default scope remains seeds 500000–500014, even if later folding waves have begun) and rerun the same bounded service. Only changed plan hashes recompute. `progress.json`, `summary.json`, `logs/results.jsonl` and `master_link_summary.json` are written in the matrix output directory. The raw matrix artifacts and snapshots remain server-side, outside Git.
 
 Initial runtime verification: the first completed 450-pose input (`msa_f96b9cbc049e50074ff97108`) reproduced every old 150 × 150 directional DockQ value exactly (maximum absolute difference 0.0) with matching pose axes, model maps and no-contact flags. A separate master-link test confirmed all 450 scored rows link to their exact matrix indices and 450 no-native-contact rows retain their explicit status.
+
+[Completed audit and coverage report](RESULTS.md).
