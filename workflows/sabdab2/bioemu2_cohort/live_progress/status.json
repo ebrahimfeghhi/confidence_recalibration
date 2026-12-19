@@ -1,104 +1,111 @@
 {
-  "completed_rounds": 20,
+  "completed_rounds": 25,
   "A_rescue": {
-    "attempted": 20,
-    "success": 10,
-    "reversal": 10,
+    "attempted": 25,
+    "success": 12,
+    "reversal": 13,
     "tie": 0,
     "invalid": 0,
-    "geometry_flagged": 10,
-    "success_rate_all": 0.5,
+    "geometry_flagged": 12,
+    "success_rate_all": 0.48,
     "wilson95_all": [
-      0.29929800819821234,
-      0.7007019918017876
+      0.30031285954112974,
+      0.6650148304964322
     ],
-    "success_rate_valid_nontied": 0.5,
+    "success_rate_valid_nontied": 0.48,
     "wilson95_valid_nontied": [
-      0.29929800819821234,
-      0.7007019918017876
+      0.30031285954112974,
+      0.6650148304964322
     ],
-    "strict_physical_nontied": 10,
+    "strict_physical_nontied": 13,
     "strict_physical_successes": 5,
-    "strict_physical_success_rate": 0.5,
+    "strict_physical_success_rate": 0.38461538461538464,
     "wilson95_strict": [
-      0.236593090512564,
-      0.7634069094874361
+      0.17709707797762575,
+      0.6447710848733431
     ]
   },
   "B_retention": {
-    "attempted": 20,
-    "success": 14,
-    "reversal": 6,
-    "tie": 0,
-    "invalid": 0,
-    "geometry_flagged": 10,
-    "success_rate_all": 0.7,
-    "wilson95_all": [
-      0.4810271816464765,
-      0.8545227551323956
-    ],
-    "success_rate_valid_nontied": 0.7,
-    "wilson95_valid_nontied": [
-      0.4810271816464765,
-      0.8545227551323956
-    ],
-    "strict_physical_nontied": 10,
-    "strict_physical_successes": 8,
-    "strict_physical_success_rate": 0.8,
-    "wilson95_strict": [
-      0.49016247153664183,
-      0.9433178485456247
-    ]
-  },
-  "A_rescue_including_first": {
-    "attempted": 21,
-    "success": 11,
+    "attempted": 25,
+    "success": 15,
     "reversal": 10,
     "tie": 0,
     "invalid": 0,
-    "geometry_flagged": 10,
-    "success_rate_all": 0.5238095238095238,
+    "geometry_flagged": 11,
+    "success_rate_all": 0.6,
     "wilson95_all": [
-      0.3236953458284443,
-      0.7165599389846583
+      0.40739457358966996,
+      0.7659669762225203
     ],
-    "success_rate_valid_nontied": 0.5238095238095238,
+    "success_rate_valid_nontied": 0.6,
     "wilson95_valid_nontied": [
-      0.3236953458284443,
-      0.7165599389846583
+      0.40739457358966996,
+      0.7659669762225203
     ],
-    "strict_physical_nontied": 11,
-    "strict_physical_successes": 6,
-    "strict_physical_success_rate": 0.5454545454545454,
+    "strict_physical_nontied": 14,
+    "strict_physical_successes": 9,
+    "strict_physical_success_rate": 0.6428571428571429,
     "wilson95_strict": [
-      0.280091537409322,
-      0.7872872837754024
+      0.38764423103907397,
+      0.8365526824644587
+    ]
+  },
+  "A_rescue_including_first": {
+    "attempted": 26,
+    "success": 13,
+    "reversal": 13,
+    "tie": 0,
+    "invalid": 0,
+    "geometry_flagged": 12,
+    "success_rate_all": 0.5,
+    "wilson95_all": [
+      0.3206059352575905,
+      0.6793940647424095
+    ],
+    "success_rate_valid_nontied": 0.5,
+    "wilson95_valid_nontied": [
+      0.3206059352575905,
+      0.6793940647424095
+    ],
+    "strict_physical_nontied": 14,
+    "strict_physical_successes": 6,
+    "strict_physical_success_rate": 0.42857142857142855,
+    "wilson95_strict": [
+      0.21380798904474121,
+      0.6740935542034926
     ]
   },
   "eta": {
-    "central_hours_remaining": 9.692181564043127,
-    "lower_hours_remaining": 8.300230358564757,
-    "upper_hours_remaining": 11.548116504680952,
-    "estimated_finish_est": "Dec 19, 5:15 AM EST",
+    "central_hours_remaining": 8.147979759409179,
+    "lower_hours_remaining": 6.976099819624601,
+    "upper_hours_remaining": 9.710780411336195,
+    "estimated_finish_est": "Dec 19, 5:17 AM EST",
     "observed_size_rates": {
       "344": 4.8129014773227805,
       "353": 4.95,
+      "424": 5.924828134643446,
+      "428": 6.219445607604991,
       "448": 6.385796014705141,
       "449": 6.636465316305735,
+      "452": 6.625797565673878,
       "484": 6.904572281381116,
       "508": 7.2725358207643565,
       "530": 7.799718740209937,
+      "533": 7.817805634917958,
       "536": 7.838650836389778,
       "555": 8.193818539806774,
       "566": 8.266075699383926,
       "569": 8.42636773120612,
-      "574": 8.439881463096079,
+      "572": 8.288294741364995,
+      "573": 8.362784057137159,
+      "574": 8.383138016864125,
       "575": 8.459155169661557,
       "581": 8.485808192605951,
       "582": 8.53748611963487,
       "584": 8.459678487326684,
       "588": 8.55268721949043,
       "590": 8.685187812442226,
+      "591": 8.67466914800794,
       "593": 8.69502379742584,
       "607": 8.873739557480441,
       "610": 8.963456494334553,
@@ -107,6 +114,7 @@
       "643": 9.662677417928354,
       "646": 9.708832751128025,
       "647": 9.74096566118034,
+      "655": 9.833717275217975,
       "660": 9.848980505079297,
       "667": 10.231855598098731,
       "713": 10.927004871716989,
@@ -117,15 +125,16 @@
       "819": 13.004943361692131,
       "901": 14.898935157779071,
       "1008": 17.103725245182538,
-      "1130": 20.585224321664178
+      "1130": 20.585224321664178,
+      "1201": 22.39803497801934
     },
-    "size_power_exponent": 1.1964949643662608,
+    "size_power_exponent": 1.2082800765093968,
     "notes": "Provisional log-size fit to completed trajectories plus measured 353-token anchor; actual round barriers modeled; range is a scenario, not a confidence interval."
   },
   "resources": {
-    "current_account_ram_gb": 120.838037504,
+    "current_account_ram_gb": 132.0832,
     "peak_account_ram_gb": 156.383039488,
     "peak_account_cpu_cores": 43.52745657111189,
-    "peak_workspace_gb": 14.440767488
+    "peak_workspace_gb": 14.516281344
   }
 }
