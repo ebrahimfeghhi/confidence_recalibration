@@ -47,12 +47,17 @@ def execution_summary():
         row={'input_id':g['input_id'],'tokens':g['tokens'],'stratum':g['stratum'],'completed':done,'not_completed':450-done,'hits':sum(p['cache']=='hit' for p in records),'misses':sum(p['cache']=='miss' for p in records),'native_sampler_memory_gb':max((p['native_sampler_memory_gb'] for p in records),default=None),'card':records[0]['card'] if records else None}
         if (path/'complete.json').exists():row['group_wall_seconds']=json.loads((path/'complete.json').read_text())['wall_seconds']
         groups.append(row)
+    phase1_path=D/'run/handoff.phase1.json';phase1=json.loads(phase1_path.read_text()) if phase1_path.exists() else None
     for c in (3,4,7):
-        p=D/'run'/f'gpu{c}/failure.json'
+        p=D/'run'/(f'resumed-gpu{c}/failure.json' if phase1 else f'gpu{c}/failure.json')
         if p.exists():failures.append(json.loads(p.read_text()))
     elapsed=state.get('benchmark_ended_at',time.time())-state.get('benchmark_started_at',time.time()) if state.get('benchmark_started_at') else 0
-    result={'status':state['status'],'failure':state.get('failure'),'worker_failures':failures,'completed':poses,'not_completed':22500-poses,'verified_manifest_sha256':(D/'manifest.sha256').read_text().strip(),'groups':groups,'cache_hits':counts['hit'],'cache_misses':counts['miss'],'worker_weight_loads':sum((D/'run'/f'gpu{c}/worker.log').read_text().count('weights up in ') for c in (3,4,7) if (D/'run'/f'gpu{c}/worker.log').exists()),'elapsed_seconds':elapsed,'aggregate_poses_per_hour':poses*3600/elapsed if elapsed>0 else 0,'peak_account_ram_bytes':peak_ram,'peak_account_cpu_cores':peak_cpu,'peak_card_memory_mib':peak_card,'disk_bytes':sum(p.stat().st_size for p in D.rglob('*') if p.is_file()),'endpoints_bytes':sum(p.stat().st_size for p in (D/'endpoints').rglob('*') if p.is_file()),'handoff':state}
-    if state['status']=='completed':assert poses==22500 and counts['hit']==22450 and counts['miss']==50 and all(g['completed']==450 for g in groups) and result['worker_weight_loads']==3
+    initial_elapsed=phase1.get('benchmark_ended_at',phase1.get('after',{}).get('time',0))-phase1.get('benchmark_started_at',0) if phase1 else 0
+    full_elapsed=state.get('benchmark_ended_at',time.time())-phase1['benchmark_started_at'] if phase1 else elapsed
+    validation_path=D/'run/optimization_validation/validation.json';validation=json.loads(validation_path.read_text()) if validation_path.exists() else None
+    result={'status':state['status'],'failure':state.get('failure'),'worker_failures':failures,'completed':poses,'not_completed':22500-poses,'verified_manifest_sha256':(D/'manifest.sha256').read_text().strip(),'groups':groups,'cache_hits':counts['hit'],'cache_misses':counts['miss'],'worker_weight_loads':sum(p.read_text().count('weights up in ') for p in (D/'run').glob('*gpu*/worker.log')),'elapsed_seconds':full_elapsed,'initial_segment_seconds':initial_elapsed,'final_segment_seconds':elapsed,'optimization_validation':validation,'phase1_handoff':phase1,'aggregate_poses_per_hour':poses*3600/full_elapsed if full_elapsed>0 else 0,'peak_account_ram_bytes':peak_ram,'peak_account_cpu_cores':peak_cpu,'peak_card_memory_mib':peak_card,'disk_bytes':sum(p.stat().st_size for p in D.rglob('*') if p.is_file()),'endpoints_bytes':sum(p.stat().st_size for p in (D/'endpoints').rglob('*') if p.is_file()),'handoff':state}
+    if state['status']=='completed':
+        assert poses==22500 and counts['hit']+counts['miss']==22500 and 50<=counts['miss']<=53 and all(g['completed']==450 for g in groups) and result['worker_weight_loads']==(6 if phase1 else 3)
     atomic(D/'execution_summary.json',result);return result
 
 
@@ -70,6 +75,9 @@ def main():
         run_cpu(HOME/'Protenix/.venv/bin/python','analyze33.py')
     print('CPU analysis finished; publishing compact results',flush=True)
     output=WORKTREE/'workflows/sabdab2/bioemu2_pilot33';shutil.copy2(D/'execution_summary.json',output/'execution_summary.json');shutil.copy2(D/'run/handoff.json',output/'handoff.json')
+    for name in ('handoff.phase1.json','switch.json','optimization_validation/validation.json'):
+        src=D/'run'/name
+        if src.exists():shutil.copy2(src,output/src.name)
     if result['completed']:
         a=D/'analysis'
         for name in ('summary.json','geometry_summary.json','complex_metrics.csv','pose_metrics.csv.gz','heldout_paired.csv','cohort_summary.png','cohort_summary.pdf','all_complex_scatterplots.pdf'):

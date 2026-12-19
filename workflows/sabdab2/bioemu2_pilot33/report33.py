@@ -38,6 +38,8 @@ def fmt(v,places=4):return 'undefined' if v is None else f'{v:.{places}f}'
 
 def final_body(pub):
     execution=read(D/'execution_summary.json');summary_path=D/'analysis/summary.json';summary=read(summary_path) if summary_path.exists() else None;commit=pub['commit'];url=f'https://github.com/{REPO}/tree/{commit}/workflows/sabdab2/bioemu2_pilot33';state=execution['handoff'];body=f'## Pilot {execution["status"]} — {execution["completed"]:,}/22,500 verified endpoints\n\n[Reproducible code, full frozen manifest, per-input execution counts, compact scores and plots]({url}).\n\n- Weight loads: {execution["worker_weight_loads"]}; trunk misses: {execution["cache_misses"]:,}; hits: {execution["cache_hits"]:,}.\n- Wall time: {execution["elapsed_seconds"]/3600:.2f} h; aggregate throughput: {execution["aggregate_poses_per_hour"]:,.0f} poses/h.\n- Peak aggregate RAM: {execution["peak_account_ram_bytes"]/1e9:.1f} GB; observed CPU cores: {execution["peak_account_cpu_cores"]:.1f}; staged + endpoint + log storage: {execution["disk_bytes"]/1e9:.2f} GB.\n- Per-GPU observed memory (MiB): {execution["peak_card_memory_mib"]}.\n- Noncompleted: {execution["not_completed"]:,}; worker failures: {len(execution["worker_failures"])}.\n- Source/input/pose-specific metadata and full coordinate arrays are stored on Alderaan at `{D}`. Raw coordinates and weights remain off GitHub.\n- Folding restoration verified: {state["restored"]}, new bundle counts {state["restore_progress"]}. The 20-seed stop guard remains in place.\n'
+    if execution.get('optimization_validation'):
+        v=execution['optimization_validation'];body+=f'\nAuthorized backend switch validation: accepted={v.get("accepted")}; same saved source pose and RNG, RMSD={v.get("anchor_rmsd_angstrom")} Å; previous sampler {v.get("original_sampler_seconds")}s, optimized {v.get("optimized_sampler_seconds")}s. One separate parity endpoint was not counted among the 22,500 cohort endpoints. The controlled worker restart accounts for additional weight loads and cache misses.\n'
     if execution.get('failure'):body+=f'\nFailure: {execution["failure"]}\n'
     if summary:
         geom=summary['geometry'];body+=f'\n### Pose-specific final interface displacement\n\n{geom["undef_masks"]:,} completed endpoints have undefined initial Cα masks; {geom["physicality_flagged"]:,} have HIGH_QUALITY physicality flags (retained in the diagnostic).\n\n| Stratum | Inputs | Mean within-complex iPTM Spearman | Mean negative-displacement Spearman |\n|---|---:|---:|---:|\n'
@@ -62,7 +64,7 @@ def main():
                 if not active and not (D/'published.json').exists():
                     post('postprocess-needs-attention','CPU report service has exited without a publication marker. Folding has already resumed. See the Alderaan postprocess log for the specific error.');return
             else:
-                start=state.get('benchmark_started_at')
+                phase1=D/'run/handoff.phase1.json';start=read(phase1).get('benchmark_started_at') if phase1.exists() else state.get('benchmark_started_at')
                 if start:
                     interval=int((time.time()-start)//1800)
                     if interval>0 and interval>last:

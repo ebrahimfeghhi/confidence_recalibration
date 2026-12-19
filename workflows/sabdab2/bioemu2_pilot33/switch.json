@@ -1,0 +1,31 @@
+{
+  "status": "folding_restored_before_optimized_validation",
+  "approved_optimization": "cache exact per-layer token biases above 1024 when memory permits",
+  "drained_records": [
+    {
+      "card": 3,
+      "input_id": "msa_ca1d560c6eafae7555d5d16e",
+      "pose_index": 63,
+      "record": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/bioemu2-native-pilot33/endpoints/msa_ca1d560c6eafae7555d5d16e/s500002-p03.json"
+    },
+    {
+      "card": 4,
+      "input_id": "msa_a06c43847d1c574f90db4976",
+      "pose_index": 70,
+      "record": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/bioemu2-native-pilot33/endpoints/msa_a06c43847d1c574f90db4976/s500002-p10.json"
+    },
+    {
+      "card": 7,
+      "input_id": "msa_7aee7bd77cd70836ab6e3f67",
+      "pose_index": 86,
+      "record": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/bioemu2-native-pilot33/endpoints/msa_7aee7bd77cd70836ab6e3f67/s500002-p26.json"
+    }
+  ],
+  "completed_before_switch": 222,
+  "time": 1797720269.8730028,
+  "phase1_restoration": {
+    "3": 1,
+    "4": 1,
+    "7": 1
+  }
+}

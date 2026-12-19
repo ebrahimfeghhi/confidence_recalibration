@@ -1,0 +1,32 @@
+diff --git a/bioemu2/src/denoise.cuh b/bioemu2/src/denoise.cuh
+index cd1515d..33f6e27 100644
+--- a/bioemu2/src/denoise.cuh
++++ b/bioemu2/src/denoise.cuh
+@@ -194,7 +194,12 @@ inline Denoiser staticContext(const float* sTrunk, const float* zTrunk, const fl
+   const int Dt = dimP(sc + "single_embed/weight", 0), Wi = Cs + Si;
+   const size_t wb = (size_t)N * WK * Ha, tbn = (size_t)Ht * Pn;
+   auto align64 = [](size_t n) { return (n + 63) & ~size_t(63); };
+-  const bool keepTbias = Pn <= ((size_t)1 << 20) && roomFor(tbn * d.layers * 4 + Pn * C * 4 * 2);
++  // For inputs above 1024 tokens, retain the exact original per-layer bias
++  // calculation once when GPU memory permits, instead of repeating it at
++  // each denoising step. The original fused small-input path is unchanged.
++  const bool largeTbias = Pn > ((size_t)1 << 20);
++  const bool keepTbias = roomFor(tbn * d.layers * 4 + Pn * C * 4 * 2);
++  if (largeTbias) printf("large token-bias cache %s (%zu bytes)\n", keepTbias ? "enabled" : "disabled", tbn * d.layers * sizeof(float));
+   const size_t offZ     = 0;
+   const size_t offQ0    = ownZ ? 0 : (offZ + align64(Pn * C));
+   const size_t offP     = offQ0    + align64((size_t)N * Ca);
+@@ -275,7 +280,12 @@ inline Denoiser staticContext(const float* sTrunk, const float* zTrunk, const fl
+   }
+   windowBiasBatch(d.p, wbPtrs, d.wbias, N, Ha, d.layers);
+   if (d.tbias) {
+-    tokenBiasAll(d.z, P(tb + "norm_z/weight"), P(tb + "proj_z/weight"), d.tbias, T, C, Ht, d.layers);
++    if (largeTbias) {
++      for (int l = 0; l < d.layers; ++l)
++        tokenBias(d.z, PL(tb + "norm_z/weight", l), PL(tb + "proj_z/weight", l), d.tbias + (size_t)l * tbn, T, C, Ht);
++    } else {
++      tokenBiasAll(d.z, P(tb + "norm_z/weight"), P(tb + "proj_z/weight"), d.tbias, T, C, Ht, d.layers);
++    }
+   }
+   // the single conditioner's sigma-free half
+   float* si = scratch<float>("be2.sc.si", (size_t)T * Wi);

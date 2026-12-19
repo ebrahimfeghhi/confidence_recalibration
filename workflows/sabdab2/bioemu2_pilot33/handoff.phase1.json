@@ -1,0 +1,77 @@
+{
+  "before": {
+    "time": 1797718892.2941327,
+    "bundles": 27964,
+    "latest_progress": "2026-12-19T14:19:06-0800 Master CSV 4,182,390/7,719,300 score rows; new bundles Train 23,840/53,375, Val 4,104/9,100; quota 128.6 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  },
+  "cards": {
+    "3": {
+      "card": 3,
+      "worker_pid": 340544,
+      "worker_start": 600426104,
+      "child_pid": 2888890,
+      "child_start": 603379923,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_50f24f5d94c7c85d3229b4b5-s500016-svul00tr",
+      "holder_pid": 3257638,
+      "fold_count_before": 8857,
+      "pause_requested_at": 1797718896.2804325,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797718920.9331377,
+      "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+      "verified_export_files": 60,
+      "resumed_at": 1797720270.4344919
+    },
+    "4": {
+      "card": 4,
+      "worker_pid": 340557,
+      "worker_start": 600426129,
+      "child_pid": 2892973,
+      "child_start": 603381477,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_673770d6e9d3bcac38471b21-s500016-omipvoyz",
+      "holder_pid": 1353048,
+      "fold_count_before": 8856,
+      "pause_requested_at": 1797718921.4576142,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797718935.9378781,
+      "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "verified_export_files": 60,
+      "resumed_at": 1797720270.808403
+    },
+    "7": {
+      "card": 7,
+      "worker_pid": 340576,
+      "worker_start": 600426157,
+      "child_pid": 2898009,
+      "child_start": 603383054,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_67d9e97a3a015f0e9e2230ca-s500016-fba2ozvy",
+      "holder_pid": 1353052,
+      "fold_count_before": 8806,
+      "pause_requested_at": 1797718937.0130088,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797718952.4363396,
+      "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "verified_export_files": 60,
+      "resumed_at": 1797720271.159919
+    }
+  },
+  "restored": true,
+  "status": "failed",
+  "manifest_sha256": "5222a93d78b6181bca5d6894e0bf9684799d902b05a4dc08021a88e2f20f345d",
+  "benchmark_started_at": 1797718952.4367547,
+  "failure": "SystemExit: Interrupted by operator or service watchdog",
+  "benchmark_ended_at": 1797720269.8766978,
+  "restore_progress": {
+    "3": 1,
+    "4": 1,
+    "7": 1
+  },
+  "after": {
+    "time": 1797720275.2035966,
+    "bundles": 27970,
+    "latest_progress": "2026-12-19T14:40:00-0800 Master CSV 4,185,150/7,719,300 score rows; new bundles Train 23,860/53,375, Val 4,110/9,100; quota 126.4 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  }
+}
