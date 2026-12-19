@@ -1,0 +1,39 @@
+{
+  "before": {
+    "time": 1797710480.7528248,
+    "bundles": 27490,
+    "latest_progress": "2026-12-19T11:58:05-0800 Master CSV 4,116,960/7,719,300 score rows; new bundles Train 23,485/53,375, Val 4,004/9,100; quota 131.9 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  },
+  "cards": {
+    "3": {
+      "card": 3,
+      "worker_pid": 340544,
+      "worker_start": 600426104,
+      "child_pid": 299278,
+      "child_start": 602534529,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_6121057cc689cb63a3ed3b0e-s500016-3s8e86iw",
+      "holder_pid": 3257638,
+      "fold_count_before": 8700,
+      "pause_requested_at": 1797710481.26456,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797710565.176462,
+      "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+      "verified_export_files": 60,
+      "resumed_at": 1797710720.6333652
+    }
+  },
+  "restored": true,
+  "status": "completed",
+  "restore_progress": {
+    "3": 1
+  },
+  "after": {
+    "time": 1797710724.6579177,
+    "bundles": 27495,
+    "latest_progress": "2026-12-19T12:03:19-0800 Master CSV 4,117,020/7,719,300 score rows; new bundles Train 23,486/53,375, Val 4,004/9,100; quota 129.9 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  }
+}
