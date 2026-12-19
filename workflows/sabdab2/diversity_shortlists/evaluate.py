@@ -23,7 +23,7 @@ METRICS=[f'success_{t:.2f}_{k}' for t in TS for k in KS]+[f'best_{k}' for k in K
 BASELINE_HASH='8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4'
 
 
-def greedy(order,matrix,no_contact,zero_convention=False):
+def greedy(order,matrix,no_contact,zero_convention=False,threshold=.23):
     """Only the prediction matrix and score order participate in selection."""
     leaders=np.empty(100,dtype=np.int64);leaders[0]=order[0];n=1;stats=Counter()
     for candidate in order[1:]:
@@ -34,7 +34,7 @@ def greedy(order,matrix,no_contact,zero_convention=False):
         missing=~np.isfinite(a)|~np.isfinite(b);flagged=no_contact[candidate]|no_contact[previous]
         unresolved=missing if zero_convention else (missing|flagged)
         similarity=(a+b)*.5
-        stop=np.flatnonzero(unresolved|(similarity>=.23))
+        stop=np.flatnonzero(unresolved|(similarity>=threshold))
         visited=int(stop[0])+1 if stop.size else n
         stats['candidates_scanned']+=1;stats['pair_comparisons']+=visited
         stats['flagged_pairs_visited']+=int(flagged[:visited].sum());stats['numeric_missing_pairs']+=int(missing[:visited].sum())
@@ -47,7 +47,7 @@ def greedy(order,matrix,no_contact,zero_convention=False):
     assert stats['candidates_scanned']==n-1+stats['unresolved_rejections']+stats['similarity_rejections']
     if n>1:
         idx=np.triu_indices(n,1);sub=matrix[np.ix_(chosen,chosen)].astype(np.float64);s=(sub+sub.T)*.5
-        assert np.isfinite(s[idx]).all() and (s[idx]<.23).all()
+        assert np.isfinite(s[idx]).all() and (s[idx]<threshold).all()
         if not zero_convention:assert not no_contact[chosen].any()
     return chosen,dict(stats)
 
@@ -79,7 +79,7 @@ def validate_snapshot(root,original):
     assert n==3365100 and h.hexdigest()==old==BASELINE_HASH
 
 
-def evaluate_input(root,entry):
+def load_input(root,entry):
     with gzip.open(root/'plans'/f'{entry["input_id"]}.json.gz','rt') as f:plan=json.load(f)
     digest=plan.pop('source_hash');assert digest==entry['source_hash']==hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     assert plan['split']=='train' and len(plan['poses'])==450
@@ -92,11 +92,19 @@ def evaluate_input(root,entry):
     assert flags.shape==(len(axes),450) and pairs.shape==(len(axes),450,2)
     if not np.isfinite(matrix).all():raise ValueError(f'Unexpected missing numerical matrix values: {entry["input_id"]}')
     assert matrix.min()>=0 and matrix.max()<=1.00001
-    rows=[];audit=[];leaders_rows=[]
     for i,iface in enumerate(plan['interfaces']):
         assert pairs[i].tolist()==iface['model_pairs'];assert np.array_equal(iptm[i],iface['shipped_iptm'])
-        dq=np.asarray(iface['native_dockq'],float);score=np.asarray(iface['shipped_iptm'],float);assert np.max(abs(dq-native[i]))<=1e-6
-        order=np.lexsort((samples,seeds,-score));m=matrix[i];f=flags[i];assert np.all(m[f,:]==0)
+        assert np.max(abs(np.asarray(iface['native_dockq'],float)-native[i]))<=1e-6
+        assert np.all(matrix[i][flags[i],:]==0)
+    return plan,matrix,flags,seeds,samples
+
+
+def evaluate_input(root,entry):
+    plan,matrix,flags,seeds,samples=load_input(root,entry)
+    rows=[];audit=[];leaders_rows=[]
+    for i,iface in enumerate(plan['interfaces']):
+        dq=np.asarray(iface['native_dockq'],float);score=np.asarray(iface['shipped_iptm'],float)
+        order=np.lexsort((samples,seeds,-score));m=matrix[i];f=flags[i]
         strict,st=greedy(order,m,f);zero,zt=greedy(order,m,f,True)
         k=dict(zip(KEY,[entry['input_id'],*iface['key']],strict=True));base=metrics(dq,order)
         # Baseline K=15 is audited against #26, although not in the requested plots.

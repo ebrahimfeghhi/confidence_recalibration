@@ -19,3 +19,11 @@ python verify_reference.py "$FOLD_ROOT" "$AGREEMENT" "$OUTPUT"
 python evaluate.py "$AGREEMENT" "$SNAPSHOT" ../train_shortlists "$OUTPUT" --benchmark 30
 python evaluate.py "$AGREEMENT" "$SNAPSHOT" ../train_shortlists "$OUTPUT"
 ```
+
+## Similarity threshold sweep
+
+`sweep.py` reuses the verified matrix loader and greedy selector to compare strict cutoffs 0.23, 0.35, 0.49, 0.60, 0.70, 0.80, and 0.90. It evaluates the same K values, includes matched-size iPTM controls, and verifies the shipped and 0.23 results per interface against the original issue #28 run. Numerical tables, coverage and gain heatmaps are in `threshold_sweep/`.
+
+```bash
+python sweep.py "$AGREEMENT" "$SNAPSHOT" "$OUTPUT" "$OUTPUT/threshold_sweep"
+```

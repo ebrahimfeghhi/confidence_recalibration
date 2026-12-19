@@ -1,0 +1,84 @@
+{
+  "train_inputs": 2135,
+  "interfaces": 6784,
+  "source_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "thresholds": [
+    0.23,
+    0.35,
+    0.49,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "policy": "strict defined pair comparisons; no 8 \u00c5 contact filter; no backfill; same first pose and original denominator",
+  "exact_issue28_baseline_and_023_check": "passed",
+  "seconds": 178.63095984142274,
+  "peak_account_ram_gb": 108.048687104,
+  "min_host_available_ram_gb": 706.037751808,
+  "selection_audit": {
+    "0.23": {
+      "candidates_scanned": 3019650,
+      "pair_comparisons": 21140813,
+      "flagged_pairs_visited": 121742,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 2692221,
+      "cap_interfaces": 721,
+      "unresolved_rejections": 121742
+    },
+    "0.35": {
+      "candidates_scanned": 2882902,
+      "pair_comparisons": 23762584,
+      "flagged_pairs_visited": 115787,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 2510349,
+      "cap_interfaces": 1441,
+      "unresolved_rejections": 115787
+    },
+    "0.49": {
+      "candidates_scanned": 2696784,
+      "pair_comparisons": 26185713,
+      "flagged_pairs_visited": 105893,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 2275593,
+      "cap_interfaces": 2094,
+      "unresolved_rejections": 105893
+    },
+    "0.60": {
+      "candidates_scanned": 2507213,
+      "pair_comparisons": 28465917,
+      "flagged_pairs_visited": 95124,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 2041387,
+      "cap_interfaces": 2742,
+      "unresolved_rejections": 95124
+    },
+    "0.70": {
+      "candidates_scanned": 2277211,
+      "pair_comparisons": 32652725,
+      "flagged_pairs_visited": 86430,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 1748002,
+      "cap_interfaces": 3525,
+      "unresolved_rejections": 86430
+    },
+    "0.80": {
+      "candidates_scanned": 1887446,
+      "pair_comparisons": 35158963,
+      "flagged_pairs_visited": 77327,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 1286856,
+      "cap_interfaces": 4570,
+      "unresolved_rejections": 77327
+    },
+    "0.90": {
+      "candidates_scanned": 1421927,
+      "pair_comparisons": 34094957,
+      "flagged_pairs_visited": 68427,
+      "numeric_missing_pairs": 0,
+      "similarity_rejections": 777650,
+      "cap_interfaces": 5485,
+      "unresolved_rejections": 68427
+    }
+  }
+}
