@@ -78,7 +78,7 @@ def cross_validate(by_input,groups):
         for ident in test_ids:
             d=by_input[ident];base=d.iptm.to_numpy();combined=coef[0]+coef[1]*rank(base)+coef[2]*rank(-d.final_interface_displacement_angstrom.to_numpy());ship=choose(d,base);new=choose(d,combined);base_r=corr(d.dockq,base);new_r=corr(d.dockq,combined)
             rows.append({'input_id':ident,'stratum':str(d.stratum.iloc[0]),'fold':f,'n_common_eligible':len(d),'iptm_spearman':base_r,'combined_spearman':new_r,'delta_spearman':new_r-base_r if base_r is not None and new_r is not None else None,'iptm_top1_dockq':float(ship.dockq),'combined_top1_dockq':float(new.dockq),'delta_top1_dockq':float(new.dockq-ship.dockq),'iptm_top1_acceptable':int(ship.dockq>=.23),'combined_top1_acceptable':int(new.dockq>=.23),'delta_top1_acceptable':int(new.dockq>=.23)-int(ship.dockq>=.23),'iptm_top1_ge_049':int(ship.dockq>=.49),'combined_top1_ge_049':int(new.dockq>=.49),'delta_top1_ge_049':int(new.dockq>=.49)-int(ship.dockq>=.49),'baseline_seed':int(ship.seed),'baseline_sample':int(ship['sample']),'combined_seed':int(new.seed),'combined_sample':int(new['sample'])})
-    assert len(rows)==len(all_ids) and len({r['input_id'] for r in rows})==len(rows)
+    assert len(rows)==(len(all_ids) if len(all_ids)>=2 else 0) and len({r['input_id'] for r in rows})==len(rows)
     rng=np.random.default_rng(20261219);comparison={}
     for stratum in ('all','acceptable','incorrect'):
         subset=[r for r in rows if stratum=='all' or r['stratum']==stratum];comparison[stratum]={'inputs':len(subset)}
@@ -91,7 +91,7 @@ def main():
     assert json.loads((D/'run/handoff.json').read_text())['restored'];manifest=json.loads((D/'manifest.json').read_text());groups=manifest['inputs'];(OUT/'scatterplots').mkdir(exist_ok=True);all_rows=[];metrics=[];by_input={};physicality=Counter();geometry=json.loads((OUT/'geometry_summary.json').read_text())
     with PdfPages(OUT/'all_complex_scatterplots.pdf') as pdf:
         for g in groups:
-            path=OUT/'geometry'/f'{g["input_id"]}.json';data=json.loads(path.read_text());rows=pd.DataFrame(data['rows']);all_rows.extend(data['rows']);scatter(g,rows,pdf);visible=rows.dropna(subset=['final_interface_displacement_angstrom']).copy();by_input[g['input_id']]=visible
+            path=OUT/'geometry'/f'{g["input_id"]}.json';data=json.loads(path.read_text());rows=pd.DataFrame(data['rows']);all_rows.extend(data['rows']);scatter(g,rows,pdf);visible=rows.dropna(subset=['final_interface_displacement_angstrom']).copy();by_input[g['input_id']]=visible if data['summary']['complete']==450 else visible.iloc[:0]
             row={'input_id':g['input_id'],'cohort_index':g['cohort_index'],'merged_group':g['merged_group'],'stratum':g['stratum'],'tokens':g['tokens'],'endpoints':data['summary']['complete'],'undefined_masks':data['summary']['undefined_masks'],'geometry_flagged':data['summary']['physicality_flagged'],'geometry_passed':data['summary']['physicality_passed'],'defined_for_analysis':len(visible),'full_shipped_top1_dockq':g['winner']['dockq'],'full_shipped_top1_iptm':g['winner']['iptm'],'oracle_dockq':g['max_dockq'],'iptm_spearman':corr(visible.dockq,visible.iptm),'negative_displacement_spearman':corr(visible.dockq,-visible.final_interface_displacement_angstrom),'iptm_displacement_spearman':corr(visible.iptm,-visible.final_interface_displacement_angstrom),'winner_displacement_defined':bool(visible.winner.any())}
             metrics.append(row);physicality.update(r['geometry_reason'] for r in data['rows'] if r['geometry_valid'] is False)
     pd.DataFrame(metrics).to_csv(OUT/'complex_metrics.csv',index=False)
@@ -103,11 +103,14 @@ def main():
         summary['spearman_distributions'][s]['inputs']=len(subset);summary['spearman_distributions'][s]['undefined_masks']=sum(m['undefined_masks'] for m in subset);summary['spearman_distributions'][s]['winners_undefined']=sum(not m['winner_displacement_defined'] for m in subset)
     (OUT/'summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
     # Compact cohort-level figure with equal-complex points and paired held-out change.
-    fig,axes=plt.subplots(1,2,figsize=(10,4.4),layout='constrained');table=pd.DataFrame(metrics);paired=pd.DataFrame(rows)
+    fig,axes=plt.subplots(1,2,figsize=(10,4.4),layout='constrained');table=pd.DataFrame(metrics);paired=pd.DataFrame(rows,columns=list(rows[0]) if rows else ['stratum','delta_top1_dockq'])
     for i,(s,color) in enumerate([('acceptable','#217587'),('incorrect','#BC7049')]):
         subset=table[table.stratum==s];x=np.arange(len(subset));jitter=np.random.default_rng(i+21).uniform(-.075,.075,len(subset));
         for k,col in enumerate(['iptm_spearman','negative_displacement_spearman']):axes[0].scatter(np.full(len(subset),k+i*.22-.11)+jitter,subset[col],color=color,s=23,alpha=.65,label=f'{s} winner' if k==0 else None)
-        v=paired[paired.stratum==s];axes[1].scatter(np.full(len(v),i)+np.random.default_rng(i+32).uniform(-.14,.14,len(v)),v.delta_top1_dockq,color=color,s=25,alpha=.7);avg=v.delta_top1_dockq.mean();axes[1].plot([i-.18,i+.18],[avg,avg],color='black',lw=2)
+        v=paired[paired.stratum==s];axes[1].scatter(np.full(len(v),i)+np.random.default_rng(i+32).uniform(-.14,.14,len(v)),v.delta_top1_dockq,color=color,s=25,alpha=.7)
+        if len(v):
+            avg=v.delta_top1_dockq.mean();axes[1].plot([i-.18,i+.18],[avg,avg],color='black',lw=2)
+    if not rows:axes[1].text(.5,.5,'Insufficient complete complexes for held-out fit',ha='center',va='center',transform=axes[1].transAxes)
     for ax in axes:ax.axhline(0,color='#a0a0a0',lw=.9);ax.spines[['right','top']].set_visible(False)
     axes[0].set(xticks=[0,1],xticklabels=['iPTM','− displacement'],ylabel='Within-complex Spearman');axes[0].legend(frameon=False,fontsize=9);axes[1].set(xticks=[0,1],xticklabels=['Acceptable winner','Incorrect winner'],ylabel='Held-out combined − shipped top-1 DockQ');axes[0].set_title('a   Association with native DockQ',loc='left',fontweight='bold');axes[1].set_title('b   Paired ranking change',loc='left',fontweight='bold');fig.savefig(OUT/'cohort_summary.png',dpi=180);fig.savefig(OUT/'cohort_summary.pdf');plt.close(fig)
     print(json.dumps({k:v for k,v in summary.items() if k not in ('geometry','folds')},indent=2),flush=True)
