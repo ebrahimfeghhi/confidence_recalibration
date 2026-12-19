@@ -14,7 +14,7 @@ def report():
         ident=g['input_id'];out=D/'endpoints'/ident;files=sorted(out.glob('s*-p*.json')) if out.exists() else [];counts[ident]=len(files);marker=out/'complete.json'
         if marker.exists():complete[ident]=json.loads(marker.read_text());actual[ident]=complete[ident]['wall_seconds']/450
         if files:
-            samples=[json.loads(f.read_text()) for f in files[-min(30,len(files)):]];warm_rates=[v['native_wall_seconds']+.07 for v in samples if v['pose_index']>0 and (not optimized or v.get('backend')=='large_token_bias_cache' or g['tokens']<=1024)]
+            samples=[json.loads(f.read_text()) for f in files[-min(30,len(files)):]];warm_rates=[v['native_wall_seconds']+.07 for v in samples if v['cache']=='hit' and (not optimized or v.get('backend')=='large_token_bias_cache' or g['tokens']<=1024)]
             if warm_rates:
                 rates[ident]=statistics.median(warm_rates);warm.append((g['tokens'],rates[ident]))
     # The exact native port takes a slower per-layer bias path above 1024 tokens.
