@@ -1,0 +1,21 @@
+{
+  "snapshot_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "train_inputs": 2135,
+  "distinct_poses": 960750,
+  "scored_interfaces": 6784,
+  "scored_pose_interface_rows": 3052800,
+  "missing_or_corrupt_contact_counts": 0,
+  "max_baseline_per_interface_difference": 0.0,
+  "contact_definition": "unique cross-chain heavy-atom residue pairs at strict Euclidean distance < 8 angstroms; original predicted pose and verified pose-specific model chain pair",
+  "weighting": "equal interfaces within reference, equal references within model input, equal model inputs",
+  "bootstrap": "4000 paired model-input resamples, percentile 95% interval, seed 20261227",
+  "counting_time_seconds": 424.3013977073133,
+  "resource_observations": {
+    "peak_account_ram_gb": 120.742981632,
+    "peak_account_cpu_cores": 38.86970667488238,
+    "minimum_host_available_ram_gb": 709.985624064,
+    "scoring_workers": 32,
+    "count_shards": 2135,
+    "failed_shards": 0
+  }
+}

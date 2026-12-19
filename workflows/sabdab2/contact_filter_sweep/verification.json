@@ -1,0 +1,173 @@
+{
+  "synthetic_checks": "passed",
+  "bioemu25_pose_mask_zero_status_matches": 200,
+  "zero_contact_poses": 5,
+  "independent_brute_force_coordinate_checks": [
+    {
+      "round_id": 2,
+      "group": "B",
+      "label": "incorrect",
+      "input_id": "msa_88d136fe15a2022f37266512",
+      "chain_pair": [
+        "D",
+        "A"
+      ],
+      "count": 0
+    },
+    {
+      "round_id": 4,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_aa31ffd318892be9500f3ad4",
+      "chain_pair": [
+        "C",
+        "A"
+      ],
+      "count": 0
+    },
+    {
+      "round_id": 13,
+      "group": "B",
+      "label": "incorrect",
+      "input_id": "msa_03913cef1e1e8eaac0a8073a",
+      "chain_pair": [
+        "D",
+        "B"
+      ],
+      "count": 0
+    },
+    {
+      "round_id": 22,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_06d9371116e836ea13c6a14b",
+      "chain_pair": [
+        "A",
+        "E"
+      ],
+      "count": 0
+    },
+    {
+      "round_id": 34,
+      "group": "B",
+      "label": "incorrect",
+      "input_id": "msa_8dcd0806c816d6d877278dc2",
+      "chain_pair": [
+        "C",
+        "A"
+      ],
+      "count": 0
+    },
+    {
+      "round_id": 47,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_a4129256e9edc16b24668131",
+      "chain_pair": [
+        "D",
+        "A"
+      ],
+      "count": 98
+    },
+    {
+      "round_id": 9,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_52b4964745d9ffc4961297c5",
+      "chain_pair": [
+        "C",
+        "A"
+      ],
+      "count": 166
+    },
+    {
+      "round_id": 5,
+      "group": "B",
+      "label": "incorrect",
+      "input_id": "msa_52afb37bf84c1f2ffeed5514",
+      "chain_pair": [
+        "B",
+        "C"
+      ],
+      "count": 61
+    },
+    {
+      "round_id": 39,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_b8e61af79fbb2d2e55798b46",
+      "chain_pair": [
+        "B",
+        "A"
+      ],
+      "count": 180
+    },
+    {
+      "round_id": 25,
+      "group": "B",
+      "label": "acceptable",
+      "input_id": "msa_5c14b1e867484289d03ce6b9",
+      "chain_pair": [
+        "A",
+        "B"
+      ],
+      "count": 180
+    },
+    {
+      "round_id": 9,
+      "group": "A",
+      "label": "acceptable",
+      "input_id": "msa_52b4964745d9ffc4961297c5",
+      "chain_pair": [
+        "C",
+        "A"
+      ],
+      "count": 134
+    },
+    {
+      "round_id": 16,
+      "group": "A",
+      "label": "acceptable",
+      "input_id": "msa_a8d68e492923eb396a42afd8",
+      "chain_pair": [
+        "B",
+        "D"
+      ],
+      "count": 17
+    },
+    {
+      "round_id": 19,
+      "group": "B",
+      "label": "acceptable",
+      "input_id": "msa_632a06f2c07759a7fa5907da",
+      "chain_pair": [
+        "C",
+        "A"
+      ],
+      "count": 234
+    },
+    {
+      "round_id": 28,
+      "group": "A",
+      "label": "incorrect",
+      "input_id": "msa_c125c3d46180b077ea003480",
+      "chain_pair": [
+        "B",
+        "C"
+      ],
+      "count": 75
+    },
+    {
+      "round_id": 17,
+      "group": "B",
+      "label": "incorrect",
+      "input_id": "msa_e585ea274e6250a43f509367",
+      "chain_pair": [
+        "C",
+        "B"
+      ],
+      "count": 81
+    }
+  ],
+  "mismatches": 0
+}
