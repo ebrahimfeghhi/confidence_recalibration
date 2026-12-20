@@ -1,0 +1,19 @@
+{
+  "inputs": 2135,
+  "interfaces": 6784,
+  "unique_geometries": 4214,
+  "physical_poses": 960750,
+  "pose_interface_examples": 3052800,
+  "interface_pairs": 741469530,
+  "stored_pairs": 462000226,
+  "empty_poses": 60665,
+  "reused_pilot_geometries": 299,
+  "representative_fallbacks": 0,
+  "cache_bytes": 5738850012,
+  "snapshot_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "schema": "issue36-sparse-geometry-v1",
+  "build_seconds": 291.26807066518813,
+  "total_seconds": 309.6995454765856,
+  "quota_headroom_bytes": 108668133376,
+  "failures": []
+}
