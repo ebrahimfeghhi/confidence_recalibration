@@ -1,0 +1,105 @@
+{
+  "cards": {
+    "3": {
+      "card": 3,
+      "worker_pid": 340544,
+      "worker_start": 600426104,
+      "child_pid": 2406442,
+      "child_start": 606115722,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_70c644a9f99464ae6a7d6eec-s500017-_5ox69gg",
+      "holder_pid": 3257638,
+      "fold_count_before": 9539,
+      "pause_requested_at": 1797746297.5005126,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797746344.9998512,
+      "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+      "verified_export_files": 60,
+      "resumed_at": 1797747719.2765346
+    },
+    "4": {
+      "card": 4,
+      "worker_pid": 340557,
+      "worker_start": 600426129,
+      "child_pid": 2409856,
+      "child_start": 606116201,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_e77efc762c4ebdda879823d3-s500017-jsywzzrd",
+      "holder_pid": 1353048,
+      "fold_count_before": 9545,
+      "pause_requested_at": 1797746345.3591378,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797746349.784244,
+      "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "verified_export_files": 60,
+      "resumed_at": 1797747719.6588957
+    },
+    "7": {
+      "card": 7,
+      "worker_pid": 340576,
+      "worker_start": 600426157,
+      "child_pid": 2432124,
+      "child_start": 606125449,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_073cffed2fa809faaaf5694c-s500017-fr1liza5",
+      "holder_pid": 1353052,
+      "fold_count_before": 9487,
+      "pause_requested_at": 1797746351.6389754,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797746441.0000598,
+      "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "verified_export_files": 60,
+      "resumed_at": 1797747720.0000937
+    }
+  },
+  "restored": true,
+  "status": "completed",
+  "before": {
+    "time": 1797746297.0944014,
+    "bundles": 30016,
+    "latest_progress": "2026-12-19T21:56:19-0800 Master CSV 4,376,610/7,719,300 score rows; new bundles Train 25,635/53,375, Val 4,375/9,100; quota 107.4 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  },
+  "stop_guard_sha256_before": "b9b1b21b6c17aa0ed98e112c818c9b146c8afaee7bdc17df98fe94b6d73b90d9",
+  "start_time": 1797746297.0983,
+  "benchmark_start": 1797746442.0374324,
+  "train_pid": 2442540,
+  "benchmark_end": 1797747718.4100146,
+  "restore_progress": {
+    "3": 1,
+    "4": 1,
+    "7": 1
+  },
+  "after": {
+    "time": 1797747821.594295,
+    "bundles": 30024,
+    "latest_progress": "2026-12-19T22:22:31-0800 Master CSV 4,378,650/7,719,300 score rows; new bundles Train 25,644/53,375, Val 4,377/9,100; quota 107.5 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  },
+  "verified_after_restore": true,
+  "new_folding_progress": {
+    "3": {
+      "fold_count_delta": 2,
+      "new_exporter_pids": [
+        2717682
+      ],
+      "worker_state": "R"
+    },
+    "4": {
+      "fold_count_delta": 2,
+      "new_exporter_pids": [
+        2717719
+      ],
+      "worker_state": "R"
+    },
+    "7": {
+      "fold_count_delta": 2,
+      "new_exporter_pids": [
+        2717742
+      ],
+      "worker_state": "R"
+    }
+  },
+  "restore_verified_at": 1797747821.5830498,
+  "stop_guard_sha256_after": "b9b1b21b6c17aa0ed98e112c818c9b146c8afaee7bdc17df98fe94b6d73b90d9",
+  "stop_guard_service_active": true
+}

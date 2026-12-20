@@ -1,0 +1,32 @@
+{
+  "epochs": 50,
+  "global_steps": 113100,
+  "draws": {
+    "total": 339200,
+    "unique_interfaces": 5116,
+    "unique_inputs": 1882,
+    "families_sampled": 222,
+    "min_family_draws": 1430,
+    "max_family_draws": 1635,
+    "mean_family_draws": 1527.9279279279278
+  },
+  "pose_interface_examples": 152640000,
+  "cpu_peak": 7.370382947253034,
+  "ram_peak_gb": 116.483067904,
+  "minimum_free_cpu": 253.08532917911396,
+  "gpu_peak_sampled_mib": {
+    "3": 5385,
+    "4": 5355,
+    "7": 5361
+  },
+  "training_wall_seconds": 1276.3725821971893,
+  "folding_paused_wall_seconds": 1422.4995810985565,
+  "mean_training_seconds": 18.816291069611907,
+  "mean_train_eval_seconds": 4.995251476354897,
+  "mean_val_eval_seconds": 0.7355731919035315,
+  "checkpoints": 51,
+  "full_evaluations_per_split": 51,
+  "optimizer_steps_verified": 113100,
+  "frozen_checkpoint_buffers_bitwise_equal": true,
+  "folding_restored": true
+}

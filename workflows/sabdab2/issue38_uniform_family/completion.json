@@ -1,0 +1,7 @@
+{
+  "epochs": 50,
+  "actual_draws": 339200,
+  "global_steps": 113100,
+  "final_checkpoint": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/issue38-uniform-family/checkpoints/epoch050.pt",
+  "frozen_unchanged": true
+}
