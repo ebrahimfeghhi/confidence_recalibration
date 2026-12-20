@@ -91,7 +91,8 @@ def jobs(m,final=False):
             root=D/'results'/mode/pid
             if not root.exists():continue
             if mode == 'direct':
-                candidates = [(pid, sorted(root.glob('*/*.json')))]
+                initial = sorted(p for p in root.glob('*/*.json') if p.parent.name not in ('lag7500','lag10000') and int(p.stem[1:3]) < 10)
+                candidates = [(pid, initial)]
             else:
                 candidates = [(f'{pid}-r{rep}', sorted(p for p in root.glob(f'*/r{rep:02d}-*.json') if p.parent.name != 'lag5000')) for rep in range(3)]
                 candidates += [(f'priority5000-{pid}-r{rep}', sorted((root/'lag5000').glob(f'r{rep:02d}-*.json'))) for rep in range(10)]
@@ -99,6 +100,12 @@ def jobs(m,final=False):
                 key = f'{mode}-{task}'
                 if (D/'geometry'/f'{key}.json').exists():continue
                 if not final and not (D/'run/task_done'/mode/(task+'.json')).exists():continue
+                if paths:yield g,paths,key
+            if mode=='direct':
+                key=f'direct30-{pid}'
+                if (D/'geometry'/f'{key}.json').exists():continue
+                if not final and not (D/'run/task_done/direct30'/(pid+'.json')).exists():continue
+                paths=sorted(p for p in root.glob('*/*.json') if p.parent.name in ('lag7500','lag10000') or (p.parent.name=='lag5000' and int(p.stem[1:3])>=10))
                 if paths:yield g,paths,key
 
 def main():

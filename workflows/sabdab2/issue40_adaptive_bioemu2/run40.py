@@ -134,13 +134,14 @@ def wait_for(cond,p,seconds):
         time.sleep(.02)
 
 def worker(card,mode):
+    result_mode='seq' if mode=='seq' else 'direct'
     m=frozen();backend=SEQ_BACKEND if mode=='seq' else BACKEND
     if mode=='seq':
         v=json.loads((D/'sequential_validation.json').read_text());assert v['accepted'] and sha(backend/'cf-bioemu2')==v['binary_sha256']
         validation_sha=v['binary_sha256']
     else:validation_sha=json.loads((PREV/'run/optimization_validation/validation.json').read_text())['optimized_binary_sha256']
     lookup={g['pair_id']:g for g in m['groups']};record=h.readstate()['cards'][str(card)]
-    directory=h.OUTPUT/f'{mode}-gpu{card}';directory.mkdir(exist_ok=True);serve=directory/'serve';serve.mkdir(exist_ok=True)
+    directory=h.OUTPUT/f'{mode}-gpu{card}';directory.mkdir(exist_ok=True);serve=directory/f'serve-{time.time_ns()}';serve.mkdir()
     scratch=directory/'scratch';scratch.mkdir(exist_ok=True);feature=directory/'features'
     env=h.worker_env(record);env.update(TMPDIR=str(directory/'tmp'),CUDA_CACHE_PATH=str(directory/'cuda-cache'))
     Path(env['TMPDIR']).mkdir(exist_ok=True);Path(env['CUDA_CACHE_PATH']).mkdir(exist_ok=True)
@@ -167,19 +168,19 @@ def worker(card,mode):
             metrics=[Stability(x,g['mask_indices'][l],atoms,g['model_pair'],g['antigen_chain']) for x,l in zip(starts,LABELS)]
             base_idx=(feature/'model.idx').read_text();task_ok=True
             for lag in task['lags']:
-                steps=1 if mode=='direct' else 20
+                steps=1 if result_mode=='direct' else 20
                 ps=(lag/steps)*1000
                 idx=meta_patch(feature,base_idx,ps,steps)
-                reps=range(10) if mode=='direct' else [task['replica']]
+                reps=(range(10 if lag==5000 else 0,30) if mode=='direct30' else range(10) if mode=='direct' else [task['replica']])
                 for rep in reps:
                     # The two original poses are always dispatched consecutively.
                     if stopped():task_ok=False;break
                     for j,label in enumerate(LABELS):
-                        dest=result_path(mode,pid,lag,rep,label);dest.parent.mkdir(parents=True,exist_ok=True)
+                        dest=result_path(result_mode,pid,lag,rep,label);dest.parent.mkdir(parents=True,exist_ok=True)
                         if dest.with_suffix('.json').exists():continue
-                        seed=rng_seed(pid,mode,lag,rep,label);serial+=1;job_id=f'{pid}-{lag}-{rep}-{label}-{serial}'
+                        seed=rng_seed(pid,result_mode,lag,rep,label);serial+=1;job_id=f'{pid}-{lag}-{rep}-{label}-{serial}'
                         now=time.monotonic()
-                        rec=dict(pair_id=pid,group=g['group'],round_id=g['round_id'],mode=mode,lag_ns=lag,step_lag_ns=lag/steps,
+                        rec=dict(pair_id=pid,group=g['group'],round_id=g['round_id'],mode=result_mode,lag_ns=lag,step_lag_ns=lag/steps,
                                  actual_dt_ps=ps,replica=rep,pose_type=label,seed=seed,steps=steps,denoising_steps=200,passes=4,card=card,
                                  source_sha256=g['poses'][label]['coordinate_sha256'],native_binary_sha256=validation_sha)
                         try:
@@ -385,6 +386,22 @@ def supervise_stage(mode,m,state,selected=None):
         for p in workers.values():h.stop_process(p)
         state[f'{mode}_end']=time.time();atomic(h.STATE,state)
 
+def direct30_complete(m):
+    missing=[];completed=0
+    for g in m['groups']:
+        pid=g['pair_id']
+        for lag in (5000,7500,10000):
+            for rep in range(30):
+                for label in LABELS:
+                    row=record('direct',pid,lag,rep,label)
+                    if row is None or row['status']!='complete':
+                        missing.append((pid,lag,rep,label));continue
+                    assert row['steps']==1 and row['actual_dt_ps']==lag*1000 and row['seed']==rng_seed(pid,'direct',lag,rep,label),row
+                    completed+=1
+    result=dict(expected=17280,completed=completed,missing=missing,time=time.time())
+    atomic(D/'direct30_coverage.json',result)
+    return completed==17280
+
 def run():
     assert not h.STATE.exists()
     m=frozen();assert sha(WEIGHTS/'bioemu2.int8.bin.zst')==m['weight_sha256']
@@ -402,10 +419,18 @@ def run():
             prior=json.loads((h.OUTPUT/'handoff.phase2.json').read_text())
             state.update(direct_start=prior['direct_start'],direct_end=prior['direct_end'])
             atomic(h.STATE,state)
-            h.log('Preserving all 11,520 completed direct propagations; resume sequential only')
+            h.log('Preserving all 11,520 original direct propagations')
         else:
             supervise_stage('direct',m,state)
             choice=summarize_direct(m) if remaining()>300 else None
+        if (D/'direct30_override.json').exists() and remaining()>300:
+            h.log('Prioritizing 30 direct replicas at 5, 7.5 and 10 us')
+            supervise_stage('direct30',m,state)
+            if not direct30_complete(m):
+                h.log('Direct extension incomplete; preserving coverage and restoring folding')
+                choice=None
+            else:
+                atomic(D/'direct30_complete.json',dict(completed=time.time(),additional_predictions=15360))
         if choice and remaining()>300:
             h.log(f'Adaptive selection from {choice["common_counts"]}: {choice["selected"]}')
             state['stage']='sequential_cache_validation';atomic(h.STATE,state)

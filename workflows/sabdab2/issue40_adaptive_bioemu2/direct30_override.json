@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/ebrahimfeghhi/confidence_recalibration/issues/40#issuecomment-7892270813",
+  "updated_at": 1797791911.8584614,
+  "stage": "direct30_queued",
+  "lags_ns": [
+    5000,
+    7500,
+    10000
+  ],
+  "replicas_per_pose": 30,
+  "additional_direct_predictions": 15360,
+  "original_priority_tasks": 960,
+  "claimed_priority_tasks": 28,
+  "deadline": {
+    "start_time": 1797782601.0,
+    "deadline": 1797818601.0,
+    "dispatch_deadline": 1797817701.0
+  },
+  "unique_rng_seeds": 30528,
+  "lag_ps": [
+    5000000,
+    7500000,
+    10000000
+  ],
+  "lag_metadata_float32_exact": true,
+  "backend_conditioning": "meta/dt cast to float and consumed by dampedHarmonic and coordinate gate without clipping; exact values verified in actual job metadata",
+  "sequential_claims_preserved": 45,
+  "drained_at": 1797791931.5702124
+}
