@@ -1,0 +1,18 @@
+{
+  "source_manifest_sha256": "5222a93d78b6181bca5d6894e0bf9684799d902b05a4dc08021a88e2f20f345d",
+  "poses": 22500,
+  "complexes": 50,
+  "geometry_flagged_retained": 264,
+  "undefined": {
+    "irmsd_A": 412,
+    "lrmsd_antibody_A": 0,
+    "fnat": 870,
+    "dockq_similarity": 870,
+    "irmsd_ca8_A": 576,
+    "lrmsd_standard_A": 0,
+    "dockq_antigen_receptor": 870
+  },
+  "common_four_defined": 21630,
+  "standard_receptor_is_antigen_inputs": 37,
+  "elapsed_seconds": 6.470762848854065
+}

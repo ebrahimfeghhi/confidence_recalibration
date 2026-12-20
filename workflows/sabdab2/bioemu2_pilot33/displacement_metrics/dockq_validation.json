@@ -1,0 +1,272 @@
+{
+  "validated": 14,
+  "distance_backend": "DockQ exhaustive operations_nocy",
+  "cython_discrepancy": {
+    "input_id": "msa_ca1d560c6eafae7555d5d16e",
+    "seed": 500007,
+    "sample": 13,
+    "exact_initial_contacts": 29,
+    "cython_initial_contacts": 26,
+    "exact_10A_residue_pairs": 249,
+    "cython_10A_residue_pairs": 224,
+    "cause": "installed Cython residue_distances early-exits a residue pair when a tested squared distance exceeds 1000 Angstrom^2, missing other close atom pairs in malformed residues; exhaustive NumPy and KD-tree use the actual minimum"
+  },
+  "cases": [
+    {
+      "input_id": "msa_3e0a9302e42393ae767e6926",
+      "tokens": 248,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "B",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 2.0252297949774345e-08,
+        "LRMSD": 1.7146168604931233e-06,
+        "Fnat": 0.0,
+        "DockQ": 3.151226768416393e-08
+      }
+    },
+    {
+      "input_id": "msa_3e0a9302e42393ae767e6926",
+      "tokens": 248,
+      "seed": 500007,
+      "sample": 15,
+      "pair": [
+        "B",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 3.162901991426992e-07,
+        "LRMSD": 8.970452066492385e-06,
+        "Fnat": 0.0,
+        "DockQ": 2.622082018177707e-07
+      }
+    },
+    {
+      "input_id": "msa_ca238b77532e6279a67d74f2",
+      "tokens": 536,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "C",
+        "B"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 7.621576147975873e-08,
+        "LRMSD": 6.689569198137235e-06,
+        "Fnat": 0.0,
+        "DockQ": 1.2526598158757452e-07
+      }
+    },
+    {
+      "input_id": "msa_ca238b77532e6279a67d74f2",
+      "tokens": 536,
+      "seed": 500007,
+      "sample": 12,
+      "pair": [
+        "C",
+        "B"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 2.6587196155780646e-07,
+        "LRMSD": 2.4959126490031736e-06,
+        "Fnat": 0.0,
+        "DockQ": 3.7849327005901046e-09
+      }
+    },
+    {
+      "input_id": "msa_ca1d560c6eafae7555d5d16e",
+      "tokens": 1364,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "C",
+        "B"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 1.4112482493722212e-07,
+        "LRMSD": 2.9882736915176622e-05,
+        "Fnat": 0.0,
+        "DockQ": 7.025437765983966e-07
+      }
+    },
+    {
+      "input_id": "msa_ca1d560c6eafae7555d5d16e",
+      "tokens": 1364,
+      "seed": 500007,
+      "sample": 13,
+      "pair": [
+        "C",
+        "B"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 9.094227948480693e-08,
+        "LRMSD": 4.063908185081289e-06,
+        "Fnat": 0.0,
+        "DockQ": 1.0127148453165091e-07
+      }
+    },
+    {
+      "input_id": "msa_4a17e4947c6f8de933a73fbd",
+      "tokens": 248,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "B",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 1.6025921867335313e-07,
+        "LRMSD": 6.607669433833507e-08,
+        "Fnat": 0.0,
+        "DockQ": 2.1609771749808715e-08
+      }
+    },
+    {
+      "input_id": "msa_4a17e4947c6f8de933a73fbd",
+      "tokens": 248,
+      "seed": 500007,
+      "sample": 15,
+      "pair": [
+        "B",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 7.172296800916911e-08,
+        "LRMSD": 1.4892334605498547e-06,
+        "Fnat": 0.0,
+        "DockQ": 1.4434824113784828e-08
+      }
+    },
+    {
+      "input_id": "msa_7c705a3d33149598f20e150c",
+      "tokens": 568,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "C",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 2.9533511813895075e-07,
+        "LRMSD": 3.3829603705015643e-06,
+        "Fnat": 0.0,
+        "DockQ": 5.445969142314766e-08
+      }
+    },
+    {
+      "input_id": "msa_7c705a3d33149598f20e150c",
+      "tokens": 568,
+      "seed": 500007,
+      "sample": 15,
+      "pair": [
+        "C",
+        "A"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 1.4011067861474658e-09,
+        "LRMSD": 6.464556157048662e-07,
+        "Fnat": 0.0,
+        "DockQ": 1.581816688744908e-08
+      }
+    },
+    {
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "tokens": 790,
+      "seed": 500000,
+      "sample": 0,
+      "pair": [
+        "A",
+        "D"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 3.0737677536585295e-07,
+        "LRMSD": 1.8390148399660688e-06,
+        "Fnat": 0.0,
+        "DockQ": 3.581825724907617e-09
+      }
+    },
+    {
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "tokens": 790,
+      "seed": 500008,
+      "sample": 1,
+      "pair": [
+        "A",
+        "D"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": false,
+      "absolute_differences": {
+        "iRMSD": 7.374782029501148e-08,
+        "LRMSD": 6.2567827523452024e-06,
+        "Fnat": 0.0,
+        "DockQ": 1.5552932197682168e-07
+      }
+    },
+    {
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "tokens": 790,
+      "seed": 500000,
+      "sample": 3,
+      "pair": [
+        "A",
+        "D"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": true,
+      "absolute_differences": null
+    },
+    {
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "tokens": 790,
+      "seed": 500000,
+      "sample": 4,
+      "pair": [
+        "A",
+        "D"
+      ],
+      "version": "2.1.3",
+      "distance_backend": "exhaustive operations_nocy",
+      "undefined": true,
+      "absolute_differences": null
+    }
+  ]
+}
