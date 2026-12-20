@@ -112,6 +112,11 @@ def snapshot():
     if promotion:lines+=['',f'Promoted configurations: {[r["run"] for r in promotion["selected"]]}.']
     if triangle:lines+=['',f'Triangle probe: {triangle.get("triangle_terms_per_cross_pair",0):.2f} connected terms per cross pair; projected explicit Train indices {triangle.get("estimated_explicit_train_index_bytes",0)/1e9:.1f} GB; spendable quota {triangle.get("spendable_above_100gb_reserve",0)/1e9:.1f} GB. {triangle.get("reason","")}']
     if handoff.get('benchmark_end'):lines+=['',f'GPU work ended {eastern(handoff["benchmark_end"])}. Elapsed from setup {((handoff.get("restore_verified_at") or handoff["benchmark_end"])-deadlines["start_time"])/3600:.2f}h. Folding progress {handoff.get("new_folding_progress",{})}.']
+    telemetry=OUT/'gpu_telemetry.jsonl'
+    if telemetry.exists():
+        samples=[json.loads(l) for l in telemetry.read_text().splitlines() if l.endswith('}')]
+        if samples:
+            lines+=['',f'Peak sampled account RAM {max(x["account_ram_gb"] for x in samples):.2f} GB; peak account CPU {max(x["account_cores"] for x in samples):.2f} cores; minimum host free cores {min(x["host_free_cores"] for x in samples):.1f}.']
     lines+=['','[Live leaderboard](leaderboard.csv) · [Per-epoch metrics](epoch_metrics.csv) · [Fit checks](fit_checks.csv) · [Paired family bootstrap](paired_family_bootstrap.csv) · [Factors](factor_summary.csv)']
     (DEST/'PROGRESS.md').write_text('\n'.join(lines)+'\n')
     sp.run(['git','-C',str(REPO),'add',str(REL)],check=True)
@@ -124,12 +129,26 @@ def snapshot():
 def main():
     last=-1;last_time=0
     while True:
-        active=sp.run(['systemctl','--user','is-active','--quiet',UNIT]).returncode==0
+        service=sp.run(['systemctl','--user','show',UNIT,'-p','ActiveState','--value'],text=True,capture_output=True).stdout.strip()
+        active=service in ('active','activating','deactivating','reloading')
         count=sum(1 for _ in (OUT/'runs').glob('*/epoch008.json'))
-        if last<0 or count>=last+5 or time.time()-last_time>=3600 or not active:
+        if last<0 or count>=last+5 or time.time()-last_time>=3500 or not active:
             try:last=snapshot();last_time=time.time()
             except Exception as e:print(f'Publishing retry: {e!r}',flush=True);time.sleep(20);continue
-        if not active:break
+        if not active:
+            handoff=read(OUT/'handoff/handoff.json',{})
+            if not handoff.get('verified_after_restore') and time.time()<read(OUT/'deadline.json')['deadline']:
+                print('Waiting for independent folding restoration verification.',flush=True);time.sleep(30);continue
+            lines=(DEST/'PROGRESS.md').read_text()
+            message=OUT/'final_issue_comment.md'
+            message.write_text(lines+"\n\n[Complete reproducible report and results](https://github.com/ebrahimfeghhi/confidence_recalibration/tree/experiment/issue39-overnight/workflows/sabdab2/issue39_overnight).\n")
+            marker=OUT/'final_issue_comment_posted'
+            if not marker.exists():
+                try:
+                    result=sp.run(['gh','issue','comment','39','--repo','ebrahimfeghhi/confidence_recalibration','--body-file',str(message)],check=True,text=True,capture_output=True,timeout=90)
+                    marker.write_text(result.stdout);print(result.stdout,flush=True)
+                except Exception as e:print(f'Final comment retry: {e!r}',flush=True);time.sleep(30);continue
+            break
         time.sleep(30)
 
 if __name__=='__main__':main()
