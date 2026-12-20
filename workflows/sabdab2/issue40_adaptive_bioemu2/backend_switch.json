@@ -1,0 +1,26 @@
+{
+  "kept_jobs": 360,
+  "recomputed_large_jobs": 23,
+  "large_partial": [
+    {
+      "pair": "r43-B",
+      "tokens": 1618,
+      "jobs": 12
+    },
+    {
+      "pair": "r15-A",
+      "tokens": 1130,
+      "jobs": 3
+    },
+    {
+      "pair": "r38-B",
+      "tokens": 1298,
+      "jobs": 8
+    }
+  ],
+  "old_binary": "f85761c31589115e5d5e11fed55f7a0051087771fdb11e7b767769305f0f97c2",
+  "optimized_binary": "aaa2f122b6ae1db5e6779c429a51102ab4c9b3d91f4a039de34cc0c5e4b23c27",
+  "validated_size": 1364,
+  "validated_coordinate_rmsd": 0.0,
+  "time": 1797783406.5736535
+}

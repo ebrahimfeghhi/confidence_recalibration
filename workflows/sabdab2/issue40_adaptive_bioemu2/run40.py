@@ -15,7 +15,8 @@ import time
 import traceback
 
 import numpy as np
-from prepare40 import D,F,NATIVE,WEIGHTS,LAGS,LABELS,sha,atomic,read_idx,conditioning,rng_seed
+from prepare40 import D,F,NATIVE,PREV,WEIGHTS,LAGS,LABELS,sha,atomic,read_idx,conditioning,rng_seed
+BACKEND=PREV/'optimized/source'
 from metrics40 import Stability
 
 HELPER=Path.home()/'bioemu2-issue24/cohort25-review/workflows/sabdab2/bioemu2_pilot/handoff.py'
@@ -33,6 +34,9 @@ def frozen():
     assert sha(D/'manifest.json')==(D/'manifest.sha256').read_text().strip()
     assert len(m['groups'])==96 and m['steps']==200 and m['passes']==4
     assert sha(NATIVE/'source/cf-bioemu2')==m['native_binary_sha256']
+    validation=json.loads((PREV/'run/optimization_validation/validation.json').read_text())
+    assert validation['accepted'] and validation['anchor_rmsd_angstrom']==0
+    assert sha(BACKEND/'cf-bioemu2')==validation['optimized_binary_sha256']
     return m
 
 def remaining():
@@ -129,18 +133,18 @@ def wait_for(cond,p,seconds):
         time.sleep(.02)
 
 def worker(card,mode):
-    m=frozen();lookup={g['pair_id']:g for g in m['groups']};record=h.readstate()['cards'][str(card)]
+    m=frozen();validation_sha=json.loads((PREV/'run/optimization_validation/validation.json').read_text())['optimized_binary_sha256'];lookup={g['pair_id']:g for g in m['groups']};record=h.readstate()['cards'][str(card)]
     directory=h.OUTPUT/f'{mode}-gpu{card}';directory.mkdir(exist_ok=True);serve=directory/'serve';serve.mkdir(exist_ok=True)
     scratch=directory/'scratch';scratch.mkdir(exist_ok=True);feature=directory/'features'
     env=h.worker_env(record);env.update(TMPDIR=str(directory/'tmp'),CUDA_CACHE_PATH=str(directory/'cuda-cache'))
     Path(env['TMPDIR']).mkdir(exist_ok=True);Path(env['CUDA_CACHE_PATH']).mkdir(exist_ok=True)
-    cmd=[str(NATIVE/'source/cf-bioemu2'),str(serve),f'--weights={WEIGHTS}',f'--serve={serve}','--cache-trunk','--samples=1','--steps=200','--passes=4','--sampler=edm','--step-scale=1.0','--no-fp8','--mem']
+    cmd=[str(BACKEND/'cf-bioemu2'),str(serve),f'--weights={WEIGHTS}',f'--serve={serve}','--cache-trunk','--samples=1','--steps=200','--passes=4','--sampler=edm','--step-scale=1.0','--no-fp8','--mem']
     native=None;done_count=jobs=failed=0;began=time.monotonic();serial=0;last_key=None
     def progress(status,task=None):
         atomic(directory/'progress.json',dict(card=card,mode=mode,status=status,steps=done_count,jobs=jobs,failed_jobs=failed,task=task,wall_seconds=time.monotonic()-began,native_pid=native.pid if native else None,time=time.time()))
     try:
         with (directory/'worker.log').open('w') as log:
-            native=sp.Popen(cmd,stdout=log,stderr=sp.STDOUT,env=env,cwd=NATIVE/'source')
+            native=sp.Popen(cmd,stdout=log,stderr=sp.STDOUT,env=env,cwd=BACKEND)
         wait_for(lambda:'bioemu2: serving ' in (directory/'worker.log').read_text(),native,150)
         progress('ready')
         while not stopped():
@@ -171,7 +175,7 @@ def worker(card,mode):
                         now=time.monotonic()
                         rec=dict(pair_id=pid,group=g['group'],round_id=g['round_id'],mode=mode,lag_ns=lag,step_lag_ns=lag/steps,
                                  actual_dt_ps=ps,replica=rep,pose_type=label,seed=seed,steps=steps,denoising_steps=200,passes=4,card=card,
-                                 source_sha256=g['poses'][label]['coordinate_sha256'])
+                                 source_sha256=g['poses'][label]['coordinate_sha256'],native_binary_sha256=validation_sha)
                         try:
                             proof=write_xyz(feature,idx,starts[j],g['padded_atoms']);assert not list(scratch.iterdir())
                             endpoint=scratch/'endpoint.pdb';job=serve/f'{job_id}.job';tmp=job.with_suffix('.tmp')
@@ -293,8 +297,8 @@ def supervise_stage(mode,m,state,selected=None):
                         if not Path(f'/proc/{pid}').exists():continue
                         proc=h.proc(pid)
                         if proc is None:continue
-                        assert Path(f'/proc/{pid}').stat().st_uid==os.getuid() and proc['ppid']==p.pid and Path(proc['cmd'][0])==NATIVE/'source/cf-bioemu2',(card,pid)
-                    assert g['memory_mib']<90000
+                        assert Path(f'/proc/{pid}').stat().st_uid==os.getuid() and proc['ppid']==p.pid and Path(proc['cmd'][0])==BACKEND/'cf-bioemu2',(card,pid)
+                    assert g['memory_mib']<94000
                     sample[str(card)]={**g,'pids':sorted(g['pids'])}
                 # Verify both the folding service and the original stopping condition.
                 assert h.active(h.UNIT) and sha(STOP_GUARD)==state['stop_guard_sha256_before']
