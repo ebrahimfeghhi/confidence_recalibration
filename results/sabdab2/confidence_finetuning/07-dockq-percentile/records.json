@@ -1,0 +1,426 @@
+{
+  "run": {
+    "id": "07-dockq-percentile",
+    "name": "Full-head DockQ percentile MSE with attention pooling, head LR 1e-4 / new readout 1e-3",
+    "base": "native-train/crop768-dockq-percentile-epoch1",
+    "check": "checkpoints",
+    "extra": [
+      "crop-coverage-preflight.json",
+      "crop-contact-retention/affected-interface-anchor-summary.json",
+      "crop-contact-retention/contact-retention-summary.json"
+    ],
+    "logs": [
+      "queue.log"
+    ],
+    "status": "One epoch, random 500 Train and Val; crop audit is part of this result."
+  },
+  "reports": [
+    {
+      "source": "native-train/crop768-dockq-percentile-epoch1/checkpoints/train_random500_epoch01.json",
+      "sha256": "1ffc6c3c2d6cefdbe6f076ccf5ab71807e44892048939a3fa0ceca5c8ca12762",
+      "report": {
+        "distinct_inputs": 500,
+        "scored_interface_poses": 249000,
+        "references": 918,
+        "scored_inputs": 500,
+        "shipped": {
+          "pooled": {
+            "selected_mean_dockq": 0.4432081159090909,
+            "fraction_above_dockq_0.23": 0.5463333333333333,
+            "fraction_above_dockq_0.49": 0.4868727272727273,
+            "top_5": {
+              "selected_mean_dockq": 0.48192892570558526,
+              "fraction_above_dockq_0.23": 0.5973666666666667,
+              "fraction_above_dockq_0.49": 0.5069282828282828
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.4993828365641711,
+              "fraction_above_dockq_0.23": 0.6245,
+              "fraction_above_dockq_0.49": 0.5197787878787878
+            },
+            "average_first_acceptable_rank": 16.144902912621358,
+            "spearman_across_seeds": 0.14882402033699366
+          },
+          "within_seed": {
+            "selected_mean_dockq": 0.398607221663908,
+            "fraction_above_dockq_0.23": 0.49208999999999975,
+            "fraction_above_dockq_0.49": 0.4346412121212121,
+            "average_first_acceptable_rank": 5.648254929963061,
+            "within_seed_spearman": 0.07274894915021878
+          }
+        },
+        "fine_tuned": {
+          "pooled": {
+            "selected_mean_dockq": 0.4617823068924539,
+            "fraction_above_dockq_0.23": 0.5977196969696968,
+            "fraction_above_dockq_0.49": 0.5023000000000001,
+            "top_5": {
+              "selected_mean_dockq": 0.5118412980360326,
+              "fraction_above_dockq_0.23": 0.6503333333333333,
+              "fraction_above_dockq_0.49": 0.5432843434343434
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5274500382055853,
+              "fraction_above_dockq_0.23": 0.6703333333333333,
+              "fraction_above_dockq_0.49": 0.5607010101010099
+            },
+            "average_first_acceptable_rank": 13.736586128273022,
+            "spearman_across_seeds": 0.22877643517659768
+          },
+          "within_seed": {
+            "selected_mean_dockq": 0.420911141984127,
+            "fraction_above_dockq_0.23": 0.54255,
+            "fraction_above_dockq_0.49": 0.4461548484848483,
+            "average_first_acceptable_rank": 4.28466794768069,
+            "within_seed_spearman": 0.20360463393162112
+          }
+        },
+        "uncropped_percentile_mse": 0.08014827632658053,
+        "midpoint_percentile_mse": 0.08025326411064913
+      }
+    },
+    {
+      "source": "native-train/crop768-dockq-percentile-epoch1/checkpoints/training.json",
+      "sha256": "6b1a1dd3c2070614290ca9c76c61ff3e0d7994bb9e60489e5d1b5a9b4ce064a3",
+      "report": {
+        "poses": 320250,
+        "steps": 1068,
+        "seconds": 16837.045442651026,
+        "cropped_training_mse": 0.10476722863626627,
+        "scored_targets": 606060,
+        "available_targets": 606210,
+        "poses_without_visible_targets": 150,
+        "head_lr": 0.0001,
+        "readout_lr": 0.001,
+        "warmup_updates": 20
+      }
+    },
+    {
+      "source": "native-train/crop768-dockq-percentile-epoch1/checkpoints/val_epoch01.json",
+      "sha256": "c7b67b20d6ac129b051fc0ebfecb8d3373846965529e88c1311d0590a7e3df49",
+      "report": {
+        "distinct_inputs": 364,
+        "scored_interface_poses": 154350,
+        "references": 502,
+        "scored_inputs": 363,
+        "shipped": {
+          "pooled": {
+            "selected_mean_dockq": 0.5226696690935327,
+            "fraction_above_dockq_0.23": 0.6427456382001837,
+            "fraction_above_dockq_0.49": 0.602961432506887,
+            "top_5": {
+              "selected_mean_dockq": 0.5510907549521186,
+              "fraction_above_dockq_0.23": 0.6601928374655648,
+              "fraction_above_dockq_0.49": 0.6235078053259872
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5609899235865144,
+              "fraction_above_dockq_0.23": 0.66455463728191,
+              "fraction_above_dockq_0.49": 0.6259182736455464
+            },
+            "average_first_acceptable_rank": 19.807846779900917,
+            "spearman_across_seeds": 0.1526331315195727
+          },
+          "within_seed": {
+            "selected_mean_dockq": 0.47752224616292804,
+            "fraction_above_dockq_0.23": 0.5921303948576676,
+            "fraction_above_dockq_0.49": 0.5379843893480258,
+            "average_first_acceptable_rank": 5.288866772823779,
+            "within_seed_spearman": 0.10102203665341089
+          }
+        },
+        "fine_tuned": {
+          "pooled": {
+            "selected_mean_dockq": 0.4827164813721632,
+            "fraction_above_dockq_0.23": 0.5993473698019153,
+            "fraction_above_dockq_0.49": 0.5446510560146923,
+            "top_5": {
+              "selected_mean_dockq": 0.528811043880362,
+              "fraction_above_dockq_0.23": 0.6408533385806112,
+              "fraction_above_dockq_0.49": 0.5848025711662075
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5469322133674406,
+              "fraction_above_dockq_0.23": 0.6584153220516856,
+              "fraction_above_dockq_0.49": 0.5978879706152433
+            },
+            "average_first_acceptable_rank": 17.770727176220806,
+            "spearman_across_seeds": 0.09239936190984702
+          },
+          "within_seed": {
+            "selected_mean_dockq": 0.4726959782893873,
+            "fraction_above_dockq_0.23": 0.5853705890069526,
+            "fraction_above_dockq_0.49": 0.5313413354322446,
+            "average_first_acceptable_rank": 4.861871903750885,
+            "within_seed_spearman": 0.10950769232621453
+          }
+        },
+        "uncropped_percentile_mse": 0.08876799726187715,
+        "midpoint_percentile_mse": 0.08213378925986801
+      }
+    },
+    {
+      "source": "native-train/crop768-dockq-percentile-epoch1/crop-contact-retention/affected-interface-anchor-summary.json",
+      "sha256": "62cd01b5bbceb536381e8e96ab1397f42269979906acbc52ef6fa31fc05cc11d",
+      "report": {
+        "affected_inputs": 10,
+        "affected_references": 15,
+        "affected_interfaces": 29,
+        "comparison_cropped_inputs": 319,
+        "affected_input_sizes": {
+          "min": 1162.0,
+          "p05": 1175.95,
+          "p25": 1330.5,
+          "median": 1362.0,
+          "p75": 1378.0,
+          "p95": 1527.5999999999997,
+          "max": 1650.0
+        },
+        "other_cropped_input_sizes": {
+          "min": 769.0,
+          "p05": 779.9,
+          "p25": 859.5,
+          "median": 1010.0,
+          "p75": 1297.5,
+          "p95": 1638.1999999999985,
+          "max": 1783.0
+        },
+        "anchor_shared_model_chains": {
+          "1": 13,
+          "0": 15,
+          "2": 1
+        },
+        "anchor_shared_reference_chains": {
+          "2": 6,
+          "1": 15,
+          "0": 8
+        },
+        "anchor_modes": {
+          "within_10A": 29
+        },
+        "same_budget_best_at_least_half": 16,
+        "same_budget_best_at_least_90pct": 16,
+        "same_budget_best_all": 14,
+        "original_center_caps_for_50pct": {
+          "min": 776.0,
+          "p05": 779.6,
+          "p25": 868.0,
+          "median": 982.0,
+          "p75": 1221.0,
+          "p95": 1290.4,
+          "max": 1295.0
+        },
+        "original_center_caps_for_90pct": {
+          "min": 776.0,
+          "p05": 825.0,
+          "p25": 920.0,
+          "median": 996.0,
+          "p75": 1262.0,
+          "p95": 1298.6,
+          "max": 1299.0
+        },
+        "original_center_to_median_contact_distances": {
+          "min": 2.4820678689879214,
+          "p05": 4.018866431765922,
+          "p25": 11.231794733826982,
+          "median": 13.003634329049914,
+          "p75": 17.346670021018163,
+          "p95": 27.830876135832288,
+          "max": 29.598624018428485
+        },
+        "affected_interface_endpoint_sizes": {
+          "min": 2.0,
+          "p05": 2.0,
+          "p25": 7.0,
+          "median": 7.0,
+          "p75": 23.0,
+          "p95": 41.59999999999999,
+          "max": 44.0
+        },
+        "per_reference": [
+          {
+            "reference": "pdb_00001ott_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00001otu_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00002exw_C_D",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00002fed_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00002h2s_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00002hlf_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00002htk_C_D",
+            "affected_interfaces": 2,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00003ejz_E_F",
+            "affected_interfaces": 1,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00005t5n_G_F",
+            "affected_interfaces": 3,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          },
+          {
+            "reference": "pdb_00005t5n_K_J",
+            "affected_interfaces": 3,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          },
+          {
+            "reference": "pdb_00005t5n_M_L",
+            "affected_interfaces": 5,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          },
+          {
+            "reference": "pdb_00005t5n_O_N",
+            "affected_interfaces": 3,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          },
+          {
+            "reference": "pdb_00008yvl_L_F",
+            "affected_interfaces": 2,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": true,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": true
+          },
+          {
+            "reference": "pdb_00009o4n_G_K",
+            "affected_interfaces": 2,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          },
+          {
+            "reference": "pdb_00009o4n_H_L",
+            "affected_interfaces": 2,
+            "any_one_anchor_retains_half_on_all_affected_interfaces": false,
+            "any_one_anchor_retains_90pct_on_all_affected_interfaces": false
+          }
+        ]
+      }
+    },
+    {
+      "source": "native-train/crop768-dockq-percentile-epoch1/crop-contact-retention/contact-retention-summary.json",
+      "sha256": "222af2f62ce9fbb19564c23572433a742322c7a2787a20eb9c6b6ba866b537cd",
+      "report": {
+        "inputs": 2135,
+        "reference_instances": 3218,
+        "total_scored_pose_interface_targets": 606210,
+        "unique_reference_interfaces": 6077,
+        "interfaces_with_crop_applied": 1431,
+        "interfaces_with_no_representable_contacts": 3,
+        "native_contacts_summed_across_poses": 16986060,
+        "representable_contacts_summed_across_poses": 16969050,
+        "retained_contacts_summed_across_poses": 16896640,
+        "all_native_contacts": {
+          "per_interface": {
+            "count": 6077,
+            "median": 1.0,
+            "p05": 1.0,
+            "below_half_count": 58,
+            "below_half_fraction": 0.009544182985025506,
+            "zero_count": 20,
+            "no_loss_count": 5895
+          },
+          "per_interface_crop_applied": {
+            "count": 1431,
+            "median": 1.0,
+            "p05": 0.5964285714285714,
+            "below_half_count": 56,
+            "below_half_fraction": 0.039133473095737246,
+            "zero_count": 20,
+            "no_loss_count": 1260
+          },
+          "per_pose_interface": {
+            "count": 606210,
+            "median": 1.0,
+            "p05": 1.0,
+            "below_half_count": 4159,
+            "below_half_fraction": 0.006860658847594068,
+            "zero_count": 1800,
+            "no_loss_count": 597845
+          },
+          "per_pose_interface_crop_applied": {
+            "count": 130290,
+            "median": 1.0,
+            "p05": 0.9090909090909091,
+            "below_half_count": 3859,
+            "below_half_fraction": 0.029618543249673803,
+            "zero_count": 1800,
+            "no_loss_count": 123185
+          }
+        },
+        "contacts_representable_uncropped": {
+          "per_interface": {
+            "count": 6074,
+            "median": 1.0,
+            "p05": 1.0,
+            "below_half_count": 52,
+            "below_half_fraction": 0.008561080013170892,
+            "zero_count": 17,
+            "no_loss_count": 5911
+          },
+          "per_interface_crop_applied": {
+            "count": 1428,
+            "median": 1.0,
+            "p05": 0.6435000000000001,
+            "below_half_count": 52,
+            "below_half_fraction": 0.036414565826330535,
+            "zero_count": 17,
+            "no_loss_count": 1265
+          },
+          "per_pose_interface": {
+            "count": 606060,
+            "median": 1.0,
+            "p05": 1.0,
+            "below_half_count": 3559,
+            "below_half_fraction": 0.0058723558723558725,
+            "zero_count": 1650,
+            "no_loss_count": 599855
+          },
+          "per_pose_interface_crop_applied": {
+            "count": 130140,
+            "median": 1.0,
+            "p05": 1.0,
+            "below_half_count": 3559,
+            "below_half_fraction": 0.02734747195328108,
+            "zero_count": 1650,
+            "no_loss_count": 123935
+          }
+        }
+      }
+    }
+  ]
+}

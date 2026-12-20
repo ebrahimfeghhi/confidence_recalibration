@@ -1,0 +1,3 @@
+epoch,complete,poses,mean_pae,source,seconds
+1,True,320250,2.5633911977108337,native-train/crop768-full-head-lr1e-4-epoch1/checkpoints-epochs2-adam/training_epoch01.json,16227.803209708072
+2,True,320250,2.543170185264808,native-train/crop768-full-head-lr1e-4-epoch1/checkpoints-epochs2-adam/training_epoch02.json,16249.895957360044

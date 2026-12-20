@@ -1,0 +1,8 @@
+{
+  "scheduled_poses": 320250,
+  "eligible_targets": 606210,
+  "visible_targets": 606060,
+  "poses_with_no_native_target": 0,
+  "poses_with_all_targets_cropped_out": 150,
+  "references_with_any_pose_lost_to_crop": 3
+}

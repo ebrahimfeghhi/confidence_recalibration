@@ -1,0 +1,2 @@
+epoch,complete,poses,mean_pae,seconds,source
+1,True,256200,2.5515,19592.0,native-train/heldout-seed-epoch1/run.log

@@ -1,0 +1,109 @@
+{
+  "input_id": "msa_d550a2c2087f3d6f42b97205",
+  "instance": "pdb_00001jhl_H_L",
+  "primary_interface_role": "light",
+  "reference_chains": [
+    "A",
+    "C"
+  ],
+  "pool_size": 420,
+  "poses": {
+    "good": {
+      "dockq": 0.941,
+      "iptm": 0.26718001471933467,
+      "rank": 375,
+      "seed": 500007,
+      "sample": 17,
+      "status": {
+        "cards": [
+          3,
+          4,
+          7
+        ],
+        "holders": [
+          3257638,
+          1353048,
+          1353052
+        ],
+        "uuid": [
+          "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+          "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+          "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0"
+        ],
+        "status": "simulation_and_irmsd_complete",
+        "started_unix": 1797539270.3757184,
+        "finished_unix": 1797560275.9777348,
+        "exit_codes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_irmsd_A": 2.2286675059523806,
+      "max_irmsd_A": 5.506833333333333,
+      "sd_irmsd_A": 0.8911107457233861,
+      "mean_irmsd_390K_A": 3.4292836666666666,
+      "mean_cutoff_A": 2.52,
+      "passes_published_mean_cutoff": true,
+      "max_cutoff_A": 6.0,
+      "passes_repository_max_cutoff": true,
+      "plip": {
+        "unique_interactions": 84,
+        "mean_interactions_per_frame": 14.459047619047618,
+        "unique_interacting_residues": 46.666666666666664,
+        "mean_duration_pct": 16.450693483022444,
+        "persistent_interactions": 8.666666666666666
+      }
+    },
+    "bad": {
+      "dockq": 0.012,
+      "iptm": 0.8627040524173666,
+      "rank": 1,
+      "seed": 500006,
+      "sample": 11,
+      "status": {
+        "cards": [
+          3,
+          4,
+          7
+        ],
+        "holders": [
+          3257638,
+          1353048,
+          1353052
+        ],
+        "uuid": [
+          "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+          "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+          "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0"
+        ],
+        "status": "simulation_and_irmsd_complete",
+        "started_unix": 1797560286.3145015,
+        "finished_unix": 1797582572.1534274,
+        "exit_codes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_irmsd_A": 1.5425998511904762,
+      "max_irmsd_A": 3.7898666666666667,
+      "sd_irmsd_A": 0.5809002899550085,
+      "mean_irmsd_390K_A": 2.308820972222222,
+      "mean_cutoff_A": 2.52,
+      "passes_published_mean_cutoff": true,
+      "max_cutoff_A": 6.0,
+      "passes_repository_max_cutoff": true,
+      "plip": {
+        "unique_interactions": 78,
+        "mean_interactions_per_frame": 13.236190476190476,
+        "unique_interacting_residues": 47.666666666666664,
+        "mean_duration_pct": 16.033243271468795,
+        "persistent_interactions": 8.333333333333334
+      }
+    }
+  },
+  "good_minus_bad_mean_irmsd_A": 0.6860676547619045,
+  "autohmd_prefers_good": false,
+  "both_classified_correctly": false
+}

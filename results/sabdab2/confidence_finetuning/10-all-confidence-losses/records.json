@@ -1,0 +1,126 @@
+{
+  "run": {
+    "id": "10-all-confidence-losses",
+    "name": "All four native confidence losses, full head, LR 1e-4",
+    "base": "native-train/all-confidence-lr1e-4-epochs2",
+    "check": "checkpoints",
+    "extra": [
+      "half-epoch-only-complete.json",
+      "half-epoch-boundary-complete.json"
+    ],
+    "logs": [
+      "train.log",
+      "queue.log"
+    ],
+    "status": "Stopped at half epoch for folding, 160,200 poses; no full epoch Train/Val result."
+  },
+  "reports": [
+    {
+      "source": "native-train/all-confidence-lr1e-4-epochs2/checkpoints/cpu-preflight.json",
+      "sha256": "0f315b465b30a4d2d018df3ce74950d6d185b14699d02d4e3f87f49b88f6720b",
+      "report": {
+        "device": "cpu",
+        "tokens": 174,
+        "raw_losses": {
+          "pae": 2.36160945892334,
+          "pde": 2.9980146884918213,
+          "plddt": 2.9419667720794678,
+          "resolved": 0.281901091337204
+        },
+        "native_weights": {
+          "pae": 0.0001,
+          "pde": 0.0001,
+          "plddt": 0.0001,
+          "resolved": 0.0001
+        },
+        "readout_gradients": {
+          "linear_no_bias_pae.weight": 8.220121526392177e-05,
+          "linear_no_bias_pde.weight": 4.73533509648405e-05,
+          "plddt_weight": 2.8214573831064627e-05,
+          "resolved_weight": 9.451374353375286e-06
+        },
+        "trainable_parameters": 15865088
+      }
+    },
+    {
+      "source": "native-train/all-confidence-lr1e-4-epochs2/checkpoints/cuda-preflight.json",
+      "sha256": "8c319ee3d31b862f05b9c6d41c05f659af6c5a840b59f0a088f7ccb3ae855643",
+      "report": {
+        "device": "cuda:0",
+        "tokens": 768,
+        "raw_losses": {
+          "pae": 1.8955163955688477,
+          "pde": 2.60909366607666,
+          "plddt": 2.5034565925598145,
+          "resolved": 1.316331148147583
+        },
+        "native_weights": {
+          "pae": 0.0001,
+          "pde": 0.0001,
+          "plddt": 0.0001,
+          "resolved": 0.0001
+        },
+        "readout_gradients": {
+          "linear_no_bias_pae.weight": 7.764137262711301e-05,
+          "linear_no_bias_pde.weight": 1.8231809008284472e-05,
+          "plddt_weight": 1.8166554582421668e-05,
+          "resolved_weight": 2.371814480284229e-05
+        },
+        "trainable_parameters": 15865088
+      }
+    },
+    {
+      "source": "native-train/all-confidence-lr1e-4-epochs2/checkpoints/run.json",
+      "sha256": "999a3b11e22d8b43811b0f6f951ecf051897a18b2bc377002aaba35f35920145",
+      "report": {
+        "manifest": "fa98b5c78a91b36be84d937306c526f3dcef84bb19a37b902e57e86b3d09da2e",
+        "cohort": "bf1db965b44565473bcedc5ff90cf935842c054968e3cb2a2afe2fbb374d3872",
+        "shipped": "8f931f9774a396b67033d0e58628e1834f4a1448165e04254b40a780b0c0d599",
+        "lr": 0.0001,
+        "weights": [
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001
+        ],
+        "runtime": {
+          "data.py": "6ca69cd554cc97bcbd95fb34bb2d89004105657ea092f29bdf59883f23d196c0",
+          "dead_ops.py": "b724ec48d404129ff13570c24836f9569c5694e83b482c459c2c3ed5d4f90b5d",
+          "eval_metrics.py": "77e353902e90236f1f541831e8a0b0da0f0af1ef3ffa6f0ad6958ce33a0479f4",
+          "lean_readouts.py": "64a05698f71b7a6a4208c19f931a0dfe858078f1b4da7d2b41508ab3d7d1a093",
+          "train.py": "e89554b304f6556458f330cc066de147a10a2bcabcc9b5632fd71c80cd8bff71"
+        },
+        "training": "44de34708d23736406c34e33047b1da696696e9a1ce09ad17add5fcfb3624f63",
+        "schedule": "6d9c50087d3f6c6317f2a176b231bd5520c6bace19b2f577d3f4c9f2963c993c",
+        "protenix": "/home/ebrahim/Protenix/protenix/__init__.py"
+      }
+    },
+    {
+      "source": "native-train/all-confidence-lr1e-4-epochs2/half-epoch-boundary-complete.json",
+      "sha256": "df6ea108037f20455a492feffcf11f092e9863a156577f71f5e2fc3b4407611a",
+      "report": {
+        "epoch": 0.5,
+        "checkpoint": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/native-train/all-confidence-lr1e-4-epochs2/checkpoints/epoch01-q2.pt",
+        "step": 534,
+        "poses": 160200,
+        "time": 1797477443.4249163
+      }
+    },
+    {
+      "source": "native-train/all-confidence-lr1e-4-epochs2/half-epoch-only-complete.json",
+      "sha256": "d536796d2d2543f1879d14b743d66282805a764c42a7bf0514b8e6bc8ee6a44a",
+      "report": {
+        "epoch": 0.5,
+        "checkpoint": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/native-train/all-confidence-lr1e-4-epochs2/checkpoints/epoch01-q2.pt",
+        "step": 534,
+        "poses": 160200,
+        "time": 1797477445.207759,
+        "folding_resumed": [
+          "3",
+          "4",
+          "7"
+        ]
+      }
+    }
+  ]
+}

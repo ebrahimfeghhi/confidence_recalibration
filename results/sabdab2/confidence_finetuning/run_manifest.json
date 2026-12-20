@@ -1,0 +1,121 @@
+[
+  {
+    "id": "01-pytorch-crop256-pose-readout",
+    "name": "PyTorch, 256-token crop, pose injection + PAE LayerNorm/readout",
+    "base": "crop256-run",
+    "check": "checkpoints",
+    "logs": [
+      "run.log"
+    ],
+    "status": "Superseded after epoch 8 training; Val through epoch 7, Train epoch 5 and matched PAE checks."
+  },
+  {
+    "id": "02-native-crop256-full-head",
+    "name": "Native full confidence head, 256-token crops, standard PAE",
+    "base": "native-train",
+    "check": "benchmarks/native",
+    "logs": [
+      "run.log"
+    ],
+    "status": "18 epochs, Train/Val checks and full Train epochs 12 and 15."
+  },
+  {
+    "id": "03-native-crop768-full-head",
+    "name": "Native full confidence head, 768-token crops, PAE, LR 1e-3",
+    "base": "native-train/crop768-epochs3",
+    "check": "checkpoints",
+    "logs": [
+      "run.log"
+    ],
+    "status": "Four epochs; fixed headroom Train early, random 500 later, full Val checks including half epochs."
+  },
+  {
+    "id": "04-native-crop768-pose-readout",
+    "name": "Native 768-token crop, two pose injection modules + PAE LayerNorm/readout",
+    "base": "native-train/crop768-pose-readout",
+    "check": "checkpoints",
+    "logs": [
+      "run.log",
+      "queue.log"
+    ],
+    "status": "Three evaluated epochs; fourth epoch partial."
+  },
+  {
+    "id": "05-heldout-one-seed",
+    "name": "Native full head, standard PAE, train four seeds and hold out one seed per input",
+    "base": "native-train/heldout-seed-epoch1",
+    "check": "checkpoints",
+    "extra": [
+      "random500-seed-comparison",
+      "heldout_seed_comparison.json"
+    ],
+    "logs": [
+      "run.log"
+    ],
+    "status": "One epoch; held-out seed and training seed subset plus Val."
+  },
+  {
+    "id": "06-first-pair-transition",
+    "name": "Pose injection, first pair transition, PAE LayerNorm/readout, 768-token crops",
+    "base": "native-train/crop768-first-pair-transition",
+    "check": "checkpoints",
+    "extra": [
+      "epoch01_train_within_seed_comparison.json",
+      "transition-weight-change.json"
+    ],
+    "logs": [
+      "queue.log"
+    ],
+    "status": "One epoch, random 500 Train and Val."
+  },
+  {
+    "id": "07-dockq-percentile",
+    "name": "Full-head DockQ percentile MSE with attention pooling, head LR 1e-4 / new readout 1e-3",
+    "base": "native-train/crop768-dockq-percentile-epoch1",
+    "check": "checkpoints",
+    "extra": [
+      "crop-coverage-preflight.json",
+      "crop-contact-retention/affected-interface-anchor-summary.json",
+      "crop-contact-retention/contact-retention-summary.json"
+    ],
+    "logs": [
+      "queue.log"
+    ],
+    "status": "One epoch, random 500 Train and Val; crop audit is part of this result."
+  },
+  {
+    "id": "08-triangle-lora",
+    "name": "Triangle LoRA plus pose injection and PAE readout, issue 18",
+    "base": "native-train/crop768-triangle-lora-epochs2",
+    "check": "checkpoints",
+    "logs": [
+      "queue.log"
+    ],
+    "status": "Two training epochs with Val at both, random 500 Train at epoch 1; epoch 2 Train CSV incomplete."
+  },
+  {
+    "id": "09-full-head-lr1e-4-adam",
+    "name": "Full confidence head, standard PAE, 768-token crops, LR 1e-4, plain Adam",
+    "base": "native-train/crop768-full-head-lr1e-4-epoch1",
+    "check": "checkpoints-epochs2-adam",
+    "logs": [
+      "queue.log"
+    ],
+    "status": "Two completed epochs, random 500 Train and Val; later extension queued but no completed checkpoint result found."
+  },
+  {
+    "id": "10-all-confidence-losses",
+    "name": "All four native confidence losses, full head, LR 1e-4",
+    "base": "native-train/all-confidence-lr1e-4-epochs2",
+    "check": "checkpoints",
+    "extra": [
+      "half-epoch-only-complete.json",
+      "half-epoch-boundary-complete.json"
+    ],
+    "logs": [
+      "train.log",
+      "queue.log"
+    ],
+    "status": "Stopped at half epoch for folding, 160,200 poses; no full epoch Train/Val result."
+  }
+]

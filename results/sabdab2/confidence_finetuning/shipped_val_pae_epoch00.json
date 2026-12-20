@@ -1,0 +1,8 @@
+{
+  "distinct_inputs": 364,
+  "references": 502,
+  "pose_rows": 75300,
+  "mean_pae_loss": 2.716879792617445,
+  "source": "native-train/heldout-seed-epoch1/random500-seed-comparison/val_shipped_epoch00.csv",
+  "source_sha256": "16fed27f8431c07150ab65384df6dac7e6be6336b97bfda9875b8615eedbe6cd"
+}

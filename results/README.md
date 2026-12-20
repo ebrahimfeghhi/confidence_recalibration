@@ -1,5 +1,7 @@
 # Paper figures and diagnostic results
 
+[SAbDab2 Train/Val experiments and results](sabdab2/README.md)
+
 The [SAbDab2 generation guide](../workflows/sabdab2/generation/) identifies the master DockQ and iPTM CSV for the new Train and Val data. The paper figures use the diagnostic inputs described below.
 
 [results459_chain_pair_iptm.csv](results459_chain_pair_iptm.csv) covers 459 structures, all 15 seeds, and all 30 poses per seed. The table contains 432,000 unique interface rows. Both scores are present on 426,600 rows. The other 5,400 are marked `no_native_interface` because OpenStructure finds no native contact for those reference pairs.

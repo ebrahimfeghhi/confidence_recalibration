@@ -1,0 +1,2 @@
+epoch,complete,poses,mean_pae,seconds,source
+1,True,320250,2.577608,22716.0,native-train/crop768-first-pair-transition/queue.log

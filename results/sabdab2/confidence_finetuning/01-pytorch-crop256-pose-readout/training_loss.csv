@@ -1,0 +1,9 @@
+epoch,complete,poses,mean_pae,seconds,source
+1,True,320250,2.453884,2671.0,crop256-run/run.log
+2,True,320250,2.438929,2646.0,crop256-run/run.log
+3,True,320250,2.436316,2685.0,crop256-run/run.log
+4,True,320250,2.437827,2646.0,crop256-run/run.log
+5,True,320250,2.43607,2747.0,crop256-run/run.log
+6,True,320250,2.432623,2655.0,crop256-run/run.log
+7,True,320250,2.435316,2636.0,crop256-run/run.log
+8,True,320250,2.433541,2627.0,crop256-run/run.log

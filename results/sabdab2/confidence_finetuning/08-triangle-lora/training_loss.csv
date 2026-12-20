@@ -1,0 +1,3 @@
+epoch,complete,poses,mean_pae,source,seconds
+1,True,320250,2.5632819398259112,native-train/crop768-triangle-lora-epochs2/checkpoints/training_epoch01.json,15537.079320056364
+2,True,320250,2.538563024969049,native-train/crop768-triangle-lora-epochs2/checkpoints/training_epoch02.json,15567.335221302696

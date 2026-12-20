@@ -1,0 +1,5 @@
+epoch,complete,poses,mean_pae,seconds,source
+1,True,320250,2.5486,13177.0,native-train/crop768-epochs3/run.log
+2,True,320250,2.505292,13209.0,native-train/crop768-epochs3/run.log
+3,True,320250,2.481122,13230.0,native-train/crop768-epochs3/run.log
+4,True,320250,2.463246,13216.0,native-train/crop768-epochs3/run.log

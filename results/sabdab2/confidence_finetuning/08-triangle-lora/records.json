@@ -1,0 +1,376 @@
+{
+  "run": {
+    "id": "08-triangle-lora",
+    "name": "Triangle LoRA plus pose injection and PAE readout, issue 18",
+    "base": "native-train/crop768-triangle-lora-epochs2",
+    "check": "checkpoints",
+    "logs": [
+      "queue.log"
+    ],
+    "status": "Two training epochs with Val at both, random 500 Train at epoch 1; epoch 2 Train CSV incomplete."
+  },
+  "reports": [
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/gpu-preflight.json",
+      "sha256": "d93e5dad3a39de5dc48748e08c0e63a9b424913b3e875083e3d3cd09dd4e492e",
+      "report": {
+        "input_id": "msa_6f4adf154befd04dfe677ccb",
+        "seed": 500000,
+        "reference": "pdb_00001qfu_H_L",
+        "sample_id": 0,
+        "tokens": 768,
+        "max_abs_logit_difference": 0.0,
+        "trainable_parameters": 150016,
+        "all_adapters_and_readouts_verified": true
+      }
+    },
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/train_random500_epoch01.json",
+      "sha256": "5f4769f02bd405dceb44add6aee856bff57f9a5d3569169464f208d763bd482e",
+      "report": {
+        "examples": 918,
+        "distinct_inputs": 500,
+        "scored_inputs": 500,
+        "pose_rows": 137700,
+        "mean_pae_loss": 2.533325005961024,
+        "fine_tuned": {
+          "selected_mean_dockq": 0.4561087281120023,
+          "fraction_above_dockq_0.23": 0.5704444444444444,
+          "fraction_above_dockq_0.49": 0.4927111111111111,
+          "top_5": {
+            "selected_mean_dockq": 0.49124054704396913,
+            "fraction_above_dockq_0.23": 0.6105,
+            "fraction_above_dockq_0.49": 0.5174333333333334
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5111024656045753,
+            "fraction_above_dockq_0.23": 0.6391666666666668,
+            "fraction_above_dockq_0.49": 0.5367545454545455
+          },
+          "average_first_acceptable_rank": 16.705467907227614,
+          "spearman_across_seeds": 0.16457967461611564
+        },
+        "shipped": {
+          "selected_mean_dockq": 0.4432081159090909,
+          "fraction_above_dockq_0.23": 0.5463333333333333,
+          "fraction_above_dockq_0.49": 0.4868727272727273,
+          "top_5": {
+            "selected_mean_dockq": 0.48192892570558526,
+            "fraction_above_dockq_0.23": 0.5973666666666667,
+            "fraction_above_dockq_0.49": 0.5069282828282828
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.4993828365641711,
+            "fraction_above_dockq_0.23": 0.6245,
+            "fraction_above_dockq_0.49": 0.5197787878787878
+          },
+          "average_first_acceptable_rank": 16.144902912621358,
+          "spearman_across_seeds": 0.14882402033699366
+        },
+        "multiple_references": {
+          "distinct_inputs": 144,
+          "fine_tuned": {
+            "selected_mean_dockq": 0.3949777596481564,
+            "fraction_above_dockq_0.23": 0.5125385802469136,
+            "fraction_above_dockq_0.49": 0.432445987654321,
+            "top_5": {
+              "selected_mean_dockq": 0.43809692260637423,
+              "fraction_above_dockq_0.23": 0.5613425925925927,
+              "fraction_above_dockq_0.49": 0.4609953703703704
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.4660675889047749,
+              "fraction_above_dockq_0.23": 0.597800925925926,
+              "fraction_above_dockq_0.49": 0.491624579124579
+            },
+            "average_first_acceptable_rank": 17.015989729225023,
+            "spearman_across_seeds": 0.12038148538852661
+          },
+          "shipped": {
+            "selected_mean_dockq": 0.38030155986952857,
+            "fraction_above_dockq_0.23": 0.4849537037037038,
+            "fraction_above_dockq_0.49": 0.41564604377104375,
+            "top_5": {
+              "selected_mean_dockq": 0.42434453369994884,
+              "fraction_above_dockq_0.23": 0.5371527777777778,
+              "fraction_above_dockq_0.49": 0.4505611672278339
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.4466620482552238,
+              "fraction_above_dockq_0.23": 0.5844907407407408,
+              "fraction_above_dockq_0.49": 0.46045875420875426
+            },
+            "average_first_acceptable_rank": 15.45686274509804,
+            "spearman_across_seeds": 0.11443361649067309
+          }
+        },
+        "within_seed": {
+          "shipped": {
+            "selected_mean_dockq": 0.398607221663908,
+            "fraction_above_dockq_0.23": 0.49208999999999997,
+            "fraction_above_dockq_0.49": 0.4346412121212121,
+            "first_acceptable_rank": 5.648254929963061,
+            "within_seed_spearman": 0.07274894915021879,
+            "scored_inputs": 500,
+            "scored_references": 918,
+            "scored_interface_seed_groups": 8300,
+            "groups_with_acceptable_pose": 5521,
+            "groups_with_defined_spearman": 8170
+          },
+          "fine_tuned": {
+            "selected_mean_dockq": 0.40307302385047955,
+            "fraction_above_dockq_0.23": 0.4967266666666667,
+            "fraction_above_dockq_0.49": 0.43774,
+            "first_acceptable_rank": 5.708407364502631,
+            "within_seed_spearman": 0.07623953067707645,
+            "scored_inputs": 500,
+            "scored_references": 918,
+            "scored_interface_seed_groups": 8300,
+            "groups_with_acceptable_pose": 5521,
+            "groups_with_defined_spearman": 8170
+          }
+        },
+        "primary_pooled_top1_dockq_delta": 0.012900612202911388
+      },
+      "derived": {}
+    },
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/training_epoch01.json",
+      "sha256": "9db0b3ad3b880dd40ed1f5bf9712bdd882938f30f9feae5ae58ac3f14e29f069",
+      "report": {
+        "loss": 820891.041229248,
+        "poses": 320250,
+        "seconds": 15537.079320056364
+      }
+    },
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/training_epoch02.json",
+      "sha256": "a497d76218d96dab6a365a6a05a3fe6deb5ccf4249177fd7a95c6a65a893c674",
+      "report": {
+        "loss": 812974.8087463379,
+        "poses": 320250,
+        "seconds": 15567.335221302696
+      }
+    },
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/val_epoch01.json",
+      "sha256": "44bd8704005e1b33ec9c23ed9ef420687a63f97685c728d4cc1364ecbef4d7c9",
+      "report": {
+        "examples": 502,
+        "distinct_inputs": 364,
+        "scored_inputs": 363,
+        "pose_rows": 75300,
+        "mean_pae_loss": 2.695026810431346,
+        "fine_tuned": {
+          "selected_mean_dockq": 0.5219849124360488,
+          "fraction_above_dockq_0.23": 0.6467860422405877,
+          "fraction_above_dockq_0.49": 0.6035353535353535,
+          "top_5": {
+            "selected_mean_dockq": 0.5475999934409025,
+            "fraction_above_dockq_0.23": 0.659504132231405,
+            "fraction_above_dockq_0.49": 0.6212121212121212
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5591267807949626,
+            "fraction_above_dockq_0.23": 0.6686868686868687,
+            "fraction_above_dockq_0.49": 0.6297061524334252
+          },
+          "average_first_acceptable_rank": 20.444550601556973,
+          "spearman_across_seeds": 0.16771092458139836
+        },
+        "shipped": {
+          "selected_mean_dockq": 0.5226696690935327,
+          "fraction_above_dockq_0.23": 0.6427456382001837,
+          "fraction_above_dockq_0.49": 0.602961432506887,
+          "top_5": {
+            "selected_mean_dockq": 0.5510907549521186,
+            "fraction_above_dockq_0.23": 0.6601928374655648,
+            "fraction_above_dockq_0.49": 0.6235078053259872
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5609899235865144,
+            "fraction_above_dockq_0.23": 0.66455463728191,
+            "fraction_above_dockq_0.49": 0.6259182736455464
+          },
+          "average_first_acceptable_rank": 19.807846779900917,
+          "spearman_across_seeds": 0.1526331315195727
+        },
+        "multiple_references": {
+          "distinct_inputs": 77,
+          "fine_tuned": {
+            "selected_mean_dockq": 0.5333572278911565,
+            "fraction_above_dockq_0.23": 0.6774891774891775,
+            "fraction_above_dockq_0.49": 0.6006493506493507,
+            "top_5": {
+              "selected_mean_dockq": 0.5558335188620903,
+              "fraction_above_dockq_0.23": 0.6883116883116883,
+              "fraction_above_dockq_0.49": 0.632034632034632
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5672007111935684,
+              "fraction_above_dockq_0.23": 0.6948051948051948,
+              "fraction_above_dockq_0.49": 0.6363636363636364
+            },
+            "average_first_acceptable_rank": 17.654669887278583,
+            "spearman_across_seeds": 0.1778805898235589
+          },
+          "shipped": {
+            "selected_mean_dockq": 0.5282405612244898,
+            "fraction_above_dockq_0.23": 0.6590909090909091,
+            "fraction_above_dockq_0.49": 0.5914502164502166,
+            "top_5": {
+              "selected_mean_dockq": 0.5608014378478664,
+              "fraction_above_dockq_0.23": 0.7056277056277056,
+              "fraction_above_dockq_0.49": 0.6298701298701299
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5705916743970315,
+              "fraction_above_dockq_0.23": 0.7121212121212122,
+              "fraction_above_dockq_0.49": 0.6314935064935064
+            },
+            "average_first_acceptable_rank": 16.157447665056363,
+            "spearman_across_seeds": 0.17109324144174148
+          }
+        },
+        "within_seed": {
+          "shipped": {
+            "selected_mean_dockq": 0.477522246162928,
+            "fraction_above_dockq_0.23": 0.5921303948576676,
+            "fraction_above_dockq_0.49": 0.5379843893480257,
+            "first_acceptable_rank": 5.288866772823779,
+            "within_seed_spearman": 0.10102203665341089,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          },
+          "fine_tuned": {
+            "selected_mean_dockq": 0.4773890686081595,
+            "fraction_above_dockq_0.23": 0.5921625344352618,
+            "fraction_above_dockq_0.49": 0.5407713498622589,
+            "first_acceptable_rank": 5.525513092710545,
+            "within_seed_spearman": 0.09479805471834386,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          }
+        },
+        "primary_pooled_top1_dockq_delta": -0.0006847566574839092
+      },
+      "derived": {}
+    },
+    {
+      "source": "native-train/crop768-triangle-lora-epochs2/checkpoints/val_epoch02.json",
+      "sha256": "cbdfd0b1a7092efd663c7a011c4369bcb8c4d18703a3c372704a71a99bb21cef",
+      "report": {
+        "examples": 502,
+        "distinct_inputs": 364,
+        "scored_inputs": 363,
+        "pose_rows": 75300,
+        "mean_pae_loss": 2.6898809062230686,
+        "fine_tuned": {
+          "selected_mean_dockq": 0.5186152859766496,
+          "fraction_above_dockq_0.23": 0.6415977961432507,
+          "fraction_above_dockq_0.49": 0.5971074380165289,
+          "top_5": {
+            "selected_mean_dockq": 0.5488254968516332,
+            "fraction_above_dockq_0.23": 0.6601928374655647,
+            "fraction_above_dockq_0.49": 0.6171946740128558
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5588941722418995,
+            "fraction_above_dockq_0.23": 0.6648760330578511,
+            "fraction_above_dockq_0.49": 0.6267217630853994
+          },
+          "average_first_acceptable_rank": 20.29502830856334,
+          "spearman_across_seeds": 0.18175583991480052
+        },
+        "shipped": {
+          "selected_mean_dockq": 0.5226696690935327,
+          "fraction_above_dockq_0.23": 0.6427456382001837,
+          "fraction_above_dockq_0.49": 0.602961432506887,
+          "top_5": {
+            "selected_mean_dockq": 0.5510907549521186,
+            "fraction_above_dockq_0.23": 0.6601928374655648,
+            "fraction_above_dockq_0.49": 0.6235078053259872
+          },
+          "top_10": {
+            "selected_mean_dockq": 0.5609899235865144,
+            "fraction_above_dockq_0.23": 0.66455463728191,
+            "fraction_above_dockq_0.49": 0.6259182736455464
+          },
+          "average_first_acceptable_rank": 19.807846779900917,
+          "spearman_across_seeds": 0.1526331315195727
+        },
+        "multiple_references": {
+          "distinct_inputs": 77,
+          "fine_tuned": {
+            "selected_mean_dockq": 0.5308253092145949,
+            "fraction_above_dockq_0.23": 0.6645021645021645,
+            "fraction_above_dockq_0.49": 0.6049783549783551,
+            "top_5": {
+              "selected_mean_dockq": 0.5635842687074831,
+              "fraction_above_dockq_0.23": 0.6883116883116883,
+              "fraction_above_dockq_0.49": 0.6271645021645021
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5704227427334572,
+              "fraction_above_dockq_0.23": 0.6915584415584416,
+              "fraction_above_dockq_0.49": 0.6298701298701299
+            },
+            "average_first_acceptable_rank": 17.448872785829305,
+            "spearman_across_seeds": 0.1942663501834364
+          },
+          "shipped": {
+            "selected_mean_dockq": 0.5282405612244898,
+            "fraction_above_dockq_0.23": 0.6590909090909091,
+            "fraction_above_dockq_0.49": 0.5914502164502166,
+            "top_5": {
+              "selected_mean_dockq": 0.5608014378478664,
+              "fraction_above_dockq_0.23": 0.7056277056277056,
+              "fraction_above_dockq_0.49": 0.6298701298701299
+            },
+            "top_10": {
+              "selected_mean_dockq": 0.5705916743970315,
+              "fraction_above_dockq_0.23": 0.7121212121212122,
+              "fraction_above_dockq_0.49": 0.6314935064935064
+            },
+            "average_first_acceptable_rank": 16.157447665056363,
+            "spearman_across_seeds": 0.17109324144174148
+          }
+        },
+        "within_seed": {
+          "shipped": {
+            "selected_mean_dockq": 0.477522246162928,
+            "fraction_above_dockq_0.23": 0.5921303948576676,
+            "fraction_above_dockq_0.49": 0.5379843893480257,
+            "first_acceptable_rank": 5.288866772823779,
+            "within_seed_spearman": 0.10102203665341089,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          },
+          "fine_tuned": {
+            "selected_mean_dockq": 0.47551095795618525,
+            "fraction_above_dockq_0.23": 0.5891184573002755,
+            "fraction_above_dockq_0.49": 0.5385674931129476,
+            "first_acceptable_rank": 5.350663481953291,
+            "within_seed_spearman": 0.10229861962881372,
+            "scored_inputs": 363,
+            "scored_references": 501,
+            "scored_interface_seed_groups": 5145,
+            "groups_with_acceptable_pose": 3485,
+            "groups_with_defined_spearman": 5077
+          }
+        },
+        "primary_pooled_top1_dockq_delta": -0.004054383116883109
+      },
+      "derived": {}
+    }
+  ]
+}

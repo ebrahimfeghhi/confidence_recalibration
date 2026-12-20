@@ -1,0 +1,162 @@
+{
+  "arms": {
+    "Triangle LoRA": [
+      {
+        "epoch": 1,
+        "mean_pae_loss": 2.533325005961024,
+        "selected_mean_dockq": 0.4561087281120023,
+        "fraction_above_dockq_0.23": 0.5704444444444444,
+        "fraction_above_dockq_0.49": 0.4927111111111111,
+        "top_5": {
+          "selected_mean_dockq": 0.49124054704396913,
+          "fraction_above_dockq_0.23": 0.6105,
+          "fraction_above_dockq_0.49": 0.5174333333333334
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5111024656045753,
+          "fraction_above_dockq_0.23": 0.6391666666666668,
+          "fraction_above_dockq_0.49": 0.5367545454545455
+        },
+        "average_first_acceptable_rank": 16.705467907227614,
+        "spearman_across_seeds": 0.16457967461611564
+      }
+    ],
+    "Full head \u00b7 1e-4": [
+      {
+        "epoch": 1,
+        "mean_pae_loss": 2.537028063693675,
+        "selected_mean_dockq": 0.4523550294828538,
+        "fraction_above_dockq_0.23": 0.5719010101010102,
+        "fraction_above_dockq_0.49": 0.48330000000000006,
+        "top_5": {
+          "selected_mean_dockq": 0.4898781793672014,
+          "fraction_above_dockq_0.23": 0.6237222222222223,
+          "fraction_above_dockq_0.49": 0.5038333333333334
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5048212436348781,
+          "fraction_above_dockq_0.23": 0.644,
+          "fraction_above_dockq_0.49": 0.5149222222222222
+        },
+        "average_first_acceptable_rank": 15.690687824850446,
+        "spearman_across_seeds": 0.19697364562910327
+      },
+      {
+        "epoch": 2,
+        "mean_pae_loss": 2.5176766530121224,
+        "selected_mean_dockq": 0.45763489488689413,
+        "fraction_above_dockq_0.23": 0.5891666666666667,
+        "fraction_above_dockq_0.49": 0.4813333333333334,
+        "top_5": {
+          "selected_mean_dockq": 0.49401141141987104,
+          "fraction_above_dockq_0.23": 0.6266666666666667,
+          "fraction_above_dockq_0.49": 0.5119444444444444
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5130308186348782,
+          "fraction_above_dockq_0.23": 0.655,
+          "fraction_above_dockq_0.49": 0.5304616161616161
+        },
+        "average_first_acceptable_rank": 15.778984627831717,
+        "spearman_across_seeds": 0.2263223037045675
+      }
+    ],
+    "Earlier full head \u00b7 1e-3": [
+      {
+        "epoch": 2.5,
+        "mean_pae_loss": 2.458546451782925,
+        "selected_mean_dockq": 0.49171316584967323,
+        "fraction_above_dockq_0.23": 0.6461666666666668,
+        "fraction_above_dockq_0.49": 0.5249217171717172,
+        "top_5": {
+          "selected_mean_dockq": 0.5240667894607843,
+          "fraction_above_dockq_0.23": 0.6645000000000001,
+          "fraction_above_dockq_0.49": 0.5694166666666668
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5357929961601308,
+          "fraction_above_dockq_0.23": 0.6771666666666667,
+          "fraction_above_dockq_0.49": 0.5767500000000001
+        },
+        "average_first_acceptable_rank": 13.229267799352753,
+        "spearman_across_seeds": 0.2734254196620409
+      },
+      {
+        "epoch": 3,
+        "mean_pae_loss": 2.4449182272870837,
+        "selected_mean_dockq": 0.4889195953548086,
+        "fraction_above_dockq_0.23": 0.644,
+        "fraction_above_dockq_0.49": 0.5169772727272728,
+        "top_5": {
+          "selected_mean_dockq": 0.5258528489379084,
+          "fraction_above_dockq_0.23": 0.6655000000000001,
+          "fraction_above_dockq_0.49": 0.5689166666666667
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.535894005882353,
+          "fraction_above_dockq_0.23": 0.6756666666666667,
+          "fraction_above_dockq_0.49": 0.5779166666666669
+        },
+        "average_first_acceptable_rank": 13.286367313915859,
+        "spearman_across_seeds": 0.28098748801536694
+      },
+      {
+        "epoch": 4,
+        "mean_pae_loss": 2.434123099908145,
+        "selected_mean_dockq": 0.5008477088532384,
+        "fraction_above_dockq_0.23": 0.6571212121212121,
+        "fraction_above_dockq_0.49": 0.5454489898989898,
+        "top_5": {
+          "selected_mean_dockq": 0.5317462904528479,
+          "fraction_above_dockq_0.23": 0.6725000000000001,
+          "fraction_above_dockq_0.49": 0.5821166666666668
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5445743874183006,
+          "fraction_above_dockq_0.23": 0.6816666666666668,
+          "fraction_above_dockq_0.49": 0.5940833333333335
+        },
+        "average_first_acceptable_rank": 11.908954839658724,
+        "spearman_across_seeds": 0.28128342481571056
+      }
+    ],
+    "Pose + readout + first transition": [
+      {
+        "epoch": 1,
+        "mean_pae_loss": 2.562562192679535,
+        "selected_mean_dockq": 0.44231685238095236,
+        "fraction_above_dockq_0.23": 0.544,
+        "fraction_above_dockq_0.49": 0.4871060606060606,
+        "top_5": {
+          "selected_mean_dockq": 0.482916783912656,
+          "fraction_above_dockq_0.23": 0.6021666666666667,
+          "fraction_above_dockq_0.49": 0.5081060606060607
+        },
+        "top_10": {
+          "selected_mean_dockq": 0.5006254226752823,
+          "fraction_above_dockq_0.23": 0.6206666666666667,
+          "fraction_above_dockq_0.49": 0.5243676767676768
+        },
+        "average_first_acceptable_rank": 16.368122977346278,
+        "spearman_across_seeds": 0.1374811094032314
+      }
+    ]
+  },
+  "shipped": {
+    "selected_mean_dockq": 0.4432081159090909,
+    "fraction_above_dockq_0.23": 0.5463333333333333,
+    "fraction_above_dockq_0.49": 0.4868727272727273,
+    "top_5": {
+      "selected_mean_dockq": 0.48192892570558526,
+      "fraction_above_dockq_0.23": 0.5973666666666667,
+      "fraction_above_dockq_0.49": 0.5069282828282828
+    },
+    "top_10": {
+      "selected_mean_dockq": 0.4993828365641711,
+      "fraction_above_dockq_0.23": 0.6245,
+      "fraction_above_dockq_0.49": 0.5197787878787878
+    },
+    "average_first_acceptable_rank": 16.144902912621358,
+    "spearman_across_seeds": 0.14882402033699366
+  }
+}
