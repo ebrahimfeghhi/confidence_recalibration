@@ -1,0 +1,782 @@
+{
+  "counts": {
+    "rescue": {
+      "success": 28,
+      "n": 49
+    },
+    "retention": {
+      "success": 30,
+      "n": 47
+    }
+  },
+  "rows": [
+    {
+      "pair_id": "r01-A",
+      "round_id": 1,
+      "group": "rescue",
+      "acceptable": 2.0345553917369,
+      "incorrect": 0.9161118502253031,
+      "success": false
+    },
+    {
+      "pair_id": "r01-B",
+      "round_id": 1,
+      "group": "retention",
+      "acceptable": 1.0886678697852408,
+      "incorrect": 1.8367511532879974,
+      "success": true
+    },
+    {
+      "pair_id": "r02-A",
+      "round_id": 2,
+      "group": "rescue",
+      "acceptable": 1.406678463226291,
+      "incorrect": 0.8949083705137368,
+      "success": false
+    },
+    {
+      "pair_id": "r03-A",
+      "round_id": 3,
+      "group": "rescue",
+      "acceptable": 2.5549632821554145,
+      "incorrect": 2.2530461271936764,
+      "success": false
+    },
+    {
+      "pair_id": "r03-B",
+      "round_id": 3,
+      "group": "retention",
+      "acceptable": 1.3053314443843564,
+      "incorrect": 1.404233880355387,
+      "success": true
+    },
+    {
+      "pair_id": "r04-B",
+      "round_id": 4,
+      "group": "retention",
+      "acceptable": 0.865072350285166,
+      "incorrect": 1.4921993695080882,
+      "success": true
+    },
+    {
+      "pair_id": "r05-A",
+      "round_id": 5,
+      "group": "rescue",
+      "acceptable": 2.166186171429238,
+      "incorrect": 2.67417661171369,
+      "success": true
+    },
+    {
+      "pair_id": "r05-B",
+      "round_id": 5,
+      "group": "retention",
+      "acceptable": 1.655438078121478,
+      "incorrect": 1.4682308796739656,
+      "success": false
+    },
+    {
+      "pair_id": "r06-A",
+      "round_id": 6,
+      "group": "rescue",
+      "acceptable": 1.7649392375768904,
+      "incorrect": 2.6082500486149334,
+      "success": true
+    },
+    {
+      "pair_id": "r06-B",
+      "round_id": 6,
+      "group": "retention",
+      "acceptable": 1.3639223450386382,
+      "incorrect": 1.7931175363569611,
+      "success": true
+    },
+    {
+      "pair_id": "r07-A",
+      "round_id": 7,
+      "group": "rescue",
+      "acceptable": 1.5392455036440786,
+      "incorrect": 1.629368350126784,
+      "success": true
+    },
+    {
+      "pair_id": "r07-B",
+      "round_id": 7,
+      "group": "retention",
+      "acceptable": 1.9642256553849002,
+      "incorrect": 1.782682324718634,
+      "success": false
+    },
+    {
+      "pair_id": "r08-A",
+      "round_id": 8,
+      "group": "rescue",
+      "acceptable": 1.0835319190137729,
+      "incorrect": 1.6848121128070954,
+      "success": true
+    },
+    {
+      "pair_id": "r08-B",
+      "round_id": 8,
+      "group": "retention",
+      "acceptable": 1.828200204349991,
+      "incorrect": 4.343559752894658,
+      "success": true
+    },
+    {
+      "pair_id": "r09-A",
+      "round_id": 9,
+      "group": "rescue",
+      "acceptable": 2.3472262932006305,
+      "incorrect": 2.6590226973520505,
+      "success": true
+    },
+    {
+      "pair_id": "r09-B",
+      "round_id": 9,
+      "group": "retention",
+      "acceptable": 3.1236807126426682,
+      "incorrect": 5.649007980376305,
+      "success": true
+    },
+    {
+      "pair_id": "r10-A",
+      "round_id": 10,
+      "group": "rescue",
+      "acceptable": 3.599549910200913,
+      "incorrect": 1.5507833563231783,
+      "success": false
+    },
+    {
+      "pair_id": "r10-B",
+      "round_id": 10,
+      "group": "retention",
+      "acceptable": 1.4989048952507165,
+      "incorrect": 1.4843579629394874,
+      "success": false
+    },
+    {
+      "pair_id": "r11-A",
+      "round_id": 11,
+      "group": "rescue",
+      "acceptable": 4.890526858678919,
+      "incorrect": 2.0219202649839305,
+      "success": false
+    },
+    {
+      "pair_id": "r11-B",
+      "round_id": 11,
+      "group": "retention",
+      "acceptable": 1.4725936685280698,
+      "incorrect": 2.07505506220122,
+      "success": true
+    },
+    {
+      "pair_id": "r12-A",
+      "round_id": 12,
+      "group": "rescue",
+      "acceptable": 1.6546161306857534,
+      "incorrect": 5.432803446074176,
+      "success": true
+    },
+    {
+      "pair_id": "r12-B",
+      "round_id": 12,
+      "group": "retention",
+      "acceptable": 1.1594961681113458,
+      "incorrect": 1.99339090431381,
+      "success": true
+    },
+    {
+      "pair_id": "r13-A",
+      "round_id": 13,
+      "group": "rescue",
+      "acceptable": 1.5510922574872876,
+      "incorrect": 1.0820141017324143,
+      "success": false
+    },
+    {
+      "pair_id": "r14-A",
+      "round_id": 14,
+      "group": "rescue",
+      "acceptable": 1.8248094199339415,
+      "incorrect": 1.512720800905855,
+      "success": false
+    },
+    {
+      "pair_id": "r14-B",
+      "round_id": 14,
+      "group": "retention",
+      "acceptable": 1.2148361588107959,
+      "incorrect": 1.7186196146371617,
+      "success": true
+    },
+    {
+      "pair_id": "r15-A",
+      "round_id": 15,
+      "group": "rescue",
+      "acceptable": 2.919474161185904,
+      "incorrect": 1.9882616278609184,
+      "success": false
+    },
+    {
+      "pair_id": "r15-B",
+      "round_id": 15,
+      "group": "retention",
+      "acceptable": 2.162644949611682,
+      "incorrect": 9.09503373142835,
+      "success": true
+    },
+    {
+      "pair_id": "r16-A",
+      "round_id": 16,
+      "group": "rescue",
+      "acceptable": 2.2394060368401854,
+      "incorrect": 3.204897227961199,
+      "success": true
+    },
+    {
+      "pair_id": "r16-B",
+      "round_id": 16,
+      "group": "retention",
+      "acceptable": 1.8905591827630879,
+      "incorrect": 2.071419713997476,
+      "success": true
+    },
+    {
+      "pair_id": "r17-A",
+      "round_id": 17,
+      "group": "rescue",
+      "acceptable": 1.0516278024566055,
+      "incorrect": 1.2849847533519871,
+      "success": true
+    },
+    {
+      "pair_id": "r17-B",
+      "round_id": 17,
+      "group": "retention",
+      "acceptable": 1.4339092570020098,
+      "incorrect": 1.5293326393509392,
+      "success": true
+    },
+    {
+      "pair_id": "r18-A",
+      "round_id": 18,
+      "group": "rescue",
+      "acceptable": 1.399386866769814,
+      "incorrect": 3.600521827819138,
+      "success": true
+    },
+    {
+      "pair_id": "r18-B",
+      "round_id": 18,
+      "group": "retention",
+      "acceptable": 1.6654694208382987,
+      "incorrect": 1.6704171242026729,
+      "success": true
+    },
+    {
+      "pair_id": "r19-A",
+      "round_id": 19,
+      "group": "rescue",
+      "acceptable": 2.0015660045913974,
+      "incorrect": 0.8105902151765397,
+      "success": false
+    },
+    {
+      "pair_id": "r19-B",
+      "round_id": 19,
+      "group": "retention",
+      "acceptable": 1.4095991877613525,
+      "incorrect": 1.7620949458801614,
+      "success": true
+    },
+    {
+      "pair_id": "r20-A",
+      "round_id": 20,
+      "group": "rescue",
+      "acceptable": 1.0997629812108518,
+      "incorrect": 1.9924236511016236,
+      "success": true
+    },
+    {
+      "pair_id": "r20-B",
+      "round_id": 20,
+      "group": "retention",
+      "acceptable": 1.740833216423987,
+      "incorrect": 3.3321297122205307,
+      "success": true
+    },
+    {
+      "pair_id": "r21-A",
+      "round_id": 21,
+      "group": "rescue",
+      "acceptable": 1.2898794295159484,
+      "incorrect": 2.0512593003282897,
+      "success": true
+    },
+    {
+      "pair_id": "r21-B",
+      "round_id": 21,
+      "group": "retention",
+      "acceptable": 0.7838320946925974,
+      "incorrect": 1.1086223030264573,
+      "success": true
+    },
+    {
+      "pair_id": "r22-B",
+      "round_id": 22,
+      "group": "retention",
+      "acceptable": 2.3646481103291563,
+      "incorrect": 1.5244392066691366,
+      "success": false
+    },
+    {
+      "pair_id": "r23-A",
+      "round_id": 23,
+      "group": "rescue",
+      "acceptable": 1.3254845132349407,
+      "incorrect": 1.0738533528619503,
+      "success": false
+    },
+    {
+      "pair_id": "r23-B",
+      "round_id": 23,
+      "group": "retention",
+      "acceptable": 1.1191139006399518,
+      "incorrect": 1.8600058472708538,
+      "success": true
+    },
+    {
+      "pair_id": "r24-A",
+      "round_id": 24,
+      "group": "rescue",
+      "acceptable": 1.7379775849392143,
+      "incorrect": 1.6662576814001693,
+      "success": false
+    },
+    {
+      "pair_id": "r24-B",
+      "round_id": 24,
+      "group": "retention",
+      "acceptable": 1.6695008175160384,
+      "incorrect": 2.0369985673691104,
+      "success": true
+    },
+    {
+      "pair_id": "r25-A",
+      "round_id": 25,
+      "group": "rescue",
+      "acceptable": 1.9123608996277552,
+      "incorrect": 1.9321146874580377,
+      "success": true
+    },
+    {
+      "pair_id": "r25-B",
+      "round_id": 25,
+      "group": "retention",
+      "acceptable": 2.243639737315465,
+      "incorrect": 5.674576742598194,
+      "success": true
+    },
+    {
+      "pair_id": "r26-A",
+      "round_id": 26,
+      "group": "rescue",
+      "acceptable": 2.4990816528550446,
+      "incorrect": 1.9215410581285852,
+      "success": false
+    },
+    {
+      "pair_id": "r26-B",
+      "round_id": 26,
+      "group": "retention",
+      "acceptable": 2.1132817763962377,
+      "incorrect": 1.4945862016497755,
+      "success": false
+    },
+    {
+      "pair_id": "r27-A",
+      "round_id": 27,
+      "group": "rescue",
+      "acceptable": 1.6084458006049305,
+      "incorrect": 1.7223509039159344,
+      "success": true
+    },
+    {
+      "pair_id": "r27-B",
+      "round_id": 27,
+      "group": "retention",
+      "acceptable": 1.5905026459392715,
+      "incorrect": 3.078282473654407,
+      "success": true
+    },
+    {
+      "pair_id": "r28-A",
+      "round_id": 28,
+      "group": "rescue",
+      "acceptable": 1.4766531596324404,
+      "incorrect": 1.4039324459647828,
+      "success": false
+    },
+    {
+      "pair_id": "r28-B",
+      "round_id": 28,
+      "group": "retention",
+      "acceptable": 1.4320950315100933,
+      "incorrect": 3.653558322121403,
+      "success": true
+    },
+    {
+      "pair_id": "r29-A",
+      "round_id": 29,
+      "group": "rescue",
+      "acceptable": 0.7482832280476573,
+      "incorrect": 1.6311483563763203,
+      "success": true
+    },
+    {
+      "pair_id": "r29-B",
+      "round_id": 29,
+      "group": "retention",
+      "acceptable": 2.2526112622114702,
+      "incorrect": 1.3159795787030626,
+      "success": false
+    },
+    {
+      "pair_id": "r30-A",
+      "round_id": 30,
+      "group": "rescue",
+      "acceptable": 1.2959989974357258,
+      "incorrect": 1.2430642959061136,
+      "success": false
+    },
+    {
+      "pair_id": "r30-B",
+      "round_id": 30,
+      "group": "retention",
+      "acceptable": 1.4725413560970595,
+      "incorrect": 1.3996252864888508,
+      "success": false
+    },
+    {
+      "pair_id": "r31-A",
+      "round_id": 31,
+      "group": "rescue",
+      "acceptable": 1.7510294483439488,
+      "incorrect": 2.1637860723429947,
+      "success": true
+    },
+    {
+      "pair_id": "r31-B",
+      "round_id": 31,
+      "group": "retention",
+      "acceptable": 3.6322829882785266,
+      "incorrect": 1.6288741864077454,
+      "success": false
+    },
+    {
+      "pair_id": "r32-A",
+      "round_id": 32,
+      "group": "rescue",
+      "acceptable": 1.7197444700874096,
+      "incorrect": 4.796852805659251,
+      "success": true
+    },
+    {
+      "pair_id": "r32-B",
+      "round_id": 32,
+      "group": "retention",
+      "acceptable": 1.8696984994822896,
+      "incorrect": 1.5482615903626213,
+      "success": false
+    },
+    {
+      "pair_id": "r33-A",
+      "round_id": 33,
+      "group": "rescue",
+      "acceptable": 1.6722545480830575,
+      "incorrect": 1.1180007865366504,
+      "success": false
+    },
+    {
+      "pair_id": "r33-B",
+      "round_id": 33,
+      "group": "retention",
+      "acceptable": 1.0647771836421749,
+      "incorrect": 2.234704422418035,
+      "success": true
+    },
+    {
+      "pair_id": "r34-A",
+      "round_id": 34,
+      "group": "rescue",
+      "acceptable": 1.1644238782072645,
+      "incorrect": 1.6711599365705627,
+      "success": true
+    },
+    {
+      "pair_id": "r35-A",
+      "round_id": 35,
+      "group": "rescue",
+      "acceptable": 1.3908204627745948,
+      "incorrect": 1.2655717294729751,
+      "success": false
+    },
+    {
+      "pair_id": "r35-B",
+      "round_id": 35,
+      "group": "retention",
+      "acceptable": 2.8884327040888875,
+      "incorrect": 1.3818097050703564,
+      "success": false
+    },
+    {
+      "pair_id": "r36-A",
+      "round_id": 36,
+      "group": "rescue",
+      "acceptable": 2.0957356454964247,
+      "incorrect": 2.333417002986365,
+      "success": true
+    },
+    {
+      "pair_id": "r36-B",
+      "round_id": 36,
+      "group": "retention",
+      "acceptable": 1.5762136638535675,
+      "incorrect": 0.8626607389088926,
+      "success": false
+    },
+    {
+      "pair_id": "r37-A",
+      "round_id": 37,
+      "group": "rescue",
+      "acceptable": 1.1772590246484649,
+      "incorrect": 1.2314865821429903,
+      "success": true
+    },
+    {
+      "pair_id": "r37-B",
+      "round_id": 37,
+      "group": "retention",
+      "acceptable": 4.492387871291767,
+      "incorrect": 2.4705917542237814,
+      "success": false
+    },
+    {
+      "pair_id": "r38-A",
+      "round_id": 38,
+      "group": "rescue",
+      "acceptable": 1.0368361178214414,
+      "incorrect": 1.1710759373095139,
+      "success": true
+    },
+    {
+      "pair_id": "r38-B",
+      "round_id": 38,
+      "group": "retention",
+      "acceptable": 32.16783936264734,
+      "incorrect": 12.458103745606884,
+      "success": false
+    },
+    {
+      "pair_id": "r39-A",
+      "round_id": 39,
+      "group": "rescue",
+      "acceptable": 3.6251043208964115,
+      "incorrect": 1.905790462285805,
+      "success": false
+    },
+    {
+      "pair_id": "r39-B",
+      "round_id": 39,
+      "group": "retention",
+      "acceptable": 1.4504609826853945,
+      "incorrect": 1.7296501288924746,
+      "success": true
+    },
+    {
+      "pair_id": "r40-A",
+      "round_id": 40,
+      "group": "rescue",
+      "acceptable": 1.4140721430103877,
+      "incorrect": 1.4169307717232547,
+      "success": true
+    },
+    {
+      "pair_id": "r40-B",
+      "round_id": 40,
+      "group": "retention",
+      "acceptable": 1.2697491311107179,
+      "incorrect": 2.311951171911211,
+      "success": true
+    },
+    {
+      "pair_id": "r41-A",
+      "round_id": 41,
+      "group": "rescue",
+      "acceptable": 1.5177444357525727,
+      "incorrect": 1.7280762506520315,
+      "success": true
+    },
+    {
+      "pair_id": "r41-B",
+      "round_id": 41,
+      "group": "retention",
+      "acceptable": 1.91594675634195,
+      "incorrect": 1.995881694138591,
+      "success": true
+    },
+    {
+      "pair_id": "r42-A",
+      "round_id": 42,
+      "group": "rescue",
+      "acceptable": 1.33904128438775,
+      "incorrect": 2.459232382486044,
+      "success": true
+    },
+    {
+      "pair_id": "r42-B",
+      "round_id": 42,
+      "group": "retention",
+      "acceptable": 1.8915103222508907,
+      "incorrect": 3.012398764280991,
+      "success": true
+    },
+    {
+      "pair_id": "r43-A",
+      "round_id": 43,
+      "group": "rescue",
+      "acceptable": 2.1322725928874475,
+      "incorrect": 5.735834625378684,
+      "success": true
+    },
+    {
+      "pair_id": "r43-B",
+      "round_id": 43,
+      "group": "retention",
+      "acceptable": 37.681432264391,
+      "incorrect": 26.98325571201553,
+      "success": false
+    },
+    {
+      "pair_id": "r44-A",
+      "round_id": 44,
+      "group": "rescue",
+      "acceptable": 2.5108660926509963,
+      "incorrect": 2.139872773725045,
+      "success": false
+    },
+    {
+      "pair_id": "r44-B",
+      "round_id": 44,
+      "group": "retention",
+      "acceptable": 2.1581521751297115,
+      "incorrect": 1.9240028289324658,
+      "success": false
+    },
+    {
+      "pair_id": "r45-A",
+      "round_id": 45,
+      "group": "rescue",
+      "acceptable": 3.9924136937226162,
+      "incorrect": 2.3969967135180568,
+      "success": false
+    },
+    {
+      "pair_id": "r45-B",
+      "round_id": 45,
+      "group": "retention",
+      "acceptable": 1.4272439569123467,
+      "incorrect": 1.6500796173800436,
+      "success": true
+    },
+    {
+      "pair_id": "r46-A",
+      "round_id": 46,
+      "group": "rescue",
+      "acceptable": 1.0527693070460815,
+      "incorrect": 1.7253789070651298,
+      "success": true
+    },
+    {
+      "pair_id": "r46-B",
+      "round_id": 46,
+      "group": "retention",
+      "acceptable": 3.0089874694839054,
+      "incorrect": 3.158854899587356,
+      "success": true
+    },
+    {
+      "pair_id": "r47-A",
+      "round_id": 47,
+      "group": "rescue",
+      "acceptable": 2.3981823140824137,
+      "incorrect": 1.4227101240933544,
+      "success": false
+    },
+    {
+      "pair_id": "r47-B",
+      "round_id": 47,
+      "group": "retention",
+      "acceptable": 1.3579406709503263,
+      "incorrect": 1.2504344457089975,
+      "success": false
+    },
+    {
+      "pair_id": "r48-A",
+      "round_id": 48,
+      "group": "rescue",
+      "acceptable": 3.4964522304522796,
+      "incorrect": 2.310896063488628,
+      "success": false
+    },
+    {
+      "pair_id": "r48-B",
+      "round_id": 48,
+      "group": "retention",
+      "acceptable": 2.8800281620698995,
+      "incorrect": 1.5454704133516302,
+      "success": false
+    },
+    {
+      "pair_id": "r49-A",
+      "round_id": 49,
+      "group": "rescue",
+      "acceptable": 0.9176158544754444,
+      "incorrect": 1.0968203274815937,
+      "success": true
+    },
+    {
+      "pair_id": "r49-B",
+      "round_id": 49,
+      "group": "retention",
+      "acceptable": 1.3569013318649905,
+      "incorrect": 1.8712517547883332,
+      "success": true
+    },
+    {
+      "pair_id": "r50-A",
+      "round_id": 50,
+      "group": "rescue",
+      "acceptable": 1.3312306130012466,
+      "incorrect": 1.8510457441786636,
+      "success": true
+    },
+    {
+      "pair_id": "r50-B",
+      "round_id": 50,
+      "group": "retention",
+      "acceptable": 1.1796873180582423,
+      "incorrect": 4.105022101270393,
+      "success": true
+    },
+    {
+      "pair_id": "pilot",
+      "round_id": 0,
+      "group": "rescue",
+      "acceptable": 1.0166489076370746,
+      "incorrect": 2.9508430145536244,
+      "success": true
+    }
+  ]
+}

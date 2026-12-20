@@ -1,0 +1,89 @@
+"""Publish stage progress and final CPU analysis without holding the folding GPUs."""
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import json
+import subprocess as sp
+import sys
+import time
+
+from prepare40 import D
+ROOT=Path.home()/'issue40-adaptive-bioemu2-review'
+REL=Path('workflows/sabdab2/issue40_adaptive_bioemu2')
+DEST=ROOT/REL
+BRANCH='experiment/issue40-adaptive-bioemu2'
+UNIT='issue40-adaptive-bioemu2.service'
+LINK='https://github.com/ebrahimfeghhi/confidence_recalibration/tree/'+BRANCH+'/'+str(REL)
+def read(p,default=None):return json.loads(p.read_text()) if p.exists() else default
+def east(t):return datetime.fromtimestamp(t,ZoneInfo('America/New_York')).strftime('%Y-%m-%d %I:%M:%S %p EST')
+def service_state(unit):
+    return sp.run(['systemctl','--user','show',unit,'-p','ActiveState','--value'],capture_output=True,text=True).stdout.strip()
+def status():
+    s=read(D/'run/handoff.json',{});deadline=read(D/'deadline.json');choice=read(D/'adaptive_decision.json',{})
+    now=time.time();lines=['# Issue 40 progress','',f'Updated {east(now)}. Start {east(deadline["start_time"])}. Hard deadline {east(deadline["deadline"])}.',
+         'Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.',
+         f'**Status:** {s.get("status","preparing")}; stage {s.get("stage","handoff")}.']
+    done={}
+    for mode,target in [('direct',11520),('seq',34560)]:
+        counts=[read(p,{}) for p in (D/'run').glob(f'{mode}-gpu*/progress.json')]
+        count=sum(v.get('steps',0) for v in counts);fails=sum(v.get('failed_jobs',0) for v in counts)
+        tasks=len(list((D/'run/task_done'/mode).glob('*.json')))
+        elapsed=(s.get(f'{mode}_end',now)-s[f'{mode}_start']) if f'{mode}_start' in s else 0
+        rate=count*3600/max(elapsed,1)
+        line=f'{mode}: {count:,}/{target:,} propagation steps, {tasks}/{96 if mode=="direct" else 288} complete pair tasks, {fails} failed jobs'
+        if count:line+=f'; measured {rate:,.0f} steps/hour; remaining estimate {(target-count)/rate:.2f} h'
+        lines.append(line+'.');done[mode]=count
+    if choice:
+        lines+=['',f'**Adaptive durations: {choice["selected"]} ns.** Selected on {choice["common_counts"]} common complete pairs, mean balanced accuracy across ten independent replica indices.',
+                '| Lag (ns) | Rescue | Retention | Balanced accuracy |','|---:|---:|---:|---:|']
+        for row in choice['scores']['irmsd']:
+            lines.append(f'| {row["lag_ns"]} | {row["rescue_rate"]:.4f} | {row["retention_rate"]:.4f} | {row["balanced_accuracy"]:.4f} |')
+    hist=read(D/'historical25.json')
+    if hist:lines+=['',f'Independent historical trajectory recomputation: {hist["counts"]}.']
+    if (D/'run/telemetry.jsonl').exists():
+        vals=[]
+        for line in (D/'run/telemetry.jsonl').read_text().splitlines():
+            try:vals.append(json.loads(line))
+            except ValueError:pass
+        if vals:
+            r=vals[-1];lines+=['',f'Latest account CPU {r["account_cores"]:.1f} cores, RAM {r["account_ram_bytes"]/1e9:.1f} GB; peak sampled RAM {max(v["account_ram_bytes"] for v in vals)/1e9:.1f} GB.']
+    if s.get('gpu_end'):
+        lines+=['',f'GPU work ended {east(s["gpu_end"])}; {(s["gpu_end"]-s.get("gpu_start",s["start_time"]))*3/3600:.2f} aggregate GPU-hours.']
+        if s.get('failure'):lines.append(f'Failure: {s["failure"]}.')
+        lines.append(f'Folding verified restored: {s.get("verified_after_restore",False)}; {s.get("new_folding_progress",{})}.')
+        lines.append(f'Elapsed from setup to restoration: {(s.get("restore_verified_at",now)-deadline["start_time"])/3600:.2f} hours.')
+    if (DEST/'RESULTS.md').exists():lines+=['','[Final results](RESULTS.md)']
+    (DEST/'PROGRESS.md').write_text('\n\n'.join(lines)+'\n')
+    for name in ('adaptive_decision.json','historical25.json','geometry_complete.json'):
+        p=D/name
+        if p.exists():(DEST/name).write_bytes(p.read_bytes())
+    if not service_state(UNIT) in ('active','activating','deactivating'):
+        (DEST/'handoff.json').write_text(json.dumps(s,indent=2)+'\n')
+    return s,choice,done,lines
+def publish(s,choice,done,lines,comment):
+    sp.run(['git','-C',str(ROOT),'add',str(REL)],check=True)
+    if sp.run(['git','-C',str(ROOT),'diff','--cached','--quiet']).returncode:
+        sp.run(['git','-C',str(ROOT),'commit','-m',f'Issue 40: direct {done["direct"]}, sequential {done["seq"]} propagation steps'],check=True)
+    sp.run(['git','-C',str(ROOT),'push','origin',BRANCH],check=True,timeout=180)
+    if comment:
+        p=D/'issue_progress.md';p.write_text('\n'.join(lines)+f'\n\n[Live report, scripts and results]({LINK})\n')
+        sp.run(['gh','issue','comment','40','--repo','ebrahimfeghhi/confidence_recalibration','--body-file',str(p)],check=True,timeout=90)
+def main():
+    last_time=0;last_stage=None;final=False
+    while True:
+        active=service_state(UNIT) in ('active','activating','deactivating')
+        s=read(D/'run/handoff.json',{});stage=s.get('stage','handoff')
+        if not active and not final:
+            # GPU restoration takes precedence. CPU report proceeds after the service is done.
+            g=service_state('issue40-cpu-geometry-v2.service')
+            if g in ('active','activating','deactivating') and not (D/'geometry_complete.json').exists():
+                time.sleep(30);continue
+            sp.run([sys.executable,str(D/'report40.py'),str(DEST)],check=True,timeout=1800)
+            final=True
+        if last_time==0 or time.time()-last_time>=3500 or stage!=last_stage or final:
+            try:
+                x=status();publish(*x,comment=True);last_time=time.time();last_stage=stage
+                if final:break
+            except Exception as e:print(f'Publish retry: {e!r}',flush=True);time.sleep(30);continue
+        time.sleep(30)
+if __name__=='__main__':main()
