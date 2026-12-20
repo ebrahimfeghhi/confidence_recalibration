@@ -1,9 +1,9 @@
 # Issue 40 progress
 
-Updated 2026-12-20 01:02:25 PM EST. Start 2026-12-20 11:03:21 AM EST. Hard deadline 2026-12-20 09:03:21 PM EST.
+Updated 2026-12-20 01:03:27 PM EST. Start 2026-12-20 11:03:21 AM EST. Hard deadline 2026-12-20 09:03:21 PM EST.
 Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.
-**Status:** starting; stage handoff.
-direct: 11,520/11,520 propagation steps, 96/96 complete pair tasks, 0 failed jobs; measured 41,472,000 steps/hour; remaining estimate 0.00 h.
+**Status:** running; stage sequential_cache_validation.
+direct: 11,520/11,520 propagation steps, 96/96 complete pair tasks, 0 failed jobs; measured 6,864 steps/hour; remaining estimate 0.00 h.
 seq: 0/34,560 propagation steps, 0/288 complete pair tasks, 0 failed jobs.
 
 **Adaptive durations: [70, 10, 250] ns.** Selected on {'rescue': 49, 'retention': 47} common complete pairs, mean balanced accuracy across ten independent replica indices.
