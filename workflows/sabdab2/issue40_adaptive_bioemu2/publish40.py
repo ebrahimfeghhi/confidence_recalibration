@@ -105,7 +105,7 @@ def main():
         if not active and not final:
             # GPU restoration takes precedence. CPU report proceeds after the service is done.
             g=service_state('issue40-cpu-geometry-v5.service')
-            controller=service_state('issue40-priority-controller.service')
+            controller=service_state('issue40-priority-controller-v2.service')
             if controller in ('active','activating','deactivating'):
                 time.sleep(10);continue
             if g in ('active','activating','deactivating') and not (D/'geometry_complete.json').exists():

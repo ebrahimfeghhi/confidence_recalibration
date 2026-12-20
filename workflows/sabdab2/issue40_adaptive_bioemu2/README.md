@@ -10,7 +10,3 @@ The frozen issue 25 cohort contains 50 rescue and 50 retention pairs; five pairs
 - `publish40.py` publishes hourly progress and final results. The independent watchdog enforces restoration within the ten-hour deadline.
 
 The original native #32/#33 binary and weights are reused. Every propagation uses 200 plain EDM denoising steps, four trunk passes, FP8 disabled, an independent base seed per pose/lag/mode/replica, and native sequential propagation for twenty steps. All raw coordinates remain on Alderaan. The source manifest and reproducibility hashes are included here. No Test inputs are used.
-
-## Direct propagation results (all six lags)
-
-[Figure](direct_report/direct_lag_results.png) · [Metrics and confidence intervals](direct_report/direct_lag_results.csv) · [Per-complex outcomes](direct_report/direct_lag_per_complex.csv) · [Per-replica results](direct_report/direct_lag_per_replica.csv.gz).
