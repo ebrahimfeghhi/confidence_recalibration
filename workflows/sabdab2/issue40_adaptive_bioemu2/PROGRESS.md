@@ -1,6 +1,6 @@
 # Issue 40 progress
 
-Updated 2026-12-20 12:58:25 PM EST. Start 2026-12-20 11:03:21 AM EST. Hard deadline 2026-12-20 09:03:21 PM EST.
+Updated 2026-12-20 12:59:02 PM EST. Start 2026-12-20 11:03:21 AM EST. Hard deadline 2026-12-20 09:03:21 PM EST.
 Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.
 **Status:** failed; stage seq.
 direct: 11,520/11,520 propagation steps, 96/96 complete pair tasks, 0 failed jobs; measured 6,864 steps/hour; remaining estimate 0.00 h.
@@ -24,5 +24,7 @@ Initial native #32 path replaced by the validated #33 large-token optimization. 
 
 GPU work ended 2026-12-20 12:58:09 PM EST; 5.35 aggregate GPU-hours.
 Failure: AssertionError().
-Folding verified restored: False; {}.
+Folding verified restored: True; {'3': {'fold_count_delta': 2, 'new_exporter_pids': [3993509, 3999023]}, '4': {'fold_count_delta': 2, 'new_exporter_pids': [3993404, 3998926]}, '7': {'fold_count_delta': 2, 'new_exporter_pids': [3993586]}}.
 Elapsed from setup to restoration: 1.92 hours.
+
+[Final results](RESULTS.md)
