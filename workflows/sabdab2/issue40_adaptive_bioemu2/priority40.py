@@ -100,14 +100,25 @@ def install():
 
 
 def active():
-    return subprocess.run(['systemctl', '--user', 'is-active', '--quiet', UNIT]).returncode == 0
+    state = subprocess.run(['systemctl', '--user', 'show', UNIT, '-p', 'ActiveState', '--value'], capture_output=True, text=True, check=True).stdout.strip()
+    return state in ('active', 'activating', 'deactivating')
+
+
+def generate_report(n, folder):
+    dest = D / 'priority_report' / folder
+    if (dest / 'summary.json').exists():
+        return True
+    result = subprocess.run([sys.executable, str(D / 'priority_report40.py'), str(n), str(dest)])
+    if result.returncode:
+        print(f'Report {folder} failed with {result.returncode}; retrying', flush=True)
+    return result.returncode == 0
 
 
 def monitor():
     priority = read(PRIORITY)
     original = read(ORIGINAL)
     wanted = {t['task'] for t in priority}
-    subsets = {n: {t['task'] for t in priority if t['replica'] < n} for n in (3, 10)}
+    subsets = {n: {t['task'] for t in priority if t['replica'] < n} for n in range(1, 11)}
     while True:
         running = active()
         claims = read(RUN / 'seq-claims.json')
@@ -119,16 +130,19 @@ def monitor():
                 if len(tasks) == len(priority):
                     write(TASKS, priority + original)
                     write(D / 'priority_handoff.json', dict(time=time.time(), priority_claimed=len(wanted), priority_done=len(wanted & done)))
-        for n, required in subsets.items():
-            dest = D / 'priority_report' / f'replicas{n:02d}'
-            if required <= done and not (dest / 'summary.json').exists():
-                subprocess.run([sys.executable, str(D / 'priority_report40.py'), str(n), str(dest)], check=True)
+        reports_complete = True
+        for n in (3, 10):
+            if subsets[n] <= done:
+                reports_complete &= generate_report(n, f'replicas{n:02d}')
         if not running:
-            dest = D / 'priority_report' / 'final_coverage'
-            if not (dest / 'summary.json').exists():
-                subprocess.run([sys.executable, str(D / 'priority_report40.py'), '10', str(dest)], check=True)
-            break
-        time.sleep(2)
+            n_complete = max((n for n, ids in subsets.items() if ids <= done), default=0)
+            if n_complete and n_complete not in (3, 10):
+                reports_complete &= generate_report(n_complete, f'replicas{n_complete:02d}')
+            if n_complete < 10:
+                reports_complete &= generate_report(10, 'final_coverage')
+            if reports_complete:
+                break
+        time.sleep(2 if reports_complete else 30)
 
 
 if __name__ == '__main__':

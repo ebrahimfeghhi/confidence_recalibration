@@ -127,11 +127,11 @@ def report(dest):
                 sub=list(combinations(range(10),n))
                 add(f'direct-{lag}-{n}-{metric}','direct',lag,n,metric,'final',sub,required=common)
             add(f'direct-{lag}-strict-{metric}','direct',lag,1,metric,'final',[(r,) for r in range(10)],True,common)
-    # Matched three replica indices for direct versus sequential.
+    # Matched replica indices for direct versus sequential. The priority arm also has ten indices.
     for lag in chosen:
         for metric in METRICS:
-            for n in (1,3):
-                sub=list(combinations(range(3),n))
+            for n in ((1,3,10) if lag==5000 and prioritized else (1,3)):
+                sub=[tuple(range(10))] if n==10 else list(combinations(range(3),n))
                 add(f'direct-matched-{lag}-{n}-{metric}','direct',lag,n,metric,'final',sub)
                 for summary in ('final','mean','sd','max','min'):
                     add(f'seq-{lag}-{n}-{metric}-{summary}','seq',lag,n,metric,summary,sub)
@@ -146,7 +146,7 @@ def report(dest):
             if lag!=70:
                 for n in (1,2,3,5,10):compare(f'direct-{lag}-{n}-{metric}',f'direct-70-{n}-{metric}')
         for lag in chosen:
-            for n in (1,3):
+            for n in ((1,3,10) if lag==5000 and prioritized else (1,3)):
                 compare(f'seq-{lag}-{n}-{metric}-final',f'direct-matched-{lag}-{n}-{metric}')
                 for summary in ('mean','sd','max','min'):compare(f'seq-{lag}-{n}-{metric}-{summary}',f'seq-{lag}-{n}-{metric}-final')
             compare(f'seq-{lag}-3-{metric}-final',f'seq-{lag}-1-{metric}-final')

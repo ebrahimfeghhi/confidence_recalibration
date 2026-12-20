@@ -7,6 +7,10 @@ The frozen issue 25 cohort contains 50 rescue and 50 retention pairs; five pairs
 - `metrics40.py` scores each frame relative to its own initial state.
 - `geometry40.py` independently reproduces the historical #25 comparison and validates new frames on CPU using BioEmu2 physicality.
 - `report40.py` summarizes same-index replica subsets, sequential trajectory summaries and paired round-level bootstrap intervals.
-- `publish40.py` publishes hourly progress and final results. The independent watchdog enforces restoration within the ten-hour deadline.
+- `priority40.py` changes the live sequential task queue at a completed pair boundary and restores the original remaining work after the priority tasks are assigned. `priority_override.json` records the decision, all six ten-replica direct scores, RNG collision check and deadline.
+- `priority_report40.py` compares matched 5 μs direct endpoints, sequential final frames and sequential trajectory means after 3 and 10 replicas per pose. It reports incomplete coverage explicitly when the deadline intervenes.
+- `publish40.py` publishes hourly progress, priority milestones and final results. The independent watchdog enforces restoration within the ten-hour deadline.
 
 The original native #32/#33 binary and weights are reused. Every propagation uses 200 plain EDM denoising steps, four trunk passes, FP8 disabled, an independent base seed per pose/lag/mode/replica, and native sequential propagation for twenty steps. All raw coordinates remain on Alderaan. The source manifest and reproducibility hashes are included here. No Test inputs are used.
+
+The updated exploratory priority is 5 μs (20 × 250 ns), ten independent trajectories per pose. The endpoint iRMSDs are averaged across ten direct replicas before ranking, and this condition had the highest observed balanced accuracy (62.57%). The initial direct ranking and already-completed sequential work are retained. The original hard deadline remains in force.
