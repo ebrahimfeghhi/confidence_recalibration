@@ -179,7 +179,7 @@ def plot(per,summary):
             d=data[data.stratum==s].stability_partial.dropna(); center=i+(-.15 if j==0 else .15)
             ax.scatter(center+rng.uniform(-.09,.09,len(d)),d,s=24,alpha=.68,color=c,edgecolor='none',label=f'{s.capitalize()} iPTM winner' if i==0 else None)
             if len(d): ax.plot([center-.10,center+.10],[d.mean(),d.mean()],color=c,lw=3)
-    ax.axhline(0,color='#999999',lw=1);ax.set(xticks=list(range(4)),xticklabels=list(labels.values()),ylabel='Partial Spearman with native DockQ\n(controlling for shipped iPTM)');ax.set_title('BioEmu2 structural stability after controlling for iPTM',loc='left',fontsize=14,fontweight='bold');ax.legend(frameon=False,ncols=2,loc='upper right');ax.spines[['top','right']].set_visible(False)
+    ax.axhline(0,color='#999999',lw=1);ax.set(xticks=list(range(4)),xticklabels=list(labels.values()),ylabel='Partial Spearman with native DockQ\n(controlling for shipped iPTM)');ax.set_title('BioEmu2 structural stability after controlling for iPTM',loc='left',fontsize=14,fontweight='bold');ax.legend(frameon=False,ncols=2,loc='upper center',bbox_to_anchor=(.5,-.12));ax.spines[['top','right']].set_visible(False)
     fig.savefig(OUT/'partial_spearman.png',dpi=180);fig.savefig(OUT/'partial_spearman.pdf');plt.close(fig)
 
 
