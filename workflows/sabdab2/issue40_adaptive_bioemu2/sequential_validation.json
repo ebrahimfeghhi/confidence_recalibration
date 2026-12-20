@@ -1,0 +1,30 @@
+{
+  "accepted": true,
+  "mode": "diagnostic only; not included in study",
+  "lag_ns": 70,
+  "steps": 20,
+  "actual_dt_ps": 3500,
+  "frames": [
+    {
+      "pose": "acceptable",
+      "seed": 150987320075665,
+      "frames": 20,
+      "cache": "miss",
+      "max_coordinate_error_angstrom": 0.0,
+      "max_atom_error_angstrom": 0.0,
+      "rmsd_angstrom": 0.0
+    },
+    {
+      "pose": "incorrect",
+      "seed": 277162666817366,
+      "frames": 20,
+      "cache": "hit",
+      "max_coordinate_error_angstrom": 0.0,
+      "max_atom_error_angstrom": 0.0,
+      "rmsd_angstrom": 0.0
+    }
+  ],
+  "binary_sha256": "be62d45653f8db923944240b0ed15d0696ff3a6db57c821d9f9b5f35d35b1fa2",
+  "reference_binary_sha256": "aaa2f122b6ae1db5e6779c429a51102ab4c9b3d91f4a039de34cc0c5e4b23c27",
+  "patch_sha256": "12218772fa288684008a1c9b8f1202a1bdae4d210333ca2a48f0f6b1c6894dbb"
+}
