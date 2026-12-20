@@ -1,0 +1,6851 @@
+{
+  "snapshot_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "seed": 20261219,
+  "groups": [
+    {
+      "entry": {
+        "input_id": "msa_e01cd3efc236837f99d89c14",
+        "split": "train",
+        "tokens": 794,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 946184000,
+        "source_hash": "f3bc548acdd5426488c10230f88b6f91915861efcc040a1db184a1c1c7dacf46"
+      },
+      "index": 1,
+      "input_id": "msa_e01cd3efc236837f99d89c14",
+      "instance": "pdb_00009n7q_D_F",
+      "ref_chain1": "I",
+      "ref_chain2": "L",
+      "group": "merged:2,1061",
+      "tokens": 794,
+      "pair_count": 3359,
+      "empty_poses": 214,
+      "slot": 0
+    },
+    {
+      "entry": {
+        "input_id": "msa_b724083440618993dd7c1980",
+        "split": "train",
+        "tokens": 1783,
+        "poses": 450,
+        "interfaces": 21,
+        "estimated_peak_bytes": 1336322000,
+        "source_hash": "96ba5c961fa0d0af796cafabb717c854afedbb5bbf5ef1673c5030e077f482ce"
+      },
+      "index": 2,
+      "input_id": "msa_b724083440618993dd7c1980",
+      "instance": "pdb_00009bbn_M_N",
+      "ref_chain1": "F",
+      "ref_chain2": "I",
+      "group": "merged:640",
+      "tokens": 1783,
+      "pair_count": 5177,
+      "empty_poses": 371,
+      "slot": 1
+    },
+    {
+      "entry": {
+        "input_id": "msa_e11fe94fa3164778d6c9fa1f",
+        "split": "train",
+        "tokens": 549,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 963600000,
+        "source_hash": "f53484b1a2ece9a84896555ca12245ea9189e8126efc4d6cc127568231bf0481"
+      },
+      "index": 1,
+      "input_id": "msa_e11fe94fa3164778d6c9fa1f",
+      "instance": "pdb_00009buc_N_+",
+      "ref_chain1": "E",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 549,
+      "pair_count": 12978,
+      "empty_poses": 20,
+      "slot": 2
+    },
+    {
+      "entry": {
+        "input_id": "msa_4bb52873d460971115484ec8",
+        "split": "train",
+        "tokens": 810,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 946450000,
+        "source_hash": "f584bfc9607d79cac885e7b9e2f328e77f8bae5bd3a16269e1abcda9f9781ed1"
+      },
+      "index": 2,
+      "input_id": "msa_4bb52873d460971115484ec8",
+      "instance": "pdb_00008txu_E_J",
+      "ref_chain1": "D",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 810,
+      "pair_count": 15673,
+      "empty_poses": 154,
+      "slot": 3
+    },
+    {
+      "entry": {
+        "input_id": "msa_ceb37ca659137fc0701a7cae",
+        "split": "train",
+        "tokens": 1320,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1336868000,
+        "source_hash": "5e935dc0a520da9e3b9ac83c73ca2e1f3899ffb6ddb2c44d876cb554f8e0be61"
+      },
+      "index": 4,
+      "input_id": "msa_ceb37ca659137fc0701a7cae",
+      "instance": "pdb_00002hlf_E_F",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:132",
+      "tokens": 1320,
+      "pair_count": 16562,
+      "empty_poses": 0,
+      "slot": 4
+    },
+    {
+      "entry": {
+        "input_id": "msa_ce86dfa9de9426125b46de59",
+        "split": "train",
+        "tokens": 1362,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1369355000,
+        "source_hash": "fc3bdf0541439fb6209aced2a2e80c514fd8ac68ba36da51921ba54884950a72"
+      },
+      "index": 3,
+      "input_id": "msa_ce86dfa9de9426125b46de59",
+      "instance": "pdb_00001otu_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:132",
+      "tokens": 1362,
+      "pair_count": 16739,
+      "empty_poses": 0,
+      "slot": 5
+    },
+    {
+      "entry": {
+        "input_id": "msa_2ce7092ff0bc78100f35e70e",
+        "split": "train",
+        "tokens": 1093,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1135800000,
+        "source_hash": "52ea5beb35fbeca4a1f4fff389eab05eaa2c3dd009d204b3c36eaa2c50725738"
+      },
+      "index": 5,
+      "input_id": "msa_2ce7092ff0bc78100f35e70e",
+      "instance": "pdb_00003ri5_G_K",
+      "ref_chain1": "D",
+      "ref_chain2": "G",
+      "group": "merged:370",
+      "tokens": 1093,
+      "pair_count": 18417,
+      "empty_poses": 149,
+      "slot": 6
+    },
+    {
+      "entry": {
+        "input_id": "msa_294221fa754927555b73b452",
+        "split": "train",
+        "tokens": 1362,
+        "poses": 450,
+        "interfaces": 16,
+        "estimated_peak_bytes": 1369355000,
+        "source_hash": "1fe5e3e4792abb91613eb8260c86320b58f3f4dfb8157cd55e34ec960db46289"
+      },
+      "index": 5,
+      "input_id": "msa_294221fa754927555b73b452",
+      "instance": "pdb_00001ott_E_F",
+      "ref_chain1": "A",
+      "ref_chain2": "F",
+      "group": "merged:132",
+      "tokens": 1362,
+      "pair_count": 18848,
+      "empty_poses": 0,
+      "slot": 7
+    },
+    {
+      "entry": {
+        "input_id": "msa_b963c28bfac48ffe73c17fbb",
+        "split": "train",
+        "tokens": 1379,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1385042000,
+        "source_hash": "f79037aeec85dcbe88f8df6f91f82dfcb05b04339cba9bb298f5f54c5d9bd6fb"
+      },
+      "index": 2,
+      "input_id": "msa_b963c28bfac48ffe73c17fbb",
+      "instance": "pdb_00007cvs_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:132",
+      "tokens": 1379,
+      "pair_count": 19388,
+      "empty_poses": 0,
+      "slot": 8
+    },
+    {
+      "entry": {
+        "input_id": "msa_e36334fcd2ad31c5e781471d",
+        "split": "train",
+        "tokens": 1378,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1381731000,
+        "source_hash": "e246f6fc59f5f698529327c4ed887439f491dc8689793fbe04e7c073ffbc8218"
+      },
+      "index": 2,
+      "input_id": "msa_e36334fcd2ad31c5e781471d",
+      "instance": "pdb_00002htl_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:132",
+      "tokens": 1378,
+      "pair_count": 20425,
+      "empty_poses": 0,
+      "slot": 9
+    },
+    {
+      "entry": {
+        "input_id": "msa_052de8e0ef023f262afcb604",
+        "split": "train",
+        "tokens": 654,
+        "poses": 450,
+        "interfaces": 20,
+        "estimated_peak_bytes": 762819000,
+        "source_hash": "d86b6dc3c1122e80756ccf8b370335cb9cadc90ee74038a81f3941aef39d540a"
+      },
+      "index": 12,
+      "input_id": "msa_052de8e0ef023f262afcb604",
+      "instance": "pdb_000025sb_J_N",
+      "ref_chain1": "G",
+      "ref_chain2": "K",
+      "group": "merged:2,1061",
+      "tokens": 654,
+      "pair_count": 22238,
+      "empty_poses": 16,
+      "slot": 10
+    },
+    {
+      "entry": {
+        "input_id": "msa_fec04b5bce0f954ebd4cf352",
+        "split": "train",
+        "tokens": 684,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 838370000,
+        "source_hash": "55857569adf01b6792e5f6e375873546b45c212be46c5e815272730b848a0a2f"
+      },
+      "index": 5,
+      "input_id": "msa_fec04b5bce0f954ebd4cf352",
+      "instance": "pdb_00007rk2_D1_D2",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:641",
+      "tokens": 684,
+      "pair_count": 24368,
+      "empty_poses": 0,
+      "slot": 11
+    },
+    {
+      "entry": {
+        "input_id": "msa_6860d0ea4ba924b668727874",
+        "split": "train",
+        "tokens": 605,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 928992000,
+        "source_hash": "9dcd5a948a88b2ce148f06ded81d9df3dc297629295ac173621ab46120301386"
+      },
+      "index": 1,
+      "input_id": "msa_6860d0ea4ba924b668727874",
+      "instance": "pdb_00008v2e_D_E",
+      "ref_chain1": "E",
+      "ref_chain2": "F",
+      "group": "merged:146",
+      "tokens": 605,
+      "pair_count": 24860,
+      "empty_poses": 0,
+      "slot": 12
+    },
+    {
+      "entry": {
+        "input_id": "msa_ef0323828ef60d0fdfeea6ae",
+        "split": "train",
+        "tokens": 481,
+        "poses": 450,
+        "interfaces": 72,
+        "estimated_peak_bytes": 757457000,
+        "source_hash": "60a59ee6dd18f9c7cba7ba1f8ef3dde5473f3e2f8a9d09072144a4c2b9914d41"
+      },
+      "index": 13,
+      "input_id": "msa_ef0323828ef60d0fdfeea6ae",
+      "instance": "pdb_00007u0i_N1_N2",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:899",
+      "tokens": 481,
+      "pair_count": 25835,
+      "empty_poses": 0,
+      "slot": 13
+    },
+    {
+      "entry": {
+        "input_id": "msa_88d136fe15a2022f37266512",
+        "split": "train",
+        "tokens": 737,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 932100000,
+        "source_hash": "2c8dfe92d0e71451c916e26142febb2d94786339796c97b65c8097416612dd0c"
+      },
+      "index": 2,
+      "input_id": "msa_88d136fe15a2022f37266512",
+      "instance": "pdb_00008gv6_G_H",
+      "ref_chain1": "D",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 737,
+      "pair_count": 25933,
+      "empty_poses": 243,
+      "slot": 14
+    },
+    {
+      "entry": {
+        "input_id": "msa_4772997e8d5b826567f465a8",
+        "split": "train",
+        "tokens": 655,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 819344000,
+        "source_hash": "3fba5ccf962863492f7a19778aec0d98081508a62fd59ba620e10223fa25e005"
+      },
+      "index": 4,
+      "input_id": "msa_4772997e8d5b826567f465a8",
+      "instance": "pdb_00003eo1_E_D",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:307",
+      "tokens": 655,
+      "pair_count": 26673,
+      "empty_poses": 30,
+      "slot": 15
+    },
+    {
+      "entry": {
+        "input_id": "msa_7aee7bd77cd70836ab6e3f67",
+        "split": "train",
+        "tokens": 1172,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1231889000,
+        "source_hash": "f0ac8f25a30e0707f6d686c26f5336d4aeb163e8e397ecf40e74eab4d3fe1e65"
+      },
+      "index": 4,
+      "input_id": "msa_7aee7bd77cd70836ab6e3f67",
+      "instance": "pdb_00009p4f_F_E",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:2432",
+      "tokens": 1172,
+      "pair_count": 27636,
+      "empty_poses": 150,
+      "slot": 16
+    },
+    {
+      "entry": {
+        "input_id": "msa_743afc8fc25570b783b074ed",
+        "split": "train",
+        "tokens": 779,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 918226000,
+        "source_hash": "08260a9b46ba9b281e85e55958e11e8d8f8688afc98432d2a0e7a07cedb599d1"
+      },
+      "index": 5,
+      "input_id": "msa_743afc8fc25570b783b074ed",
+      "instance": "pdb_00007sco_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 779,
+      "pair_count": 28037,
+      "empty_poses": 125,
+      "slot": 17
+    },
+    {
+      "entry": {
+        "input_id": "msa_96eed64a0dc681d1ae7a18d0",
+        "split": "train",
+        "tokens": 565,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 849808000,
+        "source_hash": "320cd165984950d2e35466d02e117582db0090c9bcec0b30f813b5e448cadf54"
+      },
+      "index": 0,
+      "input_id": "msa_96eed64a0dc681d1ae7a18d0",
+      "instance": "pdb_00006cyf_F_E",
+      "ref_chain1": "D",
+      "ref_chain2": "H",
+      "group": "merged:963",
+      "tokens": 565,
+      "pair_count": 29530,
+      "empty_poses": 0,
+      "slot": 18
+    },
+    {
+      "entry": {
+        "input_id": "msa_b1a275a83aee560f6612fbf7",
+        "split": "train",
+        "tokens": 905,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1381731000,
+        "source_hash": "8f50901daba2f22fb61702c148b4f206d543f61f841d355c8f36f606be061281"
+      },
+      "index": 5,
+      "input_id": "msa_b1a275a83aee560f6612fbf7",
+      "instance": "pdb_00006ada_E_F",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:132",
+      "tokens": 905,
+      "pair_count": 30438,
+      "empty_poses": 0,
+      "slot": 19
+    },
+    {
+      "entry": {
+        "input_id": "msa_e83310a38bb0a76f896621bf",
+        "split": "train",
+        "tokens": 969,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 979840000,
+        "source_hash": "8bca88cf93cd22532b13e939fc764aac914fb9e9e08dd3e576807f672476c4ea"
+      },
+      "index": 3,
+      "input_id": "msa_e83310a38bb0a76f896621bf",
+      "instance": "pdb_00007w3z_H1_H2",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 969,
+      "pair_count": 30720,
+      "empty_poses": 0,
+      "slot": 20
+    },
+    {
+      "entry": {
+        "input_id": "msa_ad07c8d9d59cbae6d92d71c0",
+        "split": "train",
+        "tokens": 1378,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1381731000,
+        "source_hash": "d3904715a90a7b3773646f749f24edc7d995f777477b9583b621d9537ac50695"
+      },
+      "index": 7,
+      "input_id": "msa_ad07c8d9d59cbae6d92d71c0",
+      "instance": "pdb_00002ht2_E_F",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:132",
+      "tokens": 1378,
+      "pair_count": 31371,
+      "empty_poses": 0,
+      "slot": 21
+    },
+    {
+      "entry": {
+        "input_id": "msa_476e660e68003110bb53d3b9",
+        "split": "train",
+        "tokens": 1282,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1341488000,
+        "source_hash": "7bbf87b8e6c4cefa652bbd33c12fad266926c3682e5c50fbe6e560776134f42e"
+      },
+      "index": 2,
+      "input_id": "msa_476e660e68003110bb53d3b9",
+      "instance": "pdb_00009ixa_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:640",
+      "tokens": 1282,
+      "pair_count": 31678,
+      "empty_poses": 148,
+      "slot": 22
+    },
+    {
+      "entry": {
+        "input_id": "msa_d18d5cbfc45e904879b12ecf",
+        "split": "train",
+        "tokens": 588,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 771520000,
+        "source_hash": "cb0b668de5cbfba7a3a56ad65c4fd276958ed9a1e03c2e5e4c72e12360952d93"
+      },
+      "index": 1,
+      "input_id": "msa_d18d5cbfc45e904879b12ecf",
+      "instance": "pdb_00003dvn_B_A",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:321",
+      "tokens": 588,
+      "pair_count": 32122,
+      "empty_poses": 6,
+      "slot": 23
+    },
+    {
+      "entry": {
+        "input_id": "msa_d64849afe340c842e4fea9cd",
+        "split": "train",
+        "tokens": 615,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 784113000,
+        "source_hash": "3bddd59b81a16f28b4ce597ab1827fe70802a54a2e86ba1a3dfd21c90b750665"
+      },
+      "index": 2,
+      "input_id": "msa_d64849afe340c842e4fea9cd",
+      "instance": "pdb_00009pm0_N2_N1",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:899",
+      "tokens": 615,
+      "pair_count": 33355,
+      "empty_poses": 0,
+      "slot": 24
+    },
+    {
+      "entry": {
+        "input_id": "msa_1890157b9d0512bd16802b95",
+        "split": "train",
+        "tokens": 483,
+        "poses": 450,
+        "interfaces": 80,
+        "estimated_peak_bytes": 758290000,
+        "source_hash": "f6a4966e85a2616cf6022b0ef2eca18993a4d66c1e2e780d782561bcc79945e5"
+      },
+      "index": 22,
+      "input_id": "msa_1890157b9d0512bd16802b95",
+      "instance": "pdb_00007k60_N2_N1",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:899",
+      "tokens": 483,
+      "pair_count": 34129,
+      "empty_poses": 0,
+      "slot": 25
+    },
+    {
+      "entry": {
+        "input_id": "msa_3c78a34206fe452a3f799d13",
+        "split": "train",
+        "tokens": 646,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 973204000,
+        "source_hash": "df689e4043015c25b080b386859490e86373869d0f1dbb2fa4c63057f9bd7088"
+      },
+      "index": 3,
+      "input_id": "msa_3c78a34206fe452a3f799d13",
+      "instance": "pdb_00009lf5_H_I",
+      "ref_chain1": "F",
+      "ref_chain2": "J",
+      "group": "merged:2,1061",
+      "tokens": 646,
+      "pair_count": 34554,
+      "empty_poses": 0,
+      "slot": 26
+    },
+    {
+      "entry": {
+        "input_id": "msa_655de09153a92fffccb58be6",
+        "split": "train",
+        "tokens": 631,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 954395000,
+        "source_hash": "ba7f7cae98b593bbdf7e38814f58d39b012509d525b0d99a272f2ffa65b80da3"
+      },
+      "index": 1,
+      "input_id": "msa_655de09153a92fffccb58be6",
+      "instance": "pdb_00008suo_H_L",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 631,
+      "pair_count": 35723,
+      "empty_poses": 0,
+      "slot": 27
+    },
+    {
+      "entry": {
+        "input_id": "msa_e6728de741e9218d1e20f58e",
+        "split": "train",
+        "tokens": 257,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 707596000,
+        "source_hash": "0a278e04a7a44b29abf8ee76b5dbd5da8d2775f4e0c08e0319cb69588062ba85"
+      },
+      "index": 1,
+      "input_id": "msa_e6728de741e9218d1e20f58e",
+      "instance": "pdb_00004p2c_G_+",
+      "ref_chain1": "C",
+      "ref_chain2": "G",
+      "group": "merged:2,1061",
+      "tokens": 257,
+      "pair_count": 36249,
+      "empty_poses": 4,
+      "slot": 28
+    },
+    {
+      "entry": {
+        "input_id": "msa_ee2690effd9d8621d0f9e21b",
+        "split": "train",
+        "tokens": 1019,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 870374000,
+        "source_hash": "199e89b8840bbfd13a25c9a44f5f4b2b136615daff7c3ea02064a3a6f4cdea38"
+      },
+      "index": 3,
+      "input_id": "msa_ee2690effd9d8621d0f9e21b",
+      "instance": "pdb_00006z3q_H_L",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 1019,
+      "pair_count": 39059,
+      "empty_poses": 74,
+      "slot": 29
+    },
+    {
+      "entry": {
+        "input_id": "msa_c957f6545d62f4f7e74263a8",
+        "split": "train",
+        "tokens": 477,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 756750000,
+        "source_hash": "749104a96aea38294fb82e87fd2390b3d23b6f6ccd2c808b540e0267985d8e37"
+      },
+      "index": 1,
+      "input_id": "msa_c957f6545d62f4f7e74263a8",
+      "instance": "pdb_000010op_S_T",
+      "ref_chain1": "F",
+      "ref_chain2": "S",
+      "group": "merged:70",
+      "tokens": 477,
+      "pair_count": 39383,
+      "empty_poses": 3,
+      "slot": 30
+    },
+    {
+      "entry": {
+        "input_id": "msa_5735a9baaabdf3e3d352ce20",
+        "split": "train",
+        "tokens": 459,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 851740000,
+        "source_hash": "2b2f5e612798c21db22140893284dd60b31b30ceb403132e9047566ddfe17699"
+      },
+      "index": 1,
+      "input_id": "msa_5735a9baaabdf3e3d352ce20",
+      "instance": "pdb_000023it_H_L",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:1232",
+      "tokens": 459,
+      "pair_count": 40436,
+      "empty_poses": 0,
+      "slot": 31
+    },
+    {
+      "entry": {
+        "input_id": "msa_3b8646613cd04bb6bdff9a5d",
+        "split": "train",
+        "tokens": 1012,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1123536000,
+        "source_hash": "018d8bd809d324b4e733d23dd7664d9d19c16d16fa26a97a74e556e444ffe640"
+      },
+      "index": 3,
+      "input_id": "msa_3b8646613cd04bb6bdff9a5d",
+      "instance": "pdb_00009wai_E_F",
+      "ref_chain1": "C",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 1012,
+      "pair_count": 41522,
+      "empty_poses": 12,
+      "slot": 32
+    },
+    {
+      "entry": {
+        "input_id": "msa_aa1ab06a2ba9ad767bdebec3",
+        "split": "train",
+        "tokens": 593,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 807108000,
+        "source_hash": "388e3814d9b77501b9004f68d5b924c442a620bd2c20c04066e2d434b9a1ac8b"
+      },
+      "index": 1,
+      "input_id": "msa_aa1ab06a2ba9ad767bdebec3",
+      "instance": "pdb_00008xa4_C_D",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 593,
+      "pair_count": 43424,
+      "empty_poses": 0,
+      "slot": 33
+    },
+    {
+      "entry": {
+        "input_id": "msa_868112eae04e79d13e4aeefd",
+        "split": "train",
+        "tokens": 809,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 943202000,
+        "source_hash": "c3daffe1bafb88d520215bf6747cb4afb8b85839eadf43d396facfda701e1cc3"
+      },
+      "index": 0,
+      "input_id": "msa_868112eae04e79d13e4aeefd",
+      "instance": "pdb_00009hls_D_+",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2047",
+      "tokens": 809,
+      "pair_count": 43643,
+      "empty_poses": 18,
+      "slot": 34
+    },
+    {
+      "entry": {
+        "input_id": "msa_a5e2b1f0bd126c27607e6d17",
+        "split": "train",
+        "tokens": 616,
+        "poses": 450,
+        "interfaces": 15,
+        "estimated_peak_bytes": 763288000,
+        "source_hash": "7d3774658fbf22d243c17b9b0204fdb409ad1a83b15b0123a8a805333bc0278b"
+      },
+      "index": 3,
+      "input_id": "msa_a5e2b1f0bd126c27607e6d17",
+      "instance": "pdb_00009zq9_I2_I1",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:899",
+      "tokens": 616,
+      "pair_count": 44034,
+      "empty_poses": 0,
+      "slot": 35
+    },
+    {
+      "entry": {
+        "input_id": "msa_e48c745e0cbdd6c3fadaea56",
+        "split": "train",
+        "tokens": 481,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 757457000,
+        "source_hash": "c198a7627b303ce81254b2fa7f7db13a7f07959bf99aa3373bc26747779001f2"
+      },
+      "index": 2,
+      "input_id": "msa_e48c745e0cbdd6c3fadaea56",
+      "instance": "pdb_00008evi_N1_N2",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:899",
+      "tokens": 481,
+      "pair_count": 44259,
+      "empty_poses": 0,
+      "slot": 36
+    },
+    {
+      "entry": {
+        "input_id": "msa_f3ae48812227a3cc4e3d4e61",
+        "split": "train",
+        "tokens": 898,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 939625000,
+        "source_hash": "dbfb06d78006d7e475d9bd1288442545b7bbf58331eaac8aff1f73d1e33aa390"
+      },
+      "index": 5,
+      "input_id": "msa_f3ae48812227a3cc4e3d4e61",
+      "instance": "pdb_00004gxu_S_T",
+      "ref_chain1": "I",
+      "ref_chain2": "S",
+      "group": "merged:2,1061",
+      "tokens": 898,
+      "pair_count": 44666,
+      "empty_poses": 87,
+      "slot": 37
+    },
+    {
+      "entry": {
+        "input_id": "msa_a9f69101505ab869ac93fbe3",
+        "split": "train",
+        "tokens": 653,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 988233000,
+        "source_hash": "408e1e5f5adc86c488bac51bb963e49fc6203e350639cd3fff2e9394047310c4"
+      },
+      "index": 0,
+      "input_id": "msa_a9f69101505ab869ac93fbe3",
+      "instance": "pdb_00008dcc_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 653,
+      "pair_count": 45194,
+      "empty_poses": 0,
+      "slot": 38
+    },
+    {
+      "entry": {
+        "input_id": "msa_08ee474ba560eb7066628a21",
+        "split": "train",
+        "tokens": 570,
+        "poses": 450,
+        "interfaces": 30,
+        "estimated_peak_bytes": 937798000,
+        "source_hash": "767d21b46b5de6b640200fbf084e3605be6030397d17457e2e7eb7dc8dcd63e1"
+      },
+      "index": 3,
+      "input_id": "msa_08ee474ba560eb7066628a21",
+      "instance": "pdb_00007y89_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 570,
+      "pair_count": 46755,
+      "empty_poses": 0,
+      "slot": 39
+    },
+    {
+      "entry": {
+        "input_id": "msa_0e1c6c8358dd11046ef469ac",
+        "split": "train",
+        "tokens": 421,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 815354000,
+        "source_hash": "3de8c0b43324608b3b27fc122d1bcb89585dc6db0740b4f98f495f464b05fcb6"
+      },
+      "index": 1,
+      "input_id": "msa_0e1c6c8358dd11046ef469ac",
+      "instance": "pdb_000022hp_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 421,
+      "pair_count": 46764,
+      "empty_poses": 0,
+      "slot": 40
+    },
+    {
+      "entry": {
+        "input_id": "msa_249252dc4d59a5fba1a6ebd7",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 942740000,
+        "source_hash": "b53779aacafa97758f5cbe249e7d3a8bd729c65f65762cf8b4fbf7be5d7ce587"
+      },
+      "index": 1,
+      "input_id": "msa_249252dc4d59a5fba1a6ebd7",
+      "instance": "pdb_00009wpq_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 576,
+      "pair_count": 47839,
+      "empty_poses": 0,
+      "slot": 41
+    },
+    {
+      "entry": {
+        "input_id": "msa_06c252bf87cee042cfdf966b",
+        "split": "train",
+        "tokens": 790,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1035826000,
+        "source_hash": "635313a3b8ca3327b560207ee1585f342a10fa8f244800982ff45571f256eabd"
+      },
+      "index": 0,
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "instance": "pdb_00008cn9_B_A",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:1198",
+      "tokens": 790,
+      "pair_count": 48884,
+      "empty_poses": 3,
+      "slot": 42
+    },
+    {
+      "entry": {
+        "input_id": "msa_18c2ab5b1f6bc5076a353762",
+        "split": "train",
+        "tokens": 640,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 963698000,
+        "source_hash": "8392a46b9851a0adc4f750572f142e2ead35f96f902f08b7c1d333616384d7ce"
+      },
+      "index": 1,
+      "input_id": "msa_18c2ab5b1f6bc5076a353762",
+      "instance": "pdb_00008hpu_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 640,
+      "pair_count": 49212,
+      "empty_poses": 0,
+      "slot": 43
+    },
+    {
+      "entry": {
+        "input_id": "msa_4b1bce3445cfe35386dedc0c",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 929258000,
+        "source_hash": "5c816957e99c97742176ff14e78741882eca45ef9d7a5203b1e9c7995847e5c2"
+      },
+      "index": 3,
+      "input_id": "msa_4b1bce3445cfe35386dedc0c",
+      "instance": "pdb_00009oar_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:45",
+      "tokens": 607,
+      "pair_count": 49975,
+      "empty_poses": 0,
+      "slot": 44
+    },
+    {
+      "entry": {
+        "input_id": "msa_01d6d6938cf58c227cf4b2d8",
+        "split": "train",
+        "tokens": 574,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 940360000,
+        "source_hash": "150e2b712a807f18c858cf1aa0de174b4b9069ba0eb0db0ecdd1153b1a4b8c1a"
+      },
+      "index": 5,
+      "input_id": "msa_01d6d6938cf58c227cf4b2d8",
+      "instance": "pdb_00008xqf_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 574,
+      "pair_count": 50576,
+      "empty_poses": 0,
+      "slot": 45
+    },
+    {
+      "entry": {
+        "input_id": "msa_69370906a659a57564577349",
+        "split": "train",
+        "tokens": 571,
+        "poses": 450,
+        "interfaces": 17,
+        "estimated_peak_bytes": 937133000,
+        "source_hash": "798455b7fec0c61c2a1936bea250466f01d6d46529a7ba8d3d4218effdbc19b8"
+      },
+      "index": 15,
+      "input_id": "msa_69370906a659a57564577349",
+      "instance": "pdb_00009le1_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 571,
+      "pair_count": 51163,
+      "empty_poses": 0,
+      "slot": 46
+    },
+    {
+      "entry": {
+        "input_id": "msa_f6b91650b8dcb4dd7251b932",
+        "split": "train",
+        "tokens": 1010,
+        "poses": 450,
+        "interfaces": 15,
+        "estimated_peak_bytes": 884668000,
+        "source_hash": "1cd702e38fcb9be0605dd2e2ca66801a8e914b7aacdd8502c173d3195ff1c09a"
+      },
+      "index": 9,
+      "input_id": "msa_f6b91650b8dcb4dd7251b932",
+      "instance": "pdb_00005w3l_E_G",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 1010,
+      "pair_count": 51596,
+      "empty_poses": 34,
+      "slot": 47
+    },
+    {
+      "entry": {
+        "input_id": "msa_e728dc7c651c418c0f91f727",
+        "split": "train",
+        "tokens": 570,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 934760000,
+        "source_hash": "b3ef2a32b110c4dfec73430b9d6a01413b980344ec2df9a2e5d608bb60a745fe"
+      },
+      "index": 6,
+      "input_id": "msa_e728dc7c651c418c0f91f727",
+      "instance": "pdb_00008xzf_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 570,
+      "pair_count": 52241,
+      "empty_poses": 0,
+      "slot": 48
+    },
+    {
+      "entry": {
+        "input_id": "msa_1c50fc2b6edea98ad2884d8a",
+        "split": "train",
+        "tokens": 574,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 938120000,
+        "source_hash": "bc724feaa1fc7dba04c809bb95f43a9c96c493d40a92c88c726d6c2e5a801e34"
+      },
+      "index": 1,
+      "input_id": "msa_1c50fc2b6edea98ad2884d8a",
+      "instance": "pdb_00008h0p_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 574,
+      "pair_count": 53019,
+      "empty_poses": 0,
+      "slot": 49
+    },
+    {
+      "entry": {
+        "input_id": "msa_a9201a1486645cf5925465f5",
+        "split": "train",
+        "tokens": 568,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 931554000,
+        "source_hash": "ea138840da1cb9558056047e44fb3b4f4522d79f5a65c788b158a214430a3aee"
+      },
+      "index": 1,
+      "input_id": "msa_a9201a1486645cf5925465f5",
+      "instance": "pdb_00009kfi_S1_S2",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 568,
+      "pair_count": 53274,
+      "empty_poses": 0,
+      "slot": 50
+    },
+    {
+      "entry": {
+        "input_id": "msa_d0a1e66ecc81be7b7d7be5da",
+        "split": "train",
+        "tokens": 578,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 944630000,
+        "source_hash": "4d984e65cdac932975a7f9d3d01be1c93c525514815b8e06a28b0550adbcebfd"
+      },
+      "index": 1,
+      "input_id": "msa_d0a1e66ecc81be7b7d7be5da",
+      "instance": "pdb_00007eq1_S1_S2",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 578,
+      "pair_count": 53398,
+      "empty_poses": 0,
+      "slot": 51
+    },
+    {
+      "entry": {
+        "input_id": "msa_6e31023b7da01494d9e718e0",
+        "split": "train",
+        "tokens": 465,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 823502000,
+        "source_hash": "2476f3fc59e820364a361c8b94439d3922cfbe8ed831b0dfb31e653ea1b54646"
+      },
+      "index": 0,
+      "input_id": "msa_6e31023b7da01494d9e718e0",
+      "instance": "pdb_00008zd6_E_F",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:1510",
+      "tokens": 465,
+      "pair_count": 53730,
+      "empty_poses": 0,
+      "slot": 52
+    },
+    {
+      "entry": {
+        "input_id": "msa_dd133350393da0a4a686a746",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 941368000,
+        "source_hash": "98ccaa2ee44244d65ce24790e7880be89e7fa88d00fa1b11b747b88ea9c0063d"
+      },
+      "index": 7,
+      "input_id": "msa_dd133350393da0a4a686a746",
+      "instance": "pdb_00009u4w_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 576,
+      "pair_count": 53819,
+      "empty_poses": 1,
+      "slot": 53
+    },
+    {
+      "entry": {
+        "input_id": "msa_ffc119bebf1076b3ac2bf7d8",
+        "split": "train",
+        "tokens": 577,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 942215000,
+        "source_hash": "113c2108b7d5888db4212e86fdbe5c149ce9357f48698ec1cf165ead3dfeafce"
+      },
+      "index": 5,
+      "input_id": "msa_ffc119bebf1076b3ac2bf7d8",
+      "instance": "pdb_00008irt_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 577,
+      "pair_count": 54077,
+      "empty_poses": 0,
+      "slot": 54
+    },
+    {
+      "entry": {
+        "input_id": "msa_7edfaba3964cb505d985fa03",
+        "split": "train",
+        "tokens": 654,
+        "poses": 450,
+        "interfaces": 32,
+        "estimated_peak_bytes": 989948000,
+        "source_hash": "8fe0e0544e0b7b3f036ed30e22766dec3f0b244ba48d8a739cd8d0c91c6a1a92"
+      },
+      "index": 20,
+      "input_id": "msa_7edfaba3964cb505d985fa03",
+      "instance": "pdb_00006vmk_f_e",
+      "ref_chain1": "EA",
+      "ref_chain2": "FA",
+      "group": "merged:384",
+      "tokens": 654,
+      "pair_count": 54388,
+      "empty_poses": 0,
+      "slot": 55
+    },
+    {
+      "entry": {
+        "input_id": "msa_a1b50c1a240ffcebc8b92a79",
+        "split": "train",
+        "tokens": 599,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 959043000,
+        "source_hash": "c6ee8449064241b8ed6c448e38a34b77947592f532ff2363d5b3cba6796f2272"
+      },
+      "index": 3,
+      "input_id": "msa_a1b50c1a240ffcebc8b92a79",
+      "instance": "pdb_00009v1h_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 599,
+      "pair_count": 54940,
+      "empty_poses": 0,
+      "slot": 56
+    },
+    {
+      "entry": {
+        "input_id": "msa_20412f4baf2aaaf1428ab433",
+        "split": "train",
+        "tokens": 722,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 902840000,
+        "source_hash": "856a2e51b3246a06522686156a65b89a8521c5a9d069f20a404ba90cd9010754"
+      },
+      "index": 5,
+      "input_id": "msa_20412f4baf2aaaf1428ab433",
+      "instance": "pdb_00008eln_G_+",
+      "ref_chain1": "F",
+      "ref_chain2": "G",
+      "group": "merged:1572",
+      "tokens": 722,
+      "pair_count": 55397,
+      "empty_poses": 0,
+      "slot": 57
+    },
+    {
+      "entry": {
+        "input_id": "msa_fdd28928b9080ca9237b6e35",
+        "split": "train",
+        "tokens": 572,
+        "poses": 450,
+        "interfaces": 17,
+        "estimated_peak_bytes": 937980000,
+        "source_hash": "b79ed7df467c2c58229c8d1322b1424df7dbf1d4cdc128c3ca82edf9e6d87659"
+      },
+      "index": 16,
+      "input_id": "msa_fdd28928b9080ca9237b6e35",
+      "instance": "pdb_00008zqe_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 572,
+      "pair_count": 55410,
+      "empty_poses": 0,
+      "slot": 58
+    },
+    {
+      "entry": {
+        "input_id": "msa_c32baff7c038eff7af0a2266",
+        "split": "train",
+        "tokens": 587,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 949040000,
+        "source_hash": "c36aeef52ae855cc5c5ec1fd85f0c198b394585a93f6d1ad3927af575dbb9073"
+      },
+      "index": 2,
+      "input_id": "msa_c32baff7c038eff7af0a2266",
+      "instance": "pdb_00007y66_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 587,
+      "pair_count": 55817,
+      "empty_poses": 0,
+      "slot": 59
+    },
+    {
+      "entry": {
+        "input_id": "msa_380bab5a8dcf093565f6d594",
+        "split": "train",
+        "tokens": 575,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 937385000,
+        "source_hash": "bab17f55841dbdb99c91abaa91e599707a21b272ccff72ea333c06e5e9dffce5"
+      },
+      "index": 1,
+      "input_id": "msa_380bab5a8dcf093565f6d594",
+      "instance": "pdb_00009ipv_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 575,
+      "pair_count": 56054,
+      "empty_poses": 0,
+      "slot": 60
+    },
+    {
+      "entry": {
+        "input_id": "msa_4f4779caab6ce69cf69a036b",
+        "split": "train",
+        "tokens": 591,
+        "poses": 450,
+        "interfaces": 5,
+        "estimated_peak_bytes": 955732000,
+        "source_hash": "720f7701a993ab11488855feb2ff04d8093b80853b511d583ed767105c947b98"
+      },
+      "index": 1,
+      "input_id": "msa_4f4779caab6ce69cf69a036b",
+      "instance": "pdb_00007vuy_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 591,
+      "pair_count": 56194,
+      "empty_poses": 0,
+      "slot": 61
+    },
+    {
+      "entry": {
+        "input_id": "msa_25cfd179cd277d6fd598568a",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 967625000,
+        "source_hash": "6894f3ca1a5ed5002fd5c2a3ffd94b5dc031ab41aecf221f719a88e1f031f67a"
+      },
+      "index": 5,
+      "input_id": "msa_25cfd179cd277d6fd598568a",
+      "instance": "pdb_00008yh3_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 607,
+      "pair_count": 56583,
+      "empty_poses": 0,
+      "slot": 62
+    },
+    {
+      "entry": {
+        "input_id": "msa_6da9052e4292da8f18f0ffe9",
+        "split": "train",
+        "tokens": 587,
+        "poses": 450,
+        "interfaces": 5,
+        "estimated_peak_bytes": 953933000,
+        "source_hash": "2b6f4b1fd7dd03f11cf2d1c110824dda628ccfaaec308e0ad79fae9490661a7a"
+      },
+      "index": 3,
+      "input_id": "msa_6da9052e4292da8f18f0ffe9",
+      "instance": "pdb_00008f7w_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 587,
+      "pair_count": 57030,
+      "empty_poses": 0,
+      "slot": 63
+    },
+    {
+      "entry": {
+        "input_id": "msa_846ecc0013b5b29d9e7dc85f",
+        "split": "train",
+        "tokens": 584,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 946520000,
+        "source_hash": "94cdcf6bc21dc5b12a4f45532859a16d423e193f8982c19c1d87f7de937b439d"
+      },
+      "index": 1,
+      "input_id": "msa_846ecc0013b5b29d9e7dc85f",
+      "instance": "pdb_00007t6s_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 584,
+      "pair_count": 57249,
+      "empty_poses": 0,
+      "slot": 64
+    },
+    {
+      "entry": {
+        "input_id": "msa_ba8fbfcf5d3b1a1b96f03a01",
+        "split": "train",
+        "tokens": 943,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 950720000,
+        "source_hash": "f9e6c1a036b3889854d1e766ece0a5b22997323a687f875bd13972bd3d04dd70"
+      },
+      "index": 1,
+      "input_id": "msa_ba8fbfcf5d3b1a1b96f03a01",
+      "instance": "pdb_00007eb2_N1_N2",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 943,
+      "pair_count": 57802,
+      "empty_poses": 0,
+      "slot": 65
+    },
+    {
+      "entry": {
+        "input_id": "msa_943a4f10678f8b23344d8cbf",
+        "split": "train",
+        "tokens": 584,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 946520000,
+        "source_hash": "7ebc3b322b465812b9ad08432d64077767c2d138c9227c531840cbc7df663db7"
+      },
+      "index": 3,
+      "input_id": "msa_943a4f10678f8b23344d8cbf",
+      "instance": "pdb_00008ef6_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 584,
+      "pair_count": 57979,
+      "empty_poses": 0,
+      "slot": 66
+    },
+    {
+      "entry": {
+        "input_id": "msa_d5b0c7ec014ff28f267c5a14",
+        "split": "train",
+        "tokens": 638,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 965798000,
+        "source_hash": "7843b4dd037fb23e6801b3f89f8a027bd3dea05294e8d8cba013e31b45b737f2"
+      },
+      "index": 0,
+      "input_id": "msa_d5b0c7ec014ff28f267c5a14",
+      "instance": "pdb_00007qf1_C_B",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 638,
+      "pair_count": 58915,
+      "empty_poses": 1,
+      "slot": 67
+    },
+    {
+      "entry": {
+        "input_id": "msa_78652586b8ec7c05cb194704",
+        "split": "train",
+        "tokens": 418,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 813576000,
+        "source_hash": "6e39d4e132586f6a41b77111bfd3ff34535e3c02b561c54873ca6bbf705c1399"
+      },
+      "index": 1,
+      "input_id": "msa_78652586b8ec7c05cb194704",
+      "instance": "pdb_00009xgw_A_B",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 418,
+      "pair_count": 59584,
+      "empty_poses": 27,
+      "slot": 68
+    },
+    {
+      "entry": {
+        "input_id": "msa_0cf46ffd2f9eeee3dbde31e7",
+        "split": "train",
+        "tokens": 1193,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 1068250000,
+        "source_hash": "2f7191312aee216a111884e8d3fd9f9f70fbc9ccc78d4c7689ca56a0fcd9b36d"
+      },
+      "index": 5,
+      "input_id": "msa_0cf46ffd2f9eeee3dbde31e7",
+      "instance": "pdb_00009o4n_F_J",
+      "ref_chain1": "G",
+      "ref_chain2": "I",
+      "group": "merged:58",
+      "tokens": 1193,
+      "pair_count": 59948,
+      "empty_poses": 0,
+      "slot": 69
+    },
+    {
+      "entry": {
+        "input_id": "msa_621baa7bbfadffc3ba28fc67",
+        "split": "train",
+        "tokens": 500,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 756260000,
+        "source_hash": "1bf6deac9ea81342c8e21876944b4d4abc313d36e8709ccb9119d1ae2f928318"
+      },
+      "index": 0,
+      "input_id": "msa_621baa7bbfadffc3ba28fc67",
+      "instance": "pdb_00004f3f_B_A",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:358",
+      "tokens": 500,
+      "pair_count": 60717,
+      "empty_poses": 0,
+      "slot": 70
+    },
+    {
+      "entry": {
+        "input_id": "msa_919115fd2d642875d2fdb31b",
+        "split": "train",
+        "tokens": 553,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 827100000,
+        "source_hash": "290268f531de8e0a88b38aab05fc7e548b3d1ef4221e87db70f68515ad5569b4"
+      },
+      "index": 1,
+      "input_id": "msa_919115fd2d642875d2fdb31b",
+      "instance": "pdb_00008jeo_E_F",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:1577",
+      "tokens": 553,
+      "pair_count": 61278,
+      "empty_poses": 0,
+      "slot": 71
+    },
+    {
+      "entry": {
+        "input_id": "msa_e1537ec43d5db3949b1fc730",
+        "split": "train",
+        "tokens": 694,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1054061000,
+        "source_hash": "e657f4c1bffba9404d3cd6737c74abc2e105870e7215f9aa3f2971ad503cbdd3"
+      },
+      "index": 0,
+      "input_id": "msa_e1537ec43d5db3949b1fc730",
+      "instance": "pdb_00005umi_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:51",
+      "tokens": 694,
+      "pair_count": 61936,
+      "empty_poses": 0,
+      "slot": 72
+    },
+    {
+      "entry": {
+        "input_id": "msa_c9f0dd889c0b4d124f32c46a",
+        "split": "train",
+        "tokens": 600,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 852496000,
+        "source_hash": "d2c7ff35c68ca658c0a6ea62d2a87cbd310cf549c8ff1e680a4b424714cf1fd8"
+      },
+      "index": 1,
+      "input_id": "msa_c9f0dd889c0b4d124f32c46a",
+      "instance": "pdb_00009e3h_H_L",
+      "ref_chain1": "F",
+      "ref_chain2": "I",
+      "group": "merged:2021",
+      "tokens": 600,
+      "pair_count": 63295,
+      "empty_poses": 8,
+      "slot": 73
+    },
+    {
+      "entry": {
+        "input_id": "msa_9a564a87220c107af1c2d31c",
+        "split": "train",
+        "tokens": 558,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 928040000,
+        "source_hash": "d32c16d21a2010b1e9a2c4e35247caba15fe296b2dff93a5c048af2203483a1b"
+      },
+      "index": 2,
+      "input_id": "msa_9a564a87220c107af1c2d31c",
+      "instance": "pdb_00007mem_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 558,
+      "pair_count": 64166,
+      "empty_poses": 0,
+      "slot": 74
+    },
+    {
+      "entry": {
+        "input_id": "msa_5965eff176ebfafd2399dd0d",
+        "split": "train",
+        "tokens": 623,
+        "poses": 450,
+        "interfaces": 24,
+        "estimated_peak_bytes": 796664000,
+        "source_hash": "8664185036b9da0319011464d8935401a888f53c12c7125449821f7757743d0a"
+      },
+      "index": 19,
+      "input_id": "msa_5965eff176ebfafd2399dd0d",
+      "instance": "pdb_00002qr0_T_S",
+      "ref_chain1": "S",
+      "ref_chain2": "V",
+      "group": "merged:2,1061",
+      "tokens": 623,
+      "pair_count": 64803,
+      "empty_poses": 7,
+      "slot": 75
+    },
+    {
+      "entry": {
+        "input_id": "msa_7898792826348a837399fb99",
+        "split": "train",
+        "tokens": 427,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 816852000,
+        "source_hash": "9d89130978fe40e4bca25c9ec7d6d2447aa68706e5a6f19202f89ccec55f1cb1"
+      },
+      "index": 1,
+      "input_id": "msa_7898792826348a837399fb99",
+      "instance": "pdb_00008bcz_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 427,
+      "pair_count": 65883,
+      "empty_poses": 0,
+      "slot": 76
+    },
+    {
+      "entry": {
+        "input_id": "msa_829132f0fa7d73e35fb854ce",
+        "split": "train",
+        "tokens": 694,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1054775000,
+        "source_hash": "30b8e5105aadcbd69f20ce18df50bd33701a76e4cbe01be38ccf933c69f7205c"
+      },
+      "index": 1,
+      "input_id": "msa_829132f0fa7d73e35fb854ce",
+      "instance": "pdb_00008tui_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:1755",
+      "tokens": 694,
+      "pair_count": 66409,
+      "empty_poses": 0,
+      "slot": 77
+    },
+    {
+      "entry": {
+        "input_id": "msa_e628a20caf9ae9b015743fc4",
+        "split": "train",
+        "tokens": 405,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 796160000,
+        "source_hash": "86ea4a4c21999cd9176745c50d5404bfda775bdeaa9283e18edc308d2b9d5a2b"
+      },
+      "index": 3,
+      "input_id": "msa_e628a20caf9ae9b015743fc4",
+      "instance": "pdb_00009mtk_I_J",
+      "ref_chain1": "F",
+      "ref_chain2": "K",
+      "group": "merged:2,1061",
+      "tokens": 405,
+      "pair_count": 67768,
+      "empty_poses": 0,
+      "slot": 78
+    },
+    {
+      "entry": {
+        "input_id": "msa_7b4e45f65dc3cf71f6eb6610",
+        "split": "train",
+        "tokens": 813,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 946100000,
+        "source_hash": "1dfec85b228096fb38bc6fc27fadcdbd5dd45b6de7b440336aae2e309f9cc9a1"
+      },
+      "index": 5,
+      "input_id": "msa_7b4e45f65dc3cf71f6eb6610",
+      "instance": "pdb_000022ll_Hb_Lb",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:181",
+      "tokens": 813,
+      "pair_count": 68284,
+      "empty_poses": 1,
+      "slot": 79
+    },
+    {
+      "entry": {
+        "input_id": "msa_8524e0f3479c7cbaca26cf85",
+        "split": "train",
+        "tokens": 659,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 999272000,
+        "source_hash": "cc6eb1c38b1bd594460934f61e57c0ef041b88157856deef48ae63b9fae3edeb"
+      },
+      "index": 1,
+      "input_id": "msa_8524e0f3479c7cbaca26cf85",
+      "instance": "pdb_00005lsp_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2607",
+      "tokens": 659,
+      "pair_count": 68586,
+      "empty_poses": 0,
+      "slot": 80
+    },
+    {
+      "entry": {
+        "input_id": "msa_94ecfecc872df8a4b12f5845",
+        "split": "train",
+        "tokens": 1018,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 907796000,
+        "source_hash": "9fa4ee1b1a37f3ca8bbbb650d3ac357a9b1ecdad587840f94fc0b28e3e68e352"
+      },
+      "index": 3,
+      "input_id": "msa_94ecfecc872df8a4b12f5845",
+      "instance": "pdb_00009riq_H_L",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 1018,
+      "pair_count": 70386,
+      "empty_poses": 10,
+      "slot": 81
+    },
+    {
+      "entry": {
+        "input_id": "msa_a2a86aaf507ab6be31c404ba",
+        "split": "train",
+        "tokens": 673,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1015274000,
+        "source_hash": "c0c9b10797c00798d5c401349406e1d9905349d0abcb2fdeade1a1d027b9979f"
+      },
+      "index": 1,
+      "input_id": "msa_a2a86aaf507ab6be31c404ba",
+      "instance": "pdb_00007bnv_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 673,
+      "pair_count": 70505,
+      "empty_poses": 0,
+      "slot": 82
+    },
+    {
+      "entry": {
+        "input_id": "msa_0fc41b8c45e7ed3863f64dd5",
+        "split": "train",
+        "tokens": 580,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 768895000,
+        "source_hash": "b29369d386a663011e962b1a00cc1017183d78b6b8697d4da82d4ce7c21c0ba6"
+      },
+      "index": 2,
+      "input_id": "msa_0fc41b8c45e7ed3863f64dd5",
+      "instance": "pdb_00008caf_D_C",
+      "ref_chain1": "D",
+      "ref_chain2": "G",
+      "group": "merged:321",
+      "tokens": 580,
+      "pair_count": 71141,
+      "empty_poses": 21,
+      "slot": 83
+    },
+    {
+      "entry": {
+        "input_id": "msa_26b496dac4aeefb777b9c5f9",
+        "split": "train",
+        "tokens": 536,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 821465000,
+        "source_hash": "645e581e3f2557f0b39d0711125461ef075d5a2398876d0e754bd9d25d6b979f"
+      },
+      "index": 1,
+      "input_id": "msa_26b496dac4aeefb777b9c5f9",
+      "instance": "pdb_00008jel_F_G",
+      "ref_chain1": "H",
+      "ref_chain2": "I",
+      "group": "merged:1577",
+      "tokens": 536,
+      "pair_count": 72615,
+      "empty_poses": 0,
+      "slot": 84
+    },
+    {
+      "entry": {
+        "input_id": "msa_676ebba1447bbe83c7d04035",
+        "split": "train",
+        "tokens": 1499,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 1203000000,
+        "source_hash": "e3246b22ac374f98aa455dc2ed02edd08bd934bc710db61b04411e57b67fbf83"
+      },
+      "index": 1,
+      "input_id": "msa_676ebba1447bbe83c7d04035",
+      "instance": "pdb_00008u4s_B_A",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:1759",
+      "tokens": 1499,
+      "pair_count": 72838,
+      "empty_poses": 0,
+      "slot": 85
+    },
+    {
+      "entry": {
+        "input_id": "msa_b8104e573bffc33af382b95f",
+        "split": "train",
+        "tokens": 383,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 762875000,
+        "source_hash": "3e5ef7a7ce180f8638b545472529e4472281fb83226ce97f327063ec620876c9"
+      },
+      "index": 2,
+      "input_id": "msa_b8104e573bffc33af382b95f",
+      "instance": "pdb_00006rpj_F_+",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:591",
+      "tokens": 383,
+      "pair_count": 73384,
+      "empty_poses": 3,
+      "slot": 86
+    },
+    {
+      "entry": {
+        "input_id": "msa_18fe4f864f03c9cc509df944",
+        "split": "train",
+        "tokens": 419,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 810244000,
+        "source_hash": "fe404d4c9ffbca0bdcfe049bae9aad576b3e57e2b95c8aea3b4dc3697115918f"
+      },
+      "index": 1,
+      "input_id": "msa_18fe4f864f03c9cc509df944",
+      "instance": "pdb_00009kvk_A_B",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 419,
+      "pair_count": 74321,
+      "empty_poses": 0,
+      "slot": 87
+    },
+    {
+      "entry": {
+        "input_id": "msa_073e5e534b41a5462ad5e199",
+        "split": "train",
+        "tokens": 555,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 839630000,
+        "source_hash": "a57a7f3607de772905d74c8650bd06027c193251483e746588718010b95bb5a3"
+      },
+      "index": 0,
+      "input_id": "msa_073e5e534b41a5462ad5e199",
+      "instance": "pdb_00004n90_H_I",
+      "ref_chain1": "C",
+      "ref_chain2": "K",
+      "group": "merged:2,1061",
+      "tokens": 555,
+      "pair_count": 75542,
+      "empty_poses": 0,
+      "slot": 88
+    },
+    {
+      "entry": {
+        "input_id": "msa_7bc1ca6ef79c282d7858669d",
+        "split": "train",
+        "tokens": 530,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 814780000,
+        "source_hash": "df7f6dee4ffa0f598cce3c8239d1169ef8f20bdf2ab6740d3380dde65c7f7076"
+      },
+      "index": 1,
+      "input_id": "msa_7bc1ca6ef79c282d7858669d",
+      "instance": "pdb_00004qci_B_A",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 530,
+      "pair_count": 76209,
+      "empty_poses": 0,
+      "slot": 89
+    },
+    {
+      "entry": {
+        "input_id": "msa_bd61b3d15d9d0956f852b6e8",
+        "split": "train",
+        "tokens": 534,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 835752000,
+        "source_hash": "ef9bae574d222bb48081e85f412d32c490a86957dd92664a6120c17189468040"
+      },
+      "index": 1,
+      "input_id": "msa_bd61b3d15d9d0956f852b6e8",
+      "instance": "pdb_00007mdj_A_B",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:99",
+      "tokens": 534,
+      "pair_count": 76600,
+      "empty_poses": 0,
+      "slot": 90
+    },
+    {
+      "entry": {
+        "input_id": "msa_4e3dd68bac29e751d7b9c0b1",
+        "split": "train",
+        "tokens": 652,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 982416000,
+        "source_hash": "3a0f946f06c8d6e09eca05dbe1d0e76f1e8b31751042301d991cb374ba887bfa"
+      },
+      "index": 7,
+      "input_id": "msa_4e3dd68bac29e751d7b9c0b1",
+      "instance": "pdb_00009ml8_P_Q",
+      "ref_chain1": "D",
+      "ref_chain2": "L",
+      "group": "merged:2,1061",
+      "tokens": 652,
+      "pair_count": 77251,
+      "empty_poses": 0,
+      "slot": 91
+    },
+    {
+      "entry": {
+        "input_id": "msa_9a153e4ccfe80834616eb083",
+        "split": "train",
+        "tokens": 1102,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1139888000,
+        "source_hash": "2cabbcbc5340e6c852cf07ad1bff251689fa75bb1c4af2ab6235ab0127c81b3d"
+      },
+      "index": 1,
+      "input_id": "msa_9a153e4ccfe80834616eb083",
+      "instance": "pdb_00006hjp_G_H",
+      "ref_chain1": "B",
+      "ref_chain2": "G",
+      "group": "merged:2,1061",
+      "tokens": 1102,
+      "pair_count": 77728,
+      "empty_poses": 101,
+      "slot": 92
+    },
+    {
+      "entry": {
+        "input_id": "msa_61c07c4db0341395f66dae32",
+        "split": "train",
+        "tokens": 1208,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 1255248000,
+        "source_hash": "fa253172e6e143b52719b644cf57cb14493717be20c78b63726d209a82e07110"
+      },
+      "index": 2,
+      "input_id": "msa_61c07c4db0341395f66dae32",
+      "instance": "pdb_00004qnp_E_F",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:58",
+      "tokens": 1208,
+      "pair_count": 79022,
+      "empty_poses": 106,
+      "slot": 93
+    },
+    {
+      "entry": {
+        "input_id": "msa_a859ea3b3f2b6bf4afc76cf8",
+        "split": "train",
+        "tokens": 622,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 939737000,
+        "source_hash": "192da7247accdbc2825e274201953efe051887bb8c8e4a6b0891d9138f18f7e7"
+      },
+      "index": 1,
+      "input_id": "msa_a859ea3b3f2b6bf4afc76cf8",
+      "instance": "pdb_00008w83_A_B",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:1201",
+      "tokens": 622,
+      "pair_count": 80053,
+      "empty_poses": 0,
+      "slot": 94
+    },
+    {
+      "entry": {
+        "input_id": "msa_18a23bd601bed6f31001b451",
+        "split": "train",
+        "tokens": 641,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 970572000,
+        "source_hash": "8c02d10afcceba1c9c63eb1754b573f4e3a032dd23a5b5860525ada4c2df95cb"
+      },
+      "index": 3,
+      "input_id": "msa_18a23bd601bed6f31001b451",
+      "instance": "pdb_00009vl2_F_E",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:519",
+      "tokens": 641,
+      "pair_count": 80960,
+      "empty_poses": 0,
+      "slot": 95
+    },
+    {
+      "entry": {
+        "input_id": "msa_f85f580978b2f58d1295738c",
+        "split": "train",
+        "tokens": 1407,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1391272000,
+        "source_hash": "53bb26c88a830fca19f7cd03e8e882de55454ba420896c9000a3e99a46147d0b"
+      },
+      "index": 4,
+      "input_id": "msa_f85f580978b2f58d1295738c",
+      "instance": "pdb_00006vgr_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:1280",
+      "tokens": 1407,
+      "pair_count": 81320,
+      "empty_poses": 38,
+      "slot": 96
+    },
+    {
+      "entry": {
+        "input_id": "msa_8ab9abf05f9296775c23620a",
+        "split": "train",
+        "tokens": 1146,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 1194215000,
+        "source_hash": "5046584a990999d9da11012e2d5b11134f0bd66902f9011af5f63a4de6fd3f54"
+      },
+      "index": 8,
+      "input_id": "msa_8ab9abf05f9296775c23620a",
+      "instance": "pdb_00009oqd_H_G",
+      "ref_chain1": "H",
+      "ref_chain2": "I",
+      "group": "merged:165,1072",
+      "tokens": 1146,
+      "pair_count": 82805,
+      "empty_poses": 0,
+      "slot": 97
+    },
+    {
+      "entry": {
+        "input_id": "msa_32129769ca35be6a2975ca31",
+        "split": "train",
+        "tokens": 482,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 860056000,
+        "source_hash": "bcb27c686b6d422ec41b6fc97fdd2097319d0a6b14f42cbdd44eac6f32219872"
+      },
+      "index": 1,
+      "input_id": "msa_32129769ca35be6a2975ca31",
+      "instance": "pdb_00006h3u_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:854",
+      "tokens": 482,
+      "pair_count": 83195,
+      "empty_poses": 0,
+      "slot": 98
+    },
+    {
+      "entry": {
+        "input_id": "msa_ceca6457d57beb0bcaaa24c8",
+        "split": "train",
+        "tokens": 993,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1085904000,
+        "source_hash": "dce233ec365f48fd57edbfff0cdc4a3a2908a939894fd6c8dc4a47e0ca4cea30"
+      },
+      "index": 1,
+      "input_id": "msa_ceca6457d57beb0bcaaa24c8",
+      "instance": "pdb_00006vja_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:232",
+      "tokens": 993,
+      "pair_count": 83892,
+      "empty_poses": 0,
+      "slot": 99
+    },
+    {
+      "entry": {
+        "input_id": "msa_0fed9e7a174c746e24280a7b",
+        "split": "train",
+        "tokens": 1358,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 2064602000,
+        "source_hash": "81a91c86045a63988716220a55b52d889f395b82e20d2a9f40450ac6ce48b0a2"
+      },
+      "index": 0,
+      "input_id": "msa_0fed9e7a174c746e24280a7b",
+      "instance": "pdb_00005ldn_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:765",
+      "tokens": 1358,
+      "pair_count": 84050,
+      "empty_poses": 3,
+      "slot": 100
+    },
+    {
+      "entry": {
+        "input_id": "msa_541abb8981c66d1cc2dd0133",
+        "split": "train",
+        "tokens": 981,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 1157325000,
+        "source_hash": "20c0b4bb3a0ce69c54082f118d4a875d3a7ba544a7a2961681fa96e905b105b6"
+      },
+      "index": 1,
+      "input_id": "msa_541abb8981c66d1cc2dd0133",
+      "instance": "pdb_00006wex_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 981,
+      "pair_count": 85398,
+      "empty_poses": 97,
+      "slot": 101
+    },
+    {
+      "entry": {
+        "input_id": "msa_ef08f546da9c144194a8427d",
+        "split": "train",
+        "tokens": 778,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 930686000,
+        "source_hash": "2a7ce1e84cbe477a69cbca805b6b1bf664eefa95fa46ed3c60d4a1230b263d33"
+      },
+      "index": 0,
+      "input_id": "msa_ef08f546da9c144194a8427d",
+      "instance": "pdb_00009mtj_I_J",
+      "ref_chain1": "E",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 778,
+      "pair_count": 85562,
+      "empty_poses": 0,
+      "slot": 102
+    },
+    {
+      "entry": {
+        "input_id": "msa_88632a1d61a9f4144a016f9a",
+        "split": "train",
+        "tokens": 885,
+        "poses": 450,
+        "interfaces": 36,
+        "estimated_peak_bytes": 1334586000,
+        "source_hash": "4557165caee33e92922ceeccfb9824ff9dc8ec590eb6e820a969331133f0ce5f"
+      },
+      "index": 1,
+      "input_id": "msa_88632a1d61a9f4144a016f9a",
+      "instance": "pdb_00003nid_E_F",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:157",
+      "tokens": 885,
+      "pair_count": 86835,
+      "empty_poses": 0,
+      "slot": 103
+    },
+    {
+      "entry": {
+        "input_id": "msa_48a9dc56d525dcee3f8c7f66",
+        "split": "train",
+        "tokens": 885,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1337960000,
+        "source_hash": "f296121659af1438df0923a4ec100fb263e56e43cdcc2b2bd9b548a3ea17ee4d"
+      },
+      "index": 5,
+      "input_id": "msa_48a9dc56d525dcee3f8c7f66",
+      "instance": "pdb_00007u60_E_F",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:157",
+      "tokens": 885,
+      "pair_count": 86864,
+      "empty_poses": 0,
+      "slot": 104
+    },
+    {
+      "entry": {
+        "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+        "split": "train",
+        "tokens": 887,
+        "poses": 450,
+        "interfaces": 18,
+        "estimated_peak_bytes": 1340984000,
+        "source_hash": "0f6369fab567a2614bbb3d15a145e1fe9b72923b68275423dc5c0ed1b78b44b7"
+      },
+      "index": 3,
+      "input_id": "msa_b780e7edbf04f1c63fa0f5c3",
+      "instance": "pdb_00003t3m_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "H",
+      "group": "merged:157",
+      "tokens": 887,
+      "pair_count": 86916,
+      "empty_poses": 0,
+      "slot": 105
+    },
+    {
+      "entry": {
+        "input_id": "msa_fbfbb912c2cc69c5ab361e6e",
+        "split": "train",
+        "tokens": 624,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 758927000,
+        "source_hash": "b3c68aa2ce3e0fda4c3726801fee8d3063ffecc507b3733343f6a0e14d6ff0c9"
+      },
+      "index": 1,
+      "input_id": "msa_fbfbb912c2cc69c5ab361e6e",
+      "instance": "pdb_00008w5n_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:1791",
+      "tokens": 624,
+      "pair_count": 87552,
+      "empty_poses": 9,
+      "slot": 106
+    },
+    {
+      "entry": {
+        "input_id": "msa_ae0d199d7c892bd5080f3389",
+        "split": "train",
+        "tokens": 943,
+        "poses": 450,
+        "interfaces": 14,
+        "estimated_peak_bytes": 950720000,
+        "source_hash": "62afa5a11858e9878e53807f35b38c7948ab0511e11c56d1cc7a92e46ff3c528"
+      },
+      "index": 8,
+      "input_id": "msa_ae0d199d7c892bd5080f3389",
+      "instance": "pdb_00009vb4_D1_D2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 943,
+      "pair_count": 88109,
+      "empty_poses": 0,
+      "slot": 107
+    },
+    {
+      "entry": {
+        "input_id": "msa_7349d4bce7d78d22104dfd43",
+        "split": "train",
+        "tokens": 592,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 810020000,
+        "source_hash": "45462ffb1c1629d7e28cba09cc61194f4a3aa5380036ace4f42d918130872257"
+      },
+      "index": 0,
+      "input_id": "msa_7349d4bce7d78d22104dfd43",
+      "instance": "pdb_00009u5p_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 592,
+      "pair_count": 88612,
+      "empty_poses": 7,
+      "slot": 108
+    },
+    {
+      "entry": {
+        "input_id": "msa_cb310cb4b73eb7947ff39c18",
+        "split": "train",
+        "tokens": 532,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 806366000,
+        "source_hash": "41786749f122c590e63484e621059e9c8a00d2d1c12e8649b02c3d48e31a4309"
+      },
+      "index": 0,
+      "input_id": "msa_cb310cb4b73eb7947ff39c18",
+      "instance": "pdb_00002fjh_B_A",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 532,
+      "pair_count": 89576,
+      "empty_poses": 0,
+      "slot": 109
+    },
+    {
+      "entry": {
+        "input_id": "msa_adac158bd6894a059417988e",
+        "split": "train",
+        "tokens": 705,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 1086800000,
+        "source_hash": "c5431e5285cb443ad0e28c51d43e207ad37b4bc9f10a94522a0ee6f329e85e89"
+      },
+      "index": 7,
+      "input_id": "msa_adac158bd6894a059417988e",
+      "instance": "pdb_00009me7_I_M",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2011",
+      "tokens": 705,
+      "pair_count": 90022,
+      "empty_poses": 0,
+      "slot": 110
+    },
+    {
+      "entry": {
+        "input_id": "msa_8ced5193a0a0311c6a5ae7db",
+        "split": "train",
+        "tokens": 424,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 816530000,
+        "source_hash": "b6934f89abb7cb6161de2f5f18714fbedc416071cbb4f5601bd6d9937c49221f"
+      },
+      "index": 1,
+      "input_id": "msa_8ced5193a0a0311c6a5ae7db",
+      "instance": "pdb_00007whz_C_E",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 424,
+      "pair_count": 90613,
+      "empty_poses": 1,
+      "slot": 111
+    },
+    {
+      "entry": {
+        "input_id": "msa_f41aefcdfbecb2079f155d1b",
+        "split": "train",
+        "tokens": 1511,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1704872000,
+        "source_hash": "379b7a443c9f3398c33241b22a3f1c7c603fdac2882140d85a0a9c3addcf7900"
+      },
+      "index": 0,
+      "input_id": "msa_f41aefcdfbecb2079f155d1b",
+      "instance": "pdb_00009ib1_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 1511,
+      "pair_count": 92057,
+      "empty_poses": 0,
+      "slot": 112
+    },
+    {
+      "entry": {
+        "input_id": "msa_b323fee5b5b4070b369a460f",
+        "split": "train",
+        "tokens": 690,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1043981000,
+        "source_hash": "6be0053dba41c3ea478040c9398bda5c0f3a67d4351b22ade0684fae502ffac1"
+      },
+      "index": 1,
+      "input_id": "msa_b323fee5b5b4070b369a460f",
+      "instance": "pdb_00002wuc_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 690,
+      "pair_count": 92740,
+      "empty_poses": 0,
+      "slot": 113
+    },
+    {
+      "entry": {
+        "input_id": "msa_5dcf7065d0a86e452a90bd16",
+        "split": "train",
+        "tokens": 581,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 876380000,
+        "source_hash": "bfd8424d87b64ca421856f174eaecf239ed808b481ad641abfdb0d0c343fcead"
+      },
+      "index": 0,
+      "input_id": "msa_5dcf7065d0a86e452a90bd16",
+      "instance": "pdb_00007yds_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 581,
+      "pair_count": 93427,
+      "empty_poses": 0,
+      "slot": 114
+    },
+    {
+      "entry": {
+        "input_id": "msa_2bb063ce5087da7179fd5228",
+        "split": "train",
+        "tokens": 644,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 975066000,
+        "source_hash": "6b0c4c73a529d06bf5e23da5e74819aff1abf7e11da78afff04d994ac8972569"
+      },
+      "index": 0,
+      "input_id": "msa_2bb063ce5087da7179fd5228",
+      "instance": "pdb_00003b2u_J_K",
+      "ref_chain1": "J",
+      "ref_chain2": "L",
+      "group": "merged:2,1061",
+      "tokens": 644,
+      "pair_count": 93857,
+      "empty_poses": 0,
+      "slot": 115
+    },
+    {
+      "entry": {
+        "input_id": "msa_4f6761b6e72088e3c60a2722",
+        "split": "train",
+        "tokens": 859,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1318724000,
+        "source_hash": "38df76ff6a8369039a3fe614cdb6664028dee15402acc4b6727639216ac52e1f"
+      },
+      "index": 5,
+      "input_id": "msa_4f6761b6e72088e3c60a2722",
+      "instance": "pdb_00009iz9_Q_R",
+      "ref_chain1": "I",
+      "ref_chain2": "P",
+      "group": "merged:640",
+      "tokens": 859,
+      "pair_count": 94808,
+      "empty_poses": 0,
+      "slot": 116
+    },
+    {
+      "entry": {
+        "input_id": "msa_0f8e7ff719d14541b5e728c4",
+        "split": "train",
+        "tokens": 631,
+        "poses": 450,
+        "interfaces": 30,
+        "estimated_peak_bytes": 986182000,
+        "source_hash": "1f30fca0ae8506ef16c5afd6a0e7430fc36824c98da239595188d364d7345f63"
+      },
+      "index": 1,
+      "input_id": "msa_0f8e7ff719d14541b5e728c4",
+      "instance": "pdb_00009rh1_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 631,
+      "pair_count": 95123,
+      "empty_poses": 0,
+      "slot": 117
+    },
+    {
+      "entry": {
+        "input_id": "msa_1804e8dd6f9d2c089d1cf9a7",
+        "split": "train",
+        "tokens": 712,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1078330000,
+        "source_hash": "bcd87d683cc78c3ef0df14e2bb7fa99cf020b3028b76b3499a77ca87c04af05f"
+      },
+      "index": 1,
+      "input_id": "msa_1804e8dd6f9d2c089d1cf9a7",
+      "instance": "pdb_00009cds_E_D",
+      "ref_chain1": "E",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 712,
+      "pair_count": 95437,
+      "empty_poses": 0,
+      "slot": 118
+    },
+    {
+      "entry": {
+        "input_id": "msa_cf253788affa85e00f8f91d9",
+        "split": "train",
+        "tokens": 524,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 896148000,
+        "source_hash": "6d9802c89ad928ad15a9f64a52d3b9abe9649927912e0367c95af462c7cb768a"
+      },
+      "index": 0,
+      "input_id": "msa_cf253788affa85e00f8f91d9",
+      "instance": "pdb_00001ar1_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:61",
+      "tokens": 524,
+      "pair_count": 96034,
+      "empty_poses": 0,
+      "slot": 119
+    },
+    {
+      "entry": {
+        "input_id": "msa_d0575cd97f47482ea261f094",
+        "split": "train",
+        "tokens": 596,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 903162000,
+        "source_hash": "ddd9deb0ab3d23cb03e9122a4f8399196e174ba939c02064cfe33625743a0657"
+      },
+      "index": 1,
+      "input_id": "msa_d0575cd97f47482ea261f094",
+      "instance": "pdb_00008z39_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:291",
+      "tokens": 596,
+      "pair_count": 96083,
+      "empty_poses": 0,
+      "slot": 120
+    },
+    {
+      "entry": {
+        "input_id": "msa_823827a65f0c35e6500eae8b",
+        "split": "train",
+        "tokens": 691,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1034916000,
+        "source_hash": "a3d5c2da75b7c33fe5ac6aaa832493248391089a809d87c44580aa740c82dec5"
+      },
+      "index": 1,
+      "input_id": "msa_823827a65f0c35e6500eae8b",
+      "instance": "pdb_00008u1q_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:58",
+      "tokens": 691,
+      "pair_count": 96808,
+      "empty_poses": 0,
+      "slot": 121
+    },
+    {
+      "entry": {
+        "input_id": "msa_219e27ee973a6a8721c1f14d",
+        "split": "train",
+        "tokens": 643,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 965700000,
+        "source_hash": "be10d818e795c4a0cf8b566e01926af93ee36fa94f1bcba97e44893bfbc6da45"
+      },
+      "index": 1,
+      "input_id": "msa_219e27ee973a6a8721c1f14d",
+      "instance": "pdb_00009cpv_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 643,
+      "pair_count": 97291,
+      "empty_poses": 0,
+      "slot": 122
+    },
+    {
+      "entry": {
+        "input_id": "msa_b682146821bf2e0fec20dc90",
+        "split": "train",
+        "tokens": 442,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 826295000,
+        "source_hash": "343b15b2f7a6c0f1daaed2f49d3fd0721e1c7c5c31a51b4ec3f9be8f07617897"
+      },
+      "index": 1,
+      "input_id": "msa_b682146821bf2e0fec20dc90",
+      "instance": "pdb_00009cfh_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 442,
+      "pair_count": 98190,
+      "empty_poses": 0,
+      "slot": 123
+    },
+    {
+      "entry": {
+        "input_id": "msa_3e0aca675810ccc0b6b4c856",
+        "split": "train",
+        "tokens": 1162,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 1051226000,
+        "source_hash": "0d407e3fc960a98dcfd9299f4508fb9b8662b296452578fe897dfce6fa1d8f42"
+      },
+      "index": 0,
+      "input_id": "msa_3e0aca675810ccc0b6b4c856",
+      "instance": "pdb_00008yvl_I_E",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:58",
+      "tokens": 1162,
+      "pair_count": 99029,
+      "empty_poses": 2,
+      "slot": 124
+    },
+    {
+      "entry": {
+        "input_id": "msa_e7ffc61ef9ef4fe0ec72c4f4",
+        "split": "train",
+        "tokens": 421,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 811070000,
+        "source_hash": "34798b0d1aa06a504601dafd29318b10482073262b7618ba469650cbad7496ce"
+      },
+      "index": 1,
+      "input_id": "msa_e7ffc61ef9ef4fe0ec72c4f4",
+      "instance": "pdb_00007xcp_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 421,
+      "pair_count": 99395,
+      "empty_poses": 0,
+      "slot": 125
+    },
+    {
+      "entry": {
+        "input_id": "msa_6d7a5e7f119dad5565d09d3b",
+        "split": "train",
+        "tokens": 900,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1223034000,
+        "source_hash": "668e70a44522a956675f1220558ed6ab192ec3255549ae6ba57c31d56cc33811"
+      },
+      "index": 3,
+      "input_id": "msa_6d7a5e7f119dad5565d09d3b",
+      "instance": "pdb_00005gs0_F_E",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:246,318",
+      "tokens": 900,
+      "pair_count": 99475,
+      "empty_poses": 0,
+      "slot": 126
+    },
+    {
+      "entry": {
+        "input_id": "msa_2b2e0d02766e59876efd4e7f",
+        "split": "train",
+        "tokens": 567,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 931666000,
+        "source_hash": "a76421f4261a7ade512cb766bd967b4e71828dbb6a14ae70cfe6df8dda1ecd14"
+      },
+      "index": 1,
+      "input_id": "msa_2b2e0d02766e59876efd4e7f",
+      "instance": "pdb_00007wur_E_F",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:10",
+      "tokens": 567,
+      "pair_count": 100799,
+      "empty_poses": 0,
+      "slot": 127
+    },
+    {
+      "entry": {
+        "input_id": "msa_c32367ac6a453082b3002961",
+        "split": "train",
+        "tokens": 481,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 755000000,
+        "source_hash": "7948195731010081a3985123531dfcab05205cd0d2fd13ae11ae6c84caa1a69f"
+      },
+      "index": 1,
+      "input_id": "msa_c32367ac6a453082b3002961",
+      "instance": "pdb_00009zqa_I2_I1",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:899",
+      "tokens": 481,
+      "pair_count": 101079,
+      "empty_poses": 0,
+      "slot": 128
+    },
+    {
+      "entry": {
+        "input_id": "msa_55518697115cb39528298b0d",
+        "split": "train",
+        "tokens": 637,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 968570000,
+        "source_hash": "cef272ab5f3aabdd443e8011b267f8eb96e79fb9b25577b270ee3e915085f02f"
+      },
+      "index": 1,
+      "input_id": "msa_55518697115cb39528298b0d",
+      "instance": "pdb_00008sdh_C_D",
+      "ref_chain1": "A",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 637,
+      "pair_count": 101635,
+      "empty_poses": 0,
+      "slot": 129
+    },
+    {
+      "entry": {
+        "input_id": "msa_904bb16af05f035ff0d16000",
+        "split": "train",
+        "tokens": 565,
+        "poses": 450,
+        "interfaces": 36,
+        "estimated_peak_bytes": 928460000,
+        "source_hash": "794ac90fef9e1d2349c9a21e2b5985c187359d44264824c086432690665df77c"
+      },
+      "index": 0,
+      "input_id": "msa_904bb16af05f035ff0d16000",
+      "instance": "pdb_00006ikm_a1_a2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:1073",
+      "tokens": 565,
+      "pair_count": 102197,
+      "empty_poses": 0,
+      "slot": 130
+    },
+    {
+      "entry": {
+        "input_id": "msa_fdf633cdaf4e585895697f9c",
+        "split": "train",
+        "tokens": 654,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 991859000,
+        "source_hash": "939602b30ec90dd9b2b83830afe77fe2f9607c56a0a45f55a3737066fa817799"
+      },
+      "index": 2,
+      "input_id": "msa_fdf633cdaf4e585895697f9c",
+      "instance": "pdb_00009lfp_F_D",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 654,
+      "pair_count": 102221,
+      "empty_poses": 0,
+      "slot": 131
+    },
+    {
+      "entry": {
+        "input_id": "msa_a6289b163ef66d4b70b7c403",
+        "split": "train",
+        "tokens": 412,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 810020000,
+        "source_hash": "847053de698d15b3a3bf3cef19d8c056ea4b2344afa545e1fe5c01c4c47c526b"
+      },
+      "index": 5,
+      "input_id": "msa_a6289b163ef66d4b70b7c403",
+      "instance": "pdb_00009wb4_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 412,
+      "pair_count": 102511,
+      "empty_poses": 0,
+      "slot": 132
+    },
+    {
+      "entry": {
+        "input_id": "msa_b45632c3f689d88a7f64f4d0",
+        "split": "train",
+        "tokens": 438,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 828486000,
+        "source_hash": "192eac41f80e212d52024aacacba2916133bbefc5ce49429c9a33f7fe78cb142"
+      },
+      "index": 0,
+      "input_id": "msa_b45632c3f689d88a7f64f4d0",
+      "instance": "pdb_00008y0y_E3_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 438,
+      "pair_count": 102809,
+      "empty_poses": 0,
+      "slot": 133
+    },
+    {
+      "entry": {
+        "input_id": "msa_6500854e9d18bc5fdf1cca4b",
+        "split": "train",
+        "tokens": 1144,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1768474000,
+        "source_hash": "f28dbcd04344afe1c4f158acd622d265e3b46656e623ae2cdf699f04a72f9b13"
+      },
+      "index": 1,
+      "input_id": "msa_6500854e9d18bc5fdf1cca4b",
+      "instance": "pdb_00007zlg_H_L",
+      "ref_chain1": "C",
+      "ref_chain2": "D",
+      "group": "merged:2492",
+      "tokens": 1144,
+      "pair_count": 103488,
+      "empty_poses": 0,
+      "slot": 134
+    },
+    {
+      "entry": {
+        "input_id": "msa_1303fec49fc1386651b1d492",
+        "split": "train",
+        "tokens": 433,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 818714000,
+        "source_hash": "67d2e8dc9dba48cb4d1a4ca5df84f26ee9ce5e3532fec3ec0cb76a4a31717599"
+      },
+      "index": 0,
+      "input_id": "msa_1303fec49fc1386651b1d492",
+      "instance": "pdb_00009vca_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2249",
+      "tokens": 433,
+      "pair_count": 104210,
+      "empty_poses": 0,
+      "slot": 135
+    },
+    {
+      "entry": {
+        "input_id": "msa_b8919d153f4c2827ac3e4bb4",
+        "split": "train",
+        "tokens": 435,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 824930000,
+        "source_hash": "70f555096ed23449fef2bb147ef023f90a649ee75d38ea66b44ade1dc6a165cc"
+      },
+      "index": 0,
+      "input_id": "msa_b8919d153f4c2827ac3e4bb4",
+      "instance": "pdb_00009cq4_H_L",
+      "ref_chain1": "C",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 435,
+      "pair_count": 104640,
+      "empty_poses": 0,
+      "slot": 136
+    },
+    {
+      "entry": {
+        "input_id": "msa_f1b3be437af950d1f473340e",
+        "split": "train",
+        "tokens": 1126,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 1186809000,
+        "source_hash": "6fea5a495b3d22e7c000571657a38a4cc0330342ee328c321ead5c626d9c6055"
+      },
+      "index": 4,
+      "input_id": "msa_f1b3be437af950d1f473340e",
+      "instance": "pdb_00004tnw_U_h",
+      "ref_chain1": "O",
+      "ref_chain2": "S",
+      "group": "merged:370",
+      "tokens": 1126,
+      "pair_count": 105298,
+      "empty_poses": 0,
+      "slot": 137
+    },
+    {
+      "entry": {
+        "input_id": "msa_2968165514b6929634f5dea9",
+        "split": "train",
+        "tokens": 552,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 836172000,
+        "source_hash": "f1abeecaaeaf551e67903027d4d074d6dd3a18c6a391cf9aac3f91873692018e"
+      },
+      "index": 0,
+      "input_id": "msa_2968165514b6929634f5dea9",
+      "instance": "pdb_00007s11_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:1486",
+      "tokens": 552,
+      "pair_count": 106505,
+      "empty_poses": 2,
+      "slot": 138
+    },
+    {
+      "entry": {
+        "input_id": "msa_29ac2940d6a25a5346208135",
+        "split": "train",
+        "tokens": 544,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 915958000,
+        "source_hash": "9983e840fa431047b07b2996202b8cd32d99e6a3459591ef9e2694a138b205ee"
+      },
+      "index": 1,
+      "input_id": "msa_29ac2940d6a25a5346208135",
+      "instance": "pdb_00008i5l_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:895",
+      "tokens": 544,
+      "pair_count": 107264,
+      "empty_poses": 0,
+      "slot": 139
+    },
+    {
+      "entry": {
+        "input_id": "msa_eb7dea9629752d946938b772",
+        "split": "train",
+        "tokens": 1165,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1226156000,
+        "source_hash": "c939eed71b1a34b4de1eb36811c1724189a19641f2c9862009ce916e59a2c10e"
+      },
+      "index": 4,
+      "input_id": "msa_eb7dea9629752d946938b772",
+      "instance": "pdb_00008wo4_D_C",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:10",
+      "tokens": 1165,
+      "pair_count": 107655,
+      "empty_poses": 36,
+      "slot": 140
+    },
+    {
+      "entry": {
+        "input_id": "msa_bdd7551d6fb250b68cfb39e2",
+        "split": "train",
+        "tokens": 1378,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1381731000,
+        "source_hash": "206eef5a0a38e0435bba41b972adce03ad4a2b480b0d67d391f365b6e0a8bdcb"
+      },
+      "index": 0,
+      "input_id": "msa_bdd7551d6fb250b68cfb39e2",
+      "instance": "pdb_00003ejy_C_D",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:132",
+      "tokens": 1378,
+      "pair_count": 108168,
+      "empty_poses": 0,
+      "slot": 141
+    },
+    {
+      "entry": {
+        "input_id": "msa_50cbc1adc0b558f6cb92e148",
+        "split": "train",
+        "tokens": 1378,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1381731000,
+        "source_hash": "d2012d2f7a94614a226306f133d08bd9292d7519d26d4cf7b80092bcc45b0c2d"
+      },
+      "index": 0,
+      "input_id": "msa_50cbc1adc0b558f6cb92e148",
+      "instance": "pdb_00002htk_C_D",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:132",
+      "tokens": 1378,
+      "pair_count": 108233,
+      "empty_poses": 0,
+      "slot": 142
+    },
+    {
+      "entry": {
+        "input_id": "msa_72750834302aa35b250c25e4",
+        "split": "train",
+        "tokens": 304,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 709640000,
+        "source_hash": "75ec31f7ed7a0f3af5ca8c9cd2b91a65eb9e8f1194cb403eb000f68e308a236d"
+      },
+      "index": 1,
+      "input_id": "msa_72750834302aa35b250c25e4",
+      "instance": "pdb_000035uh_M_N",
+      "ref_chain1": "N",
+      "ref_chain2": "O",
+      "group": "merged:419",
+      "tokens": 304,
+      "pair_count": 108833,
+      "empty_poses": 0,
+      "slot": 143
+    },
+    {
+      "entry": {
+        "input_id": "msa_c743475ed87c25845a3df1f7",
+        "split": "train",
+        "tokens": 962,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1456442000,
+        "source_hash": "b648b87700a2a9c12e129b8eead6efbd2db5a82c89f2654d6ff6958614047460"
+      },
+      "index": 0,
+      "input_id": "msa_c743475ed87c25845a3df1f7",
+      "instance": "pdb_00007bbj_M_N",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:51",
+      "tokens": 962,
+      "pair_count": 109447,
+      "empty_poses": 0,
+      "slot": 144
+    },
+    {
+      "entry": {
+        "input_id": "msa_2df768ad8647d23a52730523",
+        "split": "train",
+        "tokens": 677,
+        "poses": 450,
+        "interfaces": 24,
+        "estimated_peak_bytes": 1022645000,
+        "source_hash": "54c051e6dc562c51419093d60f9b01f97345546fe0789707bc5bca56c582a97b"
+      },
+      "index": 13,
+      "input_id": "msa_2df768ad8647d23a52730523",
+      "instance": "pdb_00009ouq_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "I",
+      "group": "merged:747",
+      "tokens": 677,
+      "pair_count": 109977,
+      "empty_poses": 0,
+      "slot": 145
+    },
+    {
+      "entry": {
+        "input_id": "msa_84fc3bb80bf8ae45bf19ab85",
+        "split": "train",
+        "tokens": 546,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 824685000,
+        "source_hash": "72bff4c6c2f227a3181c4a0aab793ac30f02ca88580c39f360307c9ec564c3e8"
+      },
+      "index": 0,
+      "input_id": "msa_84fc3bb80bf8ae45bf19ab85",
+      "instance": "pdb_00008jen_A_B",
+      "ref_chain1": "A",
+      "ref_chain2": "G",
+      "group": "merged:1577",
+      "tokens": 546,
+      "pair_count": 110094,
+      "empty_poses": 0,
+      "slot": 146
+    },
+    {
+      "entry": {
+        "input_id": "msa_8164784afc2a565c195f656d",
+        "split": "train",
+        "tokens": 594,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 900614000,
+        "source_hash": "18ab74cd9be7638013d096e0fbbee35338fedc4e9a4d16e79e94ba8978f0e606"
+      },
+      "index": 1,
+      "input_id": "msa_8164784afc2a565c195f656d",
+      "instance": "pdb_00002r56_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:249",
+      "tokens": 594,
+      "pair_count": 110437,
+      "empty_poses": 0,
+      "slot": 147
+    },
+    {
+      "entry": {
+        "input_id": "msa_4115884c0ce867e380a7dfc0",
+        "split": "train",
+        "tokens": 632,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 955592000,
+        "source_hash": "1275e4967d17604dab75ef7a9d2d9c562c49081f3c4aba888850b571d8493761"
+      },
+      "index": 1,
+      "input_id": "msa_4115884c0ce867e380a7dfc0",
+      "instance": "pdb_00007kzb_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 632,
+      "pair_count": 111085,
+      "empty_poses": 0,
+      "slot": 148
+    },
+    {
+      "entry": {
+        "input_id": "msa_9f89d76da3dbb5ca992505a3",
+        "split": "train",
+        "tokens": 350,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 752942000,
+        "source_hash": "b041c6737ea7f737929bb7027da5ef5f8562cc999a8b22e59d69db8d3505d79e"
+      },
+      "index": 0,
+      "input_id": "msa_9f89d76da3dbb5ca992505a3",
+      "instance": "pdb_00002dqi_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:4",
+      "tokens": 350,
+      "pair_count": 111883,
+      "empty_poses": 0,
+      "slot": 149
+    },
+    {
+      "entry": {
+        "input_id": "msa_985520e9d1b011f1d77ce6ea",
+        "split": "train",
+        "tokens": 581,
+        "poses": 450,
+        "interfaces": 32,
+        "estimated_peak_bytes": 943202000,
+        "source_hash": "be1321de36e46ed3ebca38b1100edfbc7f550f953c4f0e206147f0c376a0cef4"
+      },
+      "index": 11,
+      "input_id": "msa_985520e9d1b011f1d77ce6ea",
+      "instance": "pdb_00006x3x_K_L",
+      "ref_chain1": "D",
+      "ref_chain2": "I",
+      "group": "merged:747",
+      "tokens": 581,
+      "pair_count": 112319,
+      "empty_poses": 0,
+      "slot": 150
+    },
+    {
+      "entry": {
+        "input_id": "msa_0abda5725517816f01142ac5",
+        "split": "train",
+        "tokens": 645,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 950608000,
+        "source_hash": "182cf4358edc8de37e763fcae0089fa8e42423fcbbf93f086945f886dd8126b3"
+      },
+      "index": 0,
+      "input_id": "msa_0abda5725517816f01142ac5",
+      "instance": "pdb_00008jgg_S1_S2",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 645,
+      "pair_count": 112342,
+      "empty_poses": 0,
+      "slot": 151
+    },
+    {
+      "entry": {
+        "input_id": "msa_5b3d67b709b95156f0b5e71d",
+        "split": "train",
+        "tokens": 579,
+        "poses": 450,
+        "interfaces": 32,
+        "estimated_peak_bytes": 940696000,
+        "source_hash": "e10fb30ff28589e276fcfc4cfa54a1322fe347b8b43d336c032a185fd4a3875b"
+      },
+      "index": 18,
+      "input_id": "msa_5b3d67b709b95156f0b5e71d",
+      "instance": "pdb_00008dd3_J_I",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:747",
+      "tokens": 579,
+      "pair_count": 112691,
+      "empty_poses": 0,
+      "slot": 152
+    },
+    {
+      "entry": {
+        "input_id": "msa_3613eb1ea88d70b69e48ad8f",
+        "split": "train",
+        "tokens": 492,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 749792000,
+        "source_hash": "5302978e4c13947e534f1f7aa9d19c881eeab233b9665a94831bf02e11c92f25"
+      },
+      "index": 1,
+      "input_id": "msa_3613eb1ea88d70b69e48ad8f",
+      "instance": "pdb_00007rxi_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:940",
+      "tokens": 492,
+      "pair_count": 113209,
+      "empty_poses": 0,
+      "slot": 153
+    },
+    {
+      "entry": {
+        "input_id": "msa_3ff8b0ec3b7f8630cbfe7d0e",
+        "split": "train",
+        "tokens": 580,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 943202000,
+        "source_hash": "3b6795487a415361395997d405a379dad8fe12c1a061d1712a094558f24c35a8"
+      },
+      "index": 1,
+      "input_id": "msa_3ff8b0ec3b7f8630cbfe7d0e",
+      "instance": "pdb_00008jqn_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:10",
+      "tokens": 580,
+      "pair_count": 114136,
+      "empty_poses": 0,
+      "slot": 154
+    },
+    {
+      "entry": {
+        "input_id": "msa_2be3fdba6bafb50f06c4bdc5",
+        "split": "train",
+        "tokens": 631,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 959876000,
+        "source_hash": "85d060f7878bda0057e84b76e9dfe46469bb0b4c41ad8b828465ae785de169c1"
+      },
+      "index": 1,
+      "input_id": "msa_2be3fdba6bafb50f06c4bdc5",
+      "instance": "pdb_00007yck_C_D",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 631,
+      "pair_count": 114431,
+      "empty_poses": 0,
+      "slot": 155
+    },
+    {
+      "entry": {
+        "input_id": "msa_0687433cd352f5c4659d05e1",
+        "split": "train",
+        "tokens": 555,
+        "poses": 450,
+        "interfaces": 16,
+        "estimated_peak_bytes": 840092000,
+        "source_hash": "13f5b6469e7c4ce66a8c85265bec8dc6fd2c2560ae2d44e40fa3ff7ebb90c1d3"
+      },
+      "index": 3,
+      "input_id": "msa_0687433cd352f5c4659d05e1",
+      "instance": "pdb_00001r3k_B_A",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:99",
+      "tokens": 555,
+      "pair_count": 115450,
+      "empty_poses": 0,
+      "slot": 156
+    },
+    {
+      "entry": {
+        "input_id": "msa_e4e7646bcf63b7f5b6bcb5dd",
+        "split": "train",
+        "tokens": 419,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 814318000,
+        "source_hash": "de79f69ebb214c55fb69200c2fdabd0896e436bfb69680f2091a035dcf62ec72"
+      },
+      "index": 1,
+      "input_id": "msa_e4e7646bcf63b7f5b6bcb5dd",
+      "instance": "pdb_00009kvk_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 419,
+      "pair_count": 115500,
+      "empty_poses": 0,
+      "slot": 157
+    },
+    {
+      "entry": {
+        "input_id": "msa_b299204ce09ebdd65e158ee2",
+        "split": "train",
+        "tokens": 552,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 843242000,
+        "source_hash": "088959266e025744dbed0879ef7a0e0dfff6d5bad05b7b423acdaffb9c8b2eb2"
+      },
+      "index": 1,
+      "input_id": "msa_b299204ce09ebdd65e158ee2",
+      "instance": "pdb_00006p4a_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:4",
+      "tokens": 552,
+      "pair_count": 116182,
+      "empty_poses": 0,
+      "slot": 158
+    },
+    {
+      "entry": {
+        "input_id": "msa_ca1d560c6eafae7555d5d16e",
+        "split": "train",
+        "tokens": 1364,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1634312000,
+        "source_hash": "cf1f5baa8f462fce96e1b8539dc756469035943d676eaaa334d4ec02384e7623"
+      },
+      "index": 3,
+      "input_id": "msa_ca1d560c6eafae7555d5d16e",
+      "instance": "pdb_00009ofp_M_N",
+      "ref_chain1": "B",
+      "ref_chain2": "G",
+      "group": "merged:2214",
+      "tokens": 1364,
+      "pair_count": 117033,
+      "empty_poses": 6,
+      "slot": 159
+    },
+    {
+      "entry": {
+        "input_id": "msa_9ba2d4884017d5290d8407a9",
+        "split": "train",
+        "tokens": 560,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 851824000,
+        "source_hash": "5da53b5e577d537d9740dd413a71be407d460146d3976ac4653750a003a5556b"
+      },
+      "index": 2,
+      "input_id": "msa_9ba2d4884017d5290d8407a9",
+      "instance": "pdb_00007c88_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 560,
+      "pair_count": 117347,
+      "empty_poses": 0,
+      "slot": 160
+    },
+    {
+      "entry": {
+        "input_id": "msa_4604acbcdfcbd923f1e1b279",
+        "split": "train",
+        "tokens": 350,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 752942000,
+        "source_hash": "f7e080f13bec003367649e8ebc7ca2500d7be85f4368161cc10b111e813f4de6"
+      },
+      "index": 1,
+      "input_id": "msa_4604acbcdfcbd923f1e1b279",
+      "instance": "pdb_00002dqd_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:4",
+      "tokens": 350,
+      "pair_count": 118066,
+      "empty_poses": 0,
+      "slot": 161
+    },
+    {
+      "entry": {
+        "input_id": "msa_8ffb6bb8495d788012dcaeb0",
+        "split": "train",
+        "tokens": 756,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1151739000,
+        "source_hash": "85f46046a2d00495ba5ae0717015a3287d76c67ff2e8e6186ca4b7c05ba2be85"
+      },
+      "index": 1,
+      "input_id": "msa_8ffb6bb8495d788012dcaeb0",
+      "instance": "pdb_00001rzk_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:45",
+      "tokens": 756,
+      "pair_count": 118780,
+      "empty_poses": 0,
+      "slot": 162
+    },
+    {
+      "entry": {
+        "input_id": "msa_2d3486948885aca9a9632e63",
+        "split": "train",
+        "tokens": 813,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1230608000,
+        "source_hash": "4f2cc3e2122863c390dc1eb5650cd935a4e3630c25a748892ad503442266e1fe"
+      },
+      "index": 2,
+      "input_id": "msa_2d3486948885aca9a9632e63",
+      "instance": "pdb_00008zh7_E_F",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2121",
+      "tokens": 813,
+      "pair_count": 119170,
+      "empty_poses": 0,
+      "slot": 163
+    },
+    {
+      "entry": {
+        "input_id": "msa_54b154fb56319ace1eca96bd",
+        "split": "train",
+        "tokens": 660,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 997928000,
+        "source_hash": "b60e3832130c1da5e5409cdddf2bb96bf6403f839730bda5bdd34b077022634e"
+      },
+      "index": 1,
+      "input_id": "msa_54b154fb56319ace1eca96bd",
+      "instance": "pdb_00004d9r_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:384",
+      "tokens": 660,
+      "pair_count": 120219,
+      "empty_poses": 0,
+      "slot": 164
+    },
+    {
+      "entry": {
+        "input_id": "msa_5b85f0a22589c45358526547",
+        "split": "train",
+        "tokens": 542,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 838727000,
+        "source_hash": "5cd2b25fbe86bfbf1e00bfc08081b2db4fd4473bfc434ec2f17d4ee48e4e75ce"
+      },
+      "index": 0,
+      "input_id": "msa_5b85f0a22589c45358526547",
+      "instance": "pdb_00006p4b_B_A",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:4",
+      "tokens": 542,
+      "pair_count": 120997,
+      "empty_poses": 0,
+      "slot": 165
+    },
+    {
+      "entry": {
+        "input_id": "msa_6f8b4802b2fd19990e80cf3d",
+        "split": "train",
+        "tokens": 456,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 840757000,
+        "source_hash": "918d5843a88ad3b55c6b81f2e7f7b32edc3018f1f8c59d1f88a1b23ca0de7e3f"
+      },
+      "index": 1,
+      "input_id": "msa_6f8b4802b2fd19990e80cf3d",
+      "instance": "pdb_00008wpw_H_L",
+      "ref_chain1": "F",
+      "ref_chain2": "G",
+      "group": "merged:2,1061",
+      "tokens": 456,
+      "pair_count": 121461,
+      "empty_poses": 0,
+      "slot": 166
+    },
+    {
+      "entry": {
+        "input_id": "msa_569d93a56b1d148d0da485c6",
+        "split": "train",
+        "tokens": 419,
+        "poses": 450,
+        "interfaces": 20,
+        "estimated_peak_bytes": 814465000,
+        "source_hash": "275a76f5bcfbc7fa91dc332a6f1e09b524103684aa1318eb0f67243bd62486dd"
+      },
+      "index": 18,
+      "input_id": "msa_569d93a56b1d148d0da485c6",
+      "instance": "pdb_00004pd4_J_K",
+      "ref_chain1": "E",
+      "ref_chain2": "J",
+      "group": "merged:2315",
+      "tokens": 419,
+      "pair_count": 122147,
+      "empty_poses": 0,
+      "slot": 167
+    },
+    {
+      "entry": {
+        "input_id": "msa_cc51db0b0fd73e75e585d052",
+        "split": "train",
+        "tokens": 634,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 958525000,
+        "source_hash": "91f2401e8af8a9e83c170038fec273c9d0a550c96865c1fe6c8f0c78dd59fe3c"
+      },
+      "index": 1,
+      "input_id": "msa_cc51db0b0fd73e75e585d052",
+      "instance": "pdb_00007mzh_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 634,
+      "pair_count": 122461,
+      "empty_poses": 0,
+      "slot": 168
+    },
+    {
+      "entry": {
+        "input_id": "msa_90b7f6839fd645360ab41b3f",
+        "split": "train",
+        "tokens": 564,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 849563000,
+        "source_hash": "1e70172b6eee97060b35e3998340c626eed7d4d9b4c67d581aed89febc2f95e4"
+      },
+      "index": 1,
+      "input_id": "msa_90b7f6839fd645360ab41b3f",
+      "instance": "pdb_00001fbi_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:4",
+      "tokens": 564,
+      "pair_count": 122920,
+      "empty_poses": 0,
+      "slot": 169
+    },
+    {
+      "entry": {
+        "input_id": "msa_1b635f21e7a949056a01fc40",
+        "split": "train",
+        "tokens": 555,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 843242000,
+        "source_hash": "b8e57a909aa128c785059a6364a88e44037951d8da53e6504265156681b5c773"
+      },
+      "index": 1,
+      "input_id": "msa_1b635f21e7a949056a01fc40",
+      "instance": "pdb_00002iff_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:4",
+      "tokens": 555,
+      "pair_count": 123276,
+      "empty_poses": 0,
+      "slot": 170
+    },
+    {
+      "entry": {
+        "input_id": "msa_e0e8cd9ecaf3af33f350ea54",
+        "split": "train",
+        "tokens": 520,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 823754000,
+        "source_hash": "47befe69be629420969a07bd686707eda13d2872db36a83c16f8b772e89f186a"
+      },
+      "index": 1,
+      "input_id": "msa_e0e8cd9ecaf3af33f350ea54",
+      "instance": "pdb_00008wcg_C_+",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 520,
+      "pair_count": 123583,
+      "empty_poses": 7,
+      "slot": 171
+    },
+    {
+      "entry": {
+        "input_id": "msa_b2c4d4a5d17b4ae4b1cd2bc2",
+        "split": "train",
+        "tokens": 538,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 831671000,
+        "source_hash": "7340f59aad2d9afc59d9c7d2baa575181cee9cec34be7d2d067d6e0a768c54b4"
+      },
+      "index": 1,
+      "input_id": "msa_b2c4d4a5d17b4ae4b1cd2bc2",
+      "instance": "pdb_00005x8l_S_N",
+      "ref_chain1": "J",
+      "ref_chain2": "L",
+      "group": "merged:2,1061",
+      "tokens": 538,
+      "pair_count": 124560,
+      "empty_poses": 0,
+      "slot": 172
+    },
+    {
+      "entry": {
+        "input_id": "msa_1fabac1993c7d5337abb798e",
+        "split": "train",
+        "tokens": 656,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1007840000,
+        "source_hash": "122489b44624a5d9fee653fc25e7b78545520983c805d7c43e1c73b7af37707f"
+      },
+      "index": 1,
+      "input_id": "msa_1fabac1993c7d5337abb798e",
+      "instance": "pdb_00009clp_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2117",
+      "tokens": 656,
+      "pair_count": 125008,
+      "empty_poses": 0,
+      "slot": 173
+    },
+    {
+      "entry": {
+        "input_id": "msa_56022dcd1d62b1cf807ce452",
+        "split": "train",
+        "tokens": 634,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 959624000,
+        "source_hash": "9fee6b21bde31c98dbf9b8c74e79c6cc0970d7901053e73d80573c090a605294"
+      },
+      "index": 3,
+      "input_id": "msa_56022dcd1d62b1cf807ce452",
+      "instance": "pdb_000045ic_F_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 634,
+      "pair_count": 126438,
+      "empty_poses": 0,
+      "slot": 174
+    },
+    {
+      "entry": {
+        "input_id": "msa_20b853f49995e2e069275517",
+        "split": "train",
+        "tokens": 1158,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1117740000,
+        "source_hash": "c702af43436c640510326583070e0e4fd8cc409edcd7b3ac8801d0db521412ad"
+      },
+      "index": 1,
+      "input_id": "msa_20b853f49995e2e069275517",
+      "instance": "pdb_00008rtf_I_+",
+      "ref_chain1": "D",
+      "ref_chain2": "I",
+      "group": "merged:1952",
+      "tokens": 1158,
+      "pair_count": 127822,
+      "empty_poses": 0,
+      "slot": 175
+    },
+    {
+      "entry": {
+        "input_id": "msa_1a286fd1c26c14c13ed2b50c",
+        "split": "train",
+        "tokens": 885,
+        "poses": 450,
+        "interfaces": 18,
+        "estimated_peak_bytes": 1342916000,
+        "source_hash": "81fefd150f706690d093270e0817adf7c22dc0d96ad3f1c41a39c49970c75262"
+      },
+      "index": 2,
+      "input_id": "msa_1a286fd1c26c14c13ed2b50c",
+      "instance": "pdb_00002vdk_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:157",
+      "tokens": 885,
+      "pair_count": 128185,
+      "empty_poses": 0,
+      "slot": 176
+    },
+    {
+      "entry": {
+        "input_id": "msa_2ada072c3e1d2c6046c3dcbd",
+        "split": "train",
+        "tokens": 511,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 765997000,
+        "source_hash": "6841ea1a1886902e3a09fc5878e112d1b76e495d75146376c1007da52674bf67"
+      },
+      "index": 2,
+      "input_id": "msa_2ada072c3e1d2c6046c3dcbd",
+      "instance": "pdb_00009o18_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:940",
+      "tokens": 511,
+      "pair_count": 128435,
+      "empty_poses": 0,
+      "slot": 177
+    },
+    {
+      "entry": {
+        "input_id": "msa_e4103395707e84adde256eb5",
+        "split": "train",
+        "tokens": 473,
+        "poses": 450,
+        "interfaces": 7,
+        "estimated_peak_bytes": 959120000,
+        "source_hash": "2507943d2c7d697ac1fd9ce80de0ec06fde87c16b1d6d336dd80488ebff635bc"
+      },
+      "index": 1,
+      "input_id": "msa_e4103395707e84adde256eb5",
+      "instance": "pdb_00007piu_N_+",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 473,
+      "pair_count": 129114,
+      "empty_poses": 0,
+      "slot": 178
+    },
+    {
+      "entry": {
+        "input_id": "msa_3ec24e5d4c36097556c798ad",
+        "split": "train",
+        "tokens": 951,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1443135000,
+        "source_hash": "631cf6ee28a9e14ae599e20822f1b38ccdc8ce99412f42c31d4b0af8a0c6afdf"
+      },
+      "index": 0,
+      "input_id": "msa_3ec24e5d4c36097556c798ad",
+      "instance": "pdb_00006hxw_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:51",
+      "tokens": 951,
+      "pair_count": 129208,
+      "empty_poses": 0,
+      "slot": 179
+    },
+    {
+      "entry": {
+        "input_id": "msa_b04e0ff0338fc0c1eaff3fdb",
+        "split": "train",
+        "tokens": 540,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 949880000,
+        "source_hash": "97d5322b911d4ce87256976ebee11141c14ccc96388262a3a2f17517bc70934a"
+      },
+      "index": 0,
+      "input_id": "msa_b04e0ff0338fc0c1eaff3fdb",
+      "instance": "pdb_00008jhb_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 540,
+      "pair_count": 130921,
+      "empty_poses": 0,
+      "slot": 180
+    },
+    {
+      "entry": {
+        "input_id": "msa_d4707bad03d3b25b94970218",
+        "split": "train",
+        "tokens": 1079,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1646268000,
+        "source_hash": "3b41eac82dd100911fe678ade1895299d864255ffdac44449434ca452ed8d426"
+      },
+      "index": 3,
+      "input_id": "msa_d4707bad03d3b25b94970218",
+      "instance": "pdb_00003g6j_H_G",
+      "ref_chain1": "C",
+      "ref_chain2": "H",
+      "group": "merged:337",
+      "tokens": 1079,
+      "pair_count": 131287,
+      "empty_poses": 0,
+      "slot": 181
+    },
+    {
+      "entry": {
+        "input_id": "msa_8d7159d4eb4acdeccb54cbac",
+        "split": "train",
+        "tokens": 479,
+        "poses": 450,
+        "interfaces": 20,
+        "estimated_peak_bytes": 964496000,
+        "source_hash": "73ffa4e2c88b794b3b4fc08590fb6bdbaedfa35c5647e2b7947542fc4fde2677"
+      },
+      "index": 4,
+      "input_id": "msa_8d7159d4eb4acdeccb54cbac",
+      "instance": "pdb_00007vvj_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 479,
+      "pair_count": 131955,
+      "empty_poses": 0,
+      "slot": 182
+    },
+    {
+      "entry": {
+        "input_id": "msa_266713376f818b086af96047",
+        "split": "train",
+        "tokens": 476,
+        "poses": 450,
+        "interfaces": 20,
+        "estimated_peak_bytes": 958700000,
+        "source_hash": "545cf788dbc0226f24cd1aabe2a78cbd879968a22c0bba7ab55ce57af86a589f"
+      },
+      "index": 0,
+      "input_id": "msa_266713376f818b086af96047",
+      "instance": "pdb_00006b3j_N_+",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 476,
+      "pair_count": 132510,
+      "empty_poses": 0,
+      "slot": 183
+    },
+    {
+      "entry": {
+        "input_id": "msa_03b8d7f4286088bfc67036bf",
+        "split": "train",
+        "tokens": 552,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 835493000,
+        "source_hash": "5816c60b1d47cd8610348ca0fcea0d5cb17ad8d439faa0e37df16444e00b054b"
+      },
+      "index": 0,
+      "input_id": "msa_03b8d7f4286088bfc67036bf",
+      "instance": "pdb_00001tpx_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:141",
+      "tokens": 552,
+      "pair_count": 132655,
+      "empty_poses": 0,
+      "slot": 184
+    },
+    {
+      "entry": {
+        "input_id": "msa_add7749238c660c5ab7107f5",
+        "split": "train",
+        "tokens": 473,
+        "poses": 450,
+        "interfaces": 18,
+        "estimated_peak_bytes": 959120000,
+        "source_hash": "c5db91d83a9d23ea27a230749efca7ebe230cc7d92dadb7229814dc85e0ea099"
+      },
+      "index": 17,
+      "input_id": "msa_add7749238c660c5ab7107f5",
+      "instance": "pdb_00008zw0_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:165,1072",
+      "tokens": 473,
+      "pair_count": 133013,
+      "empty_poses": 0,
+      "slot": 185
+    },
+    {
+      "entry": {
+        "input_id": "msa_570b8fd42f6bee66ff9e328c",
+        "split": "train",
+        "tokens": 484,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 866062000,
+        "source_hash": "dd46afe6f04754e574a50dfe47dc0d0694619661c0268ee16dbd3a11743375c8"
+      },
+      "index": 1,
+      "input_id": "msa_570b8fd42f6bee66ff9e328c",
+      "instance": "pdb_00008j1q_B_A",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 484,
+      "pair_count": 133272,
+      "empty_poses": 0,
+      "slot": 186
+    },
+    {
+      "entry": {
+        "input_id": "msa_452208277132cbd4f4098cf3",
+        "split": "train",
+        "tokens": 466,
+        "poses": 450,
+        "interfaces": 13,
+        "estimated_peak_bytes": 949880000,
+        "source_hash": "4f4b43d074879ab8c6fba036164f15c210b06559c93632ded4e88c8e5d428c09"
+      },
+      "index": 11,
+      "input_id": "msa_452208277132cbd4f4098cf3",
+      "instance": "pdb_00008zcf_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 466,
+      "pair_count": 134020,
+      "empty_poses": 0,
+      "slot": 187
+    },
+    {
+      "entry": {
+        "input_id": "msa_e65ee0f2d0c7adc392cacae6",
+        "split": "train",
+        "tokens": 472,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 955172000,
+        "source_hash": "3ae138bf700854f3c5a308dd2294937b52af91941414c7ca1e045c2ece5c895f"
+      },
+      "index": 5,
+      "input_id": "msa_e65ee0f2d0c7adc392cacae6",
+      "instance": "pdb_00009jfw_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 472,
+      "pair_count": 134429,
+      "empty_poses": 0,
+      "slot": 188
+    },
+    {
+      "entry": {
+        "input_id": "msa_36a3100653c42b19e24c91f3",
+        "split": "train",
+        "tokens": 1249,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 1142093000,
+        "source_hash": "cb2eed8a3fcadae800d1cac65343efa81ea15af6f835a3e514564010f7e36a17"
+      },
+      "index": 5,
+      "input_id": "msa_36a3100653c42b19e24c91f3",
+      "instance": "pdb_00004ubd_Y_X",
+      "ref_chain1": "B",
+      "ref_chain2": "O",
+      "group": "merged:2,1061",
+      "tokens": 1249,
+      "pair_count": 134559,
+      "empty_poses": 5,
+      "slot": 189
+    },
+    {
+      "entry": {
+        "input_id": "msa_53084b31f3e0c6bca8b4eb0c",
+        "split": "train",
+        "tokens": 510,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 988688000,
+        "source_hash": "156c14cd37790e022e1ac79a1241f97594089add7aa6d828b9c62f297f0435e1"
+      },
+      "index": 4,
+      "input_id": "msa_53084b31f3e0c6bca8b4eb0c",
+      "instance": "pdb_00007xou_N_+",
+      "ref_chain1": "C",
+      "ref_chain2": "E",
+      "group": "merged:165,1072",
+      "tokens": 510,
+      "pair_count": 134768,
+      "empty_poses": 0,
+      "slot": 190
+    },
+    {
+      "entry": {
+        "input_id": "msa_71b1ea5fe021b8bee639eedf",
+        "split": "train",
+        "tokens": 466,
+        "poses": 450,
+        "interfaces": 14,
+        "estimated_peak_bytes": 949880000,
+        "source_hash": "8a8abbe80f5db1a4d80d82743a33bc35376057057c84a2177be8af6f447dab82"
+      },
+      "index": 5,
+      "input_id": "msa_71b1ea5fe021b8bee639eedf",
+      "instance": "pdb_00007ki0_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 466,
+      "pair_count": 135073,
+      "empty_poses": 0,
+      "slot": 191
+    },
+    {
+      "entry": {
+        "input_id": "msa_1fb3c33dee0772cef1141ef1",
+        "split": "train",
+        "tokens": 472,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 956705000,
+        "source_hash": "bcfe397d91eddb5d3d666fa4b32cd7191c1d097c290aa604e18085b60299ded6"
+      },
+      "index": 5,
+      "input_id": "msa_1fb3c33dee0772cef1141ef1",
+      "instance": "pdb_00008w87_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 472,
+      "pair_count": 135093,
+      "empty_poses": 0,
+      "slot": 192
+    },
+    {
+      "entry": {
+        "input_id": "msa_47b988e3c4ef421711545b8d",
+        "split": "train",
+        "tokens": 665,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1005908000,
+        "source_hash": "024d22d7e9b3845b551567be3a6b99d90d0a7f37e72442f80eb82601c0d31686"
+      },
+      "index": 0,
+      "input_id": "msa_47b988e3c4ef421711545b8d",
+      "instance": "pdb_00007y3n_C_D",
+      "ref_chain1": "D",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 665,
+      "pair_count": 135314,
+      "empty_poses": 0,
+      "slot": 193
+    },
+    {
+      "entry": {
+        "input_id": "msa_9945f446b362f83795e5b4e2",
+        "split": "train",
+        "tokens": 635,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 969060000,
+        "source_hash": "e0fbe6d3aad3a5f66b4557b5787d289de8c5211891e4f9237513b1ae1f79d1c5"
+      },
+      "index": 1,
+      "input_id": "msa_9945f446b362f83795e5b4e2",
+      "instance": "pdb_00004xrc_B_A",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 635,
+      "pair_count": 135629,
+      "empty_poses": 0,
+      "slot": 194
+    },
+    {
+      "entry": {
+        "input_id": "msa_79f2e0b1f25bda0134078317",
+        "split": "train",
+        "tokens": 478,
+        "poses": 450,
+        "interfaces": 36,
+        "estimated_peak_bytes": 963600000,
+        "source_hash": "bd609525ac29356bfa5191f0e193e9fe95b55190e49937942f46fe50bb0b2edc"
+      },
+      "index": 5,
+      "input_id": "msa_79f2e0b1f25bda0134078317",
+      "instance": "pdb_00007rgp_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:165,1072",
+      "tokens": 478,
+      "pair_count": 136226,
+      "empty_poses": 0,
+      "slot": 195
+    },
+    {
+      "entry": {
+        "input_id": "msa_79f2e0b1f25bda0134078317",
+        "split": "train",
+        "tokens": 478,
+        "poses": 450,
+        "interfaces": 36,
+        "estimated_peak_bytes": 963600000,
+        "source_hash": "bd609525ac29356bfa5191f0e193e9fe95b55190e49937942f46fe50bb0b2edc"
+      },
+      "index": 13,
+      "input_id": "msa_79f2e0b1f25bda0134078317",
+      "instance": "pdb_00008f0j_N_+",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 478,
+      "pair_count": 136226,
+      "empty_poses": 0,
+      "slot": 196
+    },
+    {
+      "entry": {
+        "input_id": "msa_8b191bb3d99811d61e7915cb",
+        "split": "train",
+        "tokens": 1294,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1533820000,
+        "source_hash": "fd0b6009ee9a49ac8a402aeabca74e64dc2484d9cc140bd919f4537a3f52c371"
+      },
+      "index": 0,
+      "input_id": "msa_8b191bb3d99811d61e7915cb",
+      "instance": "pdb_00009q6b_A_B",
+      "ref_chain1": "A",
+      "ref_chain2": "G",
+      "group": "merged:2497",
+      "tokens": 1294,
+      "pair_count": 136360,
+      "empty_poses": 0,
+      "slot": 197
+    },
+    {
+      "entry": {
+        "input_id": "msa_13b1424dfeaed28ff73fa7cd",
+        "split": "train",
+        "tokens": 467,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 952260000,
+        "source_hash": "65ceecd8f3337c0b7c09e1b82f508b50bcc4b078608cf3049f6828384c03b4cc"
+      },
+      "index": 1,
+      "input_id": "msa_13b1424dfeaed28ff73fa7cd",
+      "instance": "pdb_00009m0z_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 467,
+      "pair_count": 136579,
+      "empty_poses": 0,
+      "slot": 198
+    },
+    {
+      "entry": {
+        "input_id": "msa_af4c936f59418f70b133cc42",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 927095000,
+        "source_hash": "21ecb8ba609b90c8d01648c3def081c83cb3849374bfab92e46072487c32f36f"
+      },
+      "index": 1,
+      "input_id": "msa_af4c936f59418f70b133cc42",
+      "instance": "pdb_00008zyf_H_D",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 576,
+      "pair_count": 137058,
+      "empty_poses": 0,
+      "slot": 199
+    },
+    {
+      "entry": {
+        "input_id": "msa_549b83f74a4fcc79c85fad37",
+        "split": "train",
+        "tokens": 567,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 843858000,
+        "source_hash": "0e3f76dcdd8a1252c85651198a31570a43c0e70a9278216e89e54bf6561ea825"
+      },
+      "index": 1,
+      "input_id": "msa_549b83f74a4fcc79c85fad37",
+      "instance": "pdb_00008vte_D_C",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:1577",
+      "tokens": 567,
+      "pair_count": 137393,
+      "empty_poses": 0,
+      "slot": 200
+    },
+    {
+      "entry": {
+        "input_id": "msa_482beb1aa1235b2e5db1a854",
+        "split": "train",
+        "tokens": 498,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 979819000,
+        "source_hash": "b8fd60f98a345e4dc1fa23dd42c22437bd127e44bf999d9262a8f56217c7e775"
+      },
+      "index": 3,
+      "input_id": "msa_482beb1aa1235b2e5db1a854",
+      "instance": "pdb_00008ioc_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 498,
+      "pair_count": 137975,
+      "empty_poses": 0,
+      "slot": 201
+    },
+    {
+      "entry": {
+        "input_id": "msa_20820a754a58b9764c343aff",
+        "split": "train",
+        "tokens": 506,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 985160000,
+        "source_hash": "ba6755a78cd6c62715ace9c8461b152fdae901a0f1a9c18898518e0406be4a77"
+      },
+      "index": 1,
+      "input_id": "msa_20820a754a58b9764c343aff",
+      "instance": "pdb_00007y36_N_+",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 506,
+      "pair_count": 138248,
+      "empty_poses": 0,
+      "slot": 202
+    },
+    {
+      "entry": {
+        "input_id": "msa_58f0890b7829d3f0175ab25f",
+        "split": "train",
+        "tokens": 715,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1083566000,
+        "source_hash": "2237dc71c14b893b2e9cd32664a7420f9a0ba076f8510c0234ae937d380d007f"
+      },
+      "index": 1,
+      "input_id": "msa_58f0890b7829d3f0175ab25f",
+      "instance": "pdb_00009cct_C_B",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2011",
+      "tokens": 715,
+      "pair_count": 138757,
+      "empty_poses": 0,
+      "slot": 203
+    },
+    {
+      "entry": {
+        "input_id": "msa_539c9ca2d8e1e06d243f1efc",
+        "split": "train",
+        "tokens": 573,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 940360000,
+        "source_hash": "9f89b41635bc06b3bb84bcc1df43d689b2c12194aee38c28d3919d70b0899cb5"
+      },
+      "index": 0,
+      "input_id": "msa_539c9ca2d8e1e06d243f1efc",
+      "instance": "pdb_00009kt7_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 573,
+      "pair_count": 139203,
+      "empty_poses": 0,
+      "slot": 204
+    },
+    {
+      "entry": {
+        "input_id": "msa_dad007d67cb7ae1429d4607d",
+        "split": "train",
+        "tokens": 478,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 962039000,
+        "source_hash": "f915f1c1b461bb465ece70a37e95012c67ba0fcbb5ee2093d0d2c1787056b6f7"
+      },
+      "index": 1,
+      "input_id": "msa_dad007d67cb7ae1429d4607d",
+      "instance": "pdb_00007wu3_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 478,
+      "pair_count": 139914,
+      "empty_poses": 0,
+      "slot": 205
+    },
+    {
+      "entry": {
+        "input_id": "msa_d9bc0133104e1ae4aa06fc9f",
+        "split": "train",
+        "tokens": 484,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 967373000,
+        "source_hash": "82e6911ff3730d17fc81158ed3155e1c69a1fcdfcec2032b1aab6e06c057cb53"
+      },
+      "index": 0,
+      "input_id": "msa_d9bc0133104e1ae4aa06fc9f",
+      "instance": "pdb_00008kh4_E_+",
+      "ref_chain1": "C",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 484,
+      "pair_count": 140094,
+      "empty_poses": 0,
+      "slot": 206
+    },
+    {
+      "entry": {
+        "input_id": "msa_d8ed82b3172c2a5387aaa865",
+        "split": "train",
+        "tokens": 340,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 834093000,
+        "source_hash": "fb69919b8c0fe889d37d342a2b4bac449a4c6da1571b5c986d05ddb7a5181898"
+      },
+      "index": 0,
+      "input_id": "msa_d8ed82b3172c2a5387aaa865",
+      "instance": "pdb_00008hbj_E_+",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:1232",
+      "tokens": 340,
+      "pair_count": 140294,
+      "empty_poses": 0,
+      "slot": 207
+    },
+    {
+      "entry": {
+        "input_id": "msa_bb8a02f20dfee1d61795ff29",
+        "split": "train",
+        "tokens": 639,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 971930000,
+        "source_hash": "86e0d462bf626f378c49c3d5bed189d32c9f1ba0e2ae4667cf22af1a2b3a9291"
+      },
+      "index": 0,
+      "input_id": "msa_bb8a02f20dfee1d61795ff29",
+      "instance": "pdb_00001e6j_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:10",
+      "tokens": 639,
+      "pair_count": 140827,
+      "empty_poses": 0,
+      "slot": 208
+    },
+    {
+      "entry": {
+        "input_id": "msa_0a446e4c840097e4328f86bd",
+        "split": "train",
+        "tokens": 569,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 933920000,
+        "source_hash": "adfaf935ed0d1b518c8902fa987639d4d623aa0a30bb9e3b304754da44ad5f4a"
+      },
+      "index": 0,
+      "input_id": "msa_0a446e4c840097e4328f86bd",
+      "instance": "pdb_00007y24_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 569,
+      "pair_count": 141009,
+      "empty_poses": 0,
+      "slot": 209
+    },
+    {
+      "entry": {
+        "input_id": "msa_e90ed16a6e7e4922f3a052c1",
+        "split": "train",
+        "tokens": 308,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 719454000,
+        "source_hash": "b15788d89dade78e7a00f62eab6a44518906d9811ad0cb9692f8258361cd3c39"
+      },
+      "index": 0,
+      "input_id": "msa_e90ed16a6e7e4922f3a052c1",
+      "instance": "pdb_00009kyz_A_B",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 308,
+      "pair_count": 141970,
+      "empty_poses": 0,
+      "slot": 210
+    },
+    {
+      "entry": {
+        "input_id": "msa_6123c02855760feca6eb2034",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 14,
+        "estimated_peak_bytes": 939800000,
+        "source_hash": "2a869d81db1875d2ef6103c54906584f25f0aae2cbeda62af78921e4bf19bb93"
+      },
+      "index": 11,
+      "input_id": "msa_6123c02855760feca6eb2034",
+      "instance": "pdb_00008g94_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 576,
+      "pair_count": 142230,
+      "empty_poses": 0,
+      "slot": 211
+    },
+    {
+      "entry": {
+        "input_id": "msa_e6251c556a45f140dd2e5b98",
+        "split": "train",
+        "tokens": 569,
+        "poses": 450,
+        "interfaces": 5,
+        "estimated_peak_bytes": 932387000,
+        "source_hash": "fcb03ca98dca3b74a7cc46989c811c66042a0c5dc8848c47845d0b771a064bb9"
+      },
+      "index": 0,
+      "input_id": "msa_e6251c556a45f140dd2e5b98",
+      "instance": "pdb_00008g59_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 569,
+      "pair_count": 142617,
+      "empty_poses": 0,
+      "slot": 212
+    },
+    {
+      "entry": {
+        "input_id": "msa_79fa5bfadb9961960f9847a6",
+        "split": "train",
+        "tokens": 1692,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 2486786000,
+        "source_hash": "fdca774f86989377f1c1b46d589a344516da688f34a3e0e520c12e89eeed576c"
+      },
+      "index": 1,
+      "input_id": "msa_79fa5bfadb9961960f9847a6",
+      "instance": "pdb_00008z6t_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 1692,
+      "pair_count": 142907,
+      "empty_poses": 0,
+      "slot": 213
+    },
+    {
+      "entry": {
+        "input_id": "msa_41e9659519d250eab32f0b86",
+        "split": "train",
+        "tokens": 573,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 940360000,
+        "source_hash": "3ae97486ab15b91fea6b919518fddc3006395eb28b175399eb0e0cc4bf80586a"
+      },
+      "index": 1,
+      "input_id": "msa_41e9659519d250eab32f0b86",
+      "instance": "pdb_00008xml_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 573,
+      "pair_count": 143247,
+      "empty_poses": 0,
+      "slot": 214
+    },
+    {
+      "entry": {
+        "input_id": "msa_481fd8752acb87a6b77306f9",
+        "split": "train",
+        "tokens": 575,
+        "poses": 450,
+        "interfaces": 5,
+        "estimated_peak_bytes": 939800000,
+        "source_hash": "ffde7e59af7407b62d85f50732dd6a01cc494bde21de544e7a40bc10e6d25af3"
+      },
+      "index": 4,
+      "input_id": "msa_481fd8752acb87a6b77306f9",
+      "instance": "pdb_00008jt6_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 575,
+      "pair_count": 143953,
+      "empty_poses": 0,
+      "slot": 215
+    },
+    {
+      "entry": {
+        "input_id": "msa_b6e48910113caff4b197e73a",
+        "split": "train",
+        "tokens": 571,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 935600000,
+        "source_hash": "8f51aa1b0c3554ca6b5eee46025f826c3d7c95bc211939a4a954ba4a0e9339c7"
+      },
+      "index": 0,
+      "input_id": "msa_b6e48910113caff4b197e73a",
+      "instance": "pdb_00008k4s_D1_D2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 571,
+      "pair_count": 144231,
+      "empty_poses": 0,
+      "slot": 216
+    },
+    {
+      "entry": {
+        "input_id": "msa_c8da40a115823050c4275e54",
+        "split": "train",
+        "tokens": 634,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 956908000,
+        "source_hash": "cc1da2c8f0a640983a86cc4d3f197d71ecc236ac9c3a58ee428c31af06f187ad"
+      },
+      "index": 0,
+      "input_id": "msa_c8da40a115823050c4275e54",
+      "instance": "pdb_00007y3o_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 634,
+      "pair_count": 144660,
+      "empty_poses": 0,
+      "slot": 217
+    },
+    {
+      "entry": {
+        "input_id": "msa_6ee42b2f89b66d5d2454b8a9",
+        "split": "train",
+        "tokens": 495,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 980498000,
+        "source_hash": "e60e834b8f28772b5f03106de89b6f1fa21d958683a28141c8925fba36ffdefc"
+      },
+      "index": 0,
+      "input_id": "msa_6ee42b2f89b66d5d2454b8a9",
+      "instance": "pdb_00007xp4_N_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:165,1072",
+      "tokens": 495,
+      "pair_count": 144814,
+      "empty_poses": 0,
+      "slot": 218
+    },
+    {
+      "entry": {
+        "input_id": "msa_192d4fb68e936afdefd03a48",
+        "split": "train",
+        "tokens": 402,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 770414000,
+        "source_hash": "5ab8740f442bcbe0bb04a389ae2ff6b5199bb837827fb8d27175cb8279aa8239"
+      },
+      "index": 0,
+      "input_id": "msa_192d4fb68e936afdefd03a48",
+      "instance": "pdb_00006z6v_G_+",
+      "ref_chain1": "B",
+      "ref_chain2": "G",
+      "group": "merged:1266",
+      "tokens": 402,
+      "pair_count": 145561,
+      "empty_poses": 0,
+      "slot": 219
+    },
+    {
+      "entry": {
+        "input_id": "msa_3ef9e8c5d93b00bbea452314",
+        "split": "train",
+        "tokens": 577,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 942215000,
+        "source_hash": "3f517aaca3f1f8e4e20d1f6e9729e598ca2fc2827b54cd462aa021376a168f0a"
+      },
+      "index": 3,
+      "input_id": "msa_3ef9e8c5d93b00bbea452314",
+      "instance": "pdb_00008jxv_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 577,
+      "pair_count": 145718,
+      "empty_poses": 0,
+      "slot": 220
+    },
+    {
+      "entry": {
+        "input_id": "msa_5c5489e8ebc6f24e60e49157",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 17,
+        "estimated_peak_bytes": 939800000,
+        "source_hash": "9f87182e46f70a7fff33a014107afe3c47aff84c8feaaa7c15e6082195f13d00"
+      },
+      "index": 6,
+      "input_id": "msa_5c5489e8ebc6f24e60e49157",
+      "instance": "pdb_00007w55_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 576,
+      "pair_count": 146277,
+      "empty_poses": 0,
+      "slot": 221
+    },
+    {
+      "entry": {
+        "input_id": "msa_7ad6daff3024077ffbcf7510",
+        "split": "train",
+        "tokens": 428,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 817895000,
+        "source_hash": "66b1bb896f758d364f8b59e25cb12396b996e9749bc90dfeb73d4d8c7ab55f08"
+      },
+      "index": 0,
+      "input_id": "msa_7ad6daff3024077ffbcf7510",
+      "instance": "pdb_00007whz_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 428,
+      "pair_count": 146302,
+      "empty_poses": 0,
+      "slot": 222
+    },
+    {
+      "entry": {
+        "input_id": "msa_bce82cf1b520e9a68d57f5c0",
+        "split": "train",
+        "tokens": 727,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1079660000,
+        "source_hash": "4ab29d9ecfd3ef69c22c1d3bdef23c96019b262f040ee23e405b50f5cdb120e1"
+      },
+      "index": 0,
+      "input_id": "msa_bce82cf1b520e9a68d57f5c0",
+      "instance": "pdb_00009n4f_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 727,
+      "pair_count": 146512,
+      "empty_poses": 0,
+      "slot": 223
+    },
+    {
+      "entry": {
+        "input_id": "msa_2c296f287f368d79a7dc96b6",
+        "split": "train",
+        "tokens": 579,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 947045000,
+        "source_hash": "05e55fab7549764a2d70f47d2ecdff471f30b8ffe488c898f3ae651a91681cc8"
+      },
+      "index": 0,
+      "input_id": "msa_2c296f287f368d79a7dc96b6",
+      "instance": "pdb_00007vla_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 579,
+      "pair_count": 146999,
+      "empty_poses": 0,
+      "slot": 224
+    },
+    {
+      "entry": {
+        "input_id": "msa_593a3c9c4a75074226513ab9",
+        "split": "train",
+        "tokens": 588,
+        "poses": 450,
+        "interfaces": 24,
+        "estimated_peak_bytes": 951532000,
+        "source_hash": "536f40d620e469edb40e0c7b4d24c404009d362938b21f6b509131d2b2c1e170"
+      },
+      "index": 11,
+      "input_id": "msa_593a3c9c4a75074226513ab9",
+      "instance": "pdb_00007tuz_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 588,
+      "pair_count": 147259,
+      "empty_poses": 0,
+      "slot": 225
+    },
+    {
+      "entry": {
+        "input_id": "msa_697813f405c0e49e51fd8011",
+        "split": "train",
+        "tokens": 576,
+        "poses": 450,
+        "interfaces": 22,
+        "estimated_peak_bytes": 941368000,
+        "source_hash": "6a37b9b5fc1bc65b3d7e2841276ed48038762fbe683470f4aafcc89baf6408ff"
+      },
+      "index": 17,
+      "input_id": "msa_697813f405c0e49e51fd8011",
+      "instance": "pdb_00009ego_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 576,
+      "pair_count": 147369,
+      "empty_poses": 0,
+      "slot": 226
+    },
+    {
+      "entry": {
+        "input_id": "msa_e31e97b43704578ae20d6da8",
+        "split": "train",
+        "tokens": 593,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 959876000,
+        "source_hash": "f7373670136078f09361ef2021b0b3cbf4a734e49d1b4cb96fc4f44a62a6d42b"
+      },
+      "index": 2,
+      "input_id": "msa_e31e97b43704578ae20d6da8",
+      "instance": "pdb_00009vo0_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 593,
+      "pair_count": 147632,
+      "empty_poses": 0,
+      "slot": 227
+    },
+    {
+      "entry": {
+        "input_id": "msa_bb326409a938346856a9305a",
+        "split": "train",
+        "tokens": 592,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 958238000,
+        "source_hash": "47346611431a995e4958921ea74748f02aedcda2c146365f22770a165036e483"
+      },
+      "index": 0,
+      "input_id": "msa_bb326409a938346856a9305a",
+      "instance": "pdb_00008yuu_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 592,
+      "pair_count": 147749,
+      "empty_poses": 0,
+      "slot": 228
+    },
+    {
+      "entry": {
+        "input_id": "msa_17b962fe43a35d573869ba40",
+        "split": "train",
+        "tokens": 245,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 755028000,
+        "source_hash": "b5abbecf1906b111881a5af8a1dd79bd42506576f51cb63a0d631e9abc1d6781"
+      },
+      "index": 1,
+      "input_id": "msa_17b962fe43a35d573869ba40",
+      "instance": "pdb_00002p4a_D_+",
+      "ref_chain1": "C",
+      "ref_chain2": "D",
+      "group": "merged:38",
+      "tokens": 245,
+      "pair_count": 148500,
+      "empty_poses": 0,
+      "slot": 229
+    },
+    {
+      "entry": {
+        "input_id": "msa_52b4964745d9ffc4961297c5",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 965840000,
+        "source_hash": "19f78bf02900169f7054cf4577a7b56b9f111140cd81fa90637b1aeb689b7370"
+      },
+      "index": 2,
+      "input_id": "msa_52b4964745d9ffc4961297c5",
+      "instance": "pdb_00009cm3_N1_N2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 607,
+      "pair_count": 148626,
+      "empty_poses": 0,
+      "slot": 230
+    },
+    {
+      "entry": {
+        "input_id": "msa_1cdda371ad663d0ced43f1cf",
+        "split": "train",
+        "tokens": 599,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 962564000,
+        "source_hash": "b3d484f061d08734833d446f10142ebabccc0845cf4a763598223de5eecac41e"
+      },
+      "index": 0,
+      "input_id": "msa_1cdda371ad663d0ced43f1cf",
+      "instance": "pdb_00009m1o_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 599,
+      "pair_count": 148710,
+      "empty_poses": 0,
+      "slot": 231
+    },
+    {
+      "entry": {
+        "input_id": "msa_3dde39be9484130198d34588",
+        "split": "train",
+        "tokens": 589,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 952379000,
+        "source_hash": "0ab8b79b83eb721f96fe67eba3142a2b8c2d5b1dc5e8e2cf9d10706ff33dca7f"
+      },
+      "index": 2,
+      "input_id": "msa_3dde39be9484130198d34588",
+      "instance": "pdb_00009ygz_H1_H2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 589,
+      "pair_count": 149022,
+      "empty_poses": 0,
+      "slot": 232
+    },
+    {
+      "entry": {
+        "input_id": "msa_27b60a9e84b874b864c8211b",
+        "split": "train",
+        "tokens": 583,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 947297000,
+        "source_hash": "4da229b794eecd008fa958eee0c693a5435409b106498bfba190448917799bda"
+      },
+      "index": 3,
+      "input_id": "msa_27b60a9e84b874b864c8211b",
+      "instance": "pdb_00008jd6_D1_D2",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:165,1072",
+      "tokens": 583,
+      "pair_count": 149439,
+      "empty_poses": 0,
+      "slot": 233
+    },
+    {
+      "entry": {
+        "input_id": "msa_670fae536dba9307dc91a80b",
+        "split": "train",
+        "tokens": 582,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 949628000,
+        "source_hash": "7d5d2f268ddbfdf092a1e35204cbb2a5e1401f1ad6d84080c6d2541bb344b15d"
+      },
+      "index": 0,
+      "input_id": "msa_670fae536dba9307dc91a80b",
+      "instance": "pdb_00009axf_H1_H2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 582,
+      "pair_count": 149667,
+      "empty_poses": 0,
+      "slot": 234
+    },
+    {
+      "entry": {
+        "input_id": "msa_ec1af78e467d7face393a931",
+        "split": "train",
+        "tokens": 268,
+        "poses": 450,
+        "interfaces": 17,
+        "estimated_peak_bytes": 773165000,
+        "source_hash": "600ff9e8178ced0e020e76a2beb162bfb607e44d77f66f68d1678c749c162f79"
+      },
+      "index": 5,
+      "input_id": "msa_ec1af78e467d7face393a931",
+      "instance": "pdb_00008k33_M_+",
+      "ref_chain1": "L",
+      "ref_chain2": "M",
+      "group": "merged:1510",
+      "tokens": 268,
+      "pair_count": 149710,
+      "empty_poses": 0,
+      "slot": 235
+    },
+    {
+      "entry": {
+        "input_id": "msa_a37cfc994f7ae4abc94f3cc4",
+        "split": "train",
+        "tokens": 586,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 949838000,
+        "source_hash": "8200b3bfa27b7d7c702ab604633ba7cf8dfd0682e804ed3e234c310552ca4b1a"
+      },
+      "index": 0,
+      "input_id": "msa_a37cfc994f7ae4abc94f3cc4",
+      "instance": "pdb_00009m54_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 586,
+      "pair_count": 149766,
+      "empty_poses": 0,
+      "slot": 236
+    },
+    {
+      "entry": {
+        "input_id": "msa_ff76dd996e831f9668124387",
+        "split": "train",
+        "tokens": 449,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 830810000,
+        "source_hash": "c67b3ec5814da0a47c441d446abe47bf152f07ebbdef595a163ff1ecc7c40801"
+      },
+      "index": 0,
+      "input_id": "msa_ff76dd996e831f9668124387",
+      "instance": "pdb_00009lrh_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:1755",
+      "tokens": 449,
+      "pair_count": 150186,
+      "empty_poses": 0,
+      "slot": 237
+    },
+    {
+      "entry": {
+        "input_id": "msa_bebd3cfb8badc9976e8f2f3f",
+        "split": "train",
+        "tokens": 582,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 944840000,
+        "source_hash": "239c5a70899b1f9f3e89d5c1d477a7b6b095235f60b635cead4d4163b600bc59"
+      },
+      "index": 0,
+      "input_id": "msa_bebd3cfb8badc9976e8f2f3f",
+      "instance": "pdb_000024xy_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 582,
+      "pair_count": 150633,
+      "empty_poses": 0,
+      "slot": 238
+    },
+    {
+      "entry": {
+        "input_id": "msa_00fd878ee21ab65e8505e514",
+        "split": "train",
+        "tokens": 335,
+        "poses": 450,
+        "interfaces": 9,
+        "estimated_peak_bytes": 833750000,
+        "source_hash": "9cb9b9a437d805ec30b1ea1bdc72b04cebc479e3f04ffb1b79cda7a199f09617"
+      },
+      "index": 1,
+      "input_id": "msa_00fd878ee21ab65e8505e514",
+      "instance": "pdb_00007oay_DDD_+",
+      "ref_chain1": "C",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 335,
+      "pair_count": 150977,
+      "empty_poses": 0,
+      "slot": 239
+    },
+    {
+      "entry": {
+        "input_id": "msa_6f4adf154befd04dfe677ccb",
+        "split": "train",
+        "tokens": 768,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1162008000,
+        "source_hash": "fe743bb8416b8cb890384015ef5f2123a4570ce5ea3b60b05389bc7fd4759e76"
+      },
+      "index": 1,
+      "input_id": "msa_6f4adf154befd04dfe677ccb",
+      "instance": "pdb_00001qfu_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 768,
+      "pair_count": 151289,
+      "empty_poses": 0,
+      "slot": 240
+    },
+    {
+      "entry": {
+        "input_id": "msa_d61f9f7782c28a570c22fcd2",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 19,
+        "estimated_peak_bytes": 965840000,
+        "source_hash": "3154432cf5e4e3503db36efdbdacf464df08d65ecdc4e6f1abd3b6f00830bf83"
+      },
+      "index": 6,
+      "input_id": "msa_d61f9f7782c28a570c22fcd2",
+      "instance": "pdb_00008wwj_E1_E2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 607,
+      "pair_count": 151347,
+      "empty_poses": 0,
+      "slot": 241
+    },
+    {
+      "entry": {
+        "input_id": "msa_bc8abc3fa1f5b19878e0a286",
+        "split": "train",
+        "tokens": 608,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 969319000,
+        "source_hash": "7994d088929bd00fdf86b3a821b66e0f30939a85d1c1b825dcb6e69f0f4aeedd"
+      },
+      "index": 0,
+      "input_id": "msa_bc8abc3fa1f5b19878e0a286",
+      "instance": "pdb_00008j20_B1_B2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 608,
+      "pair_count": 151813,
+      "empty_poses": 0,
+      "slot": 242
+    },
+    {
+      "entry": {
+        "input_id": "msa_92d73740ceb0f01f9efa34e5",
+        "split": "train",
+        "tokens": 588,
+        "poses": 450,
+        "interfaces": 7,
+        "estimated_peak_bytes": 948214000,
+        "source_hash": "f58389a9397a89355466a7e46447665512d8c35e390d3619dde26922af10ca02"
+      },
+      "index": 5,
+      "input_id": "msa_92d73740ceb0f01f9efa34e5",
+      "instance": "pdb_00009wvx_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 588,
+      "pair_count": 151848,
+      "empty_poses": 0,
+      "slot": 243
+    },
+    {
+      "entry": {
+        "input_id": "msa_def9dcdad2c5636ebb10db87",
+        "split": "train",
+        "tokens": 590,
+        "poses": 450,
+        "interfaces": 12,
+        "estimated_peak_bytes": 954878000,
+        "source_hash": "10539ffe88cad39460a439ebe7f4b5d365799871e1b6f184a990e3e606251e81"
+      },
+      "index": 8,
+      "input_id": "msa_def9dcdad2c5636ebb10db87",
+      "instance": "pdb_00009k26_S1_S2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 590,
+      "pair_count": 152488,
+      "empty_poses": 0,
+      "slot": 244
+    },
+    {
+      "entry": {
+        "input_id": "msa_4b365fec2f9e7dabc556f768",
+        "split": "train",
+        "tokens": 584,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 950489000,
+        "source_hash": "0e8aafd8c49b6bc35ac592b5633e18e3e6c933085950cc04cdc97a18f6ca41aa"
+      },
+      "index": 5,
+      "input_id": "msa_4b365fec2f9e7dabc556f768",
+      "instance": "pdb_00008fx5_H1_H2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 584,
+      "pair_count": 152700,
+      "empty_poses": 0,
+      "slot": 245
+    },
+    {
+      "entry": {
+        "input_id": "msa_74de876157cea46ae5cce6ec",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 964041000,
+        "source_hash": "801def81f4247ba5e7b7bac1871ca59139ebb6e859005db56130b1e160cab297"
+      },
+      "index": 0,
+      "input_id": "msa_74de876157cea46ae5cce6ec",
+      "instance": "pdb_00008j23_F1_F2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 607,
+      "pair_count": 152951,
+      "empty_poses": 0,
+      "slot": 246
+    },
+    {
+      "entry": {
+        "input_id": "msa_cee4ad3544e1fe529a04ee47",
+        "split": "train",
+        "tokens": 284,
+        "poses": 450,
+        "interfaces": 7,
+        "estimated_peak_bytes": 790301000,
+        "source_hash": "f8ae212ffc9b1b051f047f616e9a0023347d07843d2cba8e95535cc25d902bdb"
+      },
+      "index": 1,
+      "input_id": "msa_cee4ad3544e1fe529a04ee47",
+      "instance": "pdb_00008yaf_C_+",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:1510",
+      "tokens": 284,
+      "pair_count": 153483,
+      "empty_poses": 0,
+      "slot": 247
+    },
+    {
+      "entry": {
+        "input_id": "msa_1678ff20a0388fb8ceed0e05",
+        "split": "train",
+        "tokens": 760,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 936650000,
+        "source_hash": "9381487a849eaaa5bd7b448a9c616f9e3f7506eeb9eb9c0173884415cd559e67"
+      },
+      "index": 2,
+      "input_id": "msa_1678ff20a0388fb8ceed0e05",
+      "instance": "pdb_00006ey6_K_+",
+      "ref_chain1": "C",
+      "ref_chain2": "K",
+      "group": "merged:708",
+      "tokens": 760,
+      "pair_count": 153898,
+      "empty_poses": 0,
+      "slot": 248
+    },
+    {
+      "entry": {
+        "input_id": "msa_d4de78100873238eabc52c40",
+        "split": "train",
+        "tokens": 589,
+        "poses": 450,
+        "interfaces": 30,
+        "estimated_peak_bytes": 950720000,
+        "source_hash": "a38e2bba0b578ccb30ee2f257068d4227a06d05c8d82f406d6517e10efa33df1"
+      },
+      "index": 22,
+      "input_id": "msa_d4de78100873238eabc52c40",
+      "instance": "pdb_00009vax_D1_D2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:165,1072",
+      "tokens": 589,
+      "pair_count": 154423,
+      "empty_poses": 0,
+      "slot": 249
+    },
+    {
+      "entry": {
+        "input_id": "msa_e54467e09b673eb1b6335383",
+        "split": "train",
+        "tokens": 771,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1168427000,
+        "source_hash": "f61e959160ec5e1ebf8c3b52c1d5e7eb94225c58d4bcedaf8d821a8ff25fc874"
+      },
+      "index": 0,
+      "input_id": "msa_e54467e09b673eb1b6335383",
+      "instance": "pdb_00004ag4_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:408",
+      "tokens": 771,
+      "pair_count": 155374,
+      "empty_poses": 0,
+      "slot": 250
+    },
+    {
+      "entry": {
+        "input_id": "msa_9737551fc6fd5295b83f8431",
+        "split": "train",
+        "tokens": 622,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 932072000,
+        "source_hash": "9726de679e5b216ee0ef2b1ac38a1839fe9b8016d2c03f84016c09d9e192000a"
+      },
+      "index": 5,
+      "input_id": "msa_9737551fc6fd5295b83f8431",
+      "instance": "pdb_00002i9l_H_G",
+      "ref_chain1": "H",
+      "ref_chain2": "L",
+      "group": "merged:181",
+      "tokens": 622,
+      "pair_count": 156457,
+      "empty_poses": 0,
+      "slot": 251
+    },
+    {
+      "entry": {
+        "input_id": "msa_d4415abe1200d7560ff92104",
+        "split": "train",
+        "tokens": 654,
+        "poses": 450,
+        "interfaces": 10,
+        "estimated_peak_bytes": 877164000,
+        "source_hash": "3806f0bb8063696f9b6fea3d2ede1fa6df22375cc26901b55f68e4cc8a18673e"
+      },
+      "index": 0,
+      "input_id": "msa_d4415abe1200d7560ff92104",
+      "instance": "pdb_00002wzp_E_+",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:209",
+      "tokens": 654,
+      "pair_count": 157027,
+      "empty_poses": 1,
+      "slot": 252
+    },
+    {
+      "entry": {
+        "input_id": "msa_19053f59abb461f75b691e06",
+        "split": "train",
+        "tokens": 537,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 802096000,
+        "source_hash": "951c1f848ca899bd81d2e105087317586ae56ef2502c4ecefd05b1398941b460"
+      },
+      "index": 0,
+      "input_id": "msa_19053f59abb461f75b691e06",
+      "instance": "pdb_00009f91_A_B",
+      "ref_chain1": "C",
+      "ref_chain2": "F",
+      "group": "merged:775",
+      "tokens": 537,
+      "pair_count": 157127,
+      "empty_poses": 0,
+      "slot": 253
+    },
+    {
+      "entry": {
+        "input_id": "msa_b4b857d33c496b4bb7a38705",
+        "split": "train",
+        "tokens": 227,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 740090000,
+        "source_hash": "efc67dda79e1682c289c9fae9e3541a5eaf574da6cab8871402153cd643ebd72"
+      },
+      "index": 0,
+      "input_id": "msa_b4b857d33c496b4bb7a38705",
+      "instance": "pdb_00005e5m_H_+",
+      "ref_chain1": "G",
+      "ref_chain2": "H",
+      "group": "merged:591",
+      "tokens": 227,
+      "pair_count": 158291,
+      "empty_poses": 0,
+      "slot": 254
+    },
+    {
+      "entry": {
+        "input_id": "msa_67958b56718f1e61115db109",
+        "split": "train",
+        "tokens": 1432,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1679070000,
+        "source_hash": "2801e572d9c1fd3cd04dbc28e3d9f8c97f103eef02ffc39b9030f9ee71497eed"
+      },
+      "index": 0,
+      "input_id": "msa_67958b56718f1e61115db109",
+      "instance": "pdb_00007xh8_B_C",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 1432,
+      "pair_count": 158979,
+      "empty_poses": 0,
+      "slot": 255
+    },
+    {
+      "entry": {
+        "input_id": "msa_ee989acb14529bb28635986c",
+        "split": "train",
+        "tokens": 697,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 1212408000,
+        "source_hash": "546bd408b4e8af2feccc540ae3f043164b680ef0dcd4ae5a15171897e7a86a6f"
+      },
+      "index": 3,
+      "input_id": "msa_ee989acb14529bb28635986c",
+      "instance": "pdb_00009ucl_E_+",
+      "ref_chain1": "E",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 697,
+      "pair_count": 160850,
+      "empty_poses": 0,
+      "slot": 256
+    },
+    {
+      "entry": {
+        "input_id": "msa_8066edf71304eaee76b96135",
+        "split": "train",
+        "tokens": 472,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 854750000,
+        "source_hash": "28136ae45e61766a71522f6f15c00df7780496a5adbaeb4e6192b14393bb96cf"
+      },
+      "index": 0,
+      "input_id": "msa_8066edf71304eaee76b96135",
+      "instance": "pdb_00007wqv_L1_L2",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 472,
+      "pair_count": 161467,
+      "empty_poses": 0,
+      "slot": 257
+    },
+    {
+      "entry": {
+        "input_id": "msa_c6d2ae36b18d3cfbc1e29a07",
+        "split": "train",
+        "tokens": 1550,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 2359120000,
+        "source_hash": "e3309f36eec343623bb933fd59e50e4f3e3e5ee27813a2ac813a81ac72a08780"
+      },
+      "index": 0,
+      "input_id": "msa_c6d2ae36b18d3cfbc1e29a07",
+      "instance": "pdb_00008ywx_E_D",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 1550,
+      "pair_count": 163103,
+      "empty_poses": 0,
+      "slot": 258
+    },
+    {
+      "entry": {
+        "input_id": "msa_2d62e05dd4cc0a6728bd4dab",
+        "split": "train",
+        "tokens": 643,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 973568000,
+        "source_hash": "f1bccaa4cb2d15ccb1626a8c0c368def5727935d178d024045b4dc2228c06e91"
+      },
+      "index": 1,
+      "input_id": "msa_2d62e05dd4cc0a6728bd4dab",
+      "instance": "pdb_00003b2u_T_U",
+      "ref_chain1": "T",
+      "ref_chain2": "U",
+      "group": "merged:2,1061",
+      "tokens": 643,
+      "pair_count": 164341,
+      "empty_poses": 0,
+      "slot": 259
+    },
+    {
+      "entry": {
+        "input_id": "msa_db24ffe6269d5fdaa4ad6a5d",
+        "split": "train",
+        "tokens": 532,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 802096000,
+        "source_hash": "00f74fb4adc5c6b5d8dedc45f5d9b9609b6101336a1a8f870d314751b5cd7d2d"
+      },
+      "index": 0,
+      "input_id": "msa_db24ffe6269d5fdaa4ad6a5d",
+      "instance": "pdb_00009f91_E_F",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:775",
+      "tokens": 532,
+      "pair_count": 164936,
+      "empty_poses": 0,
+      "slot": 260
+    },
+    {
+      "entry": {
+        "input_id": "msa_4bf09e408783d0a140ef9693",
+        "split": "train",
+        "tokens": 601,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 916084000,
+        "source_hash": "7a934629f9b1ab081e168b1f273b749d7748741fb1074807a4c4d591ea4d64bd"
+      },
+      "index": 0,
+      "input_id": "msa_4bf09e408783d0a140ef9693",
+      "instance": "pdb_00004jpk_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:45",
+      "tokens": 601,
+      "pair_count": 165472,
+      "empty_poses": 0,
+      "slot": 261
+    },
+    {
+      "entry": {
+        "input_id": "msa_eb8f0376f27395218254c174",
+        "split": "train",
+        "tokens": 655,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 979448000,
+        "source_hash": "2ac32008179c24c52606ff387b85c3fad7d4337e3201d667b175805079a72dec"
+      },
+      "index": 0,
+      "input_id": "msa_eb8f0376f27395218254c174",
+      "instance": "pdb_00007m6d_A_B",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 655,
+      "pair_count": 166634,
+      "empty_poses": 0,
+      "slot": 262
+    },
+    {
+      "entry": {
+        "input_id": "msa_ea68aae72fa4f3ca8255b1e1",
+        "split": "train",
+        "tokens": 492,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 756855000,
+        "source_hash": "7d6333ba278e333e256d141231c097d8486d39a252b8ab7224b18a2a2bfaa005"
+      },
+      "index": 0,
+      "input_id": "msa_ea68aae72fa4f3ca8255b1e1",
+      "instance": "pdb_00006s3d_E_F",
+      "ref_chain1": "E",
+      "ref_chain2": "K",
+      "group": "merged:520",
+      "tokens": 492,
+      "pair_count": 167329,
+      "empty_poses": 0,
+      "slot": 263
+    },
+    {
+      "entry": {
+        "input_id": "msa_4cef72fdea1dd3b71f55777a",
+        "split": "train",
+        "tokens": 637,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 961395000,
+        "source_hash": "0b2618e6bf554d059dc39aea0f92c4aafdad5049dc87e15bda28bfb1f21318d7"
+      },
+      "index": 0,
+      "input_id": "msa_4cef72fdea1dd3b71f55777a",
+      "instance": "pdb_00009cpp_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 637,
+      "pair_count": 167671,
+      "empty_poses": 0,
+      "slot": 264
+    },
+    {
+      "entry": {
+        "input_id": "msa_ba9b99b06939d6007e71b9f0",
+        "split": "train",
+        "tokens": 243,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 752942000,
+        "source_hash": "00e8bd7cc97b2abf464b0866d32c6690d45ea470f8fa1f2c70ff0b1574ab7fa8"
+      },
+      "index": 0,
+      "input_id": "msa_ba9b99b06939d6007e71b9f0",
+      "instance": "pdb_00002i26_P_+",
+      "ref_chain1": "E",
+      "ref_chain2": "F",
+      "group": "merged:4",
+      "tokens": 243,
+      "pair_count": 168617,
+      "empty_poses": 0,
+      "slot": 265
+    },
+    {
+      "entry": {
+        "input_id": "msa_650db4ce3c4954431ef3d264",
+        "split": "train",
+        "tokens": 416,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 806170000,
+        "source_hash": "5590167a555ba466e461a5c0df51ae240e460e4d9d353d30aa232e32f1631c42"
+      },
+      "index": 0,
+      "input_id": "msa_650db4ce3c4954431ef3d264",
+      "instance": "pdb_00009l6c_D_F",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 416,
+      "pair_count": 171287,
+      "empty_poses": 0,
+      "slot": 266
+    },
+    {
+      "entry": {
+        "input_id": "msa_20e61352350f9a9ffa5a83fe",
+        "split": "train",
+        "tokens": 807,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1246904000,
+        "source_hash": "456601d0bdb278022ff722e2916cb6d545d8e6183d4e9f99e5dd6af24f98613b"
+      },
+      "index": 0,
+      "input_id": "msa_20e61352350f9a9ffa5a83fe",
+      "instance": "pdb_00008go8_H_L",
+      "ref_chain1": "A",
+      "ref_chain2": "E",
+      "group": "merged:564",
+      "tokens": 807,
+      "pair_count": 171633,
+      "empty_poses": 0,
+      "slot": 267
+    },
+    {
+      "entry": {
+        "input_id": "msa_84cec5a79a8fd2f2e4378d10",
+        "split": "train",
+        "tokens": 869,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 1287938000,
+        "source_hash": "d9ebb3ef3a86ce90b2b73a1abef8b0a3286149d5dfd72a64e6ca8d7fa8ddc07f"
+      },
+      "index": 0,
+      "input_id": "msa_84cec5a79a8fd2f2e4378d10",
+      "instance": "pdb_00009dvq_G_+",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:412",
+      "tokens": 869,
+      "pair_count": 172662,
+      "empty_poses": 0,
+      "slot": 268
+    },
+    {
+      "entry": {
+        "input_id": "msa_6d29ed49ae744aaf1e7f17ab",
+        "split": "train",
+        "tokens": 684,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1037660000,
+        "source_hash": "d71fcc5da3a9a482304f5480724d23e9ce4c510253abcbff66daa636a90f4cfe"
+      },
+      "index": 4,
+      "input_id": "msa_6d29ed49ae744aaf1e7f17ab",
+      "instance": "pdb_00008vgh_J_I",
+      "ref_chain1": "B",
+      "ref_chain2": "H",
+      "group": "merged:271",
+      "tokens": 684,
+      "pair_count": 173031,
+      "empty_poses": 1,
+      "slot": 269
+    },
+    {
+      "entry": {
+        "input_id": "msa_81f3402ca0c104a28d8f96fb",
+        "split": "train",
+        "tokens": 648,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 971440000,
+        "source_hash": "b3b64212685a6ca0ad61fb3ca9acdc8da46e5d009fcbc550e2f52c1a1e2ee5a7"
+      },
+      "index": 2,
+      "input_id": "msa_81f3402ca0c104a28d8f96fb",
+      "instance": "pdb_00009b82_P_O",
+      "ref_chain1": "M",
+      "ref_chain2": "N",
+      "group": "merged:2,1061",
+      "tokens": 648,
+      "pair_count": 174517,
+      "empty_poses": 0,
+      "slot": 270
+    },
+    {
+      "entry": {
+        "input_id": "msa_6d3a8f53ffed871657edf329",
+        "split": "train",
+        "tokens": 647,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 970005000,
+        "source_hash": "43cb3446518002f5197bb7a2858ce29ebf992ea82bfef2da74cd04e4512a59ea"
+      },
+      "index": 0,
+      "input_id": "msa_6d3a8f53ffed871657edf329",
+      "instance": "pdb_00009b82_N_M",
+      "ref_chain1": "J",
+      "ref_chain2": "K",
+      "group": "merged:2,1061",
+      "tokens": 647,
+      "pair_count": 175802,
+      "empty_poses": 0,
+      "slot": 271
+    },
+    {
+      "entry": {
+        "input_id": "msa_620a6f0738bc5014466dad78",
+        "split": "train",
+        "tokens": 633,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 955424000,
+        "source_hash": "7dd3282f2ac8486bdfdd6f505743e025bac6f26fc745cd4023169c2c648ef65c"
+      },
+      "index": 2,
+      "input_id": "msa_620a6f0738bc5014466dad78",
+      "instance": "pdb_00007zf9_A_B",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:2,1061",
+      "tokens": 633,
+      "pair_count": 176453,
+      "empty_poses": 0,
+      "slot": 272
+    },
+    {
+      "entry": {
+        "input_id": "msa_2330ae5405de42b96b0cd849",
+        "split": "train",
+        "tokens": 684,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1037660000,
+        "source_hash": "5261e83e8c43753222cbc69b85c682ae72ff0973d74457f74cd9b1457420032b"
+      },
+      "index": 3,
+      "input_id": "msa_2330ae5405de42b96b0cd849",
+      "instance": "pdb_00008vgi_H_G",
+      "ref_chain1": "A",
+      "ref_chain2": "H",
+      "group": "merged:271",
+      "tokens": 684,
+      "pair_count": 177164,
+      "empty_poses": 0,
+      "slot": 273
+    },
+    {
+      "entry": {
+        "input_id": "msa_c97f6bb6f2e2c0ce731db2b5",
+        "split": "train",
+        "tokens": 569,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1036260000,
+        "source_hash": "895fa9399f497e7b6b8df248900ad3ef923430f8f9765e744e461ab3dfc12378"
+      },
+      "index": 0,
+      "input_id": "msa_c97f6bb6f2e2c0ce731db2b5",
+      "instance": "pdb_00007zmn_C_+",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:1542",
+      "tokens": 569,
+      "pair_count": 178224,
+      "empty_poses": 0,
+      "slot": 274
+    },
+    {
+      "entry": {
+        "input_id": "msa_c863e39d40cc68d37b6218f6",
+        "split": "train",
+        "tokens": 489,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 734700000,
+        "source_hash": "45cb18bd5e3268b11f875251820c9f5e25425d158890ad56fffea09ec36135d9"
+      },
+      "index": 0,
+      "input_id": "msa_c863e39d40cc68d37b6218f6",
+      "instance": "pdb_00004ioi_B_A",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 489,
+      "pair_count": 178849,
+      "empty_poses": 0,
+      "slot": 275
+    },
+    {
+      "entry": {
+        "input_id": "msa_845dee7ddbe466c411639f98",
+        "split": "train",
+        "tokens": 572,
+        "poses": 450,
+        "interfaces": 6,
+        "estimated_peak_bytes": 939674000,
+        "source_hash": "4df3fee3494bd586e951232ba2cb1f8152014838da2ae3d65dd1926be67377b8"
+      },
+      "index": 4,
+      "input_id": "msa_845dee7ddbe466c411639f98",
+      "instance": "pdb_00009mqd_J_N",
+      "ref_chain1": "E",
+      "ref_chain2": "I",
+      "group": "merged:2,1061",
+      "tokens": 572,
+      "pair_count": 180058,
+      "empty_poses": 0,
+      "slot": 276
+    },
+    {
+      "entry": {
+        "input_id": "msa_86c449f945be868e0113a24c",
+        "split": "train",
+        "tokens": 780,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1219408000,
+        "source_hash": "ceec29dde1b5736f2a0411866e2230bc1185e7efcfc1374481f2bd8c4615c305"
+      },
+      "index": 1,
+      "input_id": "msa_86c449f945be868e0113a24c",
+      "instance": "pdb_00006ysq_H_+",
+      "ref_chain1": "D",
+      "ref_chain2": "H",
+      "group": "merged:1189",
+      "tokens": 780,
+      "pair_count": 180573,
+      "empty_poses": 0,
+      "slot": 277
+    },
+    {
+      "entry": {
+        "input_id": "msa_7f5bd014a2264781b4e028eb",
+        "split": "train",
+        "tokens": 585,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 927032000,
+        "source_hash": "4c3e68a1046aa177e21994f4aa3bbbff00af1f87e41654a5d283c6b6dbaba1ef"
+      },
+      "index": 0,
+      "input_id": "msa_7f5bd014a2264781b4e028eb",
+      "instance": "pdb_00008tzn_G_H",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:146",
+      "tokens": 585,
+      "pair_count": 181753,
+      "empty_poses": 0,
+      "slot": 278
+    },
+    {
+      "entry": {
+        "input_id": "msa_8efcc3813cce4ef9a60d4370",
+        "split": "train",
+        "tokens": 358,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 852335000,
+        "source_hash": "1d8dc01422d63d9f2a20087604bb42dca99034eb8d56121621ec4084821c3a77"
+      },
+      "index": 0,
+      "input_id": "msa_8efcc3813cce4ef9a60d4370",
+      "instance": "pdb_00008zer_H_+",
+      "ref_chain1": "G",
+      "ref_chain2": "H",
+      "group": "merged:2,1061",
+      "tokens": 358,
+      "pair_count": 183961,
+      "empty_poses": 0,
+      "slot": 279
+    },
+    {
+      "entry": {
+        "input_id": "msa_e8cda95939fd89687b2fd858",
+        "split": "train",
+        "tokens": 452,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 847358000,
+        "source_hash": "7e931c276e8045e62295b112430073e7b5552b9c0f75206cbc45718d778b77a3"
+      },
+      "index": 0,
+      "input_id": "msa_e8cda95939fd89687b2fd858",
+      "instance": "pdb_00009oi3_H_L",
+      "ref_chain1": "B",
+      "ref_chain2": "G",
+      "group": "merged:2,1061",
+      "tokens": 452,
+      "pair_count": 186443,
+      "empty_poses": 0,
+      "slot": 280
+    },
+    {
+      "entry": {
+        "input_id": "msa_afeb9452c29c2d910613bf6f",
+        "split": "train",
+        "tokens": 660,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 996402000,
+        "source_hash": "32c0a3a82d8f1ce0ae9dcc0e6d55a8000d585aae5b05d1655873633b4ca6f68e"
+      },
+      "index": 0,
+      "input_id": "msa_afeb9452c29c2d910613bf6f",
+      "instance": "pdb_00007xei_E_F",
+      "ref_chain1": "B",
+      "ref_chain2": "E",
+      "group": "merged:2,1061",
+      "tokens": 660,
+      "pair_count": 186541,
+      "empty_poses": 0,
+      "slot": 281
+    },
+    {
+      "entry": {
+        "input_id": "msa_c82455ea6f6df75b57584cf2",
+        "split": "train",
+        "tokens": 524,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1021133000,
+        "source_hash": "39f6e12b141f7aa0e42f2d06798561dc86a42f3d25d69e17b194c9183e55aa72"
+      },
+      "index": 1,
+      "input_id": "msa_c82455ea6f6df75b57584cf2",
+      "instance": "pdb_00005o0w_F_+",
+      "ref_chain1": "B",
+      "ref_chain2": "F",
+      "group": "merged:823",
+      "tokens": 524,
+      "pair_count": 188387,
+      "empty_poses": 0,
+      "slot": 282
+    },
+    {
+      "entry": {
+        "input_id": "msa_8b46a821bf5fad1f3fea88e0",
+        "split": "train",
+        "tokens": 734,
+        "poses": 450,
+        "interfaces": 8,
+        "estimated_peak_bytes": 1097888000,
+        "source_hash": "4a9110c06f45af15180e8482e184236bc93b61427b307298aa9ad90ca776c790"
+      },
+      "index": 2,
+      "input_id": "msa_8b46a821bf5fad1f3fea88e0",
+      "instance": "pdb_00008g3z_G_I",
+      "ref_chain1": "E",
+      "ref_chain2": "I",
+      "group": "merged:58",
+      "tokens": 734,
+      "pair_count": 189756,
+      "empty_poses": 0,
+      "slot": 283
+    },
+    {
+      "entry": {
+        "input_id": "msa_2ec205b205dbfb0974f9dd02",
+        "split": "train",
+        "tokens": 695,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1054061000,
+        "source_hash": "c7099eaa50cb4dceebd26e171c2770ed412fbae1bcf1a067e2b53aa3dae6c518"
+      },
+      "index": 0,
+      "input_id": "msa_2ec205b205dbfb0974f9dd02",
+      "instance": "pdb_00009k6j_A_B",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 695,
+      "pair_count": 191921,
+      "empty_poses": 0,
+      "slot": 284
+    },
+    {
+      "entry": {
+        "input_id": "msa_9b01ea92c6bbcac0023c7bb2",
+        "split": "train",
+        "tokens": 892,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 1261520000,
+        "source_hash": "6883e8282559b5e49bbe60df8e9ca099892321f2b0d8f6533ad5d8ce80c883cf"
+      },
+      "index": 0,
+      "input_id": "msa_9b01ea92c6bbcac0023c7bb2",
+      "instance": "pdb_00006itc_C_+",
+      "ref_chain1": "A",
+      "ref_chain2": "G",
+      "group": "merged:2,1061",
+      "tokens": 892,
+      "pair_count": 196136,
+      "empty_poses": 0,
+      "slot": 285
+    },
+    {
+      "entry": {
+        "input_id": "msa_82f8b76cc4caa6be0e734436",
+        "split": "train",
+        "tokens": 261,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 769196000,
+        "source_hash": "b79ec8dd5990ab428a9da0d441350982a65b406def6b06fcd0f7998a64b10651"
+      },
+      "index": 1,
+      "input_id": "msa_82f8b76cc4caa6be0e734436",
+      "instance": "pdb_00001jto_B_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:4",
+      "tokens": 261,
+      "pair_count": 196601,
+      "empty_poses": 0,
+      "slot": 286
+    },
+    {
+      "entry": {
+        "input_id": "msa_6ccfbcf6fd6afdb6c0bb8a6a",
+        "split": "train",
+        "tokens": 350,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 851432000,
+        "source_hash": "759fe8bc9472ba58b8129dfb449d4610f7ef5ffa66c831ff06bd340fae23d140"
+      },
+      "index": 0,
+      "input_id": "msa_6ccfbcf6fd6afdb6c0bb8a6a",
+      "instance": "pdb_00009lh2_B_+",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 350,
+      "pair_count": 200490,
+      "empty_poses": 0,
+      "slot": 287
+    },
+    {
+      "entry": {
+        "input_id": "msa_d3d8b4b51ebed85fdb0ab994",
+        "split": "train",
+        "tokens": 568,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 1033145000,
+        "source_hash": "8d392d8dadc8febf4553601054f02671e425b1f4eca6b80eefa16ed974da42d9"
+      },
+      "index": 0,
+      "input_id": "msa_d3d8b4b51ebed85fdb0ab994",
+      "instance": "pdb_00007m1h_B_+",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:313",
+      "tokens": 568,
+      "pair_count": 201402,
+      "empty_poses": 0,
+      "slot": 288
+    },
+    {
+      "entry": {
+        "input_id": "msa_a044caf72be80b24383704c8",
+        "split": "train",
+        "tokens": 351,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 852356000,
+        "source_hash": "0044f4fd36046b3763dace55dce3bd020496178cf4671fe9779aafede77b81e9"
+      },
+      "index": 0,
+      "input_id": "msa_a044caf72be80b24383704c8",
+      "instance": "pdb_00007fat_B_+",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2,1061",
+      "tokens": 351,
+      "pair_count": 205119,
+      "empty_poses": 0,
+      "slot": 289
+    },
+    {
+      "entry": {
+        "input_id": "msa_4d1b9dc1df4afd8cee7f9328",
+        "split": "train",
+        "tokens": 660,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1100653000,
+        "source_hash": "af72aa82c586f2843e272d861e8128cad647facfe8fec14310b03246e8a81728"
+      },
+      "index": 1,
+      "input_id": "msa_4d1b9dc1df4afd8cee7f9328",
+      "instance": "pdb_00007nvm_n_+",
+      "ref_chain1": "M",
+      "ref_chain2": "P",
+      "group": "merged:2316",
+      "tokens": 660,
+      "pair_count": 210015,
+      "empty_poses": 0,
+      "slot": 290
+    },
+    {
+      "entry": {
+        "input_id": "msa_b9438ddf04a21b59521dcea6",
+        "split": "train",
+        "tokens": 394,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 895616000,
+        "source_hash": "019e97a3daf0f332d26677b49d23955c129cb1dc7b948d145c6f1c44d64b5699"
+      },
+      "index": 0,
+      "input_id": "msa_b9438ddf04a21b59521dcea6",
+      "instance": "pdb_00009npt_G_+",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:70",
+      "tokens": 394,
+      "pair_count": 213911,
+      "empty_poses": 0,
+      "slot": 291
+    },
+    {
+      "entry": {
+        "input_id": "msa_28f696f2695d18264e1be609",
+        "split": "train",
+        "tokens": 311,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 808886000,
+        "source_hash": "d55297bd3b5766b74f16205804d9b9d4afdddc320515c43eee43eaf770df8c1c"
+      },
+      "index": 0,
+      "input_id": "msa_28f696f2695d18264e1be609",
+      "instance": "pdb_00008h91_D_+",
+      "ref_chain1": "B",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 311,
+      "pair_count": 221272,
+      "empty_poses": 0,
+      "slot": 292
+    },
+    {
+      "entry": {
+        "input_id": "msa_2f58089635a453c80ab9bd70",
+        "split": "train",
+        "tokens": 342,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 830320000,
+        "source_hash": "62ad7d393d2b7340ae6d3d1c5fd78beb580791bd84fa604db87d070608acb5d0"
+      },
+      "index": 0,
+      "input_id": "msa_2f58089635a453c80ab9bd70",
+      "instance": "pdb_00007fbj_D_+",
+      "ref_chain1": "C",
+      "ref_chain2": "D",
+      "group": "merged:2,1061",
+      "tokens": 342,
+      "pair_count": 222581,
+      "empty_poses": 0,
+      "slot": 293
+    },
+    {
+      "entry": {
+        "input_id": "msa_ec382b7cb37445da8ba282b3",
+        "split": "train",
+        "tokens": 929,
+        "poses": 450,
+        "interfaces": 14,
+        "estimated_peak_bytes": 1003871000,
+        "source_hash": "6150e916875c18c2a2311f610f199118234adddd4860f8ce6982788c33465d00"
+      },
+      "index": 2,
+      "input_id": "msa_ec382b7cb37445da8ba282b3",
+      "instance": "pdb_00009ffw_F_+",
+      "ref_chain1": "A",
+      "ref_chain2": "F",
+      "group": "merged:747",
+      "tokens": 929,
+      "pair_count": 230450,
+      "empty_poses": 0,
+      "slot": 294
+    },
+    {
+      "entry": {
+        "input_id": "msa_b6b8f309181ade7531cd9353",
+        "split": "train",
+        "tokens": 476,
+        "poses": 450,
+        "interfaces": 1,
+        "estimated_peak_bytes": 947381000,
+        "source_hash": "cac016adc932068efc024d894efab012aa52441c6529f0131d3d73d8bcf75431"
+      },
+      "index": 0,
+      "input_id": "msa_b6b8f309181ade7531cd9353",
+      "instance": "pdb_00008ukv_C_+",
+      "ref_chain1": "A",
+      "ref_chain2": "C",
+      "group": "merged:2,1061",
+      "tokens": 476,
+      "pair_count": 237741,
+      "empty_poses": 0,
+      "slot": 295
+    },
+    {
+      "entry": {
+        "input_id": "msa_8b93ddb959755260cd7cbf97",
+        "split": "train",
+        "tokens": 697,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 1115234000,
+        "source_hash": "7debb4b9cb990886a00857f9caa407521768c04062437deb14a5e8f3074cf354"
+      },
+      "index": 1,
+      "input_id": "msa_8b93ddb959755260cd7cbf97",
+      "instance": "pdb_00009iar_D_+",
+      "ref_chain1": "A",
+      "ref_chain2": "D",
+      "group": "merged:51",
+      "tokens": 697,
+      "pair_count": 238820,
+      "empty_poses": 0,
+      "slot": 296
+    },
+    {
+      "entry": {
+        "input_id": "msa_41e79a6e87de549afdbab4ce",
+        "split": "train",
+        "tokens": 879,
+        "poses": 450,
+        "interfaces": 4,
+        "estimated_peak_bytes": 1353717000,
+        "source_hash": "4bef547a236827f61d40a939e00704cb4033374b5c1cee0f12c02f2b424ceb0c"
+      },
+      "index": 0,
+      "input_id": "msa_41e79a6e87de549afdbab4ce",
+      "instance": "pdb_00008xc4_C_D",
+      "ref_chain1": "B",
+      "ref_chain2": "C",
+      "group": "merged:865",
+      "tokens": 879,
+      "pair_count": 268371,
+      "empty_poses": 0,
+      "slot": 297
+    },
+    {
+      "entry": {
+        "input_id": "msa_e570938910ab94c5c697a617",
+        "split": "train",
+        "tokens": 324,
+        "poses": 450,
+        "interfaces": 2,
+        "estimated_peak_bytes": 735680000,
+        "source_hash": "5558046c92a4ee928b0934f4c38d7489a74c9de150499f0402faf2223c304840"
+      },
+      "index": 0,
+      "input_id": "msa_e570938910ab94c5c697a617",
+      "instance": "pdb_000027uh_A_+",
+      "ref_chain1": "A",
+      "ref_chain2": "B",
+      "group": "merged:2441",
+      "tokens": 324,
+      "pair_count": 285435,
+      "empty_poses": 0,
+      "slot": 298
+    },
+    {
+      "entry": {
+        "input_id": "msa_03808aa09e172540d5978bf0",
+        "split": "train",
+        "tokens": 607,
+        "poses": 450,
+        "interfaces": 3,
+        "estimated_peak_bytes": 1084070000,
+        "source_hash": "2daeeb5fd10b231961688c5491f836de63843b734ee0f54d377f66efac0f0cc8"
+      },
+      "index": 2,
+      "input_id": "msa_03808aa09e172540d5978bf0",
+      "instance": "pdb_00008z7j_N_+",
+      "ref_chain1": "D",
+      "ref_chain2": "F",
+      "group": "merged:165,1072",
+      "tokens": 607,
+      "pair_count": 516191,
+      "empty_poses": 0,
+      "slot": 299
+    }
+  ],
+  "schedule": [
+    [
+      244,
+      245,
+      243
+    ],
+    [
+      105,
+      106,
+      107
+    ],
+    [
+      65,
+      64,
+      63
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      83,
+      82,
+      81
+    ],
+    [
+      272,
+      270,
+      271
+    ],
+    [
+      75,
+      76,
+      77
+    ],
+    [
+      144,
+      146,
+      145
+    ],
+    [
+      133,
+      134,
+      132
+    ],
+    [
+      249,
+      250,
+      251
+    ],
+    [
+      280,
+      279,
+      281
+    ],
+    [
+      92,
+      90,
+      91
+    ],
+    [
+      223,
+      224,
+      222
+    ],
+    [
+      46,
+      45,
+      47
+    ],
+    [
+      175,
+      176,
+      174
+    ],
+    [
+      263,
+      262,
+      261
+    ],
+    [
+      232,
+      231,
+      233
+    ],
+    [
+      225,
+      227,
+      226
+    ],
+    [
+      194,
+      193,
+      192
+    ],
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      282,
+      284,
+      283
+    ],
+    [
+      288,
+      290,
+      289
+    ],
+    [
+      110,
+      109,
+      108
+    ],
+    [
+      246,
+      248,
+      247
+    ],
+    [
+      296,
+      295,
+      294
+    ],
+    [
+      199,
+      200,
+      198
+    ],
+    [
+      61,
+      62,
+      60
+    ],
+    [
+      230,
+      228,
+      229
+    ],
+    [
+      152,
+      151,
+      150
+    ],
+    [
+      102,
+      103,
+      104
+    ],
+    [
+      66,
+      68,
+      67
+    ],
+    [
+      287,
+      286,
+      285
+    ],
+    [
+      258,
+      260,
+      259
+    ],
+    [
+      163,
+      164,
+      162
+    ],
+    [
+      266,
+      264,
+      265
+    ],
+    [
+      189,
+      190,
+      191
+    ],
+    [
+      217,
+      218,
+      216
+    ],
+    [
+      257,
+      256,
+      255
+    ],
+    [
+      6,
+      7,
+      8
+    ],
+    [
+      12,
+      14,
+      13
+    ],
+    [
+      93,
+      95,
+      94
+    ],
+    [
+      71,
+      70,
+      69
+    ],
+    [
+      50,
+      49,
+      48
+    ],
+    [
+      241,
+      240,
+      242
+    ],
+    [
+      130,
+      131,
+      129
+    ],
+    [
+      173,
+      171,
+      172
+    ],
+    [
+      147,
+      148,
+      149
+    ],
+    [
+      118,
+      117,
+      119
+    ],
+    [
+      219,
+      220,
+      221
+    ],
+    [
+      128,
+      127,
+      126
+    ],
+    [
+      84,
+      85,
+      86
+    ],
+    [
+      18,
+      19,
+      20
+    ],
+    [
+      201,
+      202,
+      203
+    ],
+    [
+      213,
+      214,
+      215
+    ],
+    [
+      99,
+      101,
+      100
+    ],
+    [
+      9,
+      11,
+      10
+    ],
+    [
+      29,
+      28,
+      27
+    ],
+    [
+      22,
+      21,
+      23
+    ],
+    [
+      159,
+      160,
+      161
+    ],
+    [
+      183,
+      184,
+      185
+    ],
+    [
+      153,
+      155,
+      154
+    ],
+    [
+      139,
+      138,
+      140
+    ],
+    [
+      57,
+      59,
+      58
+    ],
+    [
+      17,
+      16,
+      15
+    ],
+    [
+      121,
+      122,
+      120
+    ],
+    [
+      114,
+      115,
+      116
+    ],
+    [
+      30,
+      32,
+      31
+    ],
+    [
+      267,
+      268,
+      269
+    ],
+    [
+      136,
+      137,
+      135
+    ],
+    [
+      170,
+      168,
+      169
+    ],
+    [
+      42,
+      44,
+      43
+    ],
+    [
+      157,
+      156,
+      158
+    ],
+    [
+      236,
+      234,
+      235
+    ],
+    [
+      207,
+      208,
+      209
+    ],
+    [
+      181,
+      180,
+      182
+    ],
+    [
+      253,
+      252,
+      254
+    ],
+    [
+      54,
+      56,
+      55
+    ],
+    [
+      186,
+      187,
+      188
+    ],
+    [
+      79,
+      80,
+      78
+    ],
+    [
+      211,
+      212,
+      210
+    ],
+    [
+      113,
+      111,
+      112
+    ],
+    [
+      26,
+      24,
+      25
+    ],
+    [
+      124,
+      125,
+      123
+    ],
+    [
+      273,
+      274,
+      275
+    ],
+    [
+      277,
+      276,
+      278
+    ],
+    [
+      72,
+      73,
+      74
+    ],
+    [
+      177,
+      179,
+      178
+    ],
+    [
+      167,
+      165,
+      166
+    ],
+    [
+      197,
+      195,
+      196
+    ],
+    [
+      52,
+      51,
+      53
+    ],
+    [
+      87,
+      89,
+      88
+    ],
+    [
+      142,
+      141,
+      143
+    ],
+    [
+      297,
+      299,
+      298
+    ],
+    [
+      239,
+      238,
+      237
+    ],
+    [
+      35,
+      34,
+      33
+    ],
+    [
+      40,
+      39,
+      41
+    ],
+    [
+      291,
+      293,
+      292
+    ],
+    [
+      38,
+      36,
+      37
+    ],
+    [
+      204,
+      206,
+      205
+    ],
+    [
+      98,
+      97,
+      96
+    ]
+  ],
+  "full_interfaces": 6784,
+  "full_inputs": 2135,
+  "full_pose_interface_examples": 3052800,
+  "full_unique_poses": 960750,
+  "full_pair_count": 741469530,
+  "full_empty_poses": 60665,
+  "selected_pairs": 33191329,
+  "selected_empty_poses": 2362,
+  "selected_families": 79,
+  "selected_inputs": 299,
+  "selected_unique_poses": 134550,
+  "full_pair_quantiles": [
+    38.0,
+    63689.75,
+    110437.0,
+    146461.0,
+    191914.55,
+    516191.0
+  ],
+  "selected_pair_quantiles": [
+    3359.0,
+    64643.75,
+    112101.0,
+    147064.0,
+    192131.75000000006,
+    516191.0
+  ],
+  "full_token_quantiles": [
+    174.0,
+    514.0,
+    606.0,
+    734.0,
+    1362.0,
+    1783.0
+  ],
+  "selected_token_quantiles": [
+    227.0,
+    523.0,
+    589.5,
+    706.75,
+    1358.2,
+    1783.0
+  ]
+}
