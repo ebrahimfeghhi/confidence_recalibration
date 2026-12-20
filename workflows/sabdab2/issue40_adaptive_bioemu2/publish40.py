@@ -32,6 +32,7 @@ def status():
             records=[v for v in records if v.get('lag_ns') in (10,70,250,500,1000,5000) and v.get('replica',-1)<10]
         count=sum(v.get('steps',0) for v in records if v.get('status')=='complete');fails=sum(v.get('status')=='failed' for v in records)
         tasks=len(list((D/'run/task_done'/mode).glob('*.json')))
+        if mode=='seq' and step_size:tasks=sum(not p.name.startswith(('steps1000-','steps500-')) for p in (D/'run/task_done/seq').glob('*.json'))
         elapsed=(s.get(f'{mode}_end',now)-s[f'{mode}_start']) if f'{mode}_start' in s else 0
         if mode=='seq' and 'seq_start' in prior3:elapsed+=prior3['seq_end']-prior3['seq_start']
         rate=count*3600/max(elapsed,1)
@@ -70,6 +71,7 @@ def status():
             tasks=sum(p.name.startswith(f'steps{step}-') for p in (D/'run/task_done/seq').glob('*.json'))
             lines.append(f'- {step/1000:g} μs steps: {count:,}/{target:,} propagation steps, {tasks}/96 pair tasks, {fail} failed trajectories.')
             total_done+=count
+        done['step_size']=total_done
         if 'seq_start' in s and total_done:
             elapsed=s.get('seq_end',now)-s['seq_start'];rate=total_done*3600/max(elapsed,1)
             if elapsed>=600:lines.append(f'Measured sequential rate {rate:,.0f} steps/hour; estimated completion {east(now+max(0,25920-total_done)/rate*3600)}.')
@@ -142,7 +144,7 @@ def status():
 def publish(s,choice,done,lines,comment):
     sp.run(['git','-C',str(ROOT),'add',str(REL)],check=True)
     if sp.run(['git','-C',str(ROOT),'diff','--cached','--quiet']).returncode:
-        sp.run(['git','-C',str(ROOT),'commit','-m',f'Issue 40: original direct {done["direct"]}, long-lag direct {done.get("direct30",0)}, sequential {done["seq"]} propagation steps'],check=True)
+        sp.run(['git','-C',str(ROOT),'commit','-m',f'Issue 40: original direct {done["direct"]}, long-lag direct {done.get("direct30",0)}, older sequential {done["seq"]}, new step-size {done.get("step_size",0)} propagation steps'],check=True)
     sp.run(['git','-C',str(ROOT),'push','origin',BRANCH],check=True,timeout=180)
     if comment:
         p=D/'issue_progress.md';p.write_text('\n'.join(lines)+f'\n\n[Live report, scripts and results]({LINK})\n')
@@ -165,12 +167,16 @@ def main():
             for folder,c,f in targets:
                 dest=D/'step_size_report'/folder;summary=read(dest/'summary.json',{})
                 if folder=='progress':
-                    current=summary.get('available_pairs',{})
-                    required=current.get('seq1000',0)<c or current.get('seq500',0)<f
+                    current=read(dest/'dispatch_counts.json',{})
+                    required=current.get('coarse',0)<c or current.get('fine',0)<f
                 else:required=not summary
                 if required:
-                    try:sp.run([sys.executable,str(D/'step_size_report40.py'),str(dest)],check=True,timeout=900)
+                    try:
+                        sp.run([sys.executable,str(D/'step_size_report40.py'),str(dest)],check=True,timeout=900)
+                        (dest/'dispatch_counts.json').write_text(json.dumps(dict(coarse=c,fine=f))+'\n')
                     except Exception as e:print(f'Step-size report retry: {e!r}',flush=True)
+            if not active and not (D/'step_size_report/final/summary.json').exists():
+                time.sleep(30);continue
         if not active and not final:
             # GPU restoration takes precedence. CPU report proceeds after the service is done.
             g=service_state('issue40-cpu-geometry-v7.service')
@@ -185,7 +191,11 @@ def main():
         if last_time==0 or time.time()-last_time>=3500 or stage!=last_stage or milestones!=last_milestones or final:
             try:
                 x=status();publish(*x,comment=True);last_time=time.time();last_stage=stage;last_milestones=milestones
-                if final:break
+                if final:
+                    if s.get('verified_after_restore'):
+                        watchdog=read(D/'deadline.json',{}).get('watchdog_unit')
+                        if watchdog:sp.run(['systemctl','--user','stop',watchdog],check=False)
+                    break
             except Exception as e:print(f'Publish retry: {e!r}',flush=True);time.sleep(30);continue
         time.sleep(30)
 if __name__=='__main__':main()
