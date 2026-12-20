@@ -1,0 +1,13 @@
+{
+  "checkpoints": 51,
+  "full_interface_evaluations": 398463,
+  "optimizer_steps": 0,
+  "all_winner_scores_match": true,
+  "rank_evaluation_seconds": 280.5499410433695,
+  "launcher_wall_seconds": 289.15525484085083,
+  "total_pause_wall_seconds": 570.5044548511505,
+  "folding_restored": true,
+  "peak_account_ram_gb": 109.964619776,
+  "peak_account_cores": 4.467896609613552,
+  "minimum_free_host_cores": 263.7690469915606
+}

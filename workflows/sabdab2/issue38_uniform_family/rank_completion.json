@@ -1,0 +1,10 @@
+{
+  "checkpoints": 51,
+  "train_interfaces": 6784,
+  "val_interfaces": 1029,
+  "epoch_count": 51,
+  "threshold": 0.23,
+  "no_optimizer_steps": true,
+  "all_winners_match": true,
+  "elapsed_seconds": 280.5499410433695
+}
