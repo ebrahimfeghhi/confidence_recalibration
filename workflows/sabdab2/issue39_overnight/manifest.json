@@ -1,0 +1,1026 @@
+{
+  "configurations": [
+    {
+      "run": 1,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 2,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 3,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 4,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 5,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 6,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 7,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 8,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 9,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 10,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 11,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 12,
+      "pooling": "max",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 13,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 14,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 15,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 16,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 17,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 18,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 19,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 20,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 21,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 22,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 23,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 24,
+      "pooling": "max",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 25,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 26,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 27,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 28,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 29,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 30,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 31,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 32,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 33,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 34,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 35,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 36,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 37,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 38,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 39,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 40,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 41,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 42,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 43,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 44,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 45,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 46,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 47,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 48,
+      "pooling": "attention",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 49,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 50,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 51,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 52,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 53,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 54,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 55,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 56,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 57,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 58,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 59,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 60,
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 61,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 62,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 63,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 64,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 65,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 66,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 67,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 68,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 69,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 70,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 71,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 72,
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 73,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 74,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 75,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 76,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 77,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 78,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 79,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 80,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 81,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 82,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 83,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 84,
+      "pooling": "max_std",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 85,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 86,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 87,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 88,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 89,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 90,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 91,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 92,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 93,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 94,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0001,
+      "triangle": false
+    },
+    {
+      "run": 95,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": false
+    },
+    {
+      "run": 96,
+      "pooling": "max_std",
+      "width": 64,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.001,
+      "triangle": false
+    },
+    {
+      "run": 97,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": true
+    },
+    {
+      "run": 98,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": false,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": true
+    },
+    {
+      "run": 99,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "raw",
+      "lr": 0.0003,
+      "triangle": true
+    },
+    {
+      "run": 100,
+      "pooling": "attention",
+      "width": 16,
+      "trainable_projections": true,
+      "target": "percentile",
+      "lr": 0.0003,
+      "triangle": true
+    }
+  ],
+  "screen_order": [
+    1,
+    40,
+    41,
+    3,
+    60,
+    2,
+    42,
+    91,
+    93,
+    92,
+    58,
+    59,
+    71,
+    15,
+    70,
+    13,
+    81,
+    28,
+    30,
+    29,
+    79,
+    14,
+    72,
+    80,
+    53,
+    9,
+    52,
+    47,
+    7,
+    87,
+    86,
+    54,
+    48,
+    8,
+    85,
+    46,
+    75,
+    34,
+    64,
+    36,
+    74,
+    65,
+    19,
+    35,
+    20,
+    66,
+    73,
+    21,
+    6,
+    56,
+    94,
+    4,
+    37,
+    55,
+    57,
+    95,
+    38,
+    5,
+    96,
+    39,
+    18,
+    16,
+    82,
+    27,
+    69,
+    84,
+    25,
+    26,
+    17,
+    83,
+    67,
+    68,
+    45,
+    89,
+    90,
+    50,
+    51,
+    88,
+    11,
+    10,
+    43,
+    12,
+    44,
+    49,
+    23,
+    62,
+    61,
+    63,
+    77,
+    24,
+    22,
+    78,
+    76,
+    31,
+    32,
+    33
+  ],
+  "triangle_order": [
+    97,
+    98,
+    99,
+    100
+  ],
+  "init_seed": 20261219,
+  "head_decay": 0.01,
+  "betas": [
+    0.9,
+    0.999
+  ],
+  "clip": 1.0,
+  "fit_steps": 300,
+  "screen_epochs": 8,
+  "extensions": [
+    15,
+    25,
+    50
+  ],
+  "target_losses": {
+    "raw": "within-interface centered MSE",
+    "percentile": "ordinary MSE"
+  }
+}

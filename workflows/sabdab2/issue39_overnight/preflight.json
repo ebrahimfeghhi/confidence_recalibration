@@ -1,0 +1,103 @@
+{
+  "verified": 16,
+  "axis_variants": [
+    {
+      "pooling": "max",
+      "width": 16,
+      "trainable": false,
+      "params": 13858
+    },
+    {
+      "pooling": "max",
+      "width": 16,
+      "trainable": true,
+      "params": 24098
+    },
+    {
+      "pooling": "max",
+      "width": 64,
+      "trainable": false,
+      "params": 50818
+    },
+    {
+      "pooling": "max",
+      "width": 64,
+      "trainable": true,
+      "params": 61058
+    },
+    {
+      "pooling": "attention",
+      "width": 16,
+      "trainable": false,
+      "params": 14115
+    },
+    {
+      "pooling": "attention",
+      "width": 16,
+      "trainable": true,
+      "params": 24355
+    },
+    {
+      "pooling": "attention",
+      "width": 64,
+      "trainable": false,
+      "params": 51075
+    },
+    {
+      "pooling": "attention",
+      "width": 64,
+      "trainable": true,
+      "params": 61315
+    },
+    {
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable": false,
+      "params": 13858
+    },
+    {
+      "pooling": "logsumexp",
+      "width": 16,
+      "trainable": true,
+      "params": 24098
+    },
+    {
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable": false,
+      "params": 50818
+    },
+    {
+      "pooling": "logsumexp",
+      "width": 64,
+      "trainable": true,
+      "params": 61058
+    },
+    {
+      "pooling": "max_std",
+      "width": 16,
+      "trainable": false,
+      "params": 14114
+    },
+    {
+      "pooling": "max_std",
+      "width": 16,
+      "trainable": true,
+      "params": 24354
+    },
+    {
+      "pooling": "max_std",
+      "width": 64,
+      "trainable": false,
+      "params": 51074
+    },
+    {
+      "pooling": "max_std",
+      "width": 64,
+      "trainable": true,
+      "params": 61314
+    }
+  ],
+  "checkpoint_sha256": "8f931f9774a396b67033d0e58628e1834f4a1448165e04254b40a780b0c0d599",
+  "no_optimizer_steps": true
+}

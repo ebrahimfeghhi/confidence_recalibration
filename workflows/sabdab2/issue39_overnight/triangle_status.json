@@ -1,0 +1,112 @@
+{
+  "status": "skipped",
+  "runs": [
+    97,
+    98,
+    99,
+    100
+  ],
+  "sample": [
+    {
+      "input_id": "msa_b2b10a0a9274178b6c261ebd",
+      "pose": 375,
+      "tokens": 920,
+      "cross_pairs": 38,
+      "same_chain_edges": 870,
+      "shared_triangle_terms": 870
+    },
+    {
+      "input_id": "msa_4ea98e19988cdd2010da731f",
+      "pose": 225,
+      "tokens": 595,
+      "cross_pairs": 74,
+      "same_chain_edges": 358,
+      "shared_triangle_terms": 894
+    },
+    {
+      "input_id": "msa_4b1bce3445cfe35386dedc0c",
+      "pose": 225,
+      "tokens": 607,
+      "cross_pairs": 109,
+      "same_chain_edges": 658,
+      "shared_triangle_terms": 1530
+    },
+    {
+      "input_id": "msa_8223928eb3c1dcc25eaf451f",
+      "pose": 225,
+      "tokens": 614,
+      "cross_pairs": 85,
+      "same_chain_edges": 540,
+      "shared_triangle_terms": 1074
+    },
+    {
+      "input_id": "msa_5a434f52169267fb3b444bfb",
+      "pose": 225,
+      "tokens": 666,
+      "cross_pairs": 189,
+      "same_chain_edges": 1794,
+      "shared_triangle_terms": 3186
+    },
+    {
+      "input_id": "msa_e7069af8ed3e53966809c568",
+      "pose": 225,
+      "tokens": 564,
+      "cross_pairs": 185,
+      "same_chain_edges": 1148,
+      "shared_triangle_terms": 2924
+    },
+    {
+      "input_id": "msa_8c6a087c896f0c1efe4a2783",
+      "pose": 225,
+      "tokens": 764,
+      "cross_pairs": 138,
+      "same_chain_edges": 788,
+      "shared_triangle_terms": 2158
+    },
+    {
+      "input_id": "msa_903393c0c972eae6282b48fd",
+      "pose": 225,
+      "tokens": 626,
+      "cross_pairs": 292,
+      "same_chain_edges": 1412,
+      "shared_triangle_terms": 5142
+    },
+    {
+      "input_id": "msa_4a791a24fc3ea22076f19b00",
+      "pose": 225,
+      "tokens": 472,
+      "cross_pairs": 275,
+      "same_chain_edges": 1318,
+      "shared_triangle_terms": 5072
+    },
+    {
+      "input_id": "msa_75f72ec173462c2f5367056f",
+      "pose": 225,
+      "tokens": 610,
+      "cross_pairs": 323,
+      "same_chain_edges": 1606,
+      "shared_triangle_terms": 5610
+    },
+    {
+      "input_id": "msa_4eee550c3de14a096bbf5379",
+      "pose": 225,
+      "tokens": 189,
+      "cross_pairs": 409,
+      "same_chain_edges": 1884,
+      "shared_triangle_terms": 8510
+    },
+    {
+      "input_id": "msa_03808aa09e172540d5978bf0",
+      "pose": 225,
+      "tokens": 607,
+      "cross_pairs": 1117,
+      "same_chain_edges": 6796,
+      "shared_triangle_terms": 22092
+    }
+  ],
+  "triangle_terms_per_cross_pair": 18.262832405689547,
+  "estimated_explicit_train_index_bytes": 101249192385.94434,
+  "quota_headroom_bytes": 107685105664,
+  "spendable_above_100gb_reserve": 7685105664.0,
+  "reason": "Existing cache has no residue indices or same-chain geometry. Explicit reconstruction is beyond available quota; a compact, chunked triangle implementation and GPU gradient/permutation validation would require additional engineering. The fixed grid takes precedence within the overnight budget."
+}
