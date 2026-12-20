@@ -26,7 +26,7 @@ h.OUTPUT=D/'run';h.OUTPUT.mkdir(exist_ok=True);h.STATE=h.OUTPUT/'handoff.json';h
 CARDS=(3,4,7);CG=Path(f'/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice')
 P=Path.home()/'Protenix/.venv/bin/python'
 STOP_GUARD=F/'train_pose15/stop_after_wave.json'
-WATCHDOG='issue40-adaptive-bioemu2-watchdog.timer'
+WATCHDOG=json.loads((D/'deadline.json').read_text()).get('watchdog_unit','issue40-adaptive-bioemu2-watchdog.timer')
 METRICS=('irmsd','lrmsd','fnat','dockq_similarity')
 DIRECTION={'irmsd':-1,'lrmsd':-1,'fnat':1,'dockq_similarity':1}
 
@@ -134,7 +134,6 @@ def wait_for(cond,p,seconds):
         time.sleep(.02)
 
 def worker(card,mode):
-    result_mode='seq' if mode=='seq' else 'direct'
     m=frozen();backend=SEQ_BACKEND if mode=='seq' else BACKEND
     if mode=='seq':
         v=json.loads((D/'sequential_validation.json').read_text());assert v['accepted'] and sha(backend/'cf-bioemu2')==v['binary_sha256']
@@ -158,6 +157,7 @@ def worker(card,mode):
             task=claim(mode,card)
             if task=='complete':break
             if task is None:time.sleep(.5);progress('waiting');continue
+            result_mode=task.get('result_mode','seq' if mode=='seq' else 'direct')
             g=lookup[task['pair_id']];pid=g['pair_id'];src=D/'inputs'/pid
             if feature.exists():shutil.rmtree(feature)
             shutil.copytree(src/'base_features',feature)
@@ -168,10 +168,10 @@ def worker(card,mode):
             metrics=[Stability(x,g['mask_indices'][l],atoms,g['model_pair'],g['antigen_chain']) for x,l in zip(starts,LABELS)]
             base_idx=(feature/'model.idx').read_text();task_ok=True
             for lag in task['lags']:
-                steps=1 if result_mode=='direct' else 20
+                steps=1 if result_mode=='direct' else task.get('steps',20)
                 ps=(lag/steps)*1000
                 idx=meta_patch(feature,base_idx,ps,steps)
-                reps=(range(10 if lag==5000 else 0,30) if mode=='direct30' else range(10) if mode=='direct' else [task['replica']])
+                reps=(range(10 if lag==5000 else 0,30) if mode=='direct30' else range(10) if mode=='direct' else task.get('trajectory_replicas',[task['replica']]))
                 for rep in reps:
                     # The two original poses are always dispatched consecutively.
                     if stopped():task_ok=False;break

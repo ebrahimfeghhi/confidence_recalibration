@@ -1,14 +1,14 @@
 # Issue 40 progress
 
-Updated 2026-12-20 03:51:58 PM EST. Start 2026-12-20 11:03:21 AM EST. Hard deadline 2026-12-21 03:50:40 PM EST.
+Updated 2026-12-20 03:53:03 PM EST. Start 2026-12-20 11:03:21 AM EST. Original experimental cap withdrawn; operational recovery watchdog 2026-12-21 03:50:40 PM EST.
 Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.
 **Status:** running; stage seq.
 direct: 11,520/11,520 propagation steps, 96/96 complete pair tasks, 0 failed jobs; measured 6,864 steps/hour; remaining compute estimate 0.00 h.
-seq: 3,160/72,960 propagation steps, 45/1248 complete pair tasks, 0 failed jobs; measured 5,525 steps/hour; remaining compute estimate 12.63 h.
+Older sequential work: 3,160 saved propagation steps, 46 complete pair tasks; deferred by user..
 
 **Current priority:** 30 direct endpoints per pose at 5, 7.5 and 10 μs. 15,360/15,360 additional predictions, 96/96 complete pair tasks, 0 failed jobs. The existing 1,920 direct 5 μs predictions are reused. The prior sequential queue and all completed results are preserved.
-Direct extension rate 6,971 predictions/hour; ETA 2026-12-20 03:51:58 PM EST if this rate holds.
-Sequential dispatch resumes after all direct predictions are verified, for the remaining original time budget.
+Direct extension rate 6,971 predictions/hour; ETA 2026-12-20 03:53:03 PM EST if this rate holds.
+The new 15 μs step-size experiments follow the completed direct extension.
 - 5 μs: 5,760/5,760 direct predictions.
 - 7.5 μs: 5,760/5,760 direct predictions.
 - 10 μs: 5,760/5,760 direct predictions.
@@ -20,8 +20,11 @@ Sequential dispatch resumes after all direct predictions are verified, for the r
 | 7.5 μs | 55.10% | 55.32% | 55.21% |
 | 10 μs | 59.18% | 59.57% | 59.38% |
 
-**Exploratory priority override: 5 μs, ten independent 20-step trajectories per pose, 250 ns per step.** 1,120/38,400 propagation steps, 28/960 complete pair tasks. Sequential work resumes after the direct extension. Earlier shorter tasks run after the 5 μs priority tasks are assigned; original deadline is unchanged.
-Measured priority rate 4,790 steps/hour, remaining estimate 7.78 h; dispatch time remaining 4.94 h.
+**Current sequential priority: three trajectories per pose through 15 μs, 1 μs steps first, then 0.5 μs steps.** The original ten-hour experimental cap is withdrawn. Folding resumes after both new arms; earlier sequential tasks are preserved for later.
+- 1 μs steps: 165/8,640 propagation steps, 1/96 pair tasks, 0 failed trajectories.
+- 0.5 μs steps: 0/17,280 propagation steps, 0/96 pair tasks, 0 failed trajectories.
+
+**Exploratory priority override: 5 μs, ten independent 20-step trajectories per pose, 250 ns per step.** 1,120/38,400 propagation steps, 28/960 complete pair tasks. Sequential work is deferred behind the new 15 μs experiments and folding restoration.
 
 Direct iRMSD averaged over ten replicas before comparing poses:
 | Duration (ns) | Rescue | Retention | Balanced accuracy |
@@ -45,7 +48,7 @@ Direct iRMSD averaged over ten replicas before comparing poses:
 
 Independent historical trajectory recomputation: {'rescue': {'success': 28, 'n': 49}, 'retention': {'success': 30, 'n': 47}}.
 
-Latest account CPU 4.0 cores, RAM 107.4 GB; peak sampled RAM 114.7 GB.
+Latest account CPU 3.4 cores, RAM 108.9 GB; peak sampled RAM 114.7 GB.
 
 Initial native #32 path replaced by the validated #33 large-token optimization. First handoff ran from 2026-12-20 11:09:17 AM EST to 2026-12-20 11:15:33 AM EST. Complete small-input results retained; large-input partial results separately archived and recomputed.
 

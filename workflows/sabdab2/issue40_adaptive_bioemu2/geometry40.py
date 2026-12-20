@@ -107,6 +107,12 @@ def jobs(m,final=False):
                 if not final and not (D/'run/task_done/direct30'/(pid+'.json')).exists():continue
                 paths=sorted(p for p in root.glob('*/*.json') if p.parent.name in ('lag7500','lag10000') or (p.parent.name=='lag5000' and int(p.stem[1:3])>=10))
                 if paths:yield g,paths,key
+        for step in (1000,500):
+            task=f'steps{step}-{pid}';key=f'seq-{task}'
+            if (D/'geometry'/f'{key}.json').exists():continue
+            if not final and not (D/'run/task_done/seq'/(task+'.json')).exists():continue
+            paths=sorted((D/'results'/f'seq{step}'/pid/'lag15000').glob('*.json'))
+            if paths:yield g,paths,key
 
 def main():
     m=json.loads((D/'manifest.json').read_text());(D/'geometry').mkdir(exist_ok=True)

@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/ebrahimfeghhi/confidence_recalibration/issues/40#issuecomment-7894263578",
+  "updated_at": 1797799778.6491842,
+  "order": [
+    "direct30",
+    "seq1000",
+    "seq500",
+    "restore folding"
+  ],
+  "total_lag_ns": 15000,
+  "new_steps": [
+    8640,
+    17280
+  ],
+  "replicas_per_pose": 3,
+  "pairs": 96,
+  "step_lag_ns": [
+    1000,
+    500
+  ],
+  "actual_dt_ps": [
+    1000000,
+    500000
+  ],
+  "unique_rng_seeds": 31680,
+  "old_claims_preserved": 45,
+  "deadline": {
+    "start_time": 1797782601.0,
+    "deadline": 1797886240.9338508,
+    "dispatch_deadline": 1797885340.9338508,
+    "original_deadline": 1797818601.0,
+    "original_dispatch_deadline": 1797817701.0,
+    "updated_at": 1797799840.9338508,
+    "watchdog_unit": "issue40-adaptive-bioemu2-watchdog-extended.timer",
+    "reason": "User withdrew original ten-hour experimental cap; 24-hour operational watchdog retained as recovery protection. Finish the two 15 us step-size experiments regardless of previous cutoff."
+  },
+  "queue_sha256": "182a7a77f62a997610d2645b3e0fae91d34e009d30ea8f03a1235917d49f8df0",
+  "deadline_superseded": true,
+  "deferred_older_tasks": 1248,
+  "user_confirmed_restore": true,
+  "confirmed_at": 1797799856.072267
+}

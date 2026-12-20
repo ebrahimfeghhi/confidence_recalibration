@@ -1,5 +1,10 @@
 {
   "start_time": 1797782601.0,
-  "deadline": 1797818601.0,
-  "dispatch_deadline": 1797817701.0
+  "deadline": 1797886240.9338508,
+  "dispatch_deadline": 1797885340.9338508,
+  "original_deadline": 1797818601.0,
+  "original_dispatch_deadline": 1797817701.0,
+  "updated_at": 1797799840.9338508,
+  "watchdog_unit": "issue40-adaptive-bioemu2-watchdog-extended.timer",
+  "reason": "User withdrew original ten-hour experimental cap; 24-hour operational watchdog retained as recovery protection. Finish the two 15 us step-size experiments regardless of previous cutoff."
 }
