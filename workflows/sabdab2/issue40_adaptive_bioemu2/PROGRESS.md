@@ -1,13 +1,13 @@
 # Issue 40 progress
 
-Updated 2026-12-20 03:54:03 PM EST. Start 2026-12-20 11:03:21 AM EST. Original experimental cap withdrawn; operational recovery watchdog 2026-12-21 03:50:40 PM EST.
+Updated 2026-12-20 04:14:08 PM EST. Start 2026-12-20 11:03:21 AM EST. Original experimental cap withdrawn; operational recovery watchdog 2026-12-21 03:50:40 PM EST.
 Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.
 **Status:** running; stage seq.
 direct: 11,520/11,520 propagation steps, 96/96 complete pair tasks, 0 failed jobs; measured 6,864 steps/hour; remaining compute estimate 0.00 h.
 Older sequential work: 3,160 saved propagation steps, 45 complete pair tasks; deferred by user..
 
 **Current priority:** 30 direct endpoints per pose at 5, 7.5 and 10 μs. 15,360/15,360 additional predictions, 96/96 complete pair tasks, 0 failed jobs. The existing 1,920 direct 5 μs predictions are reused. The prior sequential queue and all completed results are preserved.
-Direct extension rate 6,971 predictions/hour; ETA 2026-12-20 03:54:03 PM EST if this rate holds.
+Direct extension rate 6,971 predictions/hour; ETA 2026-12-20 04:14:08 PM EST if this rate holds.
 The new 15 μs step-size experiments follow the completed direct extension.
 - 5 μs: 5,760/5,760 direct predictions.
 - 7.5 μs: 5,760/5,760 direct predictions.
@@ -21,8 +21,17 @@ The new 15 μs step-size experiments follow the completed direct extension.
 | 10 μs | 59.18% | 59.57% | 59.38% |
 
 **Current sequential priority: three trajectories per pose through 15 μs, 1 μs steps first, then 0.5 μs steps.** The original ten-hour experimental cap is withdrawn. Folding resumes after both new arms; earlier sequential tasks are preserved for later.
-- 1 μs steps: 255/8,640 propagation steps, 2/96 pair tasks, 0 failed trajectories.
+- 1 μs steps: 2,235/8,640 propagation steps, 24/96 pair tasks, 0 failed trajectories.
 - 0.5 μs steps: 0/17,280 propagation steps, 0/96 pair tasks, 0 failed trajectories.
+Measured sequential rate 5,922 steps/hour; estimated completion 2026-12-20 08:14:07 PM EST.
+
+**[15 μs step-size progress](https://github.com/ebrahimfeghhi/confidence_recalibration/tree/experiment/issue40-adaptive-bioemu2/workflows/sabdab2/issue40_adaptive_bioemu2/step_size_report/progress)**: {'seq1000': 24, 'seq500': 0}, 0/96 matched pairs.
+| Method | Time | Score | Balanced accuracy |
+|---|---:|---|---:|
+| seq1000 | 10 μs | endpoint | 51.05% |
+| seq1000 | 10 μs | whole_us_mean | 46.50% |
+| seq1000 | 15 μs | endpoint | 42.66% |
+| seq1000 | 15 μs | whole_us_mean | 46.50% |
 
 **Exploratory priority override: 5 μs, ten independent 20-step trajectories per pose, 250 ns per step.** 1,120/38,400 propagation steps, 28/960 complete pair tasks. Sequential work is deferred behind the new 15 μs experiments and folding restoration.
 
@@ -48,7 +57,7 @@ Direct iRMSD averaged over ten replicas before comparing poses:
 
 Independent historical trajectory recomputation: {'rescue': {'success': 28, 'n': 49}, 'retention': {'success': 30, 'n': 47}}.
 
-Latest account CPU 3.5 cores, RAM 111.6 GB; peak sampled RAM 114.7 GB.
+Latest account CPU 3.3 cores, RAM 111.3 GB; peak sampled RAM 116.1 GB.
 
 Initial native #32 path replaced by the validated #33 large-token optimization. First handoff ran from 2026-12-20 11:09:17 AM EST to 2026-12-20 11:15:33 AM EST. Complete small-input results retained; large-input partial results separately archived and recomputed.
 
