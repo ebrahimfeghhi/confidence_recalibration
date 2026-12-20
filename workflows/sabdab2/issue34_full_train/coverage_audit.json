@@ -1,0 +1,239 @@
+{
+  "group_builder_sha256": "03087ee864c1e930a4cdb3f2f7b76667b7bb9a69d02f4bd4338267c1883c1b68",
+  "instances_sha256": "c1631588bf8f66c9aa1df371618c40b58e2eff2e5ae9a64b20560b67ebf9e5a6",
+  "groups": 222,
+  "max_group_inputs": 837,
+  "fold_input_counts": [
+    837,
+    380,
+    306,
+    306,
+    306
+  ],
+  "pilot_rows": 22500,
+  "pilot_C_R_mismatches": 0,
+  "all_heavy_C_R_differences": 1041,
+  "mapping_methods": {
+    "ost_global": 2377396,
+    "max_total_dockq": 459900,
+    "unique_sequence": 195704,
+    "": 19800
+  },
+  "missing_feature_rows": {
+    "shipped_iptm": 0,
+    "initial_contacts_5A": 0,
+    "initial_interface_residues_10A": 0,
+    "density": 0,
+    "interface_residues_5A": 0,
+    "contacts_10A": 0,
+    "clashes_2A": 0,
+    "min_interchain_distance_A": 0,
+    "all_agreement": 104576,
+    "within_seed_agreement": 104752,
+    "max_agreement": 104576,
+    "top10_mean_agreement": 104576,
+    "agreement_std": 104576,
+    "support_other_seeds_70": 104576,
+    "seed_mean_iptm": 0,
+    "seed_std_iptm": 0
+  },
+  "atom_policies": {
+    "all_atoms": 6784
+  },
+  "interfaces": 6784,
+  "distinct_poses": 960750,
+  "pose_interface_rows": 3052800,
+  "source_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "feature_cache_seconds": 10.578751476481557,
+  "maximum_prior_baseline_difference": 0.0,
+  "analysis_seconds": 55.90642428398132,
+  "feature_names": [
+    "shipped_iptm",
+    "initial_contacts_5A",
+    "initial_interface_residues_10A",
+    "density",
+    "interface_residues_5A",
+    "contacts_10A",
+    "clashes_2A",
+    "min_interchain_distance_A",
+    "all_agreement",
+    "within_seed_agreement",
+    "max_agreement",
+    "top10_mean_agreement",
+    "agreement_std",
+    "support_other_seeds_70",
+    "seed_mean_iptm",
+    "seed_std_iptm"
+  ],
+  "models": {
+    "iptm": [],
+    "ridge3": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A"
+    ],
+    "ridge4": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density"
+    ],
+    "ridge4_all": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "all_agreement"
+    ],
+    "ridge4_within": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "within_seed_agreement"
+    ],
+    "ridge4_both": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "all_agreement",
+      "within_seed_agreement"
+    ],
+    "ridge4_max": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "max_agreement"
+    ],
+    "ridge4_top10": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "top10_mean_agreement"
+    ],
+    "ridge4_agreement_sd": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "agreement_std"
+    ],
+    "ridge4_seed_support": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "support_other_seeds_70"
+    ],
+    "ridge4_top10_support": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "top10_mean_agreement",
+      "support_other_seeds_70"
+    ],
+    "ridge4_residues5": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "interface_residues_5A"
+    ],
+    "ridge4_contacts10": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "contacts_10A"
+    ],
+    "ridge4_clashes": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "clashes_2A"
+    ],
+    "ridge4_min_distance": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "min_interchain_distance_A"
+    ],
+    "ridge4_geometry": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "interface_residues_5A",
+      "contacts_10A",
+      "clashes_2A",
+      "min_interchain_distance_A"
+    ],
+    "ridge4_seed_mean": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "seed_mean_iptm"
+    ],
+    "ridge4_seed_sd": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "seed_std_iptm"
+    ],
+    "ridge4_seed_confidence": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "seed_mean_iptm",
+      "seed_std_iptm"
+    ],
+    "ridge4_all_agreement_features": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "all_agreement",
+      "within_seed_agreement",
+      "max_agreement",
+      "top10_mean_agreement",
+      "agreement_std",
+      "support_other_seeds_70"
+    ],
+    "ridge4_all_features": [
+      "shipped_iptm",
+      "initial_contacts_5A",
+      "initial_interface_residues_10A",
+      "density",
+      "interface_residues_5A",
+      "contacts_10A",
+      "clashes_2A",
+      "min_interchain_distance_A",
+      "all_agreement",
+      "within_seed_agreement",
+      "max_agreement",
+      "top10_mean_agreement",
+      "agreement_std",
+      "support_other_seeds_70",
+      "seed_mean_iptm",
+      "seed_std_iptm"
+    ]
+  },
+  "empty_contact_interfaces": 1,
+  "missing_mapping_method_inputs": 251,
+  "missing_mapping_method_equivalent_rows": 0,
+  "resource_audit": {
+    "peak_account_cores": 93.90732065996346,
+    "min_host_free_cores": 174.07319990767212,
+    "peak_account_ram_gb": 93.612142592,
+    "min_host_available_gb": 734.51368448
+  }
+}
