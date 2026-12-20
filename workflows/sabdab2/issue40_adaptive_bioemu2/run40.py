@@ -17,6 +17,7 @@ import traceback
 import numpy as np
 from prepare40 import D,F,NATIVE,PREV,WEIGHTS,LAGS,LABELS,sha,atomic,read_idx,conditioning,rng_seed
 BACKEND=PREV/'optimized/source'
+SEQ_BACKEND=D/'seq_backend/source'
 from metrics40 import Stability
 
 HELPER=Path.home()/'bioemu2-issue24/cohort25-review/workflows/sabdab2/bioemu2_pilot/handoff.py'
@@ -133,18 +134,23 @@ def wait_for(cond,p,seconds):
         time.sleep(.02)
 
 def worker(card,mode):
-    m=frozen();validation_sha=json.loads((PREV/'run/optimization_validation/validation.json').read_text())['optimized_binary_sha256'];lookup={g['pair_id']:g for g in m['groups']};record=h.readstate()['cards'][str(card)]
+    m=frozen();backend=SEQ_BACKEND if mode=='seq' else BACKEND
+    if mode=='seq':
+        v=json.loads((D/'sequential_validation.json').read_text());assert v['accepted'] and sha(backend/'cf-bioemu2')==v['binary_sha256']
+        validation_sha=v['binary_sha256']
+    else:validation_sha=json.loads((PREV/'run/optimization_validation/validation.json').read_text())['optimized_binary_sha256']
+    lookup={g['pair_id']:g for g in m['groups']};record=h.readstate()['cards'][str(card)]
     directory=h.OUTPUT/f'{mode}-gpu{card}';directory.mkdir(exist_ok=True);serve=directory/'serve';serve.mkdir(exist_ok=True)
     scratch=directory/'scratch';scratch.mkdir(exist_ok=True);feature=directory/'features'
     env=h.worker_env(record);env.update(TMPDIR=str(directory/'tmp'),CUDA_CACHE_PATH=str(directory/'cuda-cache'))
     Path(env['TMPDIR']).mkdir(exist_ok=True);Path(env['CUDA_CACHE_PATH']).mkdir(exist_ok=True)
-    cmd=[str(BACKEND/'cf-bioemu2'),str(serve),f'--weights={WEIGHTS}',f'--serve={serve}','--cache-trunk','--samples=1','--steps=200','--passes=4','--sampler=edm','--step-scale=1.0','--no-fp8','--mem']
+    cmd=[str(backend/'cf-bioemu2'),str(serve),f'--weights={WEIGHTS}',f'--serve={serve}','--cache-trunk','--samples=1','--steps=200','--passes=4','--sampler=edm','--step-scale=1.0','--no-fp8','--mem']
     native=None;done_count=jobs=failed=0;began=time.monotonic();serial=0;last_key=None
     def progress(status,task=None):
         atomic(directory/'progress.json',dict(card=card,mode=mode,status=status,steps=done_count,jobs=jobs,failed_jobs=failed,task=task,wall_seconds=time.monotonic()-began,native_pid=native.pid if native else None,time=time.time()))
     try:
         with (directory/'worker.log').open('w') as log:
-            native=sp.Popen(cmd,stdout=log,stderr=sp.STDOUT,env=env,cwd=BACKEND)
+            native=sp.Popen(cmd,stdout=log,stderr=sp.STDOUT,env=env,cwd=backend)
         wait_for(lambda:'bioemu2: serving ' in (directory/'worker.log').read_text(),native,150)
         progress('ready')
         while not stopped():
@@ -251,6 +257,71 @@ def summarize_direct(m):
     result=dict(common_pairs=[g['pair_id'] for g in common],common_counts={k:sum(g['group']==k for g in common) for k in ('rescue','retention')},scores=all_scores,selected=chosen)
     atomic(D/'adaptive_decision.json',result);return result
 
+def validate_sequential(m,state):
+    """Cold original chain-20 versus patched resident miss and hit, both original poses."""
+    if (D/'sequential_validation.json').exists():
+        v=json.loads((D/'sequential_validation.json').read_text())
+        assert v['accepted'] and sha(SEQ_BACKEND/'cf-bioemu2')==v['binary_sha256'];return
+    g=next(x for x in m['groups'] if x['pair_id']=='pilot')
+    src=D/'inputs/pilot';vdir=D/'seq_backend/gpu_validation';vdir.mkdir(exist_ok=False)
+    feature=vdir/'features';shutil.copytree(src/'base_features',feature)
+    base_idx=(feature/'model.idx').read_text();idx=meta_patch(feature,base_idx,3500,20)
+    starts=np.load(src/'starts.npy',allow_pickle=False)
+    atoms=json.loads((feature/'confidence.template.json').read_text())['atoms']
+    expected=[(a[1],int(a[2]),a[4],a[3]) for a in atoms]
+    record=state['cards']['3'];env=h.worker_env(record)
+    env.update(TMPDIR=str(vdir/'tmp'),CUDA_CACHE_PATH=str(vdir/'cuda-cache'))
+    Path(env['TMPDIR']).mkdir();Path(env['CUDA_CACHE_PATH']).mkdir()
+    common=[f'--weights={WEIGHTS}','--samples=1','--steps=200','--passes=4','--sampler=edm','--step-scale=1.0','--no-fp8','--mem']
+    guards=None
+    def guard(p):
+        nonlocal guards
+        guards,_=resources(guards);z=h.gpu_status()[3]
+        assert z['pids']<={record['holder_pid'],p.pid} and z['memory_mib']<94000,z
+    def read_frames(path):
+        return np.stack([read_endpoint(path if k==0 else path.parent/f'endpoint_sample-{k}.pdb',expected) for k in range(20)])
+    references=[];seeds=[]
+    for j,l in enumerate(LABELS):
+        seed=rng_seed('pilot','sequential-cache-validation',70,0,l);seeds.append(seed)
+        write_xyz(feature,idx,starts[j],g['padded_atoms'])
+        o=vdir/f'cold-{l}';o.mkdir();endpoint=o/'endpoint.pdb';log=o/'native.log'
+        with log.open('w') as f:
+            p=sp.Popen([str(BACKEND/'cf-bioemu2'),str(feature),*common,f'--seed={seed}',f'--out={endpoint}'],stdout=f,stderr=sp.STDOUT,env=env,cwd=BACKEND,start_new_session=True)
+        try:
+            began=time.monotonic()
+            while p.poll() is None:
+                guard(p);assert time.monotonic()-began<240;time.sleep(1)
+            assert p.returncode==0,log.read_text()[-2000:]
+            assert 'propagating 20 step(s)' in log.read_text() and re.search(r'sampler [\d.]+ ms \(20 sample\(s\), 200 steps\)',log.read_text())
+            references.append(read_frames(endpoint))
+        finally:h.stop_process(p)
+    serve=vdir/'serve';serve.mkdir();startup=vdir/'worker.log';p=None;out=[]
+    try:
+        with startup.open('w') as f:p=sp.Popen([str(SEQ_BACKEND/'cf-bioemu2'),str(serve),*common,f'--serve={serve}','--cache-trunk'],stdout=f,stderr=sp.STDOUT,env=env,cwd=SEQ_BACKEND,start_new_session=True)
+        began=time.monotonic()
+        while 'bioemu2: serving ' not in startup.read_text():
+            guard(p);assert p.poll() is None and time.monotonic()-began<120;time.sleep(.5)
+        for j,l in enumerate(LABELS):
+            write_xyz(feature,idx,starts[j],g['padded_atoms'])
+            path=vdir/f'cached-{l}';path.mkdir();endpoint=path/'endpoint.pdb'
+            job=serve/f'{l}.job';tmp=job.with_suffix('.tmp')
+            tmp.write_text(str(feature)+'\n'+f'--out={endpoint}\n--samples=1\n--sampler=edm\n--steps=200\n--passes=4\n--step-scale=1.0\n--seed={seeds[j]}\n');tmp.replace(job)
+            marker=serve/f'{l}.done';began=time.monotonic()
+            while not marker.exists():
+                guard(p);assert p.poll() is None and time.monotonic()-began<240;time.sleep(.5)
+            log=(serve/f'{l}.log').read_text();assert marker.read_text().strip()=='0',log[-2000:]
+            assert ('trunk cache '+('miss' if j==0 else 'hit')) in log and 'propagating 20 step(s)' in log
+            assert re.search(r'sampler [\d.]+ ms \(20 sample\(s\), 200 steps\)',log)
+            candidate=read_frames(endpoint);delta=candidate.astype(float)-references[j].astype(float)
+            result=dict(pose=l,seed=seeds[j],frames=20,cache='miss' if j==0 else 'hit',max_coordinate_error_angstrom=float(np.max(np.abs(delta))),max_atom_error_angstrom=float(np.sqrt(np.max(np.sum(delta**2,axis=-1)))),rmsd_angstrom=float(np.sqrt(np.mean(np.sum(delta**2,axis=-1)))))
+            assert result['max_coordinate_error_angstrom']<=.0011 and result['rmsd_angstrom']<=.0005,result
+            out.append(result);h.log(f'Sequential validation {l}: {result}')
+        (serve/'quit.job').write_text('quit\n');p.wait(20);assert p.returncode==0
+        atomic(D/'sequential_validation.json',dict(accepted=True,mode='diagnostic only; not included in study',lag_ns=70,steps=20,actual_dt_ps=3500,frames=out,
+                   binary_sha256=sha(SEQ_BACKEND/'cf-bioemu2'),reference_binary_sha256=sha(BACKEND/'cf-bioemu2'),patch_sha256=sha(D/'seq_backend/trunk-cache-sequential.patch')))
+    finally:
+        if p is not None:h.stop_process(p)
+
 def restore():
     if not h.STATE.exists():return
     s=h.readstate()
@@ -297,7 +368,7 @@ def supervise_stage(mode,m,state,selected=None):
                         if not Path(f'/proc/{pid}').exists():continue
                         proc=h.proc(pid)
                         if proc is None:continue
-                        assert Path(f'/proc/{pid}').stat().st_uid==os.getuid() and proc['ppid']==p.pid and Path(proc['cmd'][0])==BACKEND/'cf-bioemu2',(card,pid)
+                        assert Path(f'/proc/{pid}').stat().st_uid==os.getuid() and proc['ppid']==p.pid and Path(proc['cmd'][0])==(SEQ_BACKEND if mode=='seq' else BACKEND)/'cf-bioemu2',(card,pid)
                     assert g['memory_mib']<94000
                     sample[str(card)]={**g,'pids':sorted(g['pids'])}
                 # Verify both the folding service and the original stopping condition.
@@ -325,13 +396,22 @@ def run():
         for c in CARDS:h.pause_card(c,state)
         assert all(h.gpu_status()[c]['pids']=={h.CARDS[c]} for c in CARDS)
         state.update(status='running',gpu_start=time.time());atomic(h.STATE,state)
-        supervise_stage('direct',m,state)
-        if remaining()>300:
-            choice=summarize_direct(m)
-            if choice and len(choice['common_pairs'])>0:
-                h.log(f'Adaptive selection from {choice["common_counts"]}: {choice["selected"]}')
-                supervise_stage('seq',m,state,choice['selected'])
-            else:h.log('No common direct cohort available; skip sequential stage')
+        if (D/'adaptive_decision.json').exists() and len(list((h.OUTPUT/'task_done/direct').glob('*.json')))==96:
+            choice=json.loads((D/'adaptive_decision.json').read_text())
+            assert choice['common_counts']=={'rescue':49,'retention':47} and choice['selected']==[70,10,250]
+            prior=json.loads((h.OUTPUT/'handoff.phase2.json').read_text())
+            state.update(direct_start=prior['direct_start'],direct_end=prior['direct_end'])
+            atomic(h.STATE,state)
+            h.log('Preserving all 11,520 completed direct propagations; resume sequential only')
+        else:
+            supervise_stage('direct',m,state)
+            choice=summarize_direct(m) if remaining()>300 else None
+        if choice and remaining()>300:
+            h.log(f'Adaptive selection from {choice["common_counts"]}: {choice["selected"]}')
+            state['stage']='sequential_cache_validation';atomic(h.STATE,state)
+            validate_sequential(m,state)
+            supervise_stage('seq',m,state,choice['selected'])
+        else:h.log('No common direct cohort or remaining time; skip sequential stage')
         state['status']='completed_or_time_budget'
     except BaseException as e:
         state.update(status='failed',failure=repr(e));raise

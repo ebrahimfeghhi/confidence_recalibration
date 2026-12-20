@@ -1,0 +1,8 @@
+{
+  "direct_completed": 11520,
+  "failed_sequential_jobs": 3,
+  "previous_failure": "native cache guard restricted propagation_steps to 1",
+  "patch_sha256": "12218772fa288684008a1c9b8f1202a1bdae4d210333ca2a48f0f6b1c6894dbb",
+  "binary_sha256": "be62d45653f8db923944240b0ed15d0696ff3a6db57c821d9f9b5f35d35b1fa2",
+  "time": 1797789743.549697
+}

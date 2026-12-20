@@ -48,16 +48,21 @@ def status():
             except ValueError:pass
         if vals:
             r=vals[-1];lines+=['',f'Latest account CPU {r["account_cores"]:.1f} cores, RAM {r["account_ram_bytes"]/1e9:.1f} GB; peak sampled RAM {max(v["account_ram_bytes"] for v in vals)/1e9:.1f} GB.']
-    prior=read(D/'run/handoff.phase1.json',{})
+    prior=read(D/'run/handoff.phase1.json',{}); prior2=read(D/'run/handoff.phase2.json',{})
     if prior:lines+=['',f'Initial native #32 path replaced by the validated #33 large-token optimization. First handoff ran from {east(prior["gpu_start"])} to {east(prior["gpu_end"])}. Complete small-input results retained; large-input partial results separately archived and recomputed.']
+    if prior2:
+        lines+=['','Sequential startup originally rejected native cached trajectories longer than one step. All direct results preserved; resumed with isolated cache guard patch and cold-versus-cached trajectory validation.']
+    v=read(D/'sequential_validation.json')
+    if v:
+        lines+=['',f'Sequential cache validated at 20 steps and 3.5 ns per step: {v["frames"]}.']
     if s.get('gpu_end'):
-        lines+=['',f'GPU work ended {east(s["gpu_end"])}; {(s["gpu_end"]-s.get("gpu_start",s["start_time"]))*3/3600 + ((prior.get("gpu_end",0)-prior.get("gpu_start",0))*3/3600):.2f} aggregate GPU-hours.']
+        lines+=['',f'GPU work ended {east(s["gpu_end"])}; {(s["gpu_end"]-s.get("gpu_start",s["start_time"]))*3/3600 + ((prior.get("gpu_end",0)-prior.get("gpu_start",0))*3/3600)+((prior2.get("gpu_end",0)-prior2.get("gpu_start",0))*3/3600):.2f} aggregate GPU-hours.']
         if s.get('failure'):lines.append(f'Failure: {s["failure"]}.')
         lines.append(f'Folding verified restored: {s.get("verified_after_restore",False)}; {s.get("new_folding_progress",{})}.')
         lines.append(f'Elapsed from setup to restoration: {(s.get("restore_verified_at",now)-deadline["start_time"])/3600:.2f} hours.')
     if (DEST/'RESULTS.md').exists():lines+=['','[Final results](RESULTS.md)']
     (DEST/'PROGRESS.md').write_text('\n'.join(lines)+'\n')
-    for name in ('adaptive_decision.json','historical25.json','geometry_complete.json','backend_switch.json'):
+    for name in ('adaptive_decision.json','historical25.json','geometry_complete.json','backend_switch.json','sequential_validation.json','sequential_cache_recovery.json'):
         p=D/name
         if p.exists():(DEST/name).write_bytes(p.read_bytes())
     if not service_state(UNIT) in ('active','activating','deactivating'):
@@ -78,7 +83,7 @@ def main():
         s=read(D/'run/handoff.json',{});stage=s.get('stage','handoff')
         if not active and not final:
             # GPU restoration takes precedence. CPU report proceeds after the service is done.
-            g=service_state('issue40-cpu-geometry-v3.service')
+            g=service_state('issue40-cpu-geometry-v4.service')
             if g in ('active','activating','deactivating') and not (D/'geometry_complete.json').exists():
                 time.sleep(30);continue
             sp.run([sys.executable,str(D/'report40.py'),str(DEST)],check=True,timeout=1800)

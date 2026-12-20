@@ -1,0 +1,13 @@
+--- /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/issue40-adaptive-bioemu2/../bioemu2-native-pilot33/optimized/source/bioemu2/src/bioemu2.cu	2026-12-19 11:59:10.206993476 -0800
++++ /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/issue40-adaptive-bioemu2/seq_backend/source/bioemu2/src/bioemu2.cu	2026-12-20 10:00:47.924685507 -0800
+@@ -363,8 +363,8 @@
+   TrunkKey key;
+   bool cacheHit = false;
+   if (CACHE_TRUNK) {
+-    if (check || !reuseZ || !equilibrium || chain != 1 || o.samples != 1) {
+-      fprintf(stderr, "--cache-trunk requires one unsteered equilibrium propagation endpoint\n");
++    if (check || !reuseZ || !equilibrium || chain < 1 || o.samples != 1) {
++      fprintf(stderr, "--cache-trunk requires a single unsteered equilibrium propagation trajectory\n");
+       return 1;
+     }
+     key = trunkKey(o);
