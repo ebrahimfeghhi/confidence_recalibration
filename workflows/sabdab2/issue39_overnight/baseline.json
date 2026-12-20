@@ -1,0 +1,70 @@
+{
+  "Train": {
+    "equal_family": {
+      "raw_mse": 0.015038269957541508,
+      "percentile_mse": 0.16851608673711338,
+      "top1_dockq": 0.5787310205815144,
+      "success_0.23": 0.7051629137791036,
+      "success_0.49": 0.6576176726813852,
+      "success_0.80": 0.45188363648905444,
+      "spearman": 0.20120472676985843,
+      "first_acceptable_rank": 42.97706346748267,
+      "changed_winner": 0.0,
+      "correction_sd": 0.0,
+      "correction_abs": 0.0,
+      "interfaces": 6784,
+      "inputs": 2135,
+      "groups": 222
+    },
+    "equal_input": {
+      "raw_mse": 0.013628994216696373,
+      "percentile_mse": 0.16427953358865177,
+      "top1_dockq": 0.5084832691584146,
+      "success_0.23": 0.6258196721311475,
+      "success_0.49": 0.5704618787405672,
+      "success_0.80": 0.40495286311245804,
+      "spearman": 0.1704022164280643,
+      "first_acceptable_rank": 39.69593230826062,
+      "changed_winner": 0.0,
+      "correction_sd": 0.0,
+      "correction_abs": 0.0,
+      "interfaces": 6784,
+      "inputs": 2135,
+      "groups": 222
+    }
+  },
+  "Val": {
+    "equal_family": {
+      "raw_mse": 0.013886510117378003,
+      "percentile_mse": 0.1690655645134598,
+      "top1_dockq": 0.5936149090535142,
+      "success_0.23": 0.7442874410481118,
+      "success_0.49": 0.6736943146623025,
+      "success_0.80": 0.4471236207897793,
+      "spearman": 0.24070746783387326,
+      "first_acceptable_rank": 37.8978695339641,
+      "changed_winner": 0.0,
+      "correction_sd": 0.0,
+      "correction_abs": 0.0,
+      "interfaces": 1029,
+      "inputs": 363,
+      "groups": 82
+    },
+    "equal_input": {
+      "raw_mse": 0.013711409248444785,
+      "percentile_mse": 0.16943767148652328,
+      "top1_dockq": 0.5411153105732651,
+      "success_0.23": 0.6714646464646464,
+      "success_0.49": 0.6231634527089072,
+      "success_0.80": 0.401113406795225,
+      "spearman": 0.1817855947024792,
+      "first_acceptable_rank": 55.266440080563946,
+      "changed_winner": 0.0,
+      "correction_sd": 0.0,
+      "correction_abs": 0.0,
+      "interfaces": 1029,
+      "inputs": 363,
+      "groups": 82
+    }
+  }
+}
