@@ -1,0 +1,78 @@
+{
+  "before": {
+    "time": 1797720307.7930143,
+    "bundles": 27973,
+    "latest_progress": "2026-12-19T14:40:00-0800 Master CSV 4,185,150/7,719,300 score rows; new bundles Train 23,860/53,375, Val 4,110/9,100; quota 126.4 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  },
+  "cards": {
+    "3": {
+      "card": 3,
+      "worker_pid": 340544,
+      "worker_start": 600426104,
+      "child_pid": 3128167,
+      "child_start": 603520622,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_516d3565af37028b6bdab916-s500016-fborouii",
+      "holder_pid": 3257638,
+      "fold_count_before": 8859,
+      "pause_requested_at": 1797720308.2067947,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797720328.602595,
+      "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+      "verified_export_files": 60,
+      "resumed_at": 1797732048.042634
+    },
+    "4": {
+      "card": 4,
+      "worker_pid": 340557,
+      "worker_start": 600426129,
+      "child_pid": 3135427,
+      "child_start": 603523665,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_5c97145575417f916eb2b84e-s500016-8uqvidi8",
+      "holder_pid": 1353048,
+      "fold_count_before": 8859,
+      "pause_requested_at": 1797720344.2848458,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797720358.683859,
+      "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "verified_export_files": 60,
+      "resumed_at": 1797731742.6161494
+    },
+    "7": {
+      "card": 7,
+      "worker_pid": 340576,
+      "worker_start": 600426157,
+      "child_pid": 3135535,
+      "child_start": 603523794,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_9f4a4e837f777f605674872d-s500016-5zbx13iv",
+      "holder_pid": 1353052,
+      "fold_count_before": 8809,
+      "pause_requested_at": 1797720359.071381,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797720361.45226,
+      "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "verified_export_files": 60,
+      "resumed_at": 1797732122.4287357
+    }
+  },
+  "restored": true,
+  "status": "completed",
+  "manifest_sha256": "5222a93d78b6181bca5d6894e0bf9684799d902b05a4dc08021a88e2f20f345d",
+  "transition_from": "handoff.phase1.json",
+  "backend": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/bioemu2-native-pilot33/optimized/source",
+  "benchmark_started_at": 1797720361.4526525,
+  "benchmark_ended_at": 1797732124.5327408,
+  "restore_progress": {
+    "3": 3,
+    "4": 14,
+    "7": 1
+  },
+  "after": {
+    "time": 1797732124.5539114,
+    "bundles": 27992,
+    "latest_progress": "2026-12-19T17:58:30-0800 Master CSV 4,185,930/7,719,300 score rows; new bundles Train 23,864/53,375, Val 4,118/9,100; quota 124.5 GB.",
+    "latest_stage": "2026-12-19T06:09:16-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 3686055
+  }
+}
