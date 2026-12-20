@@ -1,0 +1,4151 @@
+{
+  "common_pairs": [
+    "r01-A",
+    "r01-B",
+    "r02-A",
+    "r03-A",
+    "r03-B",
+    "r04-B",
+    "r05-A",
+    "r05-B",
+    "r06-A",
+    "r06-B",
+    "r07-A",
+    "r07-B",
+    "r08-A",
+    "r08-B",
+    "r09-A",
+    "r09-B",
+    "r10-A",
+    "r10-B",
+    "r11-A",
+    "r11-B",
+    "r12-A",
+    "r12-B",
+    "r13-A",
+    "r14-A",
+    "r14-B",
+    "r15-A",
+    "r15-B",
+    "r16-A",
+    "r16-B",
+    "r17-A",
+    "r17-B",
+    "r18-A",
+    "r18-B",
+    "r19-A",
+    "r19-B",
+    "r20-A",
+    "r20-B",
+    "r21-A",
+    "r21-B",
+    "r22-B",
+    "r23-A",
+    "r23-B",
+    "r24-A",
+    "r24-B",
+    "r25-A",
+    "r25-B",
+    "r26-A",
+    "r26-B",
+    "r27-A",
+    "r27-B",
+    "r28-A",
+    "r28-B",
+    "r29-A",
+    "r29-B",
+    "r30-A",
+    "r30-B",
+    "r31-A",
+    "r31-B",
+    "r32-A",
+    "r32-B",
+    "r33-A",
+    "r33-B",
+    "r34-A",
+    "r35-A",
+    "r35-B",
+    "r36-A",
+    "r36-B",
+    "r37-A",
+    "r37-B",
+    "r38-A",
+    "r38-B",
+    "r39-A",
+    "r39-B",
+    "r40-A",
+    "r40-B",
+    "r41-A",
+    "r41-B",
+    "r42-A",
+    "r42-B",
+    "r43-A",
+    "r43-B",
+    "r44-A",
+    "r44-B",
+    "r45-A",
+    "r45-B",
+    "r46-A",
+    "r46-B",
+    "r47-A",
+    "r47-B",
+    "r48-A",
+    "r48-B",
+    "r49-A",
+    "r49-B",
+    "r50-A",
+    "r50-B",
+    "pilot"
+  ],
+  "common_counts": {
+    "rescue": 49,
+    "retention": 47
+  },
+  "scores": {
+    "irmsd": [
+      {
+        "lag_ns": 10,
+        "balanced_accuracy": 0.5449630916196265,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5308293530178028
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5419018671298307
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.541033434650456
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5316977854971776
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.45896656534954405
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5631784628745116
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5525401650021711
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 32,
+              "ties": 0,
+              "rate": 0.6530612244897959
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.6244029526704298
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5414676508901433
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "balanced_accuracy": 0.5636126791141989
+          }
+        ],
+        "rescue_rate": 0.536734693877551,
+        "retention_rate": 0.553191489361702
+      },
+      {
+        "lag_ns": 70,
+        "balanced_accuracy": 0.525358228397742,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5529743812418584
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6122448979591837
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5720798957881025
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5618758141554494
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.4470256187581415
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6595744680851063
+            },
+            "balanced_accuracy": 0.5644811115935736
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.48957881024750327
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5627442466348241
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "balanced_accuracy": 0.5227963525835866
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 18,
+              "ties": 0,
+              "rate": 0.3829787234042553
+            },
+            "balanced_accuracy": 0.4057750759878419
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "balanced_accuracy": 0.5742509769865394
+          }
+        ],
+        "rescue_rate": 0.5081632653061225,
+        "retention_rate": 0.5425531914893617
+      },
+      {
+        "lag_ns": 250,
+        "balanced_accuracy": 0.5358662613981762,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5214937038645245
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.3877551020408163
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.49174989144594006
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5423360833695181
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5521059487624838
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5121580547112462
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6122448979591837
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5614415979157621
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5206252713851498
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5729483282674772
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6122448979591837
+            },
+            "retention": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "balanced_accuracy": 0.6146330872774641
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.4691706469821971
+          }
+        ],
+        "rescue_rate": 0.5142857142857142,
+        "retention_rate": 0.5574468085106383
+      },
+      {
+        "lag_ns": 500,
+        "balanced_accuracy": 0.5184759009986973,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5529743812418584
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5325662179765523
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5725141120277899
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.509552757273122
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.490447242726878
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 17,
+              "ties": 0,
+              "rate": 0.3469387755102041
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.43942683456361264
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "balanced_accuracy": 0.5844550586191923
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5108554059921842
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.3877551020408163
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.4598349978289188
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5321320017368649
+          }
+        ],
+        "rescue_rate": 0.4816326530612244,
+        "retention_rate": 0.5553191489361702
+      },
+      {
+        "lag_ns": 1000,
+        "balanced_accuracy": 0.5285062961354755,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5010855405992184
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6122448979591837
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5720798957881025
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5108554059921842
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5521059487624838
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5419018671298307
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.48957881024750327
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.4900130264871906
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5529743812418584
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5414676508901433
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "balanced_accuracy": 0.5330004342162397
+          }
+        ],
+        "rescue_rate": 0.5102040816326531,
+        "retention_rate": 0.5468085106382979
+      },
+      {
+        "lag_ns": 5000,
+        "balanced_accuracy": 0.5315240990013027,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "balanced_accuracy": 0.5844550586191923
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5006513243595311
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5623100303951367
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5002171081198437
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5618758141554494
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 18,
+              "ties": 0,
+              "rate": 0.3829787234042553
+            },
+            "balanced_accuracy": 0.45679548415110727
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "balanced_accuracy": 0.5844550586191923
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.5299609205384281
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "balanced_accuracy": 0.5534085974815458
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.3877551020408163
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.48111159357359967
+          }
+        ],
+        "rescue_rate": 0.5183673469387754,
+        "retention_rate": 0.5446808510638298
+      }
+    ],
+    "lrmsd": [
+      {
+        "lag_ns": 10,
+        "balanced_accuracy": 0.5363656100738167,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.4900130264871906
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5525401650021711
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.45896656534954405
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5104211897524967
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5516717325227963
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5423360833695181
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5627442466348241
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6326530612244898
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.6035605731654364
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6122448979591837
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.5508033000434216
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.5405992184107685
+          }
+        ],
+        "rescue_rate": 0.5408163265306122,
+        "retention_rate": 0.5319148936170214
+      },
+      {
+        "lag_ns": 70,
+        "balanced_accuracy": 0.4925966131133304,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.4776378636561007
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5002171081198437
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.48957881024750327
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.499348675640469
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.41641337386018235
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5112896222318715
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.499348675640469
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5414676508901433
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.4572297003907946
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "balanced_accuracy": 0.5334346504559271
+          }
+        ],
+        "rescue_rate": 0.4979591836734695,
+        "retention_rate": 0.4872340425531914
+      },
+      {
+        "lag_ns": 250,
+        "balanced_accuracy": 0.5275944420321319,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "balanced_accuracy": 0.4683022145028224
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6326530612244898
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5822839774207555
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.47894051237516283
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 20,
+              "ties": 0,
+              "rate": 0.425531914893617
+            },
+            "balanced_accuracy": 0.4984802431610942
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5733825445071645
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.4891445940078159
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5312635692574903
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 32,
+              "ties": 0,
+              "rate": 0.6530612244897959
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5818497611810681
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "balanced_accuracy": 0.5516717325227963
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5206252713851498
+          }
+        ],
+        "rescue_rate": 0.5530612244897959,
+        "retention_rate": 0.502127659574468
+      },
+      {
+        "lag_ns": 500,
+        "balanced_accuracy": 0.5083803734259661,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5729483282674772
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.5099869735128094
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.4687364307425098
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5104211897524967
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5112896222318715
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.5405992184107685
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "balanced_accuracy": 0.5529743812418584
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 20,
+              "ties": 0,
+              "rate": 0.40816326530612246
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.448762483716891
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.45853234910985674
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.509552757273122
+          }
+        ],
+        "rescue_rate": 0.5061224489795919,
+        "retention_rate": 0.5106382978723405
+      },
+      {
+        "lag_ns": 1000,
+        "balanced_accuracy": 0.4820451584889275,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 16,
+              "ties": 0,
+              "rate": 0.3404255319148936
+            },
+            "balanced_accuracy": 0.4049066435084672
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "balanced_accuracy": 0.48871037776812853
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.4368215371254885
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.42857142857142855
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.46960486322188444
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5308293530178028
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5214937038645245
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.4897959183673469
+            },
+            "retention": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "balanced_accuracy": 0.5002171081198437
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.49978289188015634
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "balanced_accuracy": 0.4580981328701693
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5306122448979592
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.5099869735128094
+          }
+        ],
+        "rescue_rate": 0.4938775510204082,
+        "retention_rate": 0.47021276595744677
+      },
+      {
+        "lag_ns": 5000,
+        "balanced_accuracy": 0.4806339557099436,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 49,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.5918367346938775
+            },
+            "retention": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "balanced_accuracy": 0.49804602692140687
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 49,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4489795918367347
+            },
+            "retention": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "balanced_accuracy": 0.4691706469821971
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 49,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.3877551020408163
+            },
+            "retention": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "balanced_accuracy": 0.4172818063395571
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 49,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6326530612244898
+            },
+            "retention": {
+              "n": 47,
+              "success": 17,
+              "ties": 0,
+              "rate": 0.3617021276595745
+            },
+            "balanced_accuracy": 0.49717759444203213
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 49,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5102040816326531
+            },
+            "retention": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "balanced_accuracy": 0.5423360833695181
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 17,
+              "ties": 0,
+              "rate": 0.3617021276595745
+            },
+            "balanced_accuracy": 0.41554494138080766
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "balanced_accuracy": 0.5112896222318715
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 49,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5714285714285714
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.5197568389057751
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 49,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.46938775510204084
+            },
+            "retention": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "balanced_accuracy": 0.4687364307425098
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 49,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5510204081632653
+            },
+            "retention": {
+              "n": 47,
+              "success": 18,
+              "ties": 0,
+              "rate": 0.3829787234042553
+            },
+            "balanced_accuracy": 0.4669995657837603
+          }
+        ],
+        "rescue_rate": 0.5102040816326531,
+        "retention_rate": 0.451063829787234
+      }
+    ],
+    "fnat": [
+      {
+        "lag_ns": 10,
+        "balanced_accuracy": 0.5801110083256245,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 1,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5802497687326549
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 33,
+              "ties": 0,
+              "rate": 0.717391304347826
+            },
+            "balanced_accuracy": 0.6140148011100832
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 1,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5055504162812211
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 2,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.5601295097132285
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 1,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5594357076780758
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 2,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 33,
+              "ties": 0,
+              "rate": 0.717391304347826
+            },
+            "balanced_accuracy": 0.6352913968547641
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 1,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5918131359851989
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 1,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5060129509713228
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 34,
+              "ties": 0,
+              "rate": 0.7391304347826086
+            },
+            "balanced_accuracy": 0.6567992599444958
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5918131359851989
+          }
+        ],
+        "rescue_rate": 0.5297872340425531,
+        "retention_rate": 0.6304347826086956
+      },
+      {
+        "lag_ns": 70,
+        "balanced_accuracy": 0.5209759481961147,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5277520814061054
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5161887141535615
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 1,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 1,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5277520814061054
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 18,
+              "ties": 1,
+              "rate": 0.3829787234042553
+            },
+            "retention": {
+              "n": 46,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.5
+            },
+            "balanced_accuracy": 0.44148936170212766
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 15,
+              "ties": 2,
+              "rate": 0.3191489361702128
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 1,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.46392229417206293
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 19,
+              "ties": 1,
+              "rate": 0.40425531914893614
+            },
+            "retention": {
+              "n": 46,
+              "success": 23,
+              "ties": 1,
+              "rate": 0.5
+            },
+            "balanced_accuracy": 0.4521276595744681
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 1,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5379278445883441
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5487974098057354
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 1,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.526827012025902
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 30,
+              "ties": 1,
+              "rate": 0.6382978723404256
+            },
+            "retention": {
+              "n": 46,
+              "success": 32,
+              "ties": 0,
+              "rate": 0.6956521739130435
+            },
+            "balanced_accuracy": 0.6669750231267345
+          }
+        ],
+        "rescue_rate": 0.4702127659574467,
+        "retention_rate": 0.5717391304347826
+      },
+      {
+        "lag_ns": 250,
+        "balanced_accuracy": 0.5662812210915819,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 18,
+              "ties": 1,
+              "rate": 0.3829787234042553
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 1,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.4849676225716929
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 1,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 1,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5598982423681776
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5700740055504163
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 2,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 23,
+              "ties": 1,
+              "rate": 0.5
+            },
+            "balanced_accuracy": 0.49468085106382975
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 20,
+              "ties": 0,
+              "rate": 0.425531914893617
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5279833487511564
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 2,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6739130434782609
+            },
+            "balanced_accuracy": 0.5709990749306197
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5594357076780758
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "retention": {
+              "n": 46,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6739130434782609
+            },
+            "balanced_accuracy": 0.6561054579093433
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 34,
+              "ties": 0,
+              "rate": 0.7391304347826086
+            },
+            "balanced_accuracy": 0.6248843663274746
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 1,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 32,
+              "ties": 0,
+              "rate": 0.6956521739130435
+            },
+            "balanced_accuracy": 0.6137835337650324
+          }
+        ],
+        "rescue_rate": 0.502127659574468,
+        "retention_rate": 0.6304347826086957
+      },
+      {
+        "lag_ns": 500,
+        "balanced_accuracy": 0.5626503237742829,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5594357076780758
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.5157261794634598
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.6452358926919519
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 2,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5698427382053655
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 1,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 1,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5275208140610546
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 1,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5485661424606845
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 1,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5809435707678077
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.6128584643848289
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 20,
+              "ties": 0,
+              "rate": 0.425531914893617
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.5388529139685476
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 2,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5275208140610546
+          }
+        ],
+        "rescue_rate": 0.5361702127659574,
+        "retention_rate": 0.5891304347826087
+      },
+      {
+        "lag_ns": 1000,
+        "balanced_accuracy": 0.5745143385753931,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5703052728954672
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6382978723404256
+            },
+            "retention": {
+              "n": 46,
+              "success": 32,
+              "ties": 1,
+              "rate": 0.6956521739130435
+            },
+            "balanced_accuracy": 0.6669750231267345
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 1,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5270582793709528
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5915818686401481
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 1,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5811748381128585
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 1,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.6024514338575393
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 1,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5275208140610546
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5698427382053655
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5164199814986123
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 1,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5918131359851989
+          }
+        ],
+        "rescue_rate": 0.5446808510638298,
+        "retention_rate": 0.6043478260869566
+      },
+      {
+        "lag_ns": 5000,
+        "balanced_accuracy": 0.5720166512488437,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5161887141535615
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 1,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.526827012025902
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5915818686401481
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 1,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5698427382053655
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5911193339500462
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 18,
+              "ties": 0,
+              "rate": 0.391304347826087
+            },
+            "balanced_accuracy": 0.49352451433857536
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 1,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6739130434782609
+            },
+            "balanced_accuracy": 0.6454671600370028
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.6128584643848289
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.6133209990749307
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5594357076780758
+          }
+        ],
+        "rescue_rate": 0.574468085106383,
+        "retention_rate": 0.5695652173913044
+      }
+    ],
+    "dockq_similarity": [
+      {
+        "lag_ns": 10,
+        "balanced_accuracy": 0.5723172987974097,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5915818686401481
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.6026827012025902
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5481036077705828
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5487974098057354
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5700740055504163
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5596669750231267
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5490286771507863
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5487974098057354
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.6237280296022202
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5807123034227568
+          }
+        ],
+        "rescue_rate": 0.5468085106382978,
+        "retention_rate": 0.5978260869565217
+      },
+      {
+        "lag_ns": 70,
+        "balanced_accuracy": 0.5519888991674374,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.570536540240518
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5911193339500462
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5379278445883441
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5161887141535615
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 19,
+              "ties": 0,
+              "rate": 0.40425531914893614
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.4956059204440333
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5383903792784459
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5913506012950971
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 31,
+              "ties": 0,
+              "rate": 0.6739130434782609
+            },
+            "balanced_accuracy": 0.5816373728029602
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.4838112858464385
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.6133209990749307
+          }
+        ],
+        "rescue_rate": 0.5170212765957446,
+        "retention_rate": 0.5869565217391305
+      },
+      {
+        "lag_ns": 250,
+        "balanced_accuracy": 0.5529602220166512,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.4838112858464385
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5913506012950971
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.46253469010175763
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5270582793709528
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 32,
+              "ties": 0,
+              "rate": 0.6956521739130435
+            },
+            "balanced_accuracy": 0.5712303422756706
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.5920444033302498
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5270582793709528
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.6024514338575393
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5589731729879741
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.6130897317298798
+          }
+        ],
+        "rescue_rate": 0.5276595744680851,
+        "retention_rate": 0.5782608695652174
+      },
+      {
+        "lag_ns": 500,
+        "balanced_accuracy": 0.5602451433857538,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.6130897317298798
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.526827012025902
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5481036077705828
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.45652173913043476
+            },
+            "balanced_accuracy": 0.5048566142460684
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5374653098982424
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5809435707678077
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6170212765957447
+            },
+            "retention": {
+              "n": 46,
+              "success": 30,
+              "ties": 0,
+              "rate": 0.6521739130434783
+            },
+            "balanced_accuracy": 0.6345975948196114
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5703052728954672
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5485661424606845
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5376965772432932
+          }
+        ],
+        "rescue_rate": 0.5574468085106382,
+        "retention_rate": 0.5630434782608695
+      },
+      {
+        "lag_ns": 1000,
+        "balanced_accuracy": 0.5464384828862165,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5374653098982424
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5918131359851989
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.48936170212765956
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.4838112858464385
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 29,
+              "ties": 0,
+              "rate": 0.6304347826086957
+            },
+            "balanced_accuracy": 0.5918131359851989
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5804810360777057
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5379278445883441
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.5376965772432932
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5698427382053655
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.44680851063829785
+            },
+            "retention": {
+              "n": 46,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5434782608695652
+            },
+            "balanced_accuracy": 0.4951433857539315
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.46808510638297873
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5383903792784459
+          }
+        ],
+        "rescue_rate": 0.5276595744680851,
+        "retention_rate": 0.5652173913043479
+      },
+      {
+        "lag_ns": 5000,
+        "balanced_accuracy": 0.5311054579093433,
+        "replicas": [
+          {
+            "replica": 0,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.526827012025902
+          },
+          {
+            "replica": 1,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 21,
+              "ties": 0,
+              "rate": 0.45652173913043476
+            },
+            "balanced_accuracy": 0.48358001850138754
+          },
+          {
+            "replica": 2,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 23,
+              "ties": 0,
+              "rate": 0.5
+            },
+            "balanced_accuracy": 0.5265957446808511
+          },
+          {
+            "replica": 3,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 22,
+              "ties": 0,
+              "rate": 0.4782608695652174
+            },
+            "balanced_accuracy": 0.5370027752081405
+          },
+          {
+            "replica": 4,
+            "rescue": {
+              "n": 47,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5106382978723404
+            },
+            "retention": {
+              "n": 46,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5652173913043478
+            },
+            "balanced_accuracy": 0.5379278445883441
+          },
+          {
+            "replica": 5,
+            "rescue": {
+              "n": 47,
+              "success": 25,
+              "ties": 0,
+              "rate": 0.5319148936170213
+            },
+            "retention": {
+              "n": 46,
+              "success": 18,
+              "ties": 0,
+              "rate": 0.391304347826087
+            },
+            "balanced_accuracy": 0.4616096207215541
+          },
+          {
+            "replica": 6,
+            "rescue": {
+              "n": 47,
+              "success": 26,
+              "ties": 0,
+              "rate": 0.5531914893617021
+            },
+            "retention": {
+              "n": 46,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.5869565217391305
+            },
+            "balanced_accuracy": 0.5700740055504163
+          },
+          {
+            "replica": 7,
+            "rescue": {
+              "n": 47,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.5957446808510638
+            },
+            "retention": {
+              "n": 46,
+              "success": 24,
+              "ties": 0,
+              "rate": 0.5217391304347826
+            },
+            "balanced_accuracy": 0.5587419056429233
+          },
+          {
+            "replica": 8,
+            "rescue": {
+              "n": 47,
+              "success": 27,
+              "ties": 0,
+              "rate": 0.574468085106383
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.5915818686401481
+          },
+          {
+            "replica": 9,
+            "rescue": {
+              "n": 47,
+              "success": 20,
+              "ties": 0,
+              "rate": 0.425531914893617
+            },
+            "retention": {
+              "n": 46,
+              "success": 28,
+              "ties": 0,
+              "rate": 0.6086956521739131
+            },
+            "balanced_accuracy": 0.517113783533765
+          }
+        ],
+        "rescue_rate": 0.5382978723404255,
+        "retention_rate": 0.5239130434782608
+      }
+    ]
+  },
+  "selected": [
+    70,
+    10,
+    250
+  ]
+}
