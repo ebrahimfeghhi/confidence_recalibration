@@ -1,5 +1,5 @@
 run,pooling,width,trainable_projections,target,lr,triangle,latest_epoch,status,fit_check_completed
-1,max,16,False,raw,0.0001,False,0,partial,True
+1,max,16,False,raw,0.0001,False,3,partial,True
 2,max,16,False,raw,0.0003,False,-1,pending,False
 3,max,16,False,raw,0.001,False,-1,pending,False
 4,max,16,False,percentile,0.0001,False,-1,pending,False
