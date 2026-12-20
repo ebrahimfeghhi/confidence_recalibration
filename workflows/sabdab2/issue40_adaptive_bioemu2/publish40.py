@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import json
+import shutil
 import subprocess as sp
 import sys
 import time
@@ -20,20 +21,40 @@ def service_state(unit):
     return sp.run(['systemctl','--user','show',unit,'-p','ActiveState','--value'],capture_output=True,text=True).stdout.strip()
 def status():
     s=read(D/'run/handoff.json',{});deadline=read(D/'deadline.json');choice=read(D/'adaptive_decision.json',{})
-    now=time.time();lines=['# Issue 40 progress','',f'Updated {east(now)}. Start {east(deadline["start_time"])}. Hard deadline {east(deadline["deadline"])}.',
+    priority=read(D/'priority_override.json',{});now=time.time();lines=['# Issue 40 progress','',f'Updated {east(now)}. Start {east(deadline["start_time"])}. Hard deadline {east(deadline["deadline"])}.',
          'Frozen study: 96 pairs, 49 rescue (including pilot), 47 retention; 5 excluded for zero-contact incorrect poses.',
          f'**Status:** {s.get("status","preparing")}; stage {s.get("stage","handoff")}.']
     done={}
-    for mode,target in [('direct',11520),('seq',34560)]:
+    for mode,target in [('direct',11520),('seq',34560+(priority.get('priority_steps',0)))]:
         counts=[read(p,{}) for p in (D/'run').glob(f'{mode}-gpu*/progress.json')]
         records=[read(p,{}) for p in (D/'results'/mode).glob('*/*/*.json')]
         count=sum(v.get('steps',0) for v in records if v.get('status')=='complete');fails=sum(v.get('status')=='failed' for v in records)
         tasks=len(list((D/'run/task_done'/mode).glob('*.json')))
         elapsed=(s.get(f'{mode}_end',now)-s[f'{mode}_start']) if f'{mode}_start' in s else 0
         rate=count*3600/max(elapsed,1)
-        line=f'{mode}: {count:,}/{target:,} propagation steps, {tasks}/{96 if mode=="direct" else 288} complete pair tasks, {fails} failed jobs'
+        line=f'{mode}: {count:,}/{target:,} propagation steps, {tasks}/{96 if mode=="direct" else 288+(960 if priority else 0)} complete pair tasks, {fails} failed jobs'
         if count:line+=f'; measured {rate:,.0f} steps/hour; remaining estimate {(target-count)/rate:.2f} h'
         lines.append(line+'.');done[mode]=count
+    if priority:
+        records=[read(p,{}) for p in (D/'results/seq').glob('*/lag5000/*.json')]
+        finished=sum(v.get('steps',0) for v in records if v.get('status')=='complete')
+        task_count=sum(p.name.startswith('priority5000-') for p in (D/'run/task_done/seq').glob('*.json'))
+        elapsed=now-priority['updated_at']
+        rate=finished*3600/max(elapsed,1)
+        lines+=['',f'**Exploratory priority override: 5 μs, ten independent 20-step trajectories per pose, 250 ns per step.** {finished:,}/38,400 propagation steps, {task_count}/960 complete pair tasks. Earlier shorter tasks run only after the priority tasks are assigned; original deadline is unchanged.']
+        if elapsed>=600 and rate>0:lines.append(f'Measured priority rate {rate:,.0f} steps/hour, remaining estimate {(38400-finished)/rate:.2f} h; dispatch time remaining {max(0,(priority["dispatch_deadline"]-now)/3600):.2f} h.')
+        lines+=['','Direct iRMSD averaged over ten replicas before comparing poses:', '| Duration (ns) | Rescue | Retention | Balanced accuracy |','|---:|---:|---:|---:|']
+        for row in priority['direct_averaged_irmsd']:
+            a=row['counts']['rescue'];b=row['counts']['retention']
+            lines.append(f'| {row["lag_ns"]} | {a["wins"]}/{a["n"]} | {b["wins"]}/{b["n"]} | {row["balanced_accuracy"]:.2%} |')
+        for folder in sorted((D/'priority_report').glob('*')):
+            result=read(folder/'summary.json')
+            if result is None:continue
+            shutil.copytree(folder,DEST/'priority_report'/folder.name,dirs_exist_ok=True)
+            lines+=['',f'**[5 μs {folder.name}](priority_report/{folder.name}/README.md)**: {result["matched_pairs"]}/96 matched pairs.', '| Method | Rescue | Retention | Balanced accuracy |','|---|---:|---:|---:|']
+            for row in result['metrics']:
+                ba=row['balanced_accuracy'];score=f'{ba:.2%}' if ba is not None else 'NA'
+                lines.append(f'| {row["method"]} | {row["rescue_wins"]}/{row["rescue_n"]} | {row["retention_wins"]}/{row["retention_n"]} | {score} |')
     if choice:
         lines+=['',f'**Adaptive durations: {choice["selected"]} ns.** Selected on {choice["common_counts"]} common complete pairs, mean balanced accuracy across ten independent replica indices.',
                 '| Lag (ns) | Rescue | Retention | Balanced accuracy |','|---:|---:|---:|---:|']
@@ -62,7 +83,7 @@ def status():
         lines.append(f'Elapsed from setup to restoration: {(s.get("restore_verified_at",now)-deadline["start_time"])/3600:.2f} hours.')
     if (DEST/'RESULTS.md').exists():lines+=['','[Final results](RESULTS.md)']
     (DEST/'PROGRESS.md').write_text('\n'.join(lines)+'\n')
-    for name in ('adaptive_decision.json','historical25.json','geometry_complete.json','backend_switch.json','sequential_validation.json','sequential_cache_recovery.json'):
+    for name in ('adaptive_decision.json','historical25.json','geometry_complete.json','backend_switch.json','sequential_validation.json','sequential_cache_recovery.json','priority_override.json','priority_handoff.json'):
         p=D/name
         if p.exists():(DEST/name).write_bytes(p.read_bytes())
     if not service_state(UNIT) in ('active','activating','deactivating'):
@@ -77,20 +98,24 @@ def publish(s,choice,done,lines,comment):
         p=D/'issue_progress.md';p.write_text('\n'.join(lines)+f'\n\n[Live report, scripts and results]({LINK})\n')
         sp.run(['gh','issue','comment','40','--repo','ebrahimfeghhi/confidence_recalibration','--body-file',str(p)],check=True,timeout=90)
 def main():
-    last_time=0;last_stage=None;final=False
+    last_time=0;last_stage=None;last_milestones=set();final=False
     while True:
         active=service_state(UNIT) in ('active','activating','deactivating')
         s=read(D/'run/handoff.json',{});stage=s.get('stage','handoff')
         if not active and not final:
             # GPU restoration takes precedence. CPU report proceeds after the service is done.
-            g=service_state('issue40-cpu-geometry-v4.service')
+            g=service_state('issue40-cpu-geometry-v5.service')
+            controller=service_state('issue40-priority-controller.service')
+            if controller in ('active','activating','deactivating'):
+                time.sleep(10);continue
             if g in ('active','activating','deactivating') and not (D/'geometry_complete.json').exists():
                 time.sleep(30);continue
             sp.run([sys.executable,str(D/'report40.py'),str(DEST)],check=True,timeout=1800)
             final=True
-        if last_time==0 or time.time()-last_time>=3500 or stage!=last_stage or final:
+        milestones={str(p) for p in (D/'priority_report').glob('*/summary.json')}
+        if last_time==0 or time.time()-last_time>=3500 or stage!=last_stage or milestones!=last_milestones or final:
             try:
-                x=status();publish(*x,comment=True);last_time=time.time();last_stage=stage
+                x=status();publish(*x,comment=True);last_time=time.time();last_stage=stage;last_milestones=milestones
                 if final:break
             except Exception as e:print(f'Publish retry: {e!r}',flush=True);time.sleep(30);continue
         time.sleep(30)

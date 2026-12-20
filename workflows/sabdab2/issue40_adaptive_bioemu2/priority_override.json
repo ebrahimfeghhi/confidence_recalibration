@@ -1,0 +1,121 @@
+{
+  "updated_at": 1797791079.2592824,
+  "source": "https://github.com/ebrahimfeghhi/confidence_recalibration/issues/40#issuecomment-7892039685",
+  "user_instruction": "Ten independent trajectories per pose at the longest condition first",
+  "original_selected_ns": [
+    70,
+    10,
+    250
+  ],
+  "priority_ns": 5000,
+  "priority_replicas_per_pose": 10,
+  "steps_per_trajectory": 20,
+  "step_ns": 250,
+  "pairs": 96,
+  "priority_steps": 38400,
+  "direct_averaged_irmsd": [
+    {
+      "lag_ns": 10,
+      "counts": {
+        "rescue": {
+          "wins": 26,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 24,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.5206252713851498
+    },
+    {
+      "lag_ns": 70,
+      "counts": {
+        "rescue": {
+          "wins": 26,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 27,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.5525401650021711
+    },
+    {
+      "lag_ns": 250,
+      "counts": {
+        "rescue": {
+          "wins": 24,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 27,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.5321320017368649
+    },
+    {
+      "lag_ns": 500,
+      "counts": {
+        "rescue": {
+          "wins": 25,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 25,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.5210594876248371
+    },
+    {
+      "lag_ns": 1000,
+      "counts": {
+        "rescue": {
+          "wins": 27,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 24,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.5308293530178028
+    },
+    {
+      "lag_ns": 5000,
+      "counts": {
+        "rescue": {
+          "wins": 29,
+          "n": 49,
+          "ties": 0
+        },
+        "retention": {
+          "wins": 31,
+          "n": 47,
+          "ties": 0
+        }
+      },
+      "balanced_accuracy": 0.6257056013894919
+    }
+  ],
+  "unique_rng_seeds": 15168,
+  "dispatch_deadline": 1797817701.0,
+  "hard_deadline": 1797818601.0,
+  "original_tasks_sha256": "a4cba4535fe2acfeeb2982d17d85c1aa3f89f76ba60711f77c39d738b8d58d15",
+  "priority_tasks_sha256": "ada196929d73e790216b4c7f8c4296f2ad2bd5ed09878d6e8c0bf5d76789ef14",
+  "original_claimed_at_switch": 17,
+  "original_done_at_switch": 14
+}

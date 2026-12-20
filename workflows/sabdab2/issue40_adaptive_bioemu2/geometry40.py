@@ -90,11 +90,15 @@ def jobs(m,final=False):
         for mode in ('direct','seq'):
             root=D/'results'/mode/pid
             if not root.exists():continue
-            for rep in ([-1] if mode=='direct' else range(3)):
-                task=pid if rep<0 else f'{pid}-r{rep}';key=f'{mode}-{task}'
+            if mode == 'direct':
+                candidates = [(pid, sorted(root.glob('*/*.json')))]
+            else:
+                candidates = [(f'{pid}-r{rep}', sorted(p for p in root.glob(f'*/r{rep:02d}-*.json') if p.parent.name != 'lag5000')) for rep in range(3)]
+                candidates += [(f'priority5000-{pid}-r{rep}', sorted((root/'lag5000').glob(f'r{rep:02d}-*.json'))) for rep in range(10)]
+            for task, paths in candidates:
+                key = f'{mode}-{task}'
                 if (D/'geometry'/f'{key}.json').exists():continue
                 if not final and not (D/'run/task_done'/mode/(task+'.json')).exists():continue
-                paths=sorted(root.glob('*/*.json' if rep<0 else f'*/r{rep:02d}-*.json'))
                 if paths:yield g,paths,key
 
 def main():

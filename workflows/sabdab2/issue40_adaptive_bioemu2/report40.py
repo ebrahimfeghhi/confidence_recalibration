@@ -98,10 +98,12 @@ def report(dest):
     dest.mkdir(parents=True,exist_ok=True);groups,data,frames=load()
     frames.to_csv(dest/'frame_metrics.csv.gz',index=False,compression={'method':'gzip','mtime':0})
     d=json.loads((D/'adaptive_decision.json').read_text()) if (D/'adaptive_decision.json').exists() else {}
-    chosen=d.get('selected',[])
+    original=d.get('selected',[])
+    prioritized=(D/'priority_override.json').exists()
+    chosen=original+([5000] if prioritized else [])
     common=d.get('common_pairs',[p for p in groups if all((('direct',p,lag,r,l) in data) for lag in LAGS for r in range(10) for l in LABELS)])
     coverage=[]
-    for mode,lags,n in [('direct',LAGS,10),('seq',chosen,3)]:
+    for mode,lags,n in [('direct',LAGS,10),('seq',original,3)]+([('seq',[5000],10)] if prioritized else []):
         for lag in lags:
             for g in ('rescue','retention'):
                 ids=[p for p in groups if groups[p]['group']==g]
@@ -170,7 +172,8 @@ def report(dest):
     fig.savefig(dest/'lag_replica_summary.png',dpi=180);plt.close(fig)
     flags=frames.geometry_valid.value_counts(dropna=False).to_dict() if len(frames) else {}
     text=['# Issue 40 adaptive BioEmu2 study','',f'Completed {len(frames):,} propagation frames; geometry flags {flags}.',
-          f'Historical #25 reproduced 28/49 rescue and 30/47 retention. Direct selected durations: {chosen}.',
+          f'Historical #25 reproduced 28/49 rescue and 30/47 retention. Original direct selected durations: {original}.',
+          'The 5 μs priority override and ten-replica analysis are separately documented in priority_report/.' if prioritized else '',
           'All direct durations used for selection share the complete iRMSD evaluable cohort. Selection and comparison use the same cohort, so these exploratory estimates can be optimistically biased. Pilot is separately identified; matched-only rows exclude it.',
           'Subsets and repeated frames are not independent complexes. Confidence intervals resample original matched rounds, keeping additional pilot fixed when included. Geometry-flagged finite values remain in the primary results. Undefined metrics are excluded explicitly. Ties are counted separately and do not count as successes.','',
           '| Lag (ns) | Rescue | Retention | Balanced accuracy | N rescue | N retention |','|---:|---:|---:|---:|---:|---:|']
