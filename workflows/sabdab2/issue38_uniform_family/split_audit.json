@@ -1,0 +1,25 @@
+{
+  "train_inputs": 2135,
+  "train_interfaces": 6784,
+  "train_groups": 222,
+  "val_inputs": 364,
+  "val_scored_inputs": 363,
+  "val_empty_inputs": [
+    "msa_d44a53b6aa180a7b5129bb62"
+  ],
+  "val_interfaces": 1029,
+  "val_groups": 82,
+  "train_snapshot_sha256": "8c38c76ab323bc3e46ea012cca921a0b299fc2f524756f4e718e538d54a3fbe4",
+  "val_snapshot_sha256": "6236e33ee7887b350a0fdca57bd6285a484a78040ae6492519266f4b5f6dd4bb",
+  "frozen_train_index_sha256": "b3fe453c6c4852dcb04026e769b9652a00e62353a29afb7c2c926f2a36fc589e",
+  "frozen_group_assignments_sha256": "bf4c07cef7c4b19db0b522182cbf78b0a3ecc6a285cb7177fab7256dd129c911",
+  "group_builder_sha256": "03087ee864c1e930a4cdb3f2f7b76667b7bb9a69d02f4bd4338267c1883c1b68",
+  "val_mapping_methods": {
+    "ost_global": 301321,
+    "max_total_dockq": 149400,
+    "unique_sequence": 8459,
+    "": 3870
+  },
+  "disjoint_inputs_groups_and_test": true,
+  "verification_seconds": 6.384869717992842
+}

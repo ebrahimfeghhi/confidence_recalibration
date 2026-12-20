@@ -1,0 +1,14 @@
+{
+  "inputs": 364,
+  "scored_inputs": 363,
+  "empty_inputs": 1,
+  "interfaces": 1029,
+  "geometries": 793,
+  "pairs": 106268980,
+  "shared_pairs": 79479530,
+  "empty_poses": 11197,
+  "fallbacks": 0,
+  "pose_interface_examples": 463050,
+  "cache_bytes": 987630556,
+  "failures": []
+}
