@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "lags_ns": [
+    30,
+    70,
+    100,
+    250,
+    500,
+    1000
+  ],
+  "predictions": 1080,
+  "gpu_wall_seconds": 400.0391366481781,
+  "folding_restored": true,
+  "folding_progress": {
+    "3": 1,
+    "4": 1,
+    "7": 1
+  }
+}

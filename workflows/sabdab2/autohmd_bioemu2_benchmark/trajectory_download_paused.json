@@ -1,0 +1,9 @@
+{
+  "paused_at": 1797820901.1252587,
+  "removed": [
+    "trajectory_archives",
+    "autohmd_trajectories",
+    "autohmd_probe"
+  ],
+  "reason": "User requested trajectory download hold; starting structures retained"
+}
