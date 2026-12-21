@@ -68,7 +68,14 @@ def wait(cond,proc,seconds):
 def claim(card,inputs):
     with (RUN/'claims.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX);claims=json.loads((RUN/'claims.json').read_text())
-        for g in sorted(inputs,key=lambda x:(-x['tokens'],x['input_id'])):
+        queue_path=D/'priority_order.json'
+        if queue_path.exists():
+            order=json.loads(queue_path.read_text());assert order['selection_sha256']==(D/'selection.sha256').read_text().strip()
+            by_id={g['input_id']:g for g in inputs};ids=[r['input_id'] for r in order['ordered']];assert len(ids)==len(set(ids))==len(by_id) and set(ids)==set(by_id)
+            ordered=[by_id[ident] for ident in ids]
+        else:
+            ordered=sorted(inputs,key=lambda x:(-x['tokens'],x['input_id']))
+        for g in ordered:
             ident=g['input_id']
             if ident in claims or (OUT/ident/'complete.json').exists():continue
             claims[ident]=dict(card=card,time=time.time());atomic(RUN/'claims.json',claims);return g
@@ -199,8 +206,12 @@ def run(cards,approved):
                     if proc.poll() is None and time.time()-max(heartbeat.stat().st_mtime if heartbeat.exists() else 0,state['gpu_start'])>600:raise RuntimeError(f'GPU {card} stalled')
                     sample[str(card)]=dict(memory_mib=g['memory_mib'],utilization=g['utilization'],pids=sorted(g['pids']))
                 log.write(json.dumps(dict(time=time.time(),gpus=sample,**stats))+'\n');log.flush();time.sleep(5)
-            assert all(p.poll()==0 for p in workers.values()) and len(list(OUT.glob('*/complete.json')))==222
-        state['status']='complete'
+            assert all(p.poll()==0 for p in workers.values())
+        if (D/'stop_requested').exists():
+            state['status']='paused'
+        else:
+            assert len(list(OUT.glob('*/complete.json')))==222
+            state['status']='complete'
     except BaseException as e:
         state.update(status='failed',failure=repr(e));raise
     finally:

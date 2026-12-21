@@ -65,8 +65,8 @@ def main():
     if latest:
         body.append(f'- Account RAM {latest["account_ram_bytes"]/1e9:.1f} GB; CPU cores {latest["account_cores"]:.1f}; host available RAM {latest["host_available_bytes"]/1e9:.1f} GB; host free cores {latest["host_free_cores"]:.1f}.')
         body.append('- GPU utilization: '+', '.join(f'{card}: {v["utilization"]}% ({v["memory_mib"]} MiB)' for card,v in latest['gpus'].items())+'.')
-    if not prior:body.append('- Initial runtime estimate 43–49 hours from previous campaign throughput. Actual throughput depends on input size; the largest complexes are scheduled first.')
-    elif rate>0:body.append(f'- Latest measured rate {rate:,.0f} endpoints/hour; at that rate, {(299700-count)/rate:.1f} hours remaining (size-dependent).')
+    if not prior:body.append('- Initial runtime estimate 43–49 hours from previous campaign throughput. Actual throughput depends on input size; the three initially started large inputs finish first, then misses and successes alternate in increasing token order.')
+    elif rate>0:body.append(f'- Latest measured rate {rate:,.0f} endpoints/hour; at that rate, {(299700-count)/rate:.1f} hours remaining (size-dependent; early short-input throughput can overestimate the final rate).')
     if final:
         report(DEST);coverage=read(DEST/'coverage.json');body.append(f'- Final coverage: {coverage["saved_endpoints"]:,} committed endpoints; {coverage["geometry_checked"]:,} geometry-checked; {coverage["geometry_flagged"]:,} flagged; {coverage["mean_defined"]:,} defined three-replica mean interface scores. Restoration checked with {s.get("restore_progress")}.')
         if count!=299700 or coverage['geometry_checked']!=count:body.append('- **Incomplete run:** inspect the retained logs and coverage table before using results.')
