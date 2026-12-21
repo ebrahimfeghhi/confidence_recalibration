@@ -25,7 +25,7 @@ def wait_until(test,seconds,reason):
 
 def start_unit(name,script,args=(),cpu='800%',mem='30G',post=None):
     system('reset-failed',name+'.service',check=False)
-    opts=['systemd-run','--user',f'--unit={name}',f'--property=CPUQuota={cpu}',f'--property=MemoryMax={mem}','--setenv=OMP_NUM_THREADS=1','--setenv=OPENBLAS_NUM_THREADS=1','--setenv=MKL_NUM_THREADS=1','--setenv=PYTHONUNBUFFERED=1']
+    opts=['systemd-run','--user',f'--unit={name}',f'--property=CPUQuota={cpu}',f'--property=MemoryMax={mem}','--setenv=OMP_NUM_THREADS=1','--setenv=OPENBLAS_NUM_THREADS=1','--setenv=MKL_NUM_THREADS=1','--setenv=PYTHONUNBUFFERED=1','--setenv=CUDA_VISIBLE_DEVICES=']
     if post:opts.append(f'--property=ExecStopPost={post}')
     sp.run([*opts,str(PY),str(script),*map(str,args)],check=True,timeout=30)
 
@@ -78,7 +78,10 @@ def supervise(mode,state):
                     assert h.CARDS[c] in g[c]['pids'] and g[c]['memory_mib']<94000
                     for pid in g[c]['pids']-{h.CARDS[c]}:
                         q=h.proc(pid)
-                        if q is not None:assert q['ppid']==p.pid and Path(q['cmd'][0])==BIN,(c,pid,q)
+                        if q is not None:
+                            # /proc/<pid>/cmdline is cleared as the native child exits, while NVML
+                            # can still return its PID. An empty command is safe only for our own child.
+                            assert q['ppid']==p.pid and (not q['cmd'][0] or Path(q['cmd'][0])==BIN),(c,pid,q)
                     sample[str(c)]=dict(utilization=g[c]['utilization'],memory_mib=g[c]['memory_mib'],pids=sorted(g[c]['pids']))
                 f.write(json.dumps(dict(time=time.time(),mode=mode,gpus=sample,**stats))+'\n');f.flush();time.sleep(5)
         assert all(p.poll()==0 for p in workers.values())
