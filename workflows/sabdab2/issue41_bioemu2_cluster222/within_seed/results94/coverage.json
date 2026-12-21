@@ -1,0 +1,10 @@
+{
+  "inputs": 94,
+  "interfaces": 272,
+  "pose_interface_rows": 122400,
+  "undefined": 3220,
+  "seed_groups": 4080,
+  "empty_seed_groups": 2,
+  "correlation_undefined": 72,
+  "acceptable_seed_groups": 2538
+}
