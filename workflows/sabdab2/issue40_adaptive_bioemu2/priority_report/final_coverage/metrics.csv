@@ -1,0 +1,4 @@
+method,replicas,rescue_rate,retention_rate,rescue_n,retention_n,balanced_accuracy,tie_rate,rescue_wins,retention_wins
+Direct endpoint,10,,,0,0,,,0,0
+Sequential final frame,10,,,0,0,,,0,0
+Sequential mean frames,10,,,0,0,,,0,0

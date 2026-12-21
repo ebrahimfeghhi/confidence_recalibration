@@ -1,0 +1,4 @@
+method,complete_pairs,expected_pairs
+Direct endpoint,96,96
+Sequential final frame,0,96
+Sequential mean frames,0,96
