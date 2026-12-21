@@ -1,0 +1,3 @@
+split,seed_best_dockq_same_as_top_iptm,seed_top_iptm_acceptable_same_as_top_iptm,acceptable_two_same_seed,acceptable_two_same_pose
+train,91,214,497,297
+val,4,25,114,81

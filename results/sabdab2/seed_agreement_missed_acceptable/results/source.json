@@ -1,0 +1,50 @@
+{
+  "plan_index_sha256": "a9a265c2f17c54abf049336fa13eae5bcc789c5df671c46760d4fc1b4a415a8f",
+  "snapshot_sha256": "a705541058359ef7d565d39069c4bc7016a6496872bdfc12e28d7897d631c76f",
+  "snapshot": {
+    "source": "train_pose15/sabdab2_train_val_master.csv",
+    "source_sha256": "b2d0df9d5302535bcc876ba9db81dc997fc10ee6e2341be695e29125e738a902",
+    "source_mtime_ns": 1797694652365904883,
+    "max_seeds": 15,
+    "rows": {
+      "train": 3365100,
+      "val": 494550
+    },
+    "inventory_sha256": "84f7b77a9b8afa81356a2bd7fd1d94dc89d9c48717633ecc6409b3e903806e83"
+  },
+  "coverage": {
+    "train": {
+      "inputs": 2135,
+      "poses": 960750,
+      "interfaces": 6784,
+      "directional_pairs": 1370707200,
+      "inputs_with_450_poses": 2135
+    },
+    "val": {
+      "inputs": 364,
+      "poses": 163800,
+      "interfaces": 1029,
+      "directional_pairs": 207909450,
+      "inputs_with_450_poses": 364
+    }
+  },
+  "threshold": 0.23,
+  "seed_ids": [
+    500000,
+    500001,
+    500002,
+    500003,
+    500004,
+    500005,
+    500006,
+    500007,
+    500008,
+    500009,
+    500010,
+    500011,
+    500012,
+    500013,
+    500014
+  ],
+  "poses_per_seed": 30
+}
