@@ -20,7 +20,7 @@ def main():
         assert row and hashlib.sha256(np.ascontiguousarray(xyz,dtype='<f4').tobytes()).hexdigest()==row[0]
     assert len(xyz)==len(atoms) and np.isfinite(xyz).all()
     with a.output.open('w') as f:
-        for j,(_,chain,resnum,resname,atomname,element) in enumerate(atoms,1):
+        for j,(_,chain,resnum,resname,atomname,element,*_) in enumerate(atoms,1):
             x,y,z=xyz[j-1];f.write(f'ATOM  {j:5d} {atomname:>4s} {resname:>3s} {chain}{int(resnum):4d}    {x:8.3f}{y:8.3f}{z:8.3f}{1.:6.2f}{0.:6.2f}          {element:>2s}\n')
         f.write('END\n')
 
