@@ -1,17 +1,17 @@
 {
-  "time": 1797871882.8242443,
-  "count": 105552,
+  "time": 1797873687.2387197,
+  "count": 108903,
   "expected": 299700,
-  "complete_inputs": 77,
-  "rate_per_hour": 6854.9256479834785,
-  "estimated_hours_remaining": 28.322407852390455,
-  "quota_headroom_bytes": 279497572352,
+  "complete_inputs": 79,
+  "rate_per_hour": 6685.603648270328,
+  "estimated_hours_remaining": 28.53848508494251,
+  "quota_headroom_bytes": 278817394688,
   "telemetry": {
-    "time": 1797871882.5656927,
+    "time": 1797873686.955136,
     "gpus": {
       "3": {
-        "memory_mib": 75229,
-        "utilization": 30,
+        "memory_mib": 75317,
+        "utilization": 65,
         "pids": [
           43036,
           3257638
@@ -26,48 +26,48 @@
         ]
       },
       "7": {
-        "memory_mib": 77457,
-        "utilization": 100,
+        "memory_mib": 77459,
+        "utilization": 69,
         "pids": [
           43037,
           1353052
         ]
       }
     },
-    "account_ram_bytes": 115945115648,
-    "host_available_bytes": 736745320448,
-    "account_cores": 3.4074772831112403,
-    "host_free_cores": 271.8750708861481,
-    "quota_headroom_bytes": 279492579328
+    "account_ram_bytes": 116768997376,
+    "host_available_bytes": 726739369984,
+    "account_cores": 4.0961090561682205,
+    "host_free_cores": 265.2960373716591,
+    "quota_headroom_bytes": 278850080768
   },
   "worker_progress": [
     {
       "card": 7,
-      "input_id": "msa_c5cb8677cb5963376f43c95c",
-      "pose_index": 176,
-      "replica": 1,
-      "predictions": 32710,
-      "time": 1797871881.7911482,
+      "input_id": "msa_d1811653ab52d2c5036e92ca",
+      "pose_index": 273,
+      "replica": 0,
+      "predictions": 34350,
+      "time": 1797873686.5057182,
       "began": 1797826136.2869525,
       "native_pid": 43037
     },
     {
       "card": 3,
-      "input_id": "msa_84cec5a79a8fd2f2e4378d10",
-      "pose_index": 293,
+      "input_id": "msa_aad49dd17363c41de65c95fe",
+      "pose_index": 125,
       "replica": 0,
-      "predictions": 35736,
-      "time": 1797871882.0857382,
+      "predictions": 36582,
+      "time": 1797873686.4301696,
       "began": 1797826136.2854023,
       "native_pid": 43036
     },
     {
       "card": 4,
       "input_id": "msa_2e6bf35093c6a52a2632b4e3",
-      "pose_index": 64,
-      "replica": 2,
-      "predictions": 36392,
-      "time": 1797871881.462382,
+      "pose_index": 353,
+      "replica": 0,
+      "predictions": 37257,
+      "time": 1797873685.6113546,
       "began": 1797826136.2662814,
       "native_pid": 43034
     }
@@ -122,6 +122,7 @@
       "msa_80650b9e62cef9e497fea912",
       "msa_829132f0fa7d73e35fb854ce",
       "msa_847b4dd4b1682049e1ac7463",
+      "msa_84cec5a79a8fd2f2e4378d10",
       "msa_85279eb5a0bccf49dfee520c",
       "msa_868112eae04e79d13e4aeefd",
       "msa_932825386cc5d74dbc64a3fd",
@@ -133,6 +134,7 @@
       "msa_b1f3a573400f2da4cdc609c6",
       "msa_b9741cdbf53f928c32353786",
       "msa_c07e7d430fceda7a3e2b73b0",
+      "msa_c5cb8677cb5963376f43c95c",
       "msa_c6578ac1064857fd7cc7b92e",
       "msa_c9192bfb4175edf4a40a28bf",
       "msa_c9dcd53b7561ae04773a189f",
@@ -154,7 +156,7 @@
       "msa_ffad8d3f289665e34216df6c"
     ],
     "errors": {},
-    "time": 1797871517.5117657
+    "time": 1797872929.3620627
   },
   "state": {
     "approved": true,
