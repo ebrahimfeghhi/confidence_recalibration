@@ -12,12 +12,18 @@ def measure(d,q,m,no):
 
 
 def summarize():
-    dest=D/'report';dest.mkdir(exist_ok=True);rows=[];paired=[];paired_ids=[];complete=0
+    dest=D/'report';dest.mkdir(exist_ok=True);rows=[];paired=[];paired_ids=[];complete=0;prefix_rows=[];pose_rows=[];interface_rows=[]
     for g in json.loads((D/'selection_cached_gap02.json').read_text())['inputs']:
         pair=[]
         for r in g['chosen']:
-            key=f"{g['input_id']}-s{r['seed']}";path=D/'scores'/key
+            key=f"{g['input_id']}-s{r['seed']}";path=D/'scores'/key;extended=D/'extended'/key
+            if (extended/'ready.json').exists():
+                prefix=json.loads((extended/'prefix_verification.json').read_text());prefix_rows.append(prefix)
+                for v in json.loads((extended/'pose-index.json').read_text())['poses']:
+                    pose_rows.append(dict(input_id=g['input_id'],merged_group=g['merged_group'],label=r['label'],seed=r['seed'],passes=15,**v))
             if not (path/'complete.json').exists():continue
+            with (path/'interface_scores.csv').open() as f:
+                interface_rows.extend(dict(label=r['label'],passes=15,**v) for v in csv.DictReader(f))
             receipt=json.loads((path/'complete.json').read_text());assert sha(path/'matrix.npz')==receipt['matrix_sha256'];d0=np.asarray(r['baseline_native_dockq']);q0=np.asarray(r['baseline_iptm']);f0=np.asarray(r['baseline_no_contact']);base=measure(d0,q0,r['baseline_agreement'],f0)
             with np.load(path/'matrix.npz',allow_pickle=False) as z:
                 assert z['interfaces'].tolist()==g['interfaces'];m=z['dockq'];f=z['no_contact'];a=z['native_dockq_iptm']
@@ -25,6 +31,11 @@ def summarize():
         if len(pair)==2:paired.append(pair);paired_ids.append((g['input_id'],g['merged_group']));complete+=1
     with (dest/'per_seed.csv').open('w',newline='') as f:
         w=csv.writer(f);w.writerow(['input_id','merged_group','seed_group','seed',*[f'{depth}_{m}' for depth in ('baseline','extended','change') for m in METRICS]]);w.writerows(rows)
+    for name,records in [('prefix_checks.csv',prefix_rows),('pose_index.csv',pose_rows),('per_pose_scores.csv.gz',interface_rows)]:
+        if records:
+            opener=gzip.open if name.endswith('.gz') else open
+            with opener(dest/name,'wt',newline='') as f:
+                w=csv.DictWriter(f,fieldnames=list(records[0]));w.writeheader();w.writerows(records)
     if not paired:
         atomic(dest/'coverage.json',dict(complete_pairs=0,expected_pairs=94,completed_seeds=len(rows)));return dest
     a=np.array(paired);d=a[:,:,1]-a[:,:,0]
