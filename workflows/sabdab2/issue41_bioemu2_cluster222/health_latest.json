@@ -1,13 +1,13 @@
 {
-  "time": 1797828624.2209785,
-  "count": 2424,
+  "time": 1797830426.7924697,
+  "count": 3672,
   "expected": 299700,
   "complete_inputs": 0,
-  "rate_per_hour": 2489.6530030210215,
-  "estimated_hours_remaining": 119.40459157933903,
-  "quota_headroom_bytes": 284135796736,
+  "rate_per_hour": 2492.4392856705776,
+  "estimated_hours_remaining": 118.77039561280837,
+  "quota_headroom_bytes": 283951714304,
   "telemetry": {
-    "time": 1797828623.9442863,
+    "time": 1797830426.505127,
     "gpus": {
       "3": {
         "memory_mib": 64855,
@@ -34,40 +34,40 @@
         ]
       }
     },
-    "account_ram_bytes": 124011360256,
-    "host_available_bytes": 788127547392,
-    "account_cores": 3.592712609429244,
-    "host_free_cores": 264.72293424529124,
-    "quota_headroom_bytes": 284135796736
+    "account_ram_bytes": 116668010496,
+    "host_available_bytes": 787700473856,
+    "account_cores": 3.397256740075716,
+    "host_free_cores": 262.1143621305334,
+    "quota_headroom_bytes": 283951714304
   },
   "worker_progress": [
     {
       "card": 7,
       "input_id": "msa_5e2e30b483d506156da4127a",
-      "pose_index": 249,
-      "replica": 0,
-      "predictions": 528,
-      "time": 1797828620.5588925,
+      "pose_index": 377,
+      "replica": 1,
+      "predictions": 913,
+      "time": 1797830423.9329247,
       "began": 1797826136.2869525,
       "native_pid": 43037
     },
     {
       "card": 3,
       "input_id": "msa_b1f3a573400f2da4cdc609c6",
-      "pose_index": 273,
-      "replica": 1,
-      "predictions": 577,
-      "time": 1797828621.3660622,
+      "pose_index": 413,
+      "replica": 2,
+      "predictions": 998,
+      "time": 1797830424.002635,
       "began": 1797826136.2854023,
       "native_pid": 43036
     },
     {
       "card": 4,
       "input_id": "msa_0c156ce68e62151b6e5d4a8b",
-      "pose_index": 285,
-      "replica": 2,
-      "predictions": 605,
-      "time": 1797828620.1968093,
+      "pose_index": 433,
+      "replica": 0,
+      "predictions": 1047,
+      "time": 1797830425.2473,
       "began": 1797826136.2662814,
       "native_pid": 43034
     }
