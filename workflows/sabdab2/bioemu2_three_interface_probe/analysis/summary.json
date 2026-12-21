@@ -1,0 +1,44 @@
+[
+  {
+    "interface": "pdb_00001mlc_D_C",
+    "reference_pair": "C-F",
+    "iptm_selected_dockq": 0.009,
+    "bioemu_selected_dockq": 0.953,
+    "bioemu_selected_label": "dockq_oracle",
+    "oracle_dockq": 0.953,
+    "bioemu_oracle_rank": 1,
+    "iptm_oracle_rank": 9,
+    "bioemu_first_acceptable_rank": 1,
+    "iptm_first_acceptable_rank": 9,
+    "bioemu_spearman": -0.01410989606838751,
+    "iptm_spearman": -0.2680880252993627
+  },
+  {
+    "interface": "pdb_00001jhl_H_L",
+    "reference_pair": "A-C",
+    "iptm_selected_dockq": 0.012,
+    "bioemu_selected_dockq": 0.941,
+    "bioemu_selected_label": "dockq_oracle",
+    "oracle_dockq": 0.941,
+    "bioemu_oracle_rank": 1,
+    "iptm_oracle_rank": 12,
+    "bioemu_first_acceptable_rank": 1,
+    "iptm_first_acceptable_rank": 11,
+    "bioemu_spearman": -0.02827013970960878,
+    "iptm_spearman": -0.6537469807847031
+  },
+  {
+    "interface": "pdb_00002p43_B_+",
+    "reference_pair": "A-B",
+    "iptm_selected_dockq": 0.021,
+    "bioemu_selected_dockq": 0.148,
+    "bioemu_selected_label": "random10",
+    "oracle_dockq": 0.935,
+    "bioemu_oracle_rank": 5,
+    "iptm_oracle_rank": 11,
+    "bioemu_first_acceptable_rank": 3,
+    "iptm_first_acceptable_rank": 3,
+    "bioemu_spearman": 0.11188811188811189,
+    "iptm_spearman": -0.27272727272727276
+  }
+]

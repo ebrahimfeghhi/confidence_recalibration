@@ -1,0 +1,4 @@
+interface,reference_pair,iptm_selected_dockq,bioemu_selected_dockq,bioemu_selected_label,oracle_dockq,bioemu_oracle_rank,iptm_oracle_rank,bioemu_first_acceptable_rank,iptm_first_acceptable_rank,bioemu_spearman,iptm_spearman
+pdb_00001mlc_D_C,C-F,0.009,0.953,dockq_oracle,0.953,1,9,1,9,-0.01410989606838751,-0.2680880252993627
+pdb_00001jhl_H_L,A-C,0.012,0.941,dockq_oracle,0.941,1,12,1,11,-0.02827013970960878,-0.6537469807847031
+pdb_00002p43_B_+,A-B,0.021,0.148,random10,0.935,5,11,3,3,0.11188811188811189,-0.27272727272727276
