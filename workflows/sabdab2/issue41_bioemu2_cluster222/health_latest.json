@@ -1,13 +1,13 @@
 {
-  "time": 1797826822.5241177,
-  "count": 1178,
+  "time": 1797828624.2209785,
+  "count": 2424,
   "expected": 299700,
   "complete_inputs": 0,
-  "rate_per_hour": 2309.69100989782,
-  "estimated_hours_remaining": 129.24759144003704,
-  "quota_headroom_bytes": 284327743488,
+  "rate_per_hour": 2489.6530030210215,
+  "estimated_hours_remaining": 119.40459157933903,
+  "quota_headroom_bytes": 284135796736,
   "telemetry": {
-    "time": 1797826822.2411392,
+    "time": 1797828623.9442863,
     "gpus": {
       "3": {
         "memory_mib": 64855,
@@ -18,56 +18,56 @@
         ]
       },
       "4": {
-        "memory_mib": 63565,
-        "utilization": 29,
+        "memory_mib": 63557,
+        "utilization": 100,
         "pids": [
           43034,
           1353048
         ]
       },
       "7": {
-        "memory_mib": 65219,
-        "utilization": 11,
+        "memory_mib": 71075,
+        "utilization": 100,
         "pids": [
           43037,
           1353052
         ]
       }
     },
-    "account_ram_bytes": 123795095552,
-    "host_available_bytes": 735861755904,
-    "account_cores": 3.267900378879362,
-    "host_free_cores": 269.0019495362839,
-    "quota_headroom_bytes": 284328058880
+    "account_ram_bytes": 124011360256,
+    "host_available_bytes": 788127547392,
+    "account_cores": 3.592712609429244,
+    "host_free_cores": 264.72293424529124,
+    "quota_headroom_bytes": 284135796736
   },
   "worker_progress": [
     {
       "card": 7,
       "input_id": "msa_5e2e30b483d506156da4127a",
-      "pose_index": 120,
-      "replica": 2,
-      "predictions": 143,
-      "time": 1797826821.6656325,
+      "pose_index": 249,
+      "replica": 0,
+      "predictions": 528,
+      "time": 1797828620.5588925,
       "began": 1797826136.2869525,
       "native_pid": 43037
     },
     {
       "card": 3,
       "input_id": "msa_b1f3a573400f2da4cdc609c6",
-      "pose_index": 133,
-      "replica": 0,
-      "predictions": 156,
-      "time": 1797826819.1614633,
+      "pose_index": 273,
+      "replica": 1,
+      "predictions": 577,
+      "time": 1797828621.3660622,
       "began": 1797826136.2854023,
       "native_pid": 43036
     },
     {
       "card": 4,
       "input_id": "msa_0c156ce68e62151b6e5d4a8b",
-      "pose_index": 139,
-      "replica": 0,
-      "predictions": 165,
-      "time": 1797826821.3317368,
+      "pose_index": 285,
+      "replica": 2,
+      "predictions": 605,
+      "time": 1797828620.1968093,
       "began": 1797826136.2662814,
       "native_pid": 43034
     }
