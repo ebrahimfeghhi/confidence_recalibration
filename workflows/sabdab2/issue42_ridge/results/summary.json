@@ -1,0 +1,46 @@
+{
+  "inputs": 83,
+  "clusters": 83,
+  "scored_interfaces": 240,
+  "undefined_rows": 2146,
+  "eligible_rows": 105854,
+  "skipped_interfaces": 0,
+  "means": {
+    "iptm": 0.5031543775100404,
+    "bioemu2": 0.4341982214572575,
+    "ridge": 0.5043397246127367
+  },
+  "paired_differences": [
+    [
+      "ridge_minus_iptm",
+      0.0011853471026962437,
+      -0.007859725473322029,
+      0.011302645869190947
+    ],
+    [
+      "ridge_minus_bioemu2",
+      0.07014150315547918,
+      0.027127453528399327,
+      0.11738466308089514
+    ]
+  ],
+  "fold_counts": [
+    17,
+    17,
+    17,
+    16,
+    16
+  ],
+  "selected_lambdas": [
+    1.0,
+    1.0,
+    0.1,
+    0.1,
+    1.0
+  ],
+  "categories": {
+    "miss": 41,
+    "success": 41,
+    "no_acceptable": 1
+  }
+}
