@@ -1,8 +1,8 @@
 {
-  "time": 1797890527.4036546,
-  "status": "generation",
-  "generation": 87,
-  "scored": 80,
+  "time": 1797891428.1465886,
+  "status": "complete",
+  "generation": 188,
+  "scored": 188,
   "expected": 188,
   "pilot": [
     {
@@ -45,6 +45,6 @@
       "pass10_verified": true
     }
   ],
-  "bioemu_resumed": false,
+  "bioemu_resumed": true,
   "failure": null
 }
