@@ -1,24 +1,24 @@
 {
-  "time": 1797859264.3434775,
-  "count": 79662,
+  "time": 1797861065.07411,
+  "count": 83689,
   "expected": 299700,
-  "complete_inputs": 57,
-  "rate_per_hour": 7944.978191934024,
-  "estimated_hours_remaining": 27.695230205085906,
-  "quota_headroom_bytes": 280977928192,
+  "complete_inputs": 61,
+  "rate_per_hour": 8050.732151716911,
+  "estimated_hours_remaining": 26.831224282369543,
+  "quota_headroom_bytes": 280157396992,
   "telemetry": {
-    "time": 1797859264.079695,
+    "time": 1797861064.7992892,
     "gpus": {
       "3": {
-        "memory_mib": 73445,
-        "utilization": 66,
+        "memory_mib": 74761,
+        "utilization": 100,
         "pids": [
           43036,
           3257638
         ]
       },
       "4": {
-        "memory_mib": 77213,
+        "memory_mib": 77635,
         "utilization": 100,
         "pids": [
           43034,
@@ -26,7 +26,7 @@
         ]
       },
       "7": {
-        "memory_mib": 77397,
+        "memory_mib": 78281,
         "utilization": 100,
         "pids": [
           43037,
@@ -34,40 +34,40 @@
         ]
       }
     },
-    "account_ram_bytes": 114139865088,
-    "host_available_bytes": 740534018048,
-    "account_cores": 3.0812701085274576,
-    "host_free_cores": 263.38998197714733,
-    "quota_headroom_bytes": 280978268160
+    "account_ram_bytes": 115068715008,
+    "host_available_bytes": 786263674880,
+    "account_cores": 4.1134891273489345,
+    "host_free_cores": 265.45372764180837,
+    "quota_headroom_bytes": 280193708032
   },
   "worker_progress": [
     {
       "card": 7,
-      "input_id": "msa_635fe68eafd9c2353b68dbb4",
-      "pose_index": 322,
+      "input_id": "msa_67d9e97a3a015f0e9e2230ca",
+      "pose_index": 271,
       "replica": 0,
-      "predictions": 25047,
-      "time": 1797859263.9398615,
+      "predictions": 26244,
+      "time": 1797861064.5950336,
       "began": 1797826136.2869525,
       "native_pid": 43037
     },
     {
       "card": 3,
-      "input_id": "msa_ccb89012d468a4b74c8e6ffd",
-      "pose_index": 413,
-      "replica": 0,
-      "predictions": 26646,
-      "time": 1797859264.0664144,
+      "input_id": "msa_e2f097c245398e9a2d372542",
+      "pose_index": 43,
+      "replica": 1,
+      "predictions": 28237,
+      "time": 1797861064.6716893,
       "began": 1797826136.2854023,
       "native_pid": 43036
     },
     {
       "card": 4,
-      "input_id": "msa_3dacd4e7f9c8c5ca0c8380a8",
-      "pose_index": 169,
+      "input_id": "msa_ab066240a4f3fd96f0ce6c2c",
+      "pose_index": 132,
       "replica": 0,
-      "predictions": 27255,
-      "time": 1797859264.2490458,
+      "predictions": 28494,
+      "time": 1797861064.8568368,
       "began": 1797826136.2662814,
       "native_pid": 43034
     }
@@ -89,6 +89,7 @@
       "msa_32f26b9c88ecb59d72a6a5bf",
       "msa_348a35b3de135faccc3a3a90",
       "msa_3c074bd4e18148e4c8cd718d",
+      "msa_3dacd4e7f9c8c5ca0c8380a8",
       "msa_3e0a9302e42393ae767e6926",
       "msa_3e7e7b7cb12dfc26b56f52f9",
       "msa_3fcf220890e62e977299184b",
@@ -100,11 +101,13 @@
       "msa_5c212e55ca9b4dbc39158b63",
       "msa_5e2e30b483d506156da4127a",
       "msa_5ebd6d9fa85a8ebbe491b9a0",
+      "msa_635fe68eafd9c2353b68dbb4",
       "msa_6752582cb7578bcb90e5ac6e",
       "msa_676b8aee5f3774c3481b8b55",
       "msa_67a4996c8c57062826aa8912",
       "msa_6d4fe02631baf616eb0e102f",
       "msa_6ed0adc4ab599e0baceb04c7",
+      "msa_7c8e683dfb2020c63fb8af26",
       "msa_80650b9e62cef9e497fea912",
       "msa_829132f0fa7d73e35fb854ce",
       "msa_847b4dd4b1682049e1ac7463",
@@ -120,6 +123,7 @@
       "msa_c6578ac1064857fd7cc7b92e",
       "msa_c9192bfb4175edf4a40a28bf",
       "msa_c9dcd53b7561ae04773a189f",
+      "msa_ccb89012d468a4b74c8e6ffd",
       "msa_cd36de97e3e1fb8d767c4e04",
       "msa_cee4ad3544e1fe529a04ee47",
       "msa_e570938910ab94c5c697a617",
@@ -134,7 +138,7 @@
       "msa_ffad8d3f289665e34216df6c"
     ],
     "errors": {},
-    "time": 1797858457.3464088
+    "time": 1797860868.9183328
   },
   "state": {
     "approved": true,
