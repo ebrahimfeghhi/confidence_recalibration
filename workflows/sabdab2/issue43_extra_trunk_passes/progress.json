@@ -1,8 +1,8 @@
 {
-  "time": 1797888967.8444288,
+  "time": 1797889626.9484243,
   "status": "generation",
-  "generation": 0,
-  "scored": 0,
+  "generation": 30,
+  "scored": 27,
   "expected": 188,
   "pilot": [
     {
