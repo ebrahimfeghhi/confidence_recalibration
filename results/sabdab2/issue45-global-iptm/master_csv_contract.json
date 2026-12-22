@@ -1,0 +1,33 @@
+{
+  "primary_master": {
+    "path": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master_global_iptm.csv",
+    "score_column": "global_iptm",
+    "seeds": [
+      500000,
+      500001,
+      500002,
+      500003,
+      500004
+    ],
+    "unique_poses": 374850
+  },
+  "additional_verified_poses": {
+    "path": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master_global_iptm_with_partial.csv",
+    "score_column": "global_iptm",
+    "unique_poses": 382090,
+    "partial_seeds": true
+  },
+  "historical_master": {
+    "path": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master.csv",
+    "score_column": "iptm",
+    "score_definition": "chain_pair_iptm (interface-specific, deprecated for global iPTM ranking)",
+    "use_for_global_ranking": false
+  },
+  "historical_archive": {
+    "path": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master.archive-20261222T210211Z.csv",
+    "sha256": "1884be385669da35352660d0c6eff6e2fb32986a646334d98c6051480ac47163",
+    "score_column": "iptm",
+    "score_definition": "chain_pair_iptm (interface-specific)",
+    "use_for_global_ranking": false
+  }
+}

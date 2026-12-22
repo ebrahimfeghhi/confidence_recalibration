@@ -1,0 +1,10 @@
+{
+  "primary_verified_rows": 1286550,
+  "primary_verified_poses": 374850,
+  "primary_sha256": "50f5db887387a20a54ac3627e3a74768a570acae1d9727ff3bfc0be6bda2e89a",
+  "combined_verified_rows": 1317110,
+  "combined_verified_poses": 382090,
+  "combined_sha256": "2af154aebd7b0faed24db1ee3cc10295078dd9f705e195ef2306c093fde064a6",
+  "unchanged_source_columns": true,
+  "all_provenance_scores_matched": true
+}

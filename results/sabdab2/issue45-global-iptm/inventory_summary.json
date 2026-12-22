@@ -1,0 +1,19 @@
+{
+  "bundles": 37485,
+  "unique_poses": 1124550,
+  "backend_counts": {
+    "train:cuda_cached": 10675,
+    "train:cuda_pose_only": 19902,
+    "val:cuda_cached": 1820,
+    "val:cuda_pose_only": 3640,
+    "train:pytorch_import": 1448
+  },
+  "source_master": {
+    "source": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master.csv",
+    "archive": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/sabdab2_train_val_master.archive-20261222T210211Z.csv",
+    "sha256": "1884be385669da35352660d0c6eff6e2fb32986a646334d98c6051480ac47163",
+    "bytes": 923202782,
+    "source_inode": 172773267,
+    "source_mtime_ns": 1797973193318427567
+  }
+}
