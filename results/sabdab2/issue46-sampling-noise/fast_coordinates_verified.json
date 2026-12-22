@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "input_id": "msa_052de8e0ef023f262afcb604",
+      "tokens": 654,
+      "max_abs_pair_error": 0.0,
+      "pair_scores_checked": 2175,
+      "seconds": 3.5578694082796574,
+      "original_seconds": 22.43792239949107
+    },
+    {
+      "input_id": "msa_0ee8e4d50a8a4a5330e06800",
+      "tokens": 251,
+      "max_abs_pair_error": 0.0,
+      "pair_scores_checked": 2175,
+      "seconds": 0.571942275390029,
+      "original_seconds": 4.2690721824765205
+    },
+    {
+      "input_id": "msa_3d1b0d2ecb0fe0f8eee9e8e6",
+      "tokens": 750,
+      "max_abs_pair_error": 0.0,
+      "pair_scores_checked": 2175,
+      "seconds": 3.812698155641556,
+      "original_seconds": 15.876416156068444
+    },
+    {
+      "input_id": "msa_8b5e97d751642dc7ae270c34",
+      "tokens": 1500,
+      "max_abs_pair_error": 0.0,
+      "pair_scores_checked": 2175,
+      "seconds": 8.651380321010947,
+      "original_seconds": 52.80865058209747
+    }
+  ]
+}
