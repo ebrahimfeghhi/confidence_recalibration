@@ -1,0 +1,55 @@
+{
+  "input_id": "msa_052de8e0ef023f262afcb604",
+  "swapped_chain_agreement": {
+    "mean": 1.0,
+    "pairs": [
+      {
+        "pose1": 0,
+        "pose2": 1,
+        "score": 1.0,
+        "forward": 1.0,
+        "reverse": 1.0,
+        "mapping": {
+          "A": "A",
+          "B": "B",
+          "C": "D",
+          "D": "C",
+          "E": "E"
+        },
+        "reference_contacts1": 4,
+        "reference_contacts2": 4
+      }
+    ],
+    "atom_policies": [
+      "all_atoms",
+      "all_atoms"
+    ],
+    "empty_poses": 0
+  },
+  "missing_contact_agreement": {
+    "mean": 0.0,
+    "pairs": [
+      {
+        "pose1": 0,
+        "pose2": 1,
+        "score": 0.0,
+        "forward": 0.0,
+        "reverse": 0.0,
+        "mapping": {
+          "A": "A",
+          "B": "B",
+          "C": "C",
+          "D": "D",
+          "E": "E"
+        },
+        "reference_contacts1": 4,
+        "reference_contacts2": 0
+      }
+    ],
+    "atom_policies": [
+      "all_atoms",
+      "all_atoms"
+    ],
+    "empty_poses": 1
+  }
+}
