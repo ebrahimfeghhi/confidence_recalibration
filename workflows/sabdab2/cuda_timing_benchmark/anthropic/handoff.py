@@ -59,9 +59,11 @@ def restore_bioemu():
         print('BioEmu2 restored with new committed predictions on all three cards',flush=True)
 
 
-def execute():
+def execute(native_only=False):
     assert active(BIO) and active('issue41-health.timer');RUN.mkdir(exist_ok=True);assert not STATE.exists() and not (RUN/'resume_verified.json').exists()
     h=helper();p=None
+    pattern='cuda/*/*/*/complete.json' if native_only else '*/*/*/*/complete.json'
+    expected=108 if native_only else 216
     try:
         system('stop','issue41-health.timer');wait_until(lambda:not active('issue41-health.service'),120,'Publisher did not drain')
         system('stop','issue41-geometry.service',check=False);(B/'stop_requested').touch()
@@ -71,14 +73,14 @@ def execute():
         for c in CARDS:h.pause_card(c,state)
         assert all(h.gpu_status()[c]['pids']=={h.CARDS[c]} for c in CARDS)
         state.update(status='benchmark',benchmark_start=time.time());atomic(STATE,state)
-        cmd=[str(D/'venv/bin/python'),str(D/'run_parallel.py'),str(D),'--gpus',*map(str,CARDS),'--holders',*[str(h.CARDS[c]) for c in CARDS],'--approved']
+        cmd=[str(D/'venv/bin/python'),str(D/'run_parallel.py'),str(D),'--gpus',*map(str,CARDS),'--holders',*[str(h.CARDS[c]) for c in CARDS],'--backend','cuda' if native_only else 'both','--approved']
         with (RUN/'benchmark.log').open('w') as f:
             p=sp.Popen(cmd,stdout=f,stderr=sp.STDOUT,start_new_session=True)
         while p.poll() is None:
             assert h.active(h.UNIT) and digest(STOP_GUARD)==state['stop_guard_sha256_before']
-            atomic(RUN/'heartbeat.json',dict(time=time.time(),completed=len(list((D/'results').glob('*/*/*/*/complete.json')))))
+            atomic(RUN/'heartbeat.json',dict(time=time.time(),completed=len(list((D/'results').glob(pattern)))))
             time.sleep(5)
-        assert p.returncode==0 and len(list((D/'results').glob('*/*/*/*/complete.json')))==216
+        assert p.returncode==0 and len(list((D/'results').glob(pattern)))==expected
         state.update(status='complete',benchmark_end=time.time());atomic(STATE,state)
     except BaseException as e:
         if p is not None and p.poll() is None:
@@ -106,7 +108,7 @@ def watchdog():
 if __name__=='__main__':
     def interrupted(sig,frame):raise SystemExit(f'Signal {sig}')
     signal.signal(signal.SIGTERM,interrupted)
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['run','restore','watchdog']);a=p.parse_args()
-    if a.action=='run':execute()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['run','restore','watchdog']);p.add_argument('--native-only',action='store_true');a=p.parse_args()
+    if a.action=='run':execute(a.native_only)
     elif a.action=='restore':restore_bioemu()
     else:watchdog()

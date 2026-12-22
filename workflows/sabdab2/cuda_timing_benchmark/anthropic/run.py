@@ -14,7 +14,7 @@ import psutil
 from prepare import digest
 
 
-DISABLED_LEVERS = "blk2_block_path,blk2_chunked_k2b"
+DISABLED_LEVERS = "blk2_block_path,blk2_chunked_k2b,k2b_flash_triattention"
 
 
 def command(root, item, poses, mode, prediction_dir, backend):

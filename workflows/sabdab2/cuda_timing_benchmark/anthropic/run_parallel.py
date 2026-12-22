@@ -8,7 +8,7 @@ import sys
 import time
 
 
-def run_workers(root, gpus, holders, pilot):
+def run_workers(root, gpus, holders, pilot, backend):
     manifest = json.loads((root/'manifest.json').read_text())
     workers = []
     logs = root/'parallel_logs'
@@ -16,7 +16,7 @@ def run_workers(root, gpus, holders, pilot):
     try:
         for index,(gpu,holder) in enumerate(zip(gpus,holders),1):
             command = [sys.executable, str(root/'run.py'), str(root), '--gpu', gpu, '--holder-pid', str(holder),
-                       '--replicate', str(index), '--approved']
+                       '--replicate', str(index), '--backend', backend, '--approved']
             if pilot:
                 item = next(row for row in manifest['selected'] if row['replicate']==index and row['target_tokens']==250)
                 command.extend(['--input-id',item['input_id'],'--poses','5'])
@@ -40,13 +40,14 @@ def run_workers(root, gpus, holders, pilot):
                     process.wait()
 
 
-def main(root,gpus,holders):
+def main(root,gpus,holders,backend):
     assert len(set(gpus))==3 and len(holders)==3
-    run_workers(root,gpus,holders,True)
-    print('Six GPU compatibility conditions complete.',flush=True)
-    run_workers(root,gpus,holders,False)
-    markers = list((root/'results').glob('*/*/*/*/complete.json'))
-    assert len(markers)==216, f'Only {len(markers)} completed conditions.'
+    run_workers(root,gpus,holders,True,backend)
+    print('GPU compatibility conditions complete.',flush=True)
+    run_workers(root,gpus,holders,False,backend)
+    markers = list((root/'results'/backend).glob('*/*/*/complete.json')) if backend!='both' else list((root/'results').glob('*/*/*/*/complete.json'))
+    expected = 216 if backend=='both' else 108
+    assert len(markers)==expected, f'Only {len(markers)} completed conditions.'
 
 
 if __name__=='__main__':
@@ -58,6 +59,7 @@ if __name__=='__main__':
     parser.add_argument('--gpus',nargs=3,required=True)
     parser.add_argument('--holders',type=int,nargs=3,required=True)
     parser.add_argument('--approved',action='store_true')
+    parser.add_argument('--backend',choices=['both','cuda','anthropic'],default='both')
     args=parser.parse_args()
     assert args.approved
-    main(args.root.resolve(),args.gpus,args.holders)
+    main(args.root.resolve(),args.gpus,args.holders,args.backend)
