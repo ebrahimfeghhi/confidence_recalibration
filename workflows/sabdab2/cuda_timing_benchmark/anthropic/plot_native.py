@@ -15,7 +15,9 @@ COLORS = ['#669bbc','#3b82b4','#2563a6','#286460','#a36820','#b14530']
 
 
 def summarize(root):
-    records = [json.loads(path.read_text()) for path in sorted((root/'results/cuda/fast').glob('*/*/complete.json'))]
+    archive = root/'records/cuda'
+    receipt_dir = archive if archive.is_dir() else root/'results/cuda/fast'
+    records = [json.loads(path.read_text()) for path in sorted(receipt_dir.glob('*/*/complete.json'))]
     table=pd.DataFrame(records)
     if table.empty:
         raise ValueError('No completed CUDA measurements.')
@@ -24,7 +26,10 @@ def summarize(root):
     table['post_trunk_s']=table.sampler_s+table.conf_s
     table['recycle_s']=table.recycle_update_ms/1000
     columns=['trunk_s','recycle_s','sampler_s','conf_s','post_trunk_s','compute_stage_sum_s','peak_process_mib_sampled']
-    summary=table.groupby(['target_tokens','poses'])[columns].agg(['mean','std'])
+    # A zero sampled peak means no poll observed the short-lived native process.
+    summary_input=table.copy()
+    summary_input.loc[summary_input.peak_process_mib_sampled==0,'peak_process_mib_sampled']=float('nan')
+    summary=summary_input.groupby(['target_tokens','poses'])[columns].agg(['mean','std'])
     summary.columns=['_'.join(col) for col in summary.columns]
     summary['n']=table.groupby(['target_tokens','poses']).size()
     summary=summary.reset_index()

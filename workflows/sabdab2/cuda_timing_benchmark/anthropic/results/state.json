@@ -1,0 +1,78 @@
+{
+  "approved": true,
+  "start_time": 1797905664.1619043,
+  "cards": {
+    "3": {
+      "card": 3,
+      "worker_pid": 2267881,
+      "worker_start": 609648753,
+      "child_pid": 146835,
+      "child_start": 622056485,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_6971b74bd4eaf428b8fc2547-s500018-gieicnwl",
+      "holder_pid": 3257638,
+      "fold_count_before": 10493,
+      "pause_requested_at": 1797905664.7465043,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797905688.132984,
+      "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
+      "verified_export_files": 60,
+      "resumed_at": 1797906273.1523278
+    },
+    "4": {
+      "card": 4,
+      "worker_pid": 2268111,
+      "worker_start": 609648800,
+      "child_pid": 156512,
+      "child_start": 622059465,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_10a711fd563560b42cc090d4-s500018-t8j7dy62",
+      "holder_pid": 1353048,
+      "fold_count_before": 10516,
+      "pause_requested_at": 1797905692.1401093,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797905717.594792,
+      "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "verified_export_files": 60,
+      "resumed_at": 1797906273.533411
+    },
+    "7": {
+      "card": 7,
+      "worker_pid": 2268163,
+      "worker_start": 609648829,
+      "child_pid": 165911,
+      "child_start": 622062311,
+      "export_dir": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/train_pose15/work/msa_e1d77cb2424003a0c4b36dc2-s500018-30z0aziy",
+      "holder_pid": 1353052,
+      "fold_count_before": 10472,
+      "pause_requested_at": 1797905721.1064248,
+      "status": "paused_at_completed_export",
+      "gpu_ready_at": 1797905745.614807,
+      "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "verified_export_files": 60,
+      "resumed_at": 1797906274.2148654
+    }
+  },
+  "restored": true,
+  "status": "complete",
+  "before": {
+    "time": 1797905664.170671,
+    "bundles": 32924,
+    "latest_progress": "2026-12-21T18:13:06-0800 Master CSV 4,695,330/7,719,300 score rows; new bundles Train 28,091/53,375, Val 4,831/9,100; quota 261.8 GB.",
+    "latest_stage": "2026-12-20T07:46:23-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 2265316
+  },
+  "stop_guard_sha256_before": "b9b1b21b6c17aa0ed98e112c818c9b146c8afaee7bdc17df98fe94b6d73b90d9",
+  "benchmark_start": 1797905746.9796119,
+  "benchmark_end": 1797906272.7976165,
+  "restore_progress": {
+    "3": 1,
+    "4": 1,
+    "7": 1
+  },
+  "after": {
+    "time": 1797906278.265927,
+    "bundles": 32931,
+    "latest_progress": "2026-12-21T18:23:37-0800 Master CSV 4,696,530/7,719,300 score rows; new bundles Train 28,100/53,375, Val 4,831/9,100; quota 261.2 GB.",
+    "latest_stage": "2026-12-20T07:46:23-0800 Starting both wave 3, seeds 500015\u2013500019",
+    "service_main_pid": 2265316
+  }
+}

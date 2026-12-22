@@ -16,7 +16,9 @@ def write_csv(path, rows):
 def compare(root, mode):
     timings = {}
     for backend in ('cuda','anthropic'):
-        for path in (root/'results'/backend/mode).glob('*/*/complete.json'):
+        archive = root/'records'/backend
+        receipt_dir = archive if archive.is_dir() else root/'results'/backend/mode
+        for path in receipt_dir.glob('*/*/complete.json'):
             result = json.loads(path.read_text())
             key = (result['input_id'],result['poses'])
             timings.setdefault(key,{})[backend] = result

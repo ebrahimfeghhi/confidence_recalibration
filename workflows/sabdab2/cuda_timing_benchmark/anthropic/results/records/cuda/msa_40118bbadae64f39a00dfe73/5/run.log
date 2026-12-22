@@ -1,0 +1,16 @@
+--memory: 10.14 GB of the card's 100.14 GB free set aside, 90.00 GB left for the fold
+loaded 4512 entries in 0.3 s; 749 tokens
+trunk: 749 tokens, 15227 MSA rows, pair 256, single 384, msa 128; f16 path
+trunk: protenix's MSA draw - a count of 1 to 15227 rows afresh each pass
+trunk: the pair in bf16
+trunk: protenix's MC dropout on the recycled pair (seed 500000)
+BENCHMARK_PASS 1 wall_ms 1096.907781
+BENCHMARK_PASS 2 wall_ms 1145.639266
+  seed 500000 sample 0: mean pLDDT 87.05  pTM 0.5792  ipTM 0.4728  ranking 0.4941 -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose_sample0.cif
+  seed 500000 sample 1: mean pLDDT 87.35  pTM 0.5938  ipTM 0.4928  ranking 0.5130 -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose_sample1.cif
+  seed 500000 sample 2: mean pLDDT 86.94  pTM 0.6103  ipTM 0.5158  ranking 0.5347 -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose_sample2.cif
+  seed 500000 sample 3: mean pLDDT 86.81  pTM 0.5790  ipTM 0.4753  ranking 0.4961 -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose_sample3.cif
+  seed 500000 sample 4: mean pLDDT 86.86  pTM 0.6119  ipTM 0.5182  ranking 0.5370 -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose_sample4.cif
+  best: seed 500000 sample 4
+mean pLDDT 86.86  pTM 0.6119  ipTM 0.5182  -> /home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/results/cuda/fast/msa_40118bbadae64f39a00dfe73/5/attempt-1797905764200215955/predictions/pose.cif
+fold 1: trunk 2523.3 ms (2 passes), diffusion 172.4 ms (20 steps x 5), confidence 506.8 ms, total 3411.4 ms
