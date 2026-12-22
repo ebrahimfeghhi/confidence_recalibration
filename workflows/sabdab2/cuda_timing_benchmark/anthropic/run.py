@@ -140,7 +140,8 @@ def run_condition(root, item, poses, mode, backend, uuid, holder, verify, native
             for suffix in (f'_sample_{rank}.cif', f'_summary_confidence_sample_{rank}.json'):
                 matches = list(predictions.rglob(f"{item['input_id']}{suffix}"))
                 assert len(matches) == 1 and matches[0].stat().st_size > 0, f'Missing output {suffix}'
-    assert len(list(predictions.rglob('*.cif'))) == poses
+    sample_pattern = 'pose_sample*.cif' if backend == 'cuda' else f"{item['input_id']}_sample_*.cif"
+    assert len(list(predictions.rglob(sample_pattern))) == poses
     metrics.update(input_id=item['input_id'], target_tokens=item['target_tokens'], actual_tokens=item['actual_tokens'],
                    steps=20, mode=mode, backend=backend, seed=item['seed'], poses=poses, cycles=2, gpu_uuid=uuid,
                    wall_seconds=elapsed, peak_process_mib_sampled=maximum,
