@@ -1,0 +1,782 @@
+[
+  {
+    "pass_no": 2,
+    "agreement": 0.9686986088752747,
+    "qualifying_best": 0.9686986088752747,
+    "misses": 0,
+    "stop_reason": "agreement",
+    "details": {
+      "mean": 0.9686986088752747,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.9733022451400757,
+          "forward": 0.9698849320411682,
+          "reverse": 0.9767195582389832,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.9626040160655975,
+          "forward": 0.9635452628135681,
+          "reverse": 0.961662769317627,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.9844183921813965,
+          "forward": 0.9770978093147278,
+          "reverse": 0.9917389750480652,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.9846798777580261,
+          "forward": 0.9774296879768372,
+          "reverse": 0.9919300675392151,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.9482584297657013,
+          "forward": 0.9530368447303772,
+          "reverse": 0.9434800148010254,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.9801697731018066,
+          "forward": 0.9765379428863525,
+          "reverse": 0.9838016033172607,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.9682778418064117,
+          "forward": 0.9647393226623535,
+          "reverse": 0.97181636095047,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.9602218270301819,
+          "forward": 0.9520187973976135,
+          "reverse": 0.9684248566627502,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.9541673958301544,
+          "forward": 0.9459391236305237,
+          "reverse": 0.9623956680297852,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.9708862900733948,
+          "forward": 0.9710472226142883,
+          "reverse": 0.9707253575325012,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        }
+      ],
+      "atom_policies": [
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.09524036,
+    "cpu_seconds": 0.09440881665796041,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.100429726
+  },
+  {
+    "pass_no": 4,
+    "agreement": 0.9604338616132736,
+    "qualifying_best": 0.9686986088752747,
+    "misses": 1,
+    "stop_reason": "agreement",
+    "details": {
+      "mean": 0.9604338616132736,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.9779446721076965,
+          "forward": 0.9668410420417786,
+          "reverse": 0.9890483021736145,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.9545623064041138,
+          "forward": 0.9551184177398682,
+          "reverse": 0.9540061950683594,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.979675829410553,
+          "forward": 0.9647553563117981,
+          "reverse": 0.9945963025093079,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.9647215604782104,
+          "forward": 0.9681289196014404,
+          "reverse": 0.9613142013549805,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.9328509867191315,
+          "forward": 0.9451914429664612,
+          "reverse": 0.9205105304718018,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.983832836151123,
+          "forward": 0.9798464179039001,
+          "reverse": 0.987819254398346,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.9593287110328674,
+          "forward": 0.9736695885658264,
+          "reverse": 0.9449878334999084,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.943721354007721,
+          "forward": 0.9281104207038879,
+          "reverse": 0.959332287311554,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.9463263154029846,
+          "forward": 0.9492419362068176,
+          "reverse": 0.9434106945991516,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.961374044418335,
+          "forward": 0.9800596237182617,
+          "reverse": 0.9426884651184082,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        }
+      ],
+      "atom_policies": [
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.103567427,
+    "cpu_seconds": 0.1111968420445919,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.160658099
+  },
+  {
+    "pass_no": 6,
+    "agreement": 0.9686757177114487,
+    "qualifying_best": 0.9686986088752747,
+    "misses": 2,
+    "stop_reason": "agreement",
+    "details": {
+      "mean": 0.9686757177114487,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.9787045419216156,
+          "forward": 0.967597246170044,
+          "reverse": 0.9898118376731873,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.9613706469535828,
+          "forward": 0.961828887462616,
+          "reverse": 0.9609124064445496,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.9800331890583038,
+          "forward": 0.9652183651924133,
+          "reverse": 0.9948480129241943,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.9812646508216858,
+          "forward": 0.9701874852180481,
+          "reverse": 0.9923418164253235,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.9380167424678802,
+          "forward": 0.95035719871521,
+          "reverse": 0.9256762862205505,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.9855610728263855,
+          "forward": 0.9817125201225281,
+          "reverse": 0.9894096255302429,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.9799116253852844,
+          "forward": 0.9800505042076111,
+          "reverse": 0.9797727465629578,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.9483841061592102,
+          "forward": 0.9333235621452332,
+          "reverse": 0.9634446501731873,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.9539132118225098,
+          "forward": 0.9422171711921692,
+          "reverse": 0.9656092524528503,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.9795973896980286,
+          "forward": 0.9837701916694641,
+          "reverse": 0.975424587726593,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        }
+      ],
+      "atom_policies": [
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.081407343,
+    "cpu_seconds": 0.09690891485661268,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.140592752
+  },
+  {
+    "pass_no": 8,
+    "agreement": 0.9697043389081955,
+    "qualifying_best": 0.9686986088752747,
+    "misses": 3,
+    "stop_reason": "agreement",
+    "details": {
+      "mean": 0.9697043389081955,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.9848115742206573,
+          "forward": 0.9774041771888733,
+          "reverse": 0.9922189712524414,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.9639928042888641,
+          "forward": 0.9644491672515869,
+          "reverse": 0.9635364413261414,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.980908215045929,
+          "forward": 0.9660933613777161,
+          "reverse": 0.9957230687141418,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.9735526144504547,
+          "forward": 0.9627876281738281,
+          "reverse": 0.9843176007270813,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.9517418742179871,
+          "forward": 0.959629237651825,
+          "reverse": 0.9438545107841492,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.9832417964935303,
+          "forward": 0.9754898548126221,
+          "reverse": 0.9909937381744385,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.9782730340957642,
+          "forward": 0.9746193289756775,
+          "reverse": 0.9819267392158508,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.9531018137931824,
+          "forward": 0.93820720911026,
+          "reverse": 0.9679964184761047,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.9552215933799744,
+          "forward": 0.9439188838005066,
+          "reverse": 0.9665243029594421,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.9721980690956116,
+          "forward": 0.9764067530632019,
+          "reverse": 0.9679893851280212,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        }
+      ],
+      "atom_policies": [
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.108355583,
+    "cpu_seconds": 0.20144479628652334,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.240974408
+  },
+  {
+    "pass_no": 10,
+    "agreement": 0.9666015833616257,
+    "qualifying_best": 0.9686986088752747,
+    "misses": 4,
+    "stop_reason": "agreement",
+    "details": {
+      "mean": 0.9666015833616257,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.9825991988182068,
+          "forward": 0.9751800894737244,
+          "reverse": 0.9900183081626892,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.9620079398155212,
+          "forward": 0.9623199105262756,
+          "reverse": 0.9616959691047668,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.9768087267875671,
+          "forward": 0.9582621455192566,
+          "reverse": 0.9953553080558777,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.9773743152618408,
+          "forward": 0.9702137112617493,
+          "reverse": 0.9845349192619324,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.9459654688835144,
+          "forward": 0.9540825486183167,
+          "reverse": 0.9378483891487122,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.9789649248123169,
+          "forward": 0.9672186374664307,
+          "reverse": 0.9907112121582031,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.9739754796028137,
+          "forward": 0.9741095900535583,
+          "reverse": 0.9738413691520691,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.9455684125423431,
+          "forward": 0.9269013404846191,
+          "reverse": 0.9642354846000671,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.9571991562843323,
+          "forward": 0.9496659636497498,
+          "reverse": 0.9647323489189148,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.9655522108078003,
+          "forward": 0.9771245121955872,
+          "reverse": 0.9539799094200134,
+          "mapping": {
+            "A": "A",
+            "B": "B"
+          },
+          "reference_contacts1": 1,
+          "reference_contacts2": 1
+        }
+      ],
+      "atom_policies": [
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.096096422,
+    "cpu_seconds": 0.11203344631940126,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.140570781
+  }
+]

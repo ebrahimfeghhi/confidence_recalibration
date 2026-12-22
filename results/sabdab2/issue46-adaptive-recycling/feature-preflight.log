@@ -1,0 +1,13 @@
+2026-12-22 15:12:03,710 [/home/ebrahim/Protenix/protenix/data/constraint/constraint_featurizer.py:392] INFO protenix.data.constraint.constraint_featurizer: Loaded constraint feature: #atom contact:0 #contact:0 #pocket:0
+2026-12-22 15:12:03,855 [/home/ebrahim/Protenix/protenix/data/constraint/constraint_featurizer.py:392] INFO protenix.data.constraint.constraint_featurizer: Loaded constraint feature: #atom contact:0 #contact:0 #pocket:0
+job: the file asks for no alignment, so the MSA dial is set to none
+78 entries, 3 MiB, tokens 251
+2026-12-22 15:12:04,257 [/home/ebrahim/Protenix/protenix/data/constraint/constraint_featurizer.py:392] INFO protenix.data.constraint.constraint_featurizer: Loaded constraint feature: #atom contact:0 #contact:0 #pocket:0
+job: the file asks for no alignment, so the MSA dial is set to none
+78 entries, 19 MiB, tokens 750
+job: the file asks for no alignment, so the MSA dial is set to none
+78 entries, 72 MiB, tokens 1500
+{"seed": 500000, "chain_ids": ["A", "B"], "tokens": 251, "atoms": 1946, "msa_rows": 10877, "paired_rows": 1503}
+{"seed": 500000, "chain_ids": ["A", "B", "C"], "tokens": 1500, "atoms": 11710, "msa_rows": 12399, "paired_rows": 4427}
+{"seed": 500000, "chain_ids": ["A", "B", "C"], "tokens": 750, "atoms": 5738, "msa_rows": 12709, "paired_rows": 6117}
+PASS: independently prepared all three pilot inputs

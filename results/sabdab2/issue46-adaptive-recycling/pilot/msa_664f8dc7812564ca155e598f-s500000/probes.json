@@ -1,0 +1,837 @@
+[
+  {
+    "pass_no": 2,
+    "agreement": 0.07650357198435813,
+    "qualifying_best": 0.07650357198435813,
+    "misses": 0,
+    "stop_reason": "",
+    "details": {
+      "mean": 0.07650357198435813,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.025624160654842854,
+          "forward": 0.029555962421000004,
+          "reverse": 0.021692358888685703,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.02739677974022925,
+          "forward": 0.02705375850200653,
+          "reverse": 0.027739800978451967,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.04578663548454642,
+          "forward": 0.04580686613917351,
+          "reverse": 0.04576640482991934,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.010985871311277151,
+          "forward": 0.011690791230648756,
+          "reverse": 0.010280951391905546,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.05529631767421961,
+          "forward": 0.051873184740543365,
+          "reverse": 0.05871945060789585,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.09591394290328026,
+          "forward": 0.08608346059918404,
+          "reverse": 0.10574442520737648,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.0502887861803174,
+          "forward": 0.051563287153840065,
+          "reverse": 0.04901428520679474,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.08360532578080893,
+          "forward": 0.09250971116125584,
+          "reverse": 0.07470094040036201,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.28863469883799553,
+          "forward": 0.31474390625953674,
+          "reverse": 0.2625254914164543,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.08150320127606392,
+          "forward": 0.08015363663434982,
+          "reverse": 0.08285276591777802,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        }
+      ],
+      "atom_policies": [
+        "all_atoms",
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.220303809,
+    "cpu_seconds": 0.45072988234460354,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.502130574
+  },
+  {
+    "pass_no": 4,
+    "agreement": 0.2664476208621636,
+    "qualifying_best": 0.2664476208621636,
+    "misses": 0,
+    "stop_reason": "",
+    "details": {
+      "mean": 0.2664476208621636,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.02059496333822608,
+          "forward": 0.02255415776744485,
+          "reverse": 0.01863576890900731,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.03289504279382527,
+          "forward": 0.0332039063796401,
+          "reverse": 0.032586179208010435,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.03527812706306577,
+          "forward": 0.034784489776939154,
+          "reverse": 0.03577176434919238,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.020322303287684917,
+          "forward": 0.020807291846722364,
+          "reverse": 0.01983731472864747,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.28549500554800034,
+          "forward": 0.26861272752285004,
+          "reverse": 0.30237728357315063,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.42199720442295074,
+          "forward": 0.3876388370990753,
+          "reverse": 0.45635557174682617,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.46927840262651443,
+          "forward": 0.44381770491600037,
+          "reverse": 0.4947391003370285,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.5425393208861351,
+          "forward": 0.5337539166212082,
+          "reverse": 0.551324725151062,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.30517730489373207,
+          "forward": 0.30156803131103516,
+          "reverse": 0.308786578476429,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.5308985337615013,
+          "forward": 0.5410270243883133,
+          "reverse": 0.5207700431346893,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        }
+      ],
+      "atom_policies": [
+        "all_atoms",
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.20871137,
+    "cpu_seconds": 0.4111676989123225,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.461787019
+  },
+  {
+    "pass_no": 6,
+    "agreement": 0.36806234866380694,
+    "qualifying_best": 0.36806234866380694,
+    "misses": 0,
+    "stop_reason": "",
+    "details": {
+      "mean": 0.36806234866380694,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.11631173454225063,
+          "forward": 0.12827105447649956,
+          "reverse": 0.10435241460800171,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.12447167001664639,
+          "forward": 0.1358727440237999,
+          "reverse": 0.11307059600949287,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.14444355852901936,
+          "forward": 0.1559315137565136,
+          "reverse": 0.13295560330152512,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.14337737299501896,
+          "forward": 0.15967470034956932,
+          "reverse": 0.1270800456404686,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.4015830159187317,
+          "forward": 0.3630979657173157,
+          "reverse": 0.4400680661201477,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.45799409598112106,
+          "forward": 0.36571115255355835,
+          "reverse": 0.5502770394086838,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.5129790380597115,
+          "forward": 0.4285990446805954,
+          "reverse": 0.5973590314388275,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.5928515195846558,
+          "forward": 0.5779210925102234,
+          "reverse": 0.6077819466590881,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.46488214284181595,
+          "forward": 0.4568306505680084,
+          "reverse": 0.4729336351156235,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.7217293381690979,
+          "forward": 0.7334032952785492,
+          "reverse": 0.7100553810596466,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        }
+      ],
+      "atom_policies": [
+        "all_atoms",
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.206637603,
+    "cpu_seconds": 0.6077488763257861,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.642427854
+  },
+  {
+    "pass_no": 8,
+    "agreement": 0.29848268274217843,
+    "qualifying_best": 0.36806234866380694,
+    "misses": 1,
+    "stop_reason": "",
+    "details": {
+      "mean": 0.29848268274217843,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.025674390606582165,
+          "forward": 0.028310358058661222,
+          "reverse": 0.023038423154503107,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.02924713771790266,
+          "forward": 0.030367552768439054,
+          "reverse": 0.028126722667366266,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.03190218866802752,
+          "forward": 0.03283881954848766,
+          "reverse": 0.030965557787567377,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.027238229056820273,
+          "forward": 0.028193308971822262,
+          "reverse": 0.026283149141818285,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.3599427789449692,
+          "forward": 0.33540576696395874,
+          "reverse": 0.3844797909259796,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.4692632704973221,
+          "forward": 0.3995305448770523,
+          "reverse": 0.5389959961175919,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.5148778557777405,
+          "forward": 0.435043066740036,
+          "reverse": 0.594712644815445,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.6403336003422737,
+          "forward": 0.6207548528909683,
+          "reverse": 0.6599123477935791,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.3649308979511261,
+          "forward": 0.35526515543460846,
+          "reverse": 0.37459664046764374,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.5214164778590202,
+          "forward": 0.5294605493545532,
+          "reverse": 0.5133724063634872,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        }
+      ],
+      "atom_policies": [
+        "all_atoms",
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.206892363,
+    "cpu_seconds": 1.0739674204960465,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 1.244598412
+  },
+  {
+    "pass_no": 10,
+    "agreement": 0.29100685073062776,
+    "qualifying_best": 0.36806234866380694,
+    "misses": 2,
+    "stop_reason": "patience",
+    "details": {
+      "mean": 0.29100685073062776,
+      "pairs": [
+        {
+          "pose1": 0,
+          "pose2": 1,
+          "score": 0.036024081287905574,
+          "forward": 0.04205060377717018,
+          "reverse": 0.029997558798640966,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 2,
+          "score": 0.031245996011421084,
+          "forward": 0.033392058685421944,
+          "reverse": 0.029099933337420225,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 3,
+          "score": 0.03742259740829468,
+          "forward": 0.039835463277995586,
+          "reverse": 0.03500973153859377,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 0,
+          "pose2": 4,
+          "score": 0.026729639153927565,
+          "forward": 0.02884994726628065,
+          "reverse": 0.024609331041574478,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 2,
+          "score": 0.4018242731690407,
+          "forward": 0.3404921293258667,
+          "reverse": 0.46315641701221466,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 3,
+          "score": 0.4083636552095413,
+          "forward": 0.32867293059825897,
+          "reverse": 0.48805437982082367,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 1,
+          "pose2": 4,
+          "score": 0.4702617675065994,
+          "forward": 0.41745229065418243,
+          "reverse": 0.5230712443590164,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 3,
+          "score": 0.3764811232686043,
+          "forward": 0.3716694861650467,
+          "reverse": 0.38129276037216187,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 2,
+          "pose2": 4,
+          "score": 0.42058172076940536,
+          "forward": 0.42692701518535614,
+          "reverse": 0.4142364263534546,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        },
+        {
+          "pose1": 3,
+          "pose2": 4,
+          "score": 0.7011336535215378,
+          "forward": 0.7291988134384155,
+          "reverse": 0.67306849360466,
+          "mapping": {
+            "B": "B",
+            "A": "A",
+            "C": "C"
+          },
+          "reference_contacts1": 2,
+          "reference_contacts2": 2
+        }
+      ],
+      "atom_policies": [
+        "all_atoms",
+        "all_atoms"
+      ],
+      "empty_poses": 0
+    },
+    "probe_seconds": 0.207034444,
+    "cpu_seconds": 0.4119112007319927,
+    "noise_seeds": [
+      9223372036855275808,
+      9223372041150243104,
+      9223372045445210400,
+      9223372049740177696,
+      9223372054035144992
+    ],
+    "cpu_wait_seconds": 0.461618628
+  }
+]

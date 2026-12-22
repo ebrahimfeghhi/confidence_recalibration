@@ -1,0 +1,78 @@
+{
+  "input_id": "msa_8b5e97d751642dc7ae270c34",
+  "split": "train",
+  "round": 606,
+  "cluster": "merged:2,1061",
+  "seed": 500000,
+  "tokens": 1500,
+  "depth": 10,
+  "stop_reason": "fixed_pilot",
+  "feature_s": 7.765773366205394,
+  "job_s": 76.46409263368696,
+  "wall_s": 84.23025283124298,
+  "final_diffusion_s": 3.6902,
+  "confidence_s": 2.0958,
+  "trunk_s": 53.612187930000005,
+  "diagnostic_s": 0.102463894,
+  "probe_s": 2.639864089,
+  "cpu_agreement_s": 7.138845082372427,
+  "cpu_wait_s": 7.266621901,
+  "verification": {
+    "input_id": "msa_8b5e97d751642dc7ae270c34",
+    "seed": 500000,
+    "tokens": 1500,
+    "pair_exact": true,
+    "single_exact": true,
+    "pair_relative_l2": 0.0,
+    "single_relative_l2": 0.0,
+    "coordinate_max_abs_difference": [
+      0.0005002021789550781,
+      0.0004999637603759766,
+      0.0005035400390625,
+      0.000499725341796875,
+      0.0005035400390625
+    ],
+    "coordinate_rmsd": [
+      0.0004997518844902515,
+      0.0004964816034771502,
+      0.0004997705109417439,
+      0.0004993929760530591,
+      0.000499372836202383
+    ],
+    "original_precision_matches": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "global_iptm": [
+      [
+        0.27,
+        0.2724,
+        0.2724099995947517
+      ],
+      [
+        0.23,
+        0.2345,
+        0.2345419284103587
+      ],
+      [
+        0.34,
+        0.3373,
+        0.337267728044396
+      ],
+      [
+        0.36,
+        0.3577,
+        0.3577261424697606
+      ],
+      [
+        0.38,
+        0.383,
+        0.3830426058410543
+      ]
+    ],
+    "passed": true
+  }
+}
