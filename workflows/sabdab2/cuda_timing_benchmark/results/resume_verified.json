@@ -1,0 +1,36 @@
+{
+  "time": 1797902890.1621823,
+  "state": "bioemu2_running",
+  "workers": [
+    {
+      "card": 7,
+      "input_id": "msa_79fe08ce5417e313f69f4122",
+      "pose_index": 441,
+      "replica": 1,
+      "predictions": 1,
+      "time": 1797902889.067565,
+      "began": 1797902882.9095504,
+      "native_pid": 3753819
+    },
+    {
+      "card": 3,
+      "input_id": "msa_ac4f4704fc85767adb713c69",
+      "pose_index": 377,
+      "replica": 1,
+      "predictions": 1,
+      "time": 1797902889.1623275,
+      "began": 1797902882.919147,
+      "native_pid": 3753820
+    },
+    {
+      "card": 4,
+      "input_id": "msa_3986a1d28b5f7bc5c491e33b",
+      "pose_index": 98,
+      "replica": 1,
+      "predictions": 1,
+      "time": 1797902889.0674882,
+      "began": 1797902882.9252179,
+      "native_pid": 3753821
+    }
+  ]
+}

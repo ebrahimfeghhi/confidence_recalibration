@@ -1,0 +1,64 @@
+{
+  "input_id": "msa_3e0a9302e42393ae767e6926",
+  "target_tokens": 250,
+  "actual_tokens": 248,
+  "replicate": 3,
+  "timings": [
+    {
+      "initial_trunk_ms": 246.245127,
+      "recycle_update_ms": 121.708345,
+      "diffusion_ms": 277.5,
+      "confidence_ms": 263.3,
+      "diffusion_plus_confidence_ms": 540.8,
+      "native_total_with_capture_ms": 981.0,
+      "native_trunk_with_capture_ms": 401.2,
+      "steps": 20,
+      "poses": 30,
+      "wall_seconds_including_io": 2.461206939071417,
+      "peak_card_memory_mib_sampled": 18123,
+      "baseline_card_memory_mib": 1191,
+      "peak_process_memory_mib_sampled": 16926,
+      "gpu_memory_samples": 4,
+      "peak_account_ram_bytes": 86100410368,
+      "peak_account_cpu_cores": 0.0,
+      "min_host_free_cores": 288.0,
+      "gpu_uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    {
+      "initial_trunk_ms": 127.17368,
+      "recycle_update_ms": 120.548141,
+      "diffusion_ms": 2689.2,
+      "confidence_ms": 262.0,
+      "diffusion_plus_confidence_ms": 2951.2,
+      "native_total_with_capture_ms": 3238.0,
+      "native_trunk_with_capture_ms": 268.5,
+      "steps": 200,
+      "poses": 30,
+      "wall_seconds_including_io": 6.062901703640819,
+      "peak_card_memory_mib_sampled": 18347,
+      "baseline_card_memory_mib": 1191,
+      "peak_process_memory_mib_sampled": 17150,
+      "gpu_memory_samples": 8,
+      "peak_account_ram_bytes": 84152745984,
+      "peak_account_cpu_cores": 0.0,
+      "min_host_free_cores": 288.0,
+      "gpu_uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    }
+  ],
+  "trunk_pair": {
+    "exact": true,
+    "relative_l2": 0.0,
+    "first_sha256": "0efa27838b611587f27786271934741322117a991d77df0df25d7b6c938f78f0",
+    "second_sha256": "0efa27838b611587f27786271934741322117a991d77df0df25d7b6c938f78f0"
+  },
+  "trunk_single": {
+    "exact": true,
+    "relative_l2": 0.0,
+    "first_sha256": "a319c3cb3eaefce28d69381be78b4c8894050229e20133d7a9eb80222ce55e82",
+    "second_sha256": "a319c3cb3eaefce28d69381be78b4c8894050229e20133d7a9eb80222ce55e82"
+  },
+  "trunk_matched": true,
+  "manifest_sha256": "9411f04afce4963c5b4d247dc349c05435ba659ee9a696318e010884568f6d75"
+}

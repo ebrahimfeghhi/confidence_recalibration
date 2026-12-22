@@ -1,0 +1,64 @@
+{
+  "input_id": "msa_92f9f0a43a435d422b6d2e00",
+  "target_tokens": 750,
+  "actual_tokens": 750,
+  "replicate": 2,
+  "timings": [
+    {
+      "initial_trunk_ms": 1462.596601,
+      "recycle_update_ms": 1185.29427,
+      "diffusion_ms": 983.8,
+      "confidence_ms": 2741.0,
+      "diffusion_plus_confidence_ms": 3724.8,
+      "native_total_with_capture_ms": 6605.3,
+      "native_trunk_with_capture_ms": 2809.2,
+      "steps": 20,
+      "poses": 30,
+      "wall_seconds_including_io": 8.120707877911627,
+      "peak_card_memory_mib_sampled": 28765,
+      "baseline_card_memory_mib": 1186,
+      "peak_process_memory_mib_sampled": 27574,
+      "gpu_memory_samples": 11,
+      "peak_account_ram_bytes": 88065859584,
+      "peak_account_cpu_cores": 3.5462843260016808,
+      "min_host_free_cores": 263.1339624344074,
+      "gpu_uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    {
+      "initial_trunk_ms": 1103.787244,
+      "recycle_update_ms": 1112.390097,
+      "diffusion_ms": 9616.0,
+      "confidence_ms": 2683.8,
+      "diffusion_plus_confidence_ms": 12299.8,
+      "native_total_with_capture_ms": 14801.0,
+      "native_trunk_with_capture_ms": 2431.0,
+      "steps": 200,
+      "poses": 30,
+      "wall_seconds_including_io": 17.7098302943632,
+      "peak_card_memory_mib_sampled": 28765,
+      "baseline_card_memory_mib": 1186,
+      "peak_process_memory_mib_sampled": 27574,
+      "gpu_memory_samples": 22,
+      "peak_account_ram_bytes": 88927768576,
+      "peak_account_cpu_cores": 3.687591868015182,
+      "min_host_free_cores": 257.6576799502843,
+      "gpu_uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    }
+  ],
+  "trunk_pair": {
+    "exact": true,
+    "relative_l2": 0.0,
+    "first_sha256": "33deb35693a5b6b256c3164417b89160b5693ac0593d77f6f5e9b29ee5b54358",
+    "second_sha256": "33deb35693a5b6b256c3164417b89160b5693ac0593d77f6f5e9b29ee5b54358"
+  },
+  "trunk_single": {
+    "exact": true,
+    "relative_l2": 0.0,
+    "first_sha256": "6d5b51f40c5f926fbe9158e1c1462c0386edb357936b79ed077d7d146c2ddfa8",
+    "second_sha256": "6d5b51f40c5f926fbe9158e1c1462c0386edb357936b79ed077d7d146c2ddfa8"
+  },
+  "trunk_matched": true,
+  "manifest_sha256": "9411f04afce4963c5b4d247dc349c05435ba659ee9a696318e010884568f6d75"
+}

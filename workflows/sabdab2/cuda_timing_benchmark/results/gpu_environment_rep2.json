@@ -1,0 +1,9 @@
+{
+  "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
+  "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "compute_capability": "12.0",
+  "memory_total_mib": 97887,
+  "holder": 1353048,
+  "run_started": 1797902489.9662032,
+  "manifest_sha256": "9411f04afce4963c5b4d247dc349c05435ba659ee9a696318e010884568f6d75"
+}

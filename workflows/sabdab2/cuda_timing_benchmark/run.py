@@ -1,6 +1,7 @@
 """Run the prepared benchmark on one explicitly approved, otherwise idle CUDA GPU."""
 import argparse
 import csv
+from contextlib import contextmanager
 import fcntl
 import json
 import os
@@ -34,12 +35,47 @@ def gpu_processes(uuid):
 
 def gpu_idle(uuid,holder):
     allowed={holder} if holder is not None else set()
-    for _ in range(3):
+    idle_samples=0;deadline=time.monotonic()+20
+    while idle_samples<3:
         proc=gpu_processes(uuid)
         assert set(proc)<=allowed and all(v<=2048 for v in proc.values()),f'GPU occupied: {proc}'
         if holder is not None:assert holder in proc,'The chosen GPU holder is absent.'
-        assert float(query(uuid,'utilization.gpu')[0])<=5,'Selected GPU is not idle.'
+        idle_samples=idle_samples+1 if float(query(uuid,'utilization.gpu')[0])<=5 else 0
+        if time.monotonic()>deadline:raise RuntimeError('Selected GPU did not reach sustained idle utilization.')
         time.sleep(2)
+
+
+def check_paused_worker(state_path, uuid, holder, lock_path, check_lock=False):
+    state=json.loads(state_path.read_text())
+    assert state['status']=='benchmark' and not state['restored']
+    records=[r for r in state['cards'].values() if r.get('uuid')==uuid and r['holder_pid']==holder]
+    assert len(records)==1 and records[0]['status']=='paused_at_completed_export'
+    record=records[0]
+    pid=record['worker_pid']
+    proc=Path(f'/proc/{pid}')
+    fields=(proc/'stat').read_text().rsplit(') ',1)[1].split()
+    assert fields[0]=='T' and int(fields[19])==record['worker_start'], 'The reserved folding worker is no longer suspended.'
+    if check_lock:
+        rows=json.loads(sp.check_output(['lslocks','--json','--notruncate','-o','PID,PATH'],text=True,timeout=15))['locks']
+        owners={int(r['pid']) for r in rows if r.get('path')==str(lock_path)}
+        assert owners=={pid}, f'Unexpected lock owners: {owners}'
+
+
+@contextmanager
+def reserve_gpu(out, fold, uuid, holder):
+    lockdir=fold/'train_generation/locks'
+    lockdir.mkdir(exist_ok=True)
+    lock_path=lockdir/f'{uuid}.lock'
+    state_path=out/'handoff/state.json'
+    with lock_path.open('a') as lock:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            # The managed handoff intentionally retains the suspended folding parent's lock.
+            check_paused_worker(state_path,uuid,holder,lock_path,check_lock=True)
+            yield lambda: check_paused_worker(state_path,uuid,holder,lock_path)
+        else:
+            yield lambda: None
 
 
 def parse_log(text,steps,samples=30,passes=2):
@@ -86,16 +122,17 @@ def safety(previous):
     return (now,cpu,ticks),dict(account_ram_bytes=ram,host_available_bytes=host,quota_headroom_bytes=free,account_cpu_cores=cores,host_free_cores=host_free)
 
 
-def run_condition(out,fold,item,steps,uuid,holder,temp,log):
+def run_condition(out,fold,item,steps,uuid,holder,temp,log,verify_reservation):
     image=temp/f'steps{steps}';image.mkdir();cap=image/'capture';cap.mkdir()
     feat=out/'inputs'/item['input_id']/'features'
     cmd=[str(out/'backend/cf-af3'),str(feat),f'--bundle={fold}/cuda_weights/af3am-protenix2','--family=protenix2','--fast','--memory=90',f'--seed={item["seed"]}','--recycles=1',f'--steps={steps}','--samples=30','--poses-and-scores-only',f'--out={image}/pose.cif']
     env=dict(os.environ,CUDA_VISIBLE_DEVICES=uuid,CUDA_CACHE_PATH=str(out/'cuda-cache'),PROTENIX_BENCHMARK_DIR=str(cap),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',TMPDIR=str(image));(out/'cuda-cache').mkdir(exist_ok=True)
-    gpu_idle(uuid,holder);memory_before=int(query(uuid,'memory.used')[0]);peak_memory=memory_before;peak_process=0;measurements=0;start=time.monotonic();prior=0;previous=None;resource_samples=[]
+    verify_reservation();gpu_idle(uuid,holder);memory_before=int(query(uuid,'memory.used')[0]);peak_memory=memory_before;peak_process=0;measurements=0;start=time.monotonic();prior=0;previous=None;resource_samples=[]
     with log.open('w') as f:
         process=sp.Popen(cmd,env=env,stdout=f,stderr=sp.STDOUT)
         try:
             while process.poll() is None:
+                verify_reservation()
                 procs=gpu_processes(uuid);allowed={process.pid} | ({holder} if holder is not None else set())
                 assert set(procs)<=allowed,f'Unexpected GPU process during benchmark: {procs}'
                 peak_memory=max(peak_memory,int(query(uuid,'memory.used')[0]));peak_process=max(peak_process,procs.get(process.pid,0));measurements+=1
@@ -150,10 +187,8 @@ def run(out,fold,gpu,holder,replicate=None):
     assert digest(out/'backend/cf-af3')==m['binary_sha256'] and digest(fold/'cuda_weights/af3am-protenix2/protenix2.int8.bin.zst')==m['weights_sha256']
     uuid,name,cap,memory=[r.strip() for r in query(gpu,'uuid,name,compute_cap,memory.total')];assert cap=='12.0' and int(memory)>90000
     print('GPU',uuid,name,'compute capability',cap,'total memory MiB',memory,flush=True)
-    # Use the same project GPU lock used by folding; also inspect actual device ownership.
-    lockdir=fold/'train_generation/locks';lockdir.mkdir(exist_ok=True)
-    with (lockdir/f'{uuid}.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    # Acquire the project lock, or verify ownership by the exact suspended folding parent.
+    with reserve_gpu(out,fold,uuid,holder) as verify_reservation:
         gpu_idle(uuid,holder);(out/'results').mkdir(exist_ok=True);(out/'scratch').mkdir(exist_ok=True)
         envfile=out/('gpu_environment.json' if replicate is None else f'gpu_environment_rep{replicate}.json')
         atomic(envfile,dict(uuid=uuid,name=name,compute_capability=cap,memory_total_mib=int(memory),holder=holder,nvidia_smi=sp.check_output(['nvidia-smi'],text=True),run_started=time.time(),manifest_sha256=digest(path)))
@@ -167,7 +202,7 @@ def run(out,fold,gpu,holder,replicate=None):
             order=(20,200) if (j+(replicate or 0))%2==0 else (200,20);times=[];caps=[]
             with TemporaryDirectory(prefix=item['input_id']+'-',dir=out/'scratch') as td:
                 for steps in order:
-                    timing,capture=run_condition(out,fold,item,steps,uuid,holder,Path(td),dest/f'fold_{steps}.log');timing.update(gpu_uuid=uuid,gpu_name=name);times.append(timing);caps.append(capture)
+                    timing,capture=run_condition(out,fold,item,steps,uuid,holder,Path(td),dest/f'fold_{steps}.log',verify_reservation);timing.update(gpu_uuid=uuid,gpu_name=name);times.append(timing);caps.append(capture)
                 a,b=map(pair_files,caps);pair=compare_tensor(a[0],b[0]);single=compare_tensor(a[1],b[1]);matched=pair['relative_l2']<=.002 and single['relative_l2']<=.002
                 rec=dict(input_id=item['input_id'],target_tokens=item['target_tokens'],actual_tokens=item['actual_tokens'],replicate=item['replicate'],timings=sorted(times,key=lambda v:v['steps']),trunk_pair=pair,trunk_single=single,trunk_matched=matched,manifest_sha256=digest(path))
                 if not matched:
