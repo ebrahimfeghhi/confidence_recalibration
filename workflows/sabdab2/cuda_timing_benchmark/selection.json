@@ -1,0 +1,149 @@
+{
+  "inventory_sha256": "84f7b77a9b8afa81356a2bd7fd1d94dc89d9c48717633ecc6409b3e903806e83",
+  "selection": [
+    {
+      "input_id": "msa_0ee8e4d50a8a4a5330e06800",
+      "target_tokens": 250,
+      "actual_tokens": 251,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_0ee8e4d50a8a4a5330e06800-final-updated.json"
+    },
+    {
+      "input_id": "msa_32f26b9c88ecb59d72a6a5bf",
+      "target_tokens": 250,
+      "actual_tokens": 252,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_32f26b9c88ecb59d72a6a5bf-final-updated.json"
+    },
+    {
+      "input_id": "msa_3e0a9302e42393ae767e6926",
+      "target_tokens": 250,
+      "actual_tokens": 248,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_3e0a9302e42393ae767e6926-final-updated.json"
+    },
+    {
+      "input_id": "msa_306ae60e564e328207e6fc0d",
+      "target_tokens": 500,
+      "actual_tokens": 500,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_306ae60e564e328207e6fc0d-final-updated.json"
+    },
+    {
+      "input_id": "msa_0124d409b68a1b5c4222e87e",
+      "target_tokens": 500,
+      "actual_tokens": 499,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_0124d409b68a1b5c4222e87e-final-updated.json"
+    },
+    {
+      "input_id": "msa_01db08f27fc8b770d7d63227",
+      "target_tokens": 500,
+      "actual_tokens": 499,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_01db08f27fc8b770d7d63227-final-updated.json"
+    },
+    {
+      "input_id": "msa_664f8dc7812564ca155e598f",
+      "target_tokens": 750,
+      "actual_tokens": 750,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_664f8dc7812564ca155e598f-final-updated.json"
+    },
+    {
+      "input_id": "msa_92f9f0a43a435d422b6d2e00",
+      "target_tokens": 750,
+      "actual_tokens": 750,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_92f9f0a43a435d422b6d2e00-final-updated.json"
+    },
+    {
+      "input_id": "msa_40118bbadae64f39a00dfe73",
+      "target_tokens": 750,
+      "actual_tokens": 749,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_40118bbadae64f39a00dfe73-final-updated.json"
+    },
+    {
+      "input_id": "msa_2648776b8ba87b90d14593c7",
+      "target_tokens": 1000,
+      "actual_tokens": 1004,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_2648776b8ba87b90d14593c7-final-updated.json"
+    },
+    {
+      "input_id": "msa_33ceaa08298d43c4c35e3958",
+      "target_tokens": 1000,
+      "actual_tokens": 1004,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_33ceaa08298d43c4c35e3958-final-updated.json"
+    },
+    {
+      "input_id": "msa_75018dc51f75b04964a49dd9",
+      "target_tokens": 1000,
+      "actual_tokens": 1007,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_75018dc51f75b04964a49dd9-final-updated.json"
+    },
+    {
+      "input_id": "msa_36a3100653c42b19e24c91f3",
+      "target_tokens": 1250,
+      "actual_tokens": 1249,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_36a3100653c42b19e24c91f3-final-updated.json"
+    },
+    {
+      "input_id": "msa_d1cfa5422b70d0ea88ef975a",
+      "target_tokens": 1250,
+      "actual_tokens": 1249,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_d1cfa5422b70d0ea88ef975a-final-updated.json"
+    },
+    {
+      "input_id": "msa_75fabd8a8c30b95aefa23442",
+      "target_tokens": 1250,
+      "actual_tokens": 1254,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_75fabd8a8c30b95aefa23442-final-updated.json"
+    },
+    {
+      "input_id": "msa_8b5e97d751642dc7ae270c34",
+      "target_tokens": 1500,
+      "actual_tokens": 1500,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_8b5e97d751642dc7ae270c34-final-updated.json"
+    },
+    {
+      "input_id": "msa_676ebba1447bbe83c7d04035",
+      "target_tokens": 1500,
+      "actual_tokens": 1499,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_676ebba1447bbe83c7d04035-final-updated.json"
+    },
+    {
+      "input_id": "msa_7dc2eaf3df0360f0fb8d39d7",
+      "target_tokens": 1500,
+      "actual_tokens": 1503,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/msa_only_jobs/protenix/msa_7dc2eaf3df0360f0fb8d39d7-final-updated.json"
+    }
+  ]
+}
