@@ -17,6 +17,10 @@ Times are means in seconds over three distinct complexes. Confidence readout is 
 
 ![CUDA timing curves](cuda_timing.png)
 
+![Recycling versus 20-step diffusion](cuda_recycle_vs_diffusion.png)
+
+The comparison above uses the same time axis for recycling and diffusion. Confidence scoring is excluded from the diffusion time.
+
 Error bars are sample standard deviations across the three independent inputs. The recycling mean combines the two technical repeats per input before aggregating across inputs.
 
 ## Verification and resource use
@@ -26,9 +30,18 @@ Error bars are sample standard deviations across the three independent inputs. T
 - Peak sampled account RAM was 96.8 GB, maximum sampled account CPU use was 5.6 cores, and minimum available host cores was 250.0.
 - An initial launch refused the reserved folding locks and restored BioEmu2 without producing any timing records. The retry verified the exact suspended lock owners before running. The refusal had no effect on the measured scientific conditions.
 
+## Regenerate the figures
+
+Run the following from the benchmark folder with Python, pandas, and Matplotlib installed. The script reads the saved raw timing CSV and recreates both figures and the numerical summary on CPU.
+
+```sh
+python plot.py results
+```
+
 ## Files
 
 - `timings.csv`: per-input per-condition stage timings, GPU memory and resource samples.
+- `cuda_timing.png` and `cuda_recycle_vs_diffusion.png`: timing overview and direct same-axis comparison.
 - `summary.csv`: condition-level means, sample standard deviations and extrema.
 - `recycling_summary.csv`: independent-input initial and recycling summaries.
 - `timing_seconds_summary.csv`: compact summary in seconds, including speedup and memory estimates.
