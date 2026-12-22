@@ -1,0 +1,417 @@
+{
+  "native_manifest_sha256": "9411f04afce4963c5b4d247dc349c05435ba659ee9a696318e010884568f6d75",
+  "native_weights_sha256": "2c4cb70870b256d207ecfa35a0e70bf205a82cb025f4299365b311814751a128",
+  "native_binary_sha256": "d5d636947c6f54324f1a0ce1a7f817d36491066c9902770cdc3734f64da446a7",
+  "official_checkpoint_sha256": "8f931f9774a396b67033d0e58628e1834f4a1448165e04254b40a780b0c0d599",
+  "official_wheel_sha256": "be4584dda688e0518ce12909d8d51d0a0868e7daa2bbb95cbac17440c0ac309f",
+  "cycles": 2,
+  "pose_counts": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "steps": 20,
+  "selected": [
+    {
+      "input_id": "msa_0ee8e4d50a8a4a5330e06800",
+      "target_tokens": 250,
+      "actual_tokens": 251,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_0ee8e4d50a8a4a5330e06800.json",
+      "job_sha256": "d0270f8f1dda1e9c62446ffc536737a91e441a1621800351bcf522f397e756bc",
+      "original_job_sha256": "35ad76d6937a6104e01a587e3acdaff89ed272cbdb14430c4c1de57d2f803764",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1op9_H_7c48e2/pairing.a3m": "8b1378d5675755c7f216cdc64d6054ec4e988f2170c5ea895093dcf2b818dc9d",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_1op9_H_7c48e2/non_pairing.a3m": "f49bb11377f2191088846d913ea6a7412261ec7fd964b8f03b677f81dc104dab",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_4i0c_ag0_ca876f/pairing.a3m": "9117d904537939ee7fe784ac44de7ea04e35d8821cf8e85d62fe5bd30a56f31b",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c4_4i0c_ag0_ca876f/non_pairing.a3m": "e19ec1435117b61ab3a1baab194fad17a631a37f110f1078596b9436f142ce73"
+      },
+      "native_features_sha256": {
+        "model.bin": "9a4c7f6c22351a565eda967cd353c3e8be5ed60e8e50d114fb889c29a6bb4f3f",
+        "model.idx": "74770902f54d022183f5d283682eceb5a08babb3200455932337f978fc92edb5"
+      }
+    },
+    {
+      "input_id": "msa_32f26b9c88ecb59d72a6a5bf",
+      "target_tokens": 250,
+      "actual_tokens": 252,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_32f26b9c88ecb59d72a6a5bf.json",
+      "job_sha256": "dd3795b103c4969a3a8eb6bec577965361f67b6aa0184c31e5bc95edcd1ddec3",
+      "original_job_sha256": "5b79802b66a4b9f9c4eea5a8dae7834abf6a9828594e8ed12a6b5f9cb5277736",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c778_9ezw_H_1d581d/pairing.a3m": "72a48f25a37ac863bbf4a39dc60fcf4395257b82101d92d9afcf71455a03c29a",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c778_9ezw_H_1d581d/non_pairing.a3m": "712992371af574f583b3aa7c5fcdad7d7285560fae87f039c68ad2924dde342f",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c778_9ezv_ag0_4b20c2/pairing.a3m": "6654a2a6e86fcf49e71791341d693f743e3fa2ada2a7dadf7c696320e45541e2",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c778_9ezv_ag0_4b20c2/non_pairing.a3m": "b10d8dce2aade3b304d1a946ed0d207d0cf5fe8cc5c6d6a05d2cfaeaff1709a6"
+      },
+      "native_features_sha256": {
+        "model.bin": "facbad45467730bcf909a2f90045288f8de13a36891130c3cd2db90c388594b0",
+        "model.idx": "10089d652bcceada3050075d4065c6617788de627fb3089724fa6ae7e01b69c7"
+      }
+    },
+    {
+      "input_id": "msa_3e0a9302e42393ae767e6926",
+      "target_tokens": 250,
+      "actual_tokens": 248,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_3e0a9302e42393ae767e6926.json",
+      "job_sha256": "c9419a0769e75b63e14628eb5ce4f5aae4c8a87fb4d6de85334b1ce7ef3dbd6b",
+      "original_job_sha256": "5d6eae42f217a86fa1062b48e8162e70280f6dd92fe009c7a8274c36472bc202",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c527_4nc2_H_975b9a/pairing.a3m": "58cf6c25b48dbc2c9ca7c3b5a2097b9b49108b0cba120acb524c7ac89d2600ef",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c527_4nc2_H_975b9a/non_pairing.a3m": "401d7be1f86c1266e493a5f5eb280f5329c0ab1291bc11f193fd69621cca088b",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c527_4nc2_ag0_70f7ab/pairing.a3m": "2cb16194943790385716a13daa39be4f73c4f8da34680494a932f81950d3bbc6",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c527_4nc2_ag0_70f7ab/non_pairing.a3m": "9578081863cc28a1a7f9a0dba43a746b17d5914a86e5cd786e4e01970aa6b596"
+      },
+      "native_features_sha256": {
+        "model.bin": "cb2d1a8f7c0a57ab604a9468f17895cfe9bb53ae91f529b372025fc8e44b1d0d",
+        "model.idx": "242ce3d8a1eac621e42a01796a1481eed9d8aad5bd85bfc24e8a00117a5cf64b"
+      }
+    },
+    {
+      "input_id": "msa_306ae60e564e328207e6fc0d",
+      "target_tokens": 500,
+      "actual_tokens": 500,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_306ae60e564e328207e6fc0d.json",
+      "job_sha256": "da3f2c0830850f758c8afd5fca7ef7ce987d78962b5ec38a60bb1b86aba2c770",
+      "original_job_sha256": "708cde7a8da223db01fd2e6df2e6af8e687edc9e0fe21f619b7666dd921450b5",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_8yw4_H_545073/pairing.a3m": "f45c50be1bda3b5696f2fd525c0c2d37328a65de5c99f9ef6cd0402c4c067f87",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_8yw4_H_545073/non_pairing.a3m": "c30cebe3512fde352d9516a8a46372c63dfd6841a0ddb81604a0703cbb732ee6",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_9k3l_ag0_d8ac2d/pairing.a3m": "2b486c3d9a6c5b77581fd87f2bbbf1ce1ac9609fb57f63b00c5d2a8028cd175e",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_9k3l_ag0_d8ac2d/non_pairing.a3m": "9595e71f21a6ebc1386d2c0762329ca32a74ec224f12a58a6f4de0b0a7c359a7"
+      },
+      "native_features_sha256": {
+        "model.bin": "b684d1f9083c8f03dda4855a39096bf76ad964706a2ed0bc2b7585dad6de975d",
+        "model.idx": "2c8894f4b26373b44c72c33b37fbc76e1469d5ff28e2010df17b0df289b6547c"
+      }
+    },
+    {
+      "input_id": "msa_0124d409b68a1b5c4222e87e",
+      "target_tokens": 500,
+      "actual_tokens": 499,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_0124d409b68a1b5c4222e87e.json",
+      "job_sha256": "2f3f843906b48704c6c04b31b21f265f0b1af468f13bfed5f17ef99355c2fbd8",
+      "original_job_sha256": "835b5f9a37c9643974e2f63086c1f1a1e8f0c37c18f03659532f5a004ae256fe",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_H_fdfddd/pairing.a3m": "b4fa6a8fbbe5c79ed574ab1e1bffd9e419210f97e964681254ae89b9910ce0b5",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_H_fdfddd/non_pairing.a3m": "a9919a4e779dd5ee699f43d8286bbe95f8cee68e4b9b69e6e6c3b537704c5cc5",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_L_dbcce2/pairing.a3m": "ffa14d1c92eceafc4570d55c915cae1f1ecc710d08c4ce26a39ce39256fe33bb",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_L_dbcce2/non_pairing.a3m": "0cb6be889f74b590a2dfb95318bbd575804747c225a7560bc0e34fd49c77550b",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_ag0_dd131b/pairing.a3m": "8845b810e7ef47e979f0888669324be9036ca26d42a3c2eb7b1615472b844a4a",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c430_35uh_ag0_dd131b/non_pairing.a3m": "b1d403cae0bfeff0ae6f26f05f6178f4c1ea3a8754f8ad8ac126f34d599f9d3c"
+      },
+      "native_features_sha256": {
+        "model.bin": "c1350578d312197d3db1243613cab8e086269913516c3c60e62bc69f4c27827c",
+        "model.idx": "abc369998bd36ecc389d2449c8174e62579df53fb0d4d5eba3f7c9d78b2e870b"
+      }
+    },
+    {
+      "input_id": "msa_01db08f27fc8b770d7d63227",
+      "target_tokens": 500,
+      "actual_tokens": 499,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_01db08f27fc8b770d7d63227.json",
+      "job_sha256": "4137037f4494a08be6b17ecf0294e0443f662ba99f215c86641ef1c7e6b61118",
+      "original_job_sha256": "5d7aa142bc0b92cc5c993d90ab542239638dce4ea188823ebbfb8b105028a7a4",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_H_714386/pairing.a3m": "bf556d147886708bf4f3f3ee42f9ab5825759e7889ebe0c4a5542f7ca7323db2",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_H_714386/non_pairing.a3m": "d2ce1fd10bce4be93cbb9d28b80b8602dff4caf14ee4729f365ac6fc21e1bf8d",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_L_828103/pairing.a3m": "efad1bdf20a8aef6e4cc459042315686da0bf49a332bef26086d7b08112a2382",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_L_828103/non_pairing.a3m": "802da93b7864a8921d962028402ee4b3b2ffd0b53fc8ec3ae859311fa0ea7361",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_ag0_71ace1/pairing.a3m": "3da5092cf427f5e8105553d04c891874bb293d4dbf238d955ec0cb1202732a83",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c544_4okv_ag0_71ace1/non_pairing.a3m": "0e78c8080377ee77452862cf6f4cdb70a82d03aac929e49da23935a172f45605"
+      },
+      "native_features_sha256": {
+        "model.bin": "86424d681e0f282352ef555ed5f41405f21e1cebaad18845d5c498939c765001",
+        "model.idx": "61f9f552c6543378692b1deca21aac3c68dff6688c3060c6e6688b8c295bc73d"
+      }
+    },
+    {
+      "input_id": "msa_664f8dc7812564ca155e598f",
+      "target_tokens": 750,
+      "actual_tokens": 750,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_664f8dc7812564ca155e598f.json",
+      "job_sha256": "6ef51ba6af37e05cc3fff55cbe649497f9fc78ebcdd2c58db6f507d29d93f6f6",
+      "original_job_sha256": "0b30b9b935c6c57ac261bac8fb798f4a51fc838da6d889fe3e755ea5b33ad24e",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_H_a72076/pairing.a3m": "3c2dcaedd8360cc8baa837297235630ec1216be4bd02a5866af6c5ee14e14c15",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_H_a72076/non_pairing.a3m": "8f944bb3c4882198039ad3754be3c9c7dab036e636ab494e5327235f65d7c7ef",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_L_aebe9d/pairing.a3m": "032fa4a7c1a067e29db0f39537a9b201888128de3d2ace27b28011bf1869ef55",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_L_aebe9d/non_pairing.a3m": "587cef4e535a80b50c5380d5fa0f6bee519afaef852e4c34599e89dd13e303ea",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_ag0_0368b2/pairing.a3m": "90f595dccd9fc6187dd1da4f7a18bfc6de9514daef79f8276d4b6efd315009b7",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c532_7l5j_ag0_0368b2/non_pairing.a3m": "9de02d57011743ae6f5089df212f86a79ddaf60fd04d343dd76558adecda157a"
+      },
+      "native_features_sha256": {
+        "model.bin": "47f94176e408d65a2c4324f441c0809e3e339ce119d0cf43e908dca5e976f2fe",
+        "model.idx": "d06c2ee7f3f2a3e60725f0e7b8a496f80495b4e5d94bafa292bdee11b0dcae6d"
+      }
+    },
+    {
+      "input_id": "msa_92f9f0a43a435d422b6d2e00",
+      "target_tokens": 750,
+      "actual_tokens": 750,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_92f9f0a43a435d422b6d2e00.json",
+      "job_sha256": "f7be0890f948698fea3118150601609193d221298fecf051f06c1d1783988c9b",
+      "original_job_sha256": "babf692ef4db1b63d84982ca77bbc507b748e1fbfa1cb191185ee9baf0427ed6",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/b4953ed0d4982ff29f78f7a5/pairing.a3m": "54fe4ddf1b7a22dc7649ed7df72f2c6fc7db1e8720b96b390537324f619e537b",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/b4953ed0d4982ff29f78f7a5/non_pairing.a3m": "e0fe71a5bacbda9982b11bd30999fa4dd7ba17707f820453da619761ba1bf12a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6d6b1b454d0dfb8b56fd533a/pairing.a3m": "1e3ad15bc3a79eeb549f4e1798ad9a282b5acced5a882ea892252e5e579b4457",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6d6b1b454d0dfb8b56fd533a/non_pairing.a3m": "8a6c17fb7ae053d607d662df459569a97b53707a8e6b96008423427e473a0420",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/548c162d83bac4a848fe248d/pairing.a3m": "f468f6c26143915e6e36af81c55b0478963c7d5ef18d922d5ea50474f88d2c08",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/548c162d83bac4a848fe248d/non_pairing.a3m": "33b811c81dbb6ab78ed09f50a41347c32049f7e8b835ca902535182fbc899104"
+      },
+      "native_features_sha256": {
+        "model.bin": "3443e90092fc7b47f0d4a0b9e9097baf6bf0c1c827bcbf58d2eb0582a8281ffe",
+        "model.idx": "3581c656726c85c4cc31b176cd042a223d2ac4e250666c8a2eb93c2e55de3ece"
+      }
+    },
+    {
+      "input_id": "msa_40118bbadae64f39a00dfe73",
+      "target_tokens": 750,
+      "actual_tokens": 749,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_40118bbadae64f39a00dfe73.json",
+      "job_sha256": "b815a604680f5aebd1cb6885e7ca1eb88dda22541d826c40dca1afa532e8384c",
+      "original_job_sha256": "0882f994439a105e7454785fabbb405c750e72122a10ef3f859c33b1228ad638",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/d96a1533a9fcde70efce7a8c/pairing.a3m": "2e41cb3d5c61a9d1ee7b19d513fa5ebd166e10a6a95dcceb6b13f85ec66a8dcf",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/d96a1533a9fcde70efce7a8c/non_pairing.a3m": "71383eccb17a7663e5c67e8817cc0dd9df45e7979e1b04b3d0828e1009de7ec8",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/557e99cef4e3d9ca7b5d6739/pairing.a3m": "37c80c9ae8864c464debc3d326f4981a1672c39f5af8bcb18b0c27ff9c133484",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/557e99cef4e3d9ca7b5d6739/non_pairing.a3m": "891a1632f79a3a013adf8c3d2160bfdf4ab380cf4eba50ef3eb04e1119c417dd",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/eff75b6b27ad11973a171b9e/pairing.a3m": "5cd4092c10b62a36a80c8ec3ac4a4ac2dd5f4538aa93cc7b6b5645ed48a78f2a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/eff75b6b27ad11973a171b9e/non_pairing.a3m": "fea24193cdd8815eddf9ced731dac875b46ccfa93c4e1ac92da75b4496d72ebc"
+      },
+      "native_features_sha256": {
+        "model.bin": "bc0fc9312522d825a63f0afe1c83f504aa7ae265f77a8fc6b1e6faf12d910a84",
+        "model.idx": "329cbb37e06ac299a66f4276ade0c31e21416eb452b1c04d7a79d93409ef29a0"
+      }
+    },
+    {
+      "input_id": "msa_2648776b8ba87b90d14593c7",
+      "target_tokens": 1000,
+      "actual_tokens": 1004,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_2648776b8ba87b90d14593c7.json",
+      "job_sha256": "5a8d59299c7c105febe910e9002cd0303a2d61f79e2e08dfa663bafe6539afac",
+      "original_job_sha256": "d5475fa70906409fe699ec99997922b8e53ab34a28a15a10372983ccaee33fa3",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_8yvk_H_c1e0c0/pairing.a3m": "24d13f9f400f30c107f173a6607b37c1ef2add439821ece9354501c7af73b713",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_8yvk_H_c1e0c0/non_pairing.a3m": "7b3ced3479c891ba641120c0afec5c2829605fd7ffd50d26e56af992d24bacc2",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_8yvk_L_6468cf/pairing.a3m": "ef3de16ceee3432ccfa82838d08e578de892c6a9687f38a498d0ddf2f2d8db1f",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_8yvk_L_6468cf/non_pairing.a3m": "724bd70f029b873a3fcfc45357b1847a1f1ed0de9985d8a1cf0f49848a0d2ee2",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_9kod_ag0_7f1cf3/pairing.a3m": "44e3313a268e896f51c3e8c978cee2ea9bcc30443a75f26e42ee86044f68fc5b",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c64_9kod_ag0_7f1cf3/non_pairing.a3m": "0079a2e2e480bcb36e2a1db3e653c9114a8ba15fa01fe9e4c58ad07623897845"
+      },
+      "native_features_sha256": {
+        "model.bin": "12f8a67b9e2cf318b418340d358eade62b89ab82a0c3a0c9b55e2e91686ce55e",
+        "model.idx": "d953708ad865bda98ed7b8c9055f81de06af637c4eb82af228cdebeee0840b2f"
+      }
+    },
+    {
+      "input_id": "msa_33ceaa08298d43c4c35e3958",
+      "target_tokens": 1000,
+      "actual_tokens": 1004,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_33ceaa08298d43c4c35e3958.json",
+      "job_sha256": "d3de4844505e1bcaf9dd2e17a2bb8bd38f5ba93b175a3bbb542f5e9686e57f0f",
+      "original_job_sha256": "e7c8904475dd69b20c0e5d8ff5324546100ed5928c4e9991495ff9ebcc6243c0",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e44e064ac2accdbff11adb5b/pairing.a3m": "53f94bdadeafeb32ca555d3a6333cb2a2eb4ab4cfe78a500c52b27c033a1600e",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e44e064ac2accdbff11adb5b/non_pairing.a3m": "be47346008b3f8895660cae4bec2ea378730e93fb5af005deb43a0581940c864",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/d50158102c5f2c90aa1b745a/pairing.a3m": "2d2e05ad98650f6346bf2987ff58d07440f0c5ab068fe1c2e30c71a743b20cc0",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/d50158102c5f2c90aa1b745a/non_pairing.a3m": "3895178fa80de3a149cca31f6f9b344e2fef9a36fecbcfc8d2cfd3ae33088030",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/20e660fcfcceb68b873a347c/pairing.a3m": "b35ef770918434d58bdbc32e2d56a15374328758d6e1ef160afec506972ade91",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/20e660fcfcceb68b873a347c/non_pairing.a3m": "e74f941e02e24fa50dc84297ee1acdb215e3316376be3d4315c4bba3a72f04f0",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ff7433929cc92db0244a3260/pairing.a3m": "fbaf3bc1e134ddacdd5176f53f3b688b7eb5a9b05aa76bf576d4faa617d49297",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ff7433929cc92db0244a3260/non_pairing.a3m": "1a85ae7ae107a9fdb68f2207d4c7d3537392219d17ca2c5a921268db5e53e3a7",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/1cfa795c44ab8dc2ad1bbc0a/pairing.a3m": "abde19ca16d71899b1b4b9f1836e573f8196d56e3498667bfb2731cf0fe9b5d3",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/1cfa795c44ab8dc2ad1bbc0a/non_pairing.a3m": "8a838ca69bbaa4b609bd07fa4d39ac9957fb7d12aee8646445e0a4a526149e6c"
+      },
+      "native_features_sha256": {
+        "model.bin": "a6c8c2aaba4bd6a2f949e6e84586caf0d7a5b74ab974aa3d89721f6bfd3ad52a",
+        "model.idx": "592f5508210befb9f79a6acedf0d9fe741ce6aa8a92deb5af485e294d9442df1"
+      }
+    },
+    {
+      "input_id": "msa_75018dc51f75b04964a49dd9",
+      "target_tokens": 1000,
+      "actual_tokens": 1007,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_75018dc51f75b04964a49dd9.json",
+      "job_sha256": "a2800025fea86bc53c88b516803642a99f20c6f4ec9608c447d4997415839e5d",
+      "original_job_sha256": "941caf77a3844f907b4e74070f5ddcd331dfc3be1011e6b89b49c8d5b159eaa4",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6oij_H_8e5794/pairing.a3m": "0d62a2d895f0412305fc680ae11d99be04424ff108d8916dcf8fca72ddc86613",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6oij_H_8e5794/non_pairing.a3m": "1e146beebdf6b9b96543cd8e8dd48ed7aa25dee615471c7e242ec56910d8f024",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6oij_L_75008d/pairing.a3m": "1bfb4e75b16cfc96cde2c0c3e00c711eccf3ee797380993642f96b00061b073b",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6oij_L_75008d/non_pairing.a3m": "dc092c4e11cd83efaea0eec059ee0f668187a514a5082430135df62cf98fa5d6",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6crk_ag0_11e01d/pairing.a3m": "4ab41677fb2051bf27f872841aa81b8a603bc6d3d3160a39fcca62b4c473eab5",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6crk_ag0_11e01d/non_pairing.a3m": "87ff258070d2752cbc075dce6da216d798b18d58376d15385fc67269d905da86",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_7piv_ag0_30d98b/pairing.a3m": "515e4325c605ecf9a7766e95c33e0c53499d1ac2176cc6eca18c31f9c3f71472",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_7piv_ag0_30d98b/non_pairing.a3m": "eef2998e6971567b63af8f43f7e4d4621fd7eb8df74c377f684bcf3fbbdd6b87",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6crk_ag2_c295d4/pairing.a3m": "046e836b8ade36c611ff6afd507de544eac97784ac30dc11d03d5de55c0fa8c1",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c171_6crk_ag2_c295d4/non_pairing.a3m": "1cde514529d5c5ebb97d58a4592b5e3aa3a96d67a93cf4228be23347d8a47724"
+      },
+      "native_features_sha256": {
+        "model.bin": "c9c168847cc62717d296b50b2c834f8c234fe8382a4cd87a91932ffcce12df8a",
+        "model.idx": "ac9919a2cfd461854b95b7a18fa7de470613de34717aa717f27121bd62e8620c"
+      }
+    },
+    {
+      "input_id": "msa_36a3100653c42b19e24c91f3",
+      "target_tokens": 1250,
+      "actual_tokens": 1249,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_36a3100653c42b19e24c91f3.json",
+      "job_sha256": "8c41291cb5a16653b15e30bc04a2548e65428bade71016ff17c3f5d2d4374497",
+      "original_job_sha256": "4568f967c238af0b1802f1386ba64a0740e65440c98e95587211dfa1bb037b76",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/0671b26a2ec17730ea6e3897/pairing.a3m": "eb1becb1a428b99d3785a567b92759b55b46a64b32f28db9e121aef3302538a4",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/0671b26a2ec17730ea6e3897/non_pairing.a3m": "4fe3a3b914e3ea3ade25048428e0ca6bdecccf7fdaf5f9bd474d40ac2c2bd25d",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ddaa9df2be12da0be5764ca0/pairing.a3m": "b7298a4e7c0abb07fe3c4ff625a50c67276e88ef90340287ec30fb7c1640159b",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ddaa9df2be12da0be5764ca0/non_pairing.a3m": "80b08da2f6524c28ab2468b96c5da8d6fb8fe734b391ab55234591ef67dc2d25",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e7644650910c8f96d5ef5ca5/pairing.a3m": "85eb3cbec3068845bfee2b837b91bd30b30bba18dd0626384d101daa4d56164a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e7644650910c8f96d5ef5ca5/non_pairing.a3m": "3d07cc853da38ad793a829723382a6f56dfa9297686ef9136aa7497074a9cb8f",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6494054ba088d0586a795a22/pairing.a3m": "5644dca615a0765526e0480d0cae087f4fa2cb3589b217d39493d025c9d792e7",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6494054ba088d0586a795a22/non_pairing.a3m": "6bcb72e5f723c361d37b4604f4eb9f72067a9cd7010f480b2d98f125877b8d51"
+      },
+      "native_features_sha256": {
+        "model.bin": "5beeb2031749a4fae685e89dd23f3135bf50513a0ed37f15b243608882977c2d",
+        "model.idx": "accd2e99029989a69c121bcaef84e604ff103b3a612205ee2f4c89fc98c1fae0"
+      }
+    },
+    {
+      "input_id": "msa_d1cfa5422b70d0ea88ef975a",
+      "target_tokens": 1250,
+      "actual_tokens": 1249,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_d1cfa5422b70d0ea88ef975a.json",
+      "job_sha256": "9f6b12ef0d6f4b77e989451a13cca9c959e9172bfff817d8771cbcf20c7d00c2",
+      "original_job_sha256": "040ae75440db1b1594c25b1b21cc827e75ac7de3c2eae2e4a2d146ed391fa74b",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/0671b26a2ec17730ea6e3897/pairing.a3m": "eb1becb1a428b99d3785a567b92759b55b46a64b32f28db9e121aef3302538a4",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/0671b26a2ec17730ea6e3897/non_pairing.a3m": "4fe3a3b914e3ea3ade25048428e0ca6bdecccf7fdaf5f9bd474d40ac2c2bd25d",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ddaa9df2be12da0be5764ca0/pairing.a3m": "b7298a4e7c0abb07fe3c4ff625a50c67276e88ef90340287ec30fb7c1640159b",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/ddaa9df2be12da0be5764ca0/non_pairing.a3m": "80b08da2f6524c28ab2468b96c5da8d6fb8fe734b391ab55234591ef67dc2d25",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e7644650910c8f96d5ef5ca5/pairing.a3m": "85eb3cbec3068845bfee2b837b91bd30b30bba18dd0626384d101daa4d56164a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/e7644650910c8f96d5ef5ca5/non_pairing.a3m": "3d07cc853da38ad793a829723382a6f56dfa9297686ef9136aa7497074a9cb8f",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6494054ba088d0586a795a22/pairing.a3m": "5644dca615a0765526e0480d0cae087f4fa2cb3589b217d39493d025c9d792e7",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/6494054ba088d0586a795a22/non_pairing.a3m": "6bcb72e5f723c361d37b4604f4eb9f72067a9cd7010f480b2d98f125877b8d51"
+      },
+      "native_features_sha256": {
+        "model.bin": "8764916563cb16b22043e86da01ead95a79d99fc231be68c541cd6266b20f131",
+        "model.idx": "accd2e99029989a69c121bcaef84e604ff103b3a612205ee2f4c89fc98c1fae0"
+      }
+    },
+    {
+      "input_id": "msa_75fabd8a8c30b95aefa23442",
+      "target_tokens": 1250,
+      "actual_tokens": 1254,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_75fabd8a8c30b95aefa23442.json",
+      "job_sha256": "a308fcf5c28dda3baf6a630a9be735189befedce3439e6424e7f55b62dc3b1ba",
+      "original_job_sha256": "f35d4bb3fa47e5b86eec9a1c9ee58bbd83b999d40540e428e5863cfa11c56f98",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_H_4a438f/pairing.a3m": "4670ca15e64d5541a6d54fe648e8c8c8f7ed0fb25d945e6c2e0e6f410d3b5f7e",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_H_4a438f/non_pairing.a3m": "e585fb726195cd8539c60f80f6baf14bb29dc6adaff67e716064abd98ee499c1",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_L_9582e3/pairing.a3m": "ec8ded75384721c8a83ee22391fb7e13c57bd936785eefe1b22f88963d5482f1",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_L_9582e3/non_pairing.a3m": "f22479ce8d33cc49c66928471476a40c866e65e8670b3e3a3eba62bfa4f7ee17",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_ag0_8780e6/pairing.a3m": "883b6704da5b565840958969f571e897e808ef28613188edac9559d42fdc85c1",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1704_7v61_ag0_8780e6/non_pairing.a3m": "370d99cd819f91aa0a3ba9f7cec5b1393734f44109145f8118fb6615ac5f26ce"
+      },
+      "native_features_sha256": {
+        "model.bin": "67e9bb0a0455a3aa85564ffd8c4401ae01532f0e1e1aa16155a29ce51311b33a",
+        "model.idx": "22ddccc71936c39d90aa1015744d6f2ead348fda30202170d1250b5e65dbf4bb"
+      }
+    },
+    {
+      "input_id": "msa_8b5e97d751642dc7ae270c34",
+      "target_tokens": 1500,
+      "actual_tokens": 1500,
+      "replicate": 1,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_8b5e97d751642dc7ae270c34.json",
+      "job_sha256": "f9858cbffccce83f2f434e28cd9e56bd68deb7095c7d4410adc50a807b1ffdd9",
+      "original_job_sha256": "053f052c42ba86177ebd95eac7c6e3fd85e933638933c59c2296a5843ef966ec",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/7db24a349584a6f1a28e81c9/pairing.a3m": "e115b390b053fd72716d7aadf7512637a68a01a0f6014b4276cc2761d8ed9d2a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/7db24a349584a6f1a28e81c9/non_pairing.a3m": "efb1c1e911e4a71991e324d369ea81973a110fc076b8a2dc1385114dafe396c1",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/2c65019ec99ec1b85cf2a1e6/pairing.a3m": "eb8d7a735cc95a54f4b0f75ef5f255df392591e33c85a108e5b3cc3dda7c50e7",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/2c65019ec99ec1b85cf2a1e6/non_pairing.a3m": "ccd5932df088f174240d0d2e88f67887c6aed88a24b10f4872295739b96a968a",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/37f37ca31bb837242b2c3ad9/pairing.a3m": "c5a3a18989d693e40dd6281d2b99dc3083896ba79532c63681496de183f10214",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/37f37ca31bb837242b2c3ad9/non_pairing.a3m": "7ad9dccb740026d5566e690ae9e17c6a0f16bb38193b4a6c7c16270070b4afb6"
+      },
+      "native_features_sha256": {
+        "model.bin": "8408b4fcaabd488c167b7dad65a4452849b71957a68d53a7bb96e4649fd72ba8",
+        "model.idx": "0a3cf494eaba1c2c6d5abaaf9a47f18dfeb06dc8fa959f33d032b975feeceac8"
+      }
+    },
+    {
+      "input_id": "msa_676ebba1447bbe83c7d04035",
+      "target_tokens": 1500,
+      "actual_tokens": 1499,
+      "replicate": 2,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_676ebba1447bbe83c7d04035.json",
+      "job_sha256": "35881263ec52929e5a4e79cac9411272e081ed238d9ae1915028c1df52779a41",
+      "original_job_sha256": "3e2959a236ab76baa58015c6cb1a19b1a3f2475bbf767e62caa49fcc21113f59",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_H_18b1cc/pairing.a3m": "26e9258908f5df8128e0a5193e199b450a7ec61374e8ccccdc383564c2dfd69a",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_H_18b1cc/non_pairing.a3m": "20a567b15630b4f8a6cf03337f14c67d3f71007aed4d77ac977419c1e4cbf09d",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_L_f8fcb5/pairing.a3m": "b6f3564ae9cbe9d6a10bf1424f45cb1436e0c0565d95acd3cc4880405238e2c9",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_L_f8fcb5/non_pairing.a3m": "e97a754f540af0e564b5bd4b36a1f9d391f6138a60546dbe7c3531ceb4da87eb",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_ag0_f5d9ac/pairing.a3m": "79056a3d9b401c743f683154615a918e1057edacd2b3ac0cd44b5d8923ead3d4",
+        "/home/ebrahim/confidence_recalibration/extra_training/building_msa/work/mmcif_msa/c1838_8u4s_ag0_f5d9ac/non_pairing.a3m": "f22ed485c4af322e012d16374cabcc96122053a839a68eb1f4f0c48783ce29ce"
+      },
+      "native_features_sha256": {
+        "model.bin": "74903bb93cde9ec4c2f0100ba9a198ed0862e4e58ecea54d67c9e3cdb03c7fde",
+        "model.idx": "cba1719261792c6cd7bef0cf9ece52cc4d6abdcf25264f750d46aed850940289"
+      }
+    },
+    {
+      "input_id": "msa_7dc2eaf3df0360f0fb8d39d7",
+      "target_tokens": 1500,
+      "actual_tokens": 1503,
+      "replicate": 3,
+      "seed": 500000,
+      "job": "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight/training_ready/anthropic-protenix-timing/inputs/msa_7dc2eaf3df0360f0fb8d39d7.json",
+      "job_sha256": "0d70cd6abda299f39e28ea741f0aae5bd3d3d23f505cbfabd0314bb0bce87882",
+      "original_job_sha256": "299615db79d63efe384fe6c5b817cf1ccac994497c87f71f41807d8fde0adccb",
+      "msa_sha256": {
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/89c86a3e5659cc0f298dcb49/pairing.a3m": "cb485c35be38fdc9305924b71b2d4bf6e293d28d42772c979a6048c77662c5ee",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/89c86a3e5659cc0f298dcb49/non_pairing.a3m": "cf28be1101d626db534304028fab37f5e24b9de1bfd0ea1351dd48d55b5817f6",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/948b0a26a75be0dce52d310c/pairing.a3m": "e36580e5bf3f7ed27b92fa69f88d0de584dd1ba568fbfe59364dcc9249cf5ede",
+        "/home/ebrahim/confidence_recalibration/extra_training/SAbDab2_v0.3.0/msa_ready/alignments/948b0a26a75be0dce52d310c/non_pairing.a3m": "ca64c44f57b8c7230937bc759dc17efa3deee42d6b7e411ac04733d0d2761ca8"
+      },
+      "native_features_sha256": {
+        "model.bin": "e758f272ef975ee9d284c16b3beae5196c5ab4ffb874c09b08e3f477697a53dd",
+        "model.idx": "0bd1bfff521fb0de875453bf74da1c261edbb500b94d709ff5e7f2cc337bfb26"
+      }
+    }
+  ]
+}

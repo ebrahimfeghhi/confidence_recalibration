@@ -1,0 +1,30 @@
+{
+  "upstream_commit": "b25de510469a941f4dd2d6315ab525ab76967431",
+  "manifest_sha256": "f548413130fc959dbdce6f36f4adcd89679c538589ae145db511f114b7d6805e",
+  "weights_verified": 7,
+  "python": "3.11.5",
+  "packages": {
+    "protenix": "2.0.0",
+    "protenix_opt": "0.3.63",
+    "opt_core": "0.5.228.2",
+    "torch": "2.13.0+cu130",
+    "triton": "3.7.1",
+    "cuequivariance-torch": "0.11.1",
+    "cuequivariance-ops-torch-cu13": "0.11.1"
+  },
+  "rtx_pro_6000_route": "other",
+  "phase_timing_hooks": {
+    "installed": true,
+    "sites": {
+      "trunk": "protenix.model.protenix.Protenix.get_pairformer_output",
+      "sampler": "protenix.model.protenix.Protenix.sample_diffusion",
+      "conf": "protenix.model.protenix.Protenix.run_confidence_head",
+      "fwd": "protenix.model.protenix.Protenix.forward",
+      "total": "runner.inference.InferenceRunner.predict",
+      "seed": "runner.inference.seed_everything"
+    },
+    "reason": null
+  },
+  "gpu_tested": false,
+  "conditions": 216
+}
