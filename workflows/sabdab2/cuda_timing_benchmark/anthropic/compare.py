@@ -32,6 +32,11 @@ def compare(root, mode):
             for field in ('trunk_s','sampler_s','conf_s','compute_stage_sum_s','wall_seconds','peak_process_mib_sampled'):
                 row[f'{backend}_{field}'] = result[field]
         row['anthropic_full_forward_s'] = official['fwd_s']
+        row['anthropic_predict_s'] = official['total_s']
+        row['anthropic_batch_wall_s'] = official['group_wall_seconds']
+        row['anthropic_batch_size'] = official['group_size']
+        row['anthropic_peak_reserved_gib'] = official['reserved_gib']
+        row['anthropic_disabled_levers'] = official['disabled_levers']
         row['cuda_initial_trunk_s'] = cuda['initial_trunk_ms']/1000
         row['cuda_recycle_s'] = cuda['recycle_update_ms']/1000
         row['cuda_vs_official_stage_sum_speedup'] = official['compute_stage_sum_s']/cuda['compute_stage_sum_s']
@@ -40,7 +45,7 @@ def compare(root, mode):
         raise RuntimeError('No complete matched conditions yet.')
     write_csv(root/f'comparison_{mode}.csv',pairs)
     groups = []
-    metrics = ['cuda_trunk_s','cuda_sampler_s','cuda_conf_s','cuda_compute_stage_sum_s','anthropic_trunk_s','anthropic_sampler_s','anthropic_conf_s','anthropic_compute_stage_sum_s','anthropic_full_forward_s','cuda_wall_seconds','anthropic_wall_seconds','cuda_vs_official_stage_sum_speedup']
+    metrics = ['cuda_trunk_s','cuda_sampler_s','cuda_conf_s','cuda_compute_stage_sum_s','anthropic_trunk_s','anthropic_sampler_s','anthropic_conf_s','anthropic_compute_stage_sum_s','anthropic_full_forward_s','cuda_wall_seconds','anthropic_predict_s','cuda_vs_official_stage_sum_speedup']
     for size, poses in sorted({(r['target_tokens'],r['poses']) for r in pairs}):
         rows = [r for r in pairs if (r['target_tokens'],r['poses'])==(size,poses)]
         group = {'target_tokens':size,'poses':poses,'n':len(rows)}
