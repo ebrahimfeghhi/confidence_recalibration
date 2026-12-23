@@ -39,6 +39,65 @@ inline void pfCheck(bool good,const char* msg) {
   if(!good) {fprintf(stderr,"pose-free: %s\n",msg); lfExit(1);}
 }
 
+// Shipped Protenix V2 only. Bit k marks a zero residual in confidence block k.
+// Same order as pairUpdates. GridRow/Col are starting/ending node attention.
+struct PFUpdate { PairUpdate op; unsigned skip; const char* label; };
+constexpr PFUpdate pfUpdates[] = {
+  {PairUpdate::TriOut,     0b0001, "tri.out"},
+  {PairUpdate::TriIn,      0b0001, "tri.in"},
+  {PairUpdate::GridRow,    0b0111, "grid.row"},
+  {PairUpdate::GridCol,    0b1111, "grid.col"},
+  {PairUpdate::Transition, 0b0010, "transition"},
+};
+
+// Pilot only. Compare BF16 values, allowing +0 and -0 but rejecting NaNs.
+__global__ void pfCheckUpdate(const __nv_bfloat16* before, const __nv_bfloat16* after,
+                              size_t count, unsigned* changed, unsigned bit) {
+  size_t i=(size_t)blockIdx.x*blockDim.x+threadIdx.x;
+  if(i<count && __bfloat162float(before[i])!=__bfloat162float(after[i]))
+    atomicOr(changed,bit);
+}
+
+inline void pfPairStack(float* pair, const float* mask, int n, int C, float* probe) {
+  const size_t elements=(size_t)n*n*C;
+  const bool tight=shortPair((size_t)n*n,C);
+  const bool swap=M.flag("trunk.dialect.swapTransposedBias");
+  const bool divide=M.flag("trunk.dialect.triangleMulDivideByLength");
+  unsigned* changed=probe ? scratch<unsigned>("pf.changed",1) : nullptr;
+  if(probe) CK(cudaMemsetAsync(changed,0,sizeof(unsigned),STREAM));
+  for(int k=0;k<4;++k){
+    const std::string prefix="confidence.blocks."+std::to_string(k);
+    for(int j=0;j<5;++j){
+      const auto& u=pfUpdates[j];
+      if(!(u.skip & (1u<<k))){
+        runPairUpdate<half>(u.op,pair,mask,n,C,prefix,swap,divide,4);
+        stage(u.label);
+      } else if(probe){
+        // The CUDA bundle is quantized. Check each omitted op independently
+        // on its real input without modifying the fast path's pair tensor.
+        CK(cudaMemcpyAsync(probe,pair,elements*sizeof(__nv_bfloat16),cudaMemcpyDeviceToDevice,STREAM));
+        runPairUpdate<half>(u.op,probe,mask,n,C,prefix,swap,divide,4);
+        pfCheckUpdate<<<blocks(elements),256,0,STREAM>>>(
+            reinterpret_cast<const __nv_bfloat16*>(pair),reinterpret_cast<const __nv_bfloat16*>(probe),
+            elements,changed,1u<<(5*k+j));
+      }
+      if(tight){
+        if(u.op==PairUpdate::TriIn) releaseScratch({"tri.","trib."});
+        if(u.op==PairUpdate::GridCol) releaseScratch({"grid."});
+        if(u.op==PairUpdate::Transition) releaseScratch({"tr."});
+      }
+    }
+  }
+  if(probe){
+    unsigned failures=0;
+    CK(cudaMemcpyAsync(&failures,changed,sizeof(failures),cudaMemcpyDeviceToHost,STREAM));
+    CK(cudaStreamSynchronize(STREAM));
+    for(int i=0;i<20;++i) if(failures & (1u<<i))
+      fprintf(stderr,"pose-free: block %d %s changed the pair\n",i/5,pfUpdates[i%5].label);
+    pfCheck(!failures,"expected zero residual failed CUDA verification");
+  }
+}
+
 struct PFSelection {
   using Clock=std::chrono::steady_clock;
   std::string dir;
@@ -61,6 +120,9 @@ struct PFSelection {
       !M.flag("trunk.dialect.parallelPairformer") && !M.flag("trunk.dialect.reembedConfidencePair") &&
       !M.flag("trunk.dialect.confidenceGlobalNorm") && !M.flag("trunk.dialect.structuralTokens") &&
       !hasW("confidence.paeInterLogits"),"unsupported model layout");
+    int nb=0;
+    while(M.has("confidence.blocks."+std::to_string(nb)+".singleChannels")) ++nb;
+    pfCheck(nb==4,"unexpected confidence stack");
     frames=tokenFrameMask(t.n);
     rowMeans.resize(t.n);
     std::vector<float> seqbuf;
@@ -99,29 +161,27 @@ struct PFSelection {
     foldDualOutputs();
     const bool old=PAIR16;
     PAIR16=true;
-    const bool tight=shortPair(pairs,C);
-    int k=0;
-    for(;M.has(P+".blocks."+std::to_string(k)+".singleChannels");k++)
-      pairUpdates<half>(pair,t.pairMask,n,C,P+".blocks."+std::to_string(k),
-         M.flag("trunk.dialect.swapTransposedBias"),M.flag("trunk.dialect.triangleMulDivideByLength"),4,tight);
+    // On the first pilot pass the winner buffer is still empty. Reuse it
+    // for the probes before observe() stores the first winning trunk.
+    const bool verify=pilot && depth==0;
+    if(verify) bestPair=dalloc(pairs*C/2);
+    pfPairStack(pair,t.pairMask,n,C,verify ? bestPair : nullptr);
     PAIR16=old;
-    pfCheck(k==4,"unexpected confidence stack");
     // Only the pair track contributes to PAE. No PDE, pLDDT, contact or chain-pair heads.
     const size_t rows=std::max<size_t>(1,std::min<size_t>(pairs,CHUNK/C));
-    float* wide=scratch<float>("pf.wide",rows*C);
-    float* ln=scratch<float>("pf.ln",rows*C);
+    const bool normalize=hasW("confidence.paeLogitsLnScale");
+    float* x=scratch<float>("pf.readout",rows*C);
     float* logits=scratch<float>("pf.logits",rows*64);
     float* tm=scratch<float>("pf.tm",pairs);
     float* weights=scratch<float>("pf.weights",64);
     CK(cudaMemcpyAsync(weights,tmWeights.data(),64*sizeof(float),cudaMemcpyHostToDevice,STREAM));
     for(size_t r=0;r<pairs;r+=rows){
       size_t count=std::min(rows,pairs-r);
-      ownRowsK<__nv_bfloat16><<<blocks(count*C),256,0,STREAM>>>(pair,wide,r,count,C);
-      const float* x=wide;
-      if(hasW("confidence.paeLogitsLnScale")){
-        layerNorm2<float,float>(wide,ln,count,C,"confidence.paeLogitsLnScale","confidence.paeLogitsLnOffset");
-        x=ln;
-      }
+      // Widen BF16 inside the native normalization kernel, with FP32 output.
+      if(normalize)
+        layerNormPairRows<float>(pair,true,r,x,count,C,"confidence.paeLogitsLnScale","confidence.paeLogitsLnOffset");
+      else
+        ownRowsK<__nv_bfloat16><<<blocks(count*C),256,0,STREAM>>>(pair,x,r,count,C);
       linear<float,float>(x,logits,count,C,64,"confidence.paeLogits");
       expectationK<<<blocks(count),256,0,STREAM>>>(logits,tm+r,nullptr,count,64,weights,0,1.f);
     }

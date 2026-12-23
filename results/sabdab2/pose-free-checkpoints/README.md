@@ -12,8 +12,18 @@ Decode pass 10 first, then the winning pass with the same seed and five sample I
 
 ## Fast path and review priorities
 
-- Project the invariant target features once per seed. Fuse the BF16 copy with the two target additions. Keep all four pair update blocks. The serial pairformer updates the single track from the pair without feedback. Skip that single track for the proxy, plus PDE, pLDDT and chain-pair scores. No assumption about dead weights.
-- Compute PAE logits in chunks, apply global TM weights and reduce interchain means on GPU. Return one double per anchor and apply the native frame mask. The live trunk is read-only. At 1,500 tokens the saved BF16 pair alone takes about 1.15 GB, in addition to scratch.
+- Project the invariant target features once per seed. Fuse the BF16 copy with the two target additions. The serial pairformer updates the single track from the pair without feedback. Skip that single track for the proxy, plus PDE, pLDDT and chain-pair scores.
+- Only the pose-free scorer uses the [shipped Protenix V2 skip list](../../../workflows/sabdab2/dead_ops.py). It executes 10 of 20 residual operations across the four blocks. The trunk, full reference head and ordinary pose ranking keep the native implementation.
+
+  | Block | Operations executed in order |
+  | --- | --- |
+  | 0 | Pair transition |
+  | 1 | Outgoing and incoming triangle multiplication |
+  | 2 | Outgoing and incoming triangle multiplication, pair transition |
+  | 3 | Outgoing and incoming triangle multiplication, starting-node attention, pair transition |
+
+- On the first pass of each pilot, run each skipped operation separately on a copy of its actual BF16 input using the as-yet empty winner buffer. A changed element or NaN stops the pilot and identifies the block and operation. This checks the CUDA bundle independently of the earlier PyTorch measurements. These probes never run during production scoring. Use a fresh output directory and repeat the pilot if the binary or weights change. This schedule is specific to the shipped weights.
+- Read BF16 pairs directly in the PAE layer normalization kernel with FP32 accumulation and output, eliminating the separate widening pass and one FP32 chunk buffer. Compute PAE logits in chunks, apply global TM weights and reduce interchain means on GPU. Return one double per anchor and apply the native frame mask. The live trunk is read-only. At 1,500 tokens the saved BF16 pair alone takes about 1.15 GB, in addition to scratch.
 - Review the local CUDA layout, memory use, second decode and sample paths. Confirm an earlier winner is actually exercised before scaling. Compare a winning earlier decode against a separate fixed-depth replay with identical seeds on site. Check for stale diffusion caches between decodes. No speculative layer removal until score and winner parity are established.
 - Pilot mode compares all ten scores to a full confidence forward with both pose inputs disabled (no distance bin and no raw distance). It requires absolute error ≤1e-6 and identical winning pass. A FIFO hashes pass 10 against the existing archive. The five baseline pose RMSDs must each be ≤0.002 Å with global iPTM matching the archive at two decimals. The experiment ranks with raw scores in both arms.
 - Inspect `trajectory.csv` for trunk, scoring and winner-copy seconds. Each `complete.json` records total job time and decode timings in execution order. Exclude pilots. The second decode is experimental control cost. For actual deployment overhead benchmark against an uninstrumented ten-pass run on the same hardware. A ratio of scoring time to trunk time is only a component estimate.
@@ -44,4 +54,4 @@ After pilot review, `run_checkpoints.py --round1-only` generates the 1,520 paire
 
 ## Local verification
 
-Six CPU unit tests and a synthetic 304-input report passed. Source substitutions were smoke-tested on upstream ColabFold-CUDA d136a12e with a stand-in for the site's pose-only anchor. This does not validate the actual site tree, GPU kernel outputs, runtime or memory. The installer also checks the local base by replaying the original #46 patch through patch47.
+Seven CPU unit tests passed, including the per-block schedule check. The original reporting code also passed a synthetic 304-input run. Source substitutions were smoke-tested on upstream ColabFold-CUDA d136a12e with a stand-in for the site's pose-only anchor. This does not validate the actual site tree, GPU kernel outputs, runtime or memory. The installer also checks the local base by replaying the original #46 patch through patch47.

@@ -25,6 +25,17 @@ def inject(src):
     trunk=(src/'trunk.cuh').read_text()
     if 'pairUpdates<T>(pair, pairMask, n, C, B, swap, divide, 4,' not in trunk:
         raise ValueError('review changed pairformer')
+    # The fast path uses the individual, serial pair kernels from trunk.cuh.
+    # A change in attention orientation would invalidate the dead-op mapping.
+    dispatch=trunk[trunk.index('void runPairUpdate('):trunk.index('void parallelPairUpdates(')]
+    for op,suffix in [('TriOut','.triangleMultiplicationOutgoing", true, divide'),
+                      ('TriIn','.triangleMultiplicationIncoming", false, divide'),
+                      ('GridRow','.pairAttention1", false, swap'),
+                      ('GridCol','.pairAttention2", true, swap'),
+                      ('Transition','.pairTransition"')]:
+        cases=[line for line in dispatch.splitlines() if 'case PairUpdate::'+op+':' in line]
+        if len(cases)!=1 or suffix not in cases[0]:
+            raise ValueError('review changed CUDA pair update: '+op)
     header=(HERE/'checkpoint.cuh').read_text()
     old=(src/'fixed47.cuh').read_text()
     fifo=old[old.index('    if(pilot && pass==9)'):old.index('    last=Clock::now();',old.index('    if(pilot && pass==9)'))]
@@ -34,9 +45,10 @@ def inject(src):
     cu=src/'af3.cu'
     s=once(cu.read_text(),'#include "fixed47.cuh"','#include "checkpoint.cuh"')
     s=once(s,'Fixed47 fixedDepth(fixedDir,fixedPilot,t);','''PFSelection fixedDepth(fixedDir,fixedPilot,t);
-    if(!fixedDir.empty()) pfCheck(lastPass==9 && G==1 && framesDir.empty() && !saveEmbeddings &&
+    if(!fixedDir.empty()) pfCheck(family=="protenix2" && mg::WORLD==1 &&
+        lastPass==9 && G==1 && framesDir.empty() && !saveEmbeddings &&
         !saveDistogram && seedList.size()==1 && samples==5 && steps==200 && recycleTolerance==0,
-        "requires one seed, five samples, 200 steps, ten passes");''')
+        "requires single-GPU Protenix V2, one seed, five samples, 200 steps, ten passes");''')
     # Leave all native per-pose scoring and sampling in place. Process final first.
     anchor='    memReport("trunk: passes done");'
     s=once(s,anchor,anchor+'''

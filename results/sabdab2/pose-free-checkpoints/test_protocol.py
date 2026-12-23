@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,6 +6,17 @@ from protocol import trajectory, validate_schedule, folders
 from report import poses, select
 
 class TestSelection(unittest.TestCase):
+    def test_cuda_schedule(self):
+        # Independent block-by-block fixture from workflows/sabdab2/dead_ops.py.
+        header=Path(__file__).with_name('checkpoint.cuh').read_text()
+        masks=re.findall(r'\{PairUpdate::(\w+),\s+(0b[01]+),',header)
+        self.assertEqual([op for op,_ in masks],
+                         ['TriOut','TriIn','GridRow','GridCol','Transition'])
+        live=[[op for op,bits in masks if not int(bits,2)&(1<<k)] for k in range(4)]
+        self.assertEqual(live,[['Transition'],['TriOut','TriIn'],
+                               ['TriOut','TriIn','Transition'],
+                               ['TriOut','TriIn','GridRow','Transition']])
+
     def read(self, scores, refs=None):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/'trajectory.csv'
