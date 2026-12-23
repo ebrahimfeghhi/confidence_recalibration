@@ -1,0 +1,42 @@
+import tempfile
+import unittest
+from pathlib import Path
+from protocol import trajectory, validate_schedule, folders
+from report import poses, select
+
+class TestSelection(unittest.TestCase):
+    def read(self, scores, refs=None):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'trajectory.csv'
+            p.write_text('pass,iptm,reference,trunk_s,score_s,copy_s\n'+''.join(
+                f'{i+1},{v},{refs[i] if refs else -1},1,.1,.01\n' for i,v in enumerate(scores)))
+            return trajectory(p,refs is not None)
+    def test_shared(self):
+        winner,t=self.read([.2]*9+[.3])
+        self.assertEqual(folders(winner),('',))
+        self.assertAlmostEqual(t['score_s'],1)
+    def test_earliest(self):
+        v=[.1,.8,.8]+[.2]*7
+        self.assertEqual(self.read(v,v)[0],2)
+        self.assertEqual(folders(2),('','best'))
+    def test_fail_closed(self):
+        for v in ([.3]*9,[.3]*9+[float('nan')],[1.01]*10):
+            with self.assertRaises(ValueError):self.read(v)
+        with self.assertRaises(ValueError):self.read([.2]*10,[.2]*9+[.2000001])
+        with self.assertRaises(ValueError):self.read([.2]*10,[.1]*10)
+    def test_schedule(self):
+        rows=[dict(input_id=str(i),merged_group=str(i%304),round=i//304+1) for i in range(2498)]
+        validate_schedule(rows)
+        rows[303]['merged_group']='0'
+        with self.assertRaises(ValueError):validate_schedule(rows)
+    def test_rank(self):
+        pool=[(.3,s,i,1.) for s in range(5) for i in range(5)]
+        pool[-1]=(.300001,4,4,0.)
+        self.assertEqual(select(pool),pool[-1])
+        with self.assertRaises(ValueError):select(pool[:-1])
+    def test_weighting(self):
+        rows=[dict(sample_id=i,seed=1,input_id='x',status='scored',dockq=q,instance=k,global_iptm_raw=.9)
+              for i in range(5) for k,q in [('a',0.),('a',0.),('b',1.)]]
+        self.assertEqual(poses(rows,'x',1)[0][-1],.5)
+        with self.assertRaises(ValueError):poses(rows[:-3],'x',1)
+if __name__=='__main__':unittest.main()
