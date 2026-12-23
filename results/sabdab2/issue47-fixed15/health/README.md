@@ -1,13 +1,13 @@
-### #47 health — 11:38 PM ET, Dec 22
+### #47 health — 12:08 AM ET, Dec 23
 
-- **Services**: `issue47-switch`=active, `issue47-fixed15`=active, `issue46-adaptive`=failed, `issue41-bioemu2`=inactive, `issue44-short-diffusion`=failed
+- **Services**: `issue47-switch`=inactive, `issue47-fixed15`=inactive, `issue46-adaptive`=failed, `issue41-bioemu2`=inactive, `issue44-short-diffusion`=failed
 - **Switch phase**: monitoring #47
 - **Pilots**: 3/3 complete, verified=True
-- **Production**: 245/12,490 bundles committed, 244 seeds natively scored, round 1
+- **Production**: 461/12,490 bundles committed, 461 seeds natively scored, round 1
 - **#46 preserved**: 3,207/12,490 committed bundles
-- **Throughput**: 227 seeds/h; round 1 (1,520) and full run ETA below
-- **ETA**: full run 54.0 h remaining at the current rate
-- **GPUs**: card 3 97% 59093MiB pids=[2927043, 3257638]; card 4 0% 56305MiB pids=[1353048, 2927630]; card 7 100% 58913MiB pids=[1353052, 2928953]
-- **Resources**: account RAM 49.2 GiB / 200 GB cap; quota 2865G of 3072G; #47 final/ holds 0.75 GB
+- **Throughput**: 311 seeds/h; round 1 (1,520) and full run ETA below
+- **ETA**: full run 38.7 h remaining at the current rate
+- **GPUs**: card 3 0% 1194MiB pids=[3257638]; card 4 0% 1185MiB pids=[1353048]; card 7 0% 1191MiB pids=[1353052]
+- **Resources**: account RAM 41.4 GiB / 200 GB cap; quota 2865G of 3072G; #47 final/ holds 1.19 GB
 
 Automatic thirty-minute snapshot written by `health47.py`. `history.jsonl` appends every sample.
