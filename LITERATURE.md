@@ -1,6 +1,8 @@
-# Diffusion sampling and antibody–antigen pose selection
+# Diffusion sampling, adaptive recycling and antibody–antigen pose selection
 
 How much of the gain from additional diffusion samples can a ranker recover while keeping the trunk fixed?
+
+For work on allocating trunk passes, see [Adaptive recycling and docking accuracy](#adaptive-recycling-and-docking-accuracy).
 
 ## Sampling and selection
 
@@ -29,3 +31,36 @@ How much of the gain from additional diffusion samples can a ranker recover whil
 ## Shared transformations across residue pairs
 
 - [ConforNets · Latents-Based Conformational Control in OpenFold3 (2026 preprint)](https://arxiv.org/abs/2604.18559) — Section 3.2 applies the same learned affine transformation to every residue pair before the Pairformer. The authors showed transfer of conformational changes within protein families (§5), leaving open whether this constraint reduces memorization in antibody pose ranking.
+
+## Adaptive recycling and docking accuracy
+
+Can we improve top‑1 antibody–antigen DockQ at the GPU cost of a fixed ten-pass run? Two decisions matter. At an early checkpoint, how much accuracy would stopping sacrifice? At a later checkpoint, how much accuracy would extra passes recover? An early score can predict final quality well while telling us little about either change.
+
+### Closest prior work
+
+| Source | Decision and evidence | Relevance to this experiment |
+| --- | --- | --- |
+| [Luo · Computational Modeling of Antibody-Antigen Complexes (PhD thesis, 2026)](https://arxiv.org/abs/2605.28886) | [§§4.3.2–4.3.3](https://arxiv.org/pdf/2605.28886#page=96) and [Algorithm 3](https://arxiv.org/pdf/2605.28886#page=125) use short diffusion rollouts to estimate changes in Cα distances. Stop below 0.5 Å or at the cap, retaining the most stable state for final sampling. | Direct antibody precedent. In [Table C.1](https://arxiv.org/pdf/2605.28886#page=121), adding convergence-aware recycling to the other components raised validation success from 58% to 60% at DockQ ≥ 0.23 and 49% to 52% at ≥ 0.49. [Table 4.4](https://arxiv.org/pdf/2605.28886#page=99) combines recycling and MSA changes on 76 test targets. Only the validation ablation isolates the recycling component. |
+| [ColabFold-CUDA / LocalFold · AF3-family implementation](https://github.com/sokrypton/colabfold-cuda/blob/f02dd10e7d1ea645b6a6637db4668ea4dde3dac6/af3/README.md#L155-L162) | The [CUDA kernel](https://github.com/sokrypton/colabfold-cuda/blob/f02dd10e7d1ea645b6a6637db4668ea4dde3dac6/af3/src/trunk.cuh#L2640-L2676) calculates the RMS change in expected distances across all token pairs. [The stopping rule](https://github.com/sokrypton/colabfold-cuda/blob/f02dd10e7d1ea645b6a6637db4668ea4dde3dac6/af3/src/af3.cu#L661-L673) requires two consecutive changes below a user-supplied tolerance. [Zero disables it](https://github.com/sokrypton/colabfold-cuda/blob/f02dd10e7d1ea645b6a6637db4668ea4dde3dac6/af3/src/af3.cu#L143). | Direct software precedent for deciding before diffusion. [Development notes, 7 Oct 2026](https://github.com/sokrypton/colabfold-cuda/blob/f02dd10e7d1ea645b6a6637db4668ea4dde3dac6/dev/af3.md#L1380-L1397) describe 0.5 Å as uncalibrated and report timings and Cα RMSD against longer runs for three examples. All stopped at the first eligible pass. The notes also explain why a single small change can mislead. |
+| [Vaitl et al. · Recycle only when you have to! (CycleCritic, preprint, 2026)](https://arxiv.org/abs/2610.40665v1) | [Appendix E.4 and Tables E.1–E.2](https://arxiv.org/pdf/2610.40665v1#page=25) use two trained heads to predict final interface confidence and agreement with a designed backbone. A refold may be rejected at every pass. Survivors finish all ten passes. Across the design screen, mean depth fell to 6.31 passes. | The main endpoint is reproducibility of model filters per GPU-hour. [Figure A.1](https://arxiv.org/pdf/2610.40665v1#page=15) separately measures how well intermediate outputs predict final DockQ acceptability for Protenix-v2 (10 cycles) and ESMFold2 (20). Predicting final success and measuring the benefit of extending a seed are distinct tests. |
+
+### How the convergence signal evolved
+
+- [Gao et al. · AF2Complex (Nature Communications, 2022)](https://doi.org/10.1038/s41467-022-29394-2) and its [multimer implementation](https://github.com/FreshAirTonight/af2complex/blob/1929612ed39cbb5d021fa2a0f40d669e17084e69/src/alphafold/model/modules_multimer.py#L526-L548) — The implementation compares Cα distance matrices from consecutive coordinate predictions. [AlphaFold-Multimer’s source](https://github.com/google-deepmind/alphafold/blob/c77e5d2a8961d1a353632c462914ff0a32a950f6/alphafold/model/modules_multimer.py#L499-L515) credits AF2Complex and masks invalid residue pairs. A coordinate-based tolerance and a distogram-based tolerance have different scales even when both use Å.
+- [Mirdita et al. · ColabFold (Nature Methods, 2022)](https://doi.org/10.1038/s41592-022-01488-1) — Covers configurable recycling and early stopping. The speed example in Fig. 2d uses a confidence cutoff. The [ColabFold v1.5.0 release notes](https://github.com/sokrypton/ColabFold/wiki/v1.5.0/48ddbd2c2e074aa2dff59fa1b2e685b92c4bc0e9) separately document a 0.5 Å distance-matrix tolerance for AF2-Multimer v3. The CUDA AF3-family runner above has a different default.
+- [Yin and Pierce · Evaluation of AlphaFold antibody–antigen modeling (Protein Science, 2024)](https://doi.org/10.1002/pro.4865) — [§2.4, Fig. 4 and Fig. S11](https://pmc.ncbi.nlm.nih.gov/articles/PMC10751731/) follow individual predictions through recycling. Roughly half of predictions reaching medium or better quality at recycle 3 began incorrect. Fig. S17 also cautions against attributing all gains between model versions to additional recycles.
+
+### Confidence, sampling and evaluation
+
+- [Zhang et al. · Protenix-v2 (2026 preprint)](https://doi.org/10.64898/2026.04.10.717613) and [model settings](https://github.com/bytedance/Protenix/blob/main/docs/supported_models.md) — Record the exact checkpoint, number of trunk passes, diffusion steps and samples. The CUDA convention counts the initial pass separately, so six trunk passes correspond to five recycle updates.
+- [Candido et al. · Language modeling materializes a world model of protein biology (2026 preprint)](https://doi.org/10.64898/2026.06.03.729735) — Algorithm 15 is the source credited by [CycleCritic §4 and Appendix E.1](https://arxiv.org/pdf/2610.40665v1#page=6) for an interface distogram entropy proxy for ipTM. Entropy measures uncertainty within a pass. Distogram movement measures change between passes.
+- [Liu et al. · AF3Score (JCIM, 2025)](https://doi.org/10.1021/acs.jcim.5c01144) and [Ring · ProtenixScore (software)](https://github.com/cytokineking/ProtenixScore) — Score supplied coordinates without generating new poses. [CycleCritic Appendix E.3](https://arxiv.org/pdf/2610.40665v1#page=25) describes this baseline. Distinguish scoring a known candidate from making a decision before any pose has been generated.
+- [Wallner · AFsample (Bioinformatics, 2023)](https://doi.org/10.1093/bioinformatics/btad573) and [Towards a Greener AlphaFold2 Protocol for Antibody–Antigen Modeling (Proteins, 2025)](https://doi.org/10.1002/prot.26820) — Complementary studies of sampling breadth, ranking and inference cost. Compare more recycling against spending the same time on extra seeds or samples. See also [sampling and selection](#sampling-and-selection) for fixed-trunk results.
+- [Basu and Wallner · DockQ (2016)](https://doi.org/10.1371/journal.pone.0161879) and [Mirabello and Wallner · DockQ v2 (2024)](https://doi.org/10.1093/bioinformatics/btae586) — Identify the metric version, mapping policy and interface aggregation. Report mean top‑1 DockQ and fractions at ≥ 0.23 and ≥ 0.49. Separate confidence-ranked top‑1 from the best pose available in the pool.
+
+### Comparisons to preserve
+
+- Compare fixed 6, 10 and 15 passes with the original per-pass CUDA rule and a policy that checks at passes 6 and 10 and caps at 15. A checkpoint policy can skip a transient change that would have triggered the original rule. Calibrate both on training clusters at the same budget, then freeze them for unseen clusters.
+- The exploratory **0.074 Å** cutoff came from matching extra trunk time to a low-agreement policy in this project. It is neither a published default nor a universal tolerance. Measure end-to-end GPU time including checks, intermediate diffusion if used, and final sampling and scoring.
+- Compare random extension across all seeds with random extension of the same number of seeds within each complex. This separates deciding which complexes get more compute from choosing which seeds to extend. Report paired cluster-level uncertainty and equal cluster weights.
+- For the agreement analysis, 30 pass-10 poses give 435 within-seed pairs. A disjoint check uses the other 25 poses after reserving five for accuracy. Keep the same five sample IDs per seed in the ranked pools at all depths. Agreement from archived poses is a retrospective diagnostic and would cost extra to obtain at inference.
