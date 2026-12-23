@@ -19,6 +19,10 @@ def pilot_stream(folder, enabled):
                     if not data:
                         return h.hexdigest()
                     h.update(data)
+                    drain.bytes_read += len(data)
+            # A mismatch must distinguish a truncated or mislaid stream from a
+            # numerically different trunk; the bytes themselves are never kept.
+            drain.bytes_read = 0
             yield drain
     finally:
         path.unlink(missing_ok=True)

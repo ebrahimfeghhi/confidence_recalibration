@@ -74,12 +74,18 @@ def prepare_features(row,folder):
     assert r['seed']==row['seed'] and r['tokens']==row['tokens'] and r['atoms']==row['atoms']
     return folder/'features'
 
-def verify_pilot(g,row,temp,raw,actual):
+def verify_pilot(g,row,temp,raw,actual,streamed=None):
     key=f'{g["input_id"]}-s{row["seed"]}'
     expected_hash=json.loads((D/'pilot_hashes.json').read_text())[key]
-    if actual != expected_hash:
-        raise RuntimeError(f'{key} pass-10 state checksum mismatch')
     n=row['tokens']
+    if actual != expected_hash:
+        # #43 allowed a 0.002 relative-L2 deviation here and #46 observed exact
+        # equality. Report the byte count so a short or mislaid stream is not
+        # mistaken for a numerically different trunk.
+        expected_bytes=n*n*256*2+n*384*4
+        raise RuntimeError(f'{key} pass-10 state checksum mismatch: '
+                           f'streamed {streamed} of {expected_bytes} expected bytes, '
+                           f'got {actual}, expected {expected_hash}')
     _,members=load_agreement(row);old=original_templates(row,members,True)
     original_scores={}
     import tarfile
@@ -184,11 +190,11 @@ class Server:
             assert all(math.isfinite(float(x['entropy'])) and float(x['interface_pairs'])>0 for x in diagnostics)
             assert not diagnostics[0]['distogram_change'] and all(math.isfinite(float(x['distogram_change'])) for x in diagnostics[1:])
             assert depth==(10 if pilot else 15)
-            verification=verify_pilot(g,row,folder,raw,signature) if pilot else None
+            verification=verify_pilot(g,row,folder,raw,signature,getattr(drain,'bytes_read',None)) if pilot else None
             if pilot and not verification['passed']:
                 raise RuntimeError(verification)
             # Keep only unique samples. No pair representations are retained.
-            for name2 in ('pose.cif','pose_summary_confidences.json','pose_ranking_scores.csv','pair10.bf16','single10.f32'):
+            for name2 in ('pose.cif','pose_summary_confidences.json','pose_ranking_scores.csv'):
                 (raw/name2).unlink(missing_ok=True)
             samples=[]
             for i in range(5):

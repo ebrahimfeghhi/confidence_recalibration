@@ -9,9 +9,14 @@ import struct
 import ast
 import zipfile
 
-def digest_npz(fileobj):
-    """Read in CUDA serialization order, skipping NumPy headers."""
+def digest_npz(fileobj,tokens=None):
+    """Read in CUDA serialization order, skipping NumPy headers.
+
+    `tokens` pins the declared shapes, so a layout change cannot produce a
+    plausible digest from the same number of bytes.
+    """
     h=hashlib.sha256()
+    shapes={'z_trunk.npy':(tokens,tokens,256),'ci_s_trunk_f32.npy':(tokens,384)}
     with zipfile.ZipFile(fileobj) as z:
         for name,kind in [('z_trunk.npy','<u2'),('ci_s_trunk_f32.npy','<f4')]:
             with z.open(name) as f:
@@ -22,6 +27,7 @@ def digest_npz(fileobj):
                 if n>65536: raise ValueError(n)
                 meta=ast.literal_eval(f.read(n).decode('latin1'))
                 if meta['descr']!=kind or meta['fortran_order']: raise ValueError(meta)
+                if tokens is not None and tuple(meta['shape'])!=shapes[name]: raise ValueError(meta['shape'])
                 for block in iter(lambda:f.read(1048576),b''): h.update(block)
     return h.hexdigest()
 
@@ -85,7 +91,7 @@ def main():
         row=g['rows'][0]
         key=f"{g['input_id']}-s{row['seed']}"
         stream=Replay(Path(row['source_cache'])/'trunk.npz.shuffle.zst',r.F/'train_generation/trunk_archive_shuffle')
-        try:hashes[key]=digest_npz(stream)
+        try:hashes[key]=digest_npz(stream,g['tokens'])
         finally:stream.close()
         print(key,hashes[key],flush=True)
     r.atomic(d/'pilot_hashes.json',hashes)

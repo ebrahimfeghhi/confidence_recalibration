@@ -45,7 +45,7 @@ def restore():
         assert active('issue41-bioemu2.service')
         h44=load44()
         assert (OLD/'handoff/resume_verified.json').exists()
-        archived=OLD/f'handoff-paused-for-issue46-{int(time.time())}'
+        archived=OLD/f'handoff-paused-for-issue47-{int(time.time())}'
         (OLD/'handoff').rename(archived)
         system('reset-failed','issue44-short-diffusion.service','issue44-report.service',check=False)
         sp.run(['systemd-run','--user','--unit=issue44-short-diffusion','--property=CPUQuota=1000%','--property=MemoryMax=48G','--property=TimeoutStopSec=900',

@@ -105,7 +105,10 @@ def modify(destination):
     if (destination/'af3/src/fixed47.cuh').is_symlink():
         raise ValueError('symlinked header')
     shutil.copyfile(Path(__file__).with_name('fixed47.cuh'),destination/'af3/src/fixed47.cuh')
-    (destination/'cf-af3.arch').unlink(missing_ok=True)
+    # The pristine tree ships prebuilt binaries. Remove them with the arch stamp so
+    # this directory can never hold an unpatched executable run47.py would launch.
+    for stale in ('cf-af3.arch','cf-af3','cf-af2','cf-ef2'):
+        (destination/stale).unlink(missing_ok=True)
     # No probe or stopping-policy code may survive into the #47 backend.
     text=(destination/'af3/src/af3.cu').read_text()+(destination/'af3/src/fixed47.cuh').read_text()
     # Check protocol-specific markers. Ordinary English comments can contain 'probe'.
