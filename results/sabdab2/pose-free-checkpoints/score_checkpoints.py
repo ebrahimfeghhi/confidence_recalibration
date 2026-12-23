@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import time
+from protocol import checked_scores, sha256, validate_schedule
 
 F=Path.home()/'confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight'
 D=F/'training_ready/pose-free-checkpoints'
@@ -29,11 +30,20 @@ def score_arm(directory, best):
     receipt=json.loads((directory/'complete.json').read_text());ident=receipt['input_id'];seed=receipt['seed']
     target=D/('scores_best' if best else 'scores')/directory.name
     if best:directory=directory/'best'
-    if (target/'complete.json').exists():return directory.name
+    if (target/'complete.json').exists():
+        checked_scores(target,receipt,best)
+        return target.name
+    arm='best' if best else 'final'
+    if sha256(directory/'pose-index.json')!=receipt['index_hash'][arm]:
+        raise ValueError(f'Pose index differs from generation receipt: {directory}')
     start=time.monotonic()
     index=json.loads((directory/'pose-index.json').read_text())
     assert index['seed']==seed and [x['sample_id'] for x in index['poses']]==list(range(5))
     poses={p['sample_id']:p for p in index['poses']}
+    for i,pose in poses.items():
+        path=directory/f'pose_sample{i}.cif'
+        if Path(pose['pose_cif'])!=path or sha256(path)!=pose['coordinate_sha256']:
+            raise ValueError(f'Invalid coordinate file: {path}')
     plan=INVENTORY['inputs'][ident]
     native={n:{tuple(sorted(pair)) for pair in INVENTORY['native'][n]} for n in plan['instances']}
     expected={(name,i,tuple(sorted(pair))) for name in plan['instances'] for pair in INVENTORY['chains'][name] for i in range(5)}
@@ -62,9 +72,11 @@ def score_arm(directory, best):
         stage=folder/'ready';stage.mkdir()
         with (stage/'interface_scores.csv').open('w',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
-        atomic(stage/'complete.json',dict(input_id=ident,seed=seed,round=receipt['round'],rows=len(rows),native_seconds=time.monotonic()-start))
+        atomic(stage/'complete.json',dict(input_id=ident,seed=seed,round=receipt['round'],rows=len(rows),
+            arm=arm,build_sha256=receipt['build_sha256'],index_sha256=receipt['index_hash'][arm],
+            scores_sha256=sha256(stage/'interface_scores.csv'),native_seconds=time.monotonic()-start))
         target.parent.mkdir(exist_ok=True);stage.rename(target)
-    return directory.name
+    return target.name
 
 def score_one(directory):
     receipt=json.loads((directory/'complete.json').read_text())
@@ -73,10 +85,23 @@ def score_one(directory):
 
 def main(workers,round1):
     with (D/'round_schedule.csv').open() as f:
-        targets={f"{row['input_id']}-s{seed}" for row in csv.DictReader(f)
-                 if not round1 or int(row['round'])==1 for seed in range(500000,500005)}
+        schedule=list(csv.DictReader(f))
+    validate_schedule(schedule)
+    targets={f"{row['input_id']}-s{seed}" for row in schedule
+             if not round1 or int(row['round'])==1 for seed in range(500000,500005)}
     assert len(targets)==(1520 if round1 else 12490)
-    finished={p.parent.name for p in (D/'scores').glob('*/complete.json')} & targets
+    # A final receipt alone cannot establish that the selected arm exists.
+    finished=set()
+    for marker in (D/'scores').glob('*/complete.json'):
+        key=marker.parent.name
+        if key not in targets:continue
+        generation=json.loads((D/'final'/key/'complete.json').read_text())
+        checked_scores(marker.parent,generation,False)
+        if generation['best_pass']!=10:
+            other=D/'scores_best'/key
+            if not (other/'complete.json').exists():continue
+            checked_scores(other,generation,True)
+        finished.add(key)
     active={};failed={}
     with ProcessPoolExecutor(max_workers=workers,initializer=initialize) as pool:
         while True:
@@ -94,7 +119,11 @@ def main(workers,round1):
                 atomic(D/'score_progress.json',dict(time=time.time(),completed=len(finished),failed=failed))
             elif finished==targets:break
             elif (D/'stop_requested').exists():raise RuntimeError('Generator stopped')
-            elif (D/'generation_finished.json').exists() and any(not (D/'final'/k/'complete.json').exists() for k in targets-finished):raise RuntimeError('Missing generated bundles')
+            elif ((D/'generation_finished.json').exists() or
+                  (round1 and (D/'round_generated.json').exists())):
+                # Recheck after reading the marker, in case generation finished during the scan.
+                if any(not (D/'final'/k/'complete.json').exists() for k in targets-finished):
+                    raise RuntimeError('Missing generated bundles')
             else:time.sleep(5)
             # Failed native rows are not silently excluded from a reported cohort.
             if failed:raise RuntimeError(failed)

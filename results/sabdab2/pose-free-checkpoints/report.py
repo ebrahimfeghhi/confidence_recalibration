@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean
 from collections import Counter, defaultdict
-from protocol import validate_schedule, trajectory
+from protocol import validate_schedule, trajectory, checked_scores, sha256
 
 def poses(rows, ident, seed):
     refs = defaultdict(lambda: defaultdict(list))
@@ -32,9 +32,9 @@ def select(pool):
         raise ValueError('Incomplete pool')
     return min(pool,key=lambda x:(-x[0],x[1],x[2]))
 
-def read_arm(d, name, key, ident, seed):
+def read_arm(d, name, key, ident, seed, info):
     root=d/name/key
-    receipt=json.loads((root/'complete.json').read_text())
+    receipt=checked_scores(root,info,name=='scores_best')
     with (root/'interface_scores.csv').open() as f:
         rows=list(csv.DictReader(f))
     if len(rows)!=receipt['rows']:
@@ -59,12 +59,15 @@ def report(d, full):
             info=json.loads((root/'complete.json').read_text())
             builds.add(info['build_sha256'])
             win,t=trajectory(root/'trajectory.csv')
-            if win!=info['best_pass'] or info['input_id']!=ident or info['seed']!=seed:
+            if (win!=info['best_pass'] or info['input_id']!=ident or info['seed']!=seed
+                    or info['trajectory_sha256']!=sha256(root/'trajectory.csv')
+                    or info['split']!=r['split'] or info['cluster']!=r['merged_group']
+                    or info['round']!=int(r['round']) or info['shared_decode']!=(win==10)):
                 raise ValueError('Mismatched generation receipt')
             passes[win]+=1
             times.update(t)
-            final=read_arm(d,'scores',key,ident,seed)
-            peak=final if win==10 else read_arm(d,'scores_best',key,ident,seed)
+            final=read_arm(d,'scores',key,ident,seed,info)
+            peak=final if win==10 else read_arm(d,'scores_best',key,ident,seed,info)
             pools['fixed10'].extend(final)
             pools['peak'].extend(peak)
         record=dict(input_id=ident,split=r['split'],cluster=r['merged_group'],round=r['round'])
@@ -75,6 +78,9 @@ def report(d, full):
         records.append(record)
     if len(builds)!=1:raise ValueError('Mixed CUDA builds')
     summary=dict(passes=dict(sorted(passes.items())),seconds=dict(times),build=builds.pop())
+    if times['trunk_s']>0:
+        summary['score_over_trunk']=times['score_s']/times['trunk_s']
+        summary['score_and_copy_over_trunk']=(times['score_s']+times['copy_s'])/times['trunk_s']
     for split in ('train','val','pooled'):
         group=[r for r in records if split=='pooled' or r['split']==split]
         stats=dict(inputs=len(group),delta=mean(r['delta'] for r in group))
@@ -86,7 +92,9 @@ def report(d, full):
         w=csv.DictWriter(f,fieldnames=list(records[0]))
         w.writeheader()
         w.writerows(records)
-    print(json.dumps(summary,indent=2))
+    result=json.dumps(summary,indent=2,allow_nan=False)
+    (d/('summary_all.json' if full else 'summary_round1.json')).write_text(result+'\n')
+    print(result)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

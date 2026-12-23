@@ -290,6 +290,8 @@ struct PFSelection {
     CK(cudaFree(layout)); layout=nullptr;
     CK(cudaFree(lr)); lr=weights=nullptr;
     releaseScratch({"pf."});
-    if(depth==10){CK(cudaFree(bestPair)); CK(cudaFree(bestSingle)); bestPair=bestSingle=nullptr;}
+    // Pass 10 never overwrites the best of 1..9. A pilot always replays
+    // that earlier state, even when production would share the final decode.
+    if(depth==10 && !pilot){CK(cudaFree(bestPair)); CK(cudaFree(bestSingle)); bestPair=bestSingle=nullptr;}
   }
 };

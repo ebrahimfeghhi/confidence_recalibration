@@ -24,7 +24,7 @@ import numpy as np
 F=Path.home()/'confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight'
 A=F/'training_ready/issue46-adaptive'
 D=F/'training_ready/pose-free-checkpoints'
-from protocol import trajectory, folders, validate_schedule
+from protocol import trajectory, folders, validate_schedule, pilot_depth, reservations, check_replay
 sys.path.insert(0,str(F/'training_ready/issue47-fixed15'))
 from pilot47 import pilot_stream
 sys.path.append(str(A))
@@ -37,8 +37,6 @@ from baseline46 import MASTER,SHA
 from worker44 import atoms, load_agreement, original_templates
 from cuda_training_cache import prepare, pose_atoms
 
-CARDS=(3,4,7)
-HOLDERS=(3257638,1353048,1353052)
 SEEDS=tuple(range(500000,500005))
 PY=Path.home()/'Protenix/.venv/bin/python'
 STOP=D/'stop_requested'
@@ -111,8 +109,12 @@ def validate_bundle(dest,g,row,pilot=False):
     assert report['depth']==10 and report['best_pass']==winner and report['trajectory_sha256']==digest(dest/'trajectory.csv')
     assert report['input_id']==g['input_id'] and report['seed']==row['seed']
     assert report['build_sha256']==build_hash()
-    if pilot:assert report['verification']['passed']
-    for arm in folders(winner):
+    if pilot:
+        assert report['verification']['passed']
+        replay=report['verification']['replay']
+        assert replay['depth']==pilot_depth(dest/'trajectory.csv')
+        check_replay(replay['depth'],replay['coordinate_rmsd'],replay['iptm_abs_error'])
+    for arm in folders(winner,pilot):
         index=dest/arm/'pose-index.json'
         assert digest(index)==report['index_hash'][arm or 'final']
         poses=json.loads(index.read_text())['poses']
@@ -145,6 +147,51 @@ class Server:
                     try:self.process.wait(10)
                     except sp.TimeoutExpired:self.process.kill();self.process.wait()
         finally:self.reservation.__exit__(None,None,None)
+    def submit_job(self,name,contents,raw,pilot=False):
+        job=self.folder/(name+'.job')
+        log=job.with_suffix('.log');done=job.with_suffix('.done')
+        job_tmp=job.with_suffix('.tmp')
+        job_tmp.write_text(contents)
+        with pilot_stream(raw,pilot) as drain:
+            self.check()
+            if STOP.exists():raise RuntimeError('Stop requested')
+            job_tmp.rename(job)
+            started=time.monotonic();checked=started
+            while not done.exists():
+                if STOP.exists():raise RuntimeError('Stop requested')
+                if time.monotonic()-started>1800:raise TimeoutError(f'Native job timed out: {name}')
+                if time.monotonic()-checked>5:self.check();checked=time.monotonic()
+                if drain:
+                    drain()
+                    time.sleep(.0002)
+                else:time.sleep(.04)
+            signature=drain() if drain else None
+        if done.read_text().strip()!='0':raise RuntimeError(f'{log}: {log.read_text()[-4000:]}')
+        return log,time.monotonic()-started,signature,getattr(drain,'bytes_read',None)
+
+    def replay(self,name,feature,raw,seed):
+        depth=pilot_depth(raw/'trajectory.csv')
+        replay=raw.parent/'replay';replay.mkdir()
+        # No --fixed-dir. This job takes the native fixed-depth path, without
+        # the confidence proxy or the state swap used by the paired decode.
+        contents=(f'{feature}\n--out={replay/"pose.cif"}\n--steps=200\n--samples=5\n'
+                  f'--seed={seed}\n--recycles={depth-1}\n')
+        log,seconds,_,_=self.submit_job(name+'-replay',contents,replay)
+        if re.findall(r'fold 1: trunk [\d.]+ ms \((\d+) passes\)',log.read_text())!=[str(depth)]:
+            raise RuntimeError(f'Unexpected fixed-depth replay log: {log}')
+        rmsd=[];errors=[]
+        for i in range(5):
+            stem=f'pose_sample{i}'
+            names,xyz=pose_atoms(raw/'best'/(stem+'.cif'))
+            refnames,expected=pose_atoms(replay/(stem+'.cif'))
+            if names!=refnames:raise RuntimeError('Different replay atom identities')
+            rmsd.append(float(np.sqrt(np.mean(np.sum((xyz-expected)**2,axis=1)))))
+            def score(root):
+                return json.loads((root/(stem+'_summary_confidences.json')).read_text())['iptm_raw']
+            errors.append(abs(score(raw/'best')-score(replay)))
+        shutil.copy2(log,raw/'replay.log')
+        return dict(**check_replay(depth,rmsd,errors),seconds=seconds)
+
     def run(self,g,row,pilot=False):
         key=f'{g["input_id"]}-s{row["seed"]}'
         dest=D/('pilot' if pilot else 'final')/key
@@ -161,31 +208,18 @@ class Server:
             feature=self.preparation_pool.submit(prepare_features,row,folder/'feature').result()
             feature_seconds=time.monotonic()-start
             name=key+('-pilot' if pilot else '')+'-'+uuid.uuid4().hex[:8]
-            job=self.folder/(name+'.job');log=self.folder/(name+'.log');done=self.folder/(name+'.done')
-            job_tmp=job.with_suffix('.tmp')
-            job_tmp.write_text(f'{feature}\n--out={raw/"pose.cif"}\n--fixed-dir={raw}\n--steps=200\n--samples=5\n--seed={row["seed"]}\n--recycles=9\n'+('--fixed-pilot\n' if pilot else ''))
-            with pilot_stream(raw,pilot) as drain:
-                job_tmp.rename(job)
-                gpu_started=time.monotonic();checked=0.
-                while not done.exists():
-                    if STOP.exists():raise RuntimeError('Stop requested')
-                    if time.monotonic()-gpu_started>1800:raise TimeoutError(f'Native job timed out: {name}')
-                    if time.monotonic()-checked>5:self.check();checked=time.monotonic()
-                    if drain:
-                        drain()
-                        time.sleep(.0002)
-                    else:time.sleep(.04)
-                signature=drain() if drain else None
-            assert done.read_text().strip()=='0',log.read_text()[-4000:]
-            gpu_seconds=time.monotonic()-gpu_started
+            contents=(f'{feature}\n--out={raw/"pose.cif"}\n--fixed-dir={raw}\n--steps=200\n--samples=5\n'
+                      f'--seed={row["seed"]}\n--recycles=9\n'+('--fixed-pilot\n' if pilot else ''))
+            log,gpu_seconds,signature,streamed=self.submit_job(name,contents,raw,pilot)
             winner,times=trajectory(raw/'trajectory.csv',pilot)
-            if winner==10:(raw/'best').rmdir()
-            verification=verify_pilot(g,row,folder,raw,signature,getattr(drain,'bytes_read',None)) if pilot else None
+            if winner==10 and not pilot:(raw/'best').rmdir()
+            verification=verify_pilot(g,row,folder,raw,signature,streamed) if pilot else None
             if pilot and not verification['passed']:
                 raise RuntimeError(verification)
+            if pilot:verification['replay']=self.replay(name,feature,raw,row['seed'])
             # Keep only unique samples. No pair representations are retained.
             index_hash={}
-            for arm in folders(winner):
+            for arm in folders(winner,pilot):
                 output=raw/arm
                 for name2 in ('pose.cif','pose_summary_confidences.json','pose_ranking_scores.csv'):
                     (output/name2).unlink(missing_ok=True)
@@ -200,9 +234,9 @@ class Server:
                 index_hash[arm or 'final']=digest(output/'pose-index.json')
             shutil.copy2(log,raw/'fold.log')
             matches=re.findall(r'fold 1: trunk ([\d.]+) ms \((\d+) passes\), diffusion ([\d.]+) ms \(200 steps x 5\), confidence ([\d.]+) ms, total ([\d.]+) ms',log.read_text())
-            assert len(matches)==len(folders(winner)) and all(int(m[1])==10 for m in matches)
+            assert len(matches)==len(folders(winner,pilot)) and all(int(m[1])==10 for m in matches)
             report=dict(build_sha256=build_hash(),input_id=g['input_id'],split=g['split'],round=g['round'],cluster=g['cluster'],seed=row['seed'],tokens=row['tokens'],depth=10,
-                        best_pass=winner,shared_decode=winner==10,index_hash=index_hash,
+                        best_pass=winner,shared_decode=winner==10 and not pilot,index_hash=index_hash,
                         trajectory_sha256=digest(raw/'trajectory.csv'),**times,
                         feature_s=feature_seconds,job_s=gpu_seconds,wall_s=time.monotonic()-start,
                         decodes=[dict(diffusion_s=float(m[2])/1000,confidence_s=float(m[3])/1000) for m in matches],
@@ -222,8 +256,11 @@ def run(gpus,holders,pilot_only=False,round1_only=False):
     solar=[];prev=None
     with ProcessPoolExecutor(max_workers=3,mp_context=mp.get_context("spawn")) as preparation_pool, ThreadPoolExecutor(max_workers=3) as pool:
         try:
-            if len(gpus)!=3 or len(holders)!=3:raise ValueError("Three reservations required")
-            for card,holder in zip(gpus,holders):solar.append(Server(card,holder,preparation_pool))
+            pairs=reservations(gpus,holders)
+            identities=[query(card,'uuid')[0].strip() for card,holder in pairs]
+            if len(set(identities))!=3:raise RuntimeError('GPU UUIDs are not distinct')
+            for gpu,(_,holder) in zip(identities,pairs):gpu_idle(gpu,holder)
+            for card,holder in pairs:solar.append(Server(card,holder,preparation_pool))
             chosen=[]
             for size in (250,750,1500):
                 g=min((g for g in jobs if g not in chosen),key=lambda g:abs(g['tokens']-size));chosen.append(g)
@@ -258,7 +295,7 @@ def run(gpus,holders,pilot_only=False,round1_only=False):
                     now=time.monotonic()
                     if prev is None or now-prev[0]>=10:
                         prev,resources=safety(prev)
-                        atomic(D/'progress.json',dict(time=time.time(),round=round_no,completed_seeds=len(list((D/'final').glob('*/complete.json'))),target_seeds=12490,resources=resources))
+                        atomic(D/'progress.json',dict(time=time.time(),round=round_no,completed_seeds=len(list((D/'final').glob('*/complete.json'))),target_seeds=1520 if round1_only else 12490,resources=resources))
                 print('ROUND_GENERATED',round_no,'seconds',time.monotonic()-start,flush=True)
                 atomic(D/'round_generated.json',dict(round=round_no,time=time.time()))
             assert len(list((D/'final').glob('*/complete.json')))==12490
@@ -268,8 +305,14 @@ def run(gpus,holders,pilot_only=False,round1_only=False):
             for server in solar:server.close()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--preflight',action='store_true');p.add_argument('--feature-preflight',action='store_true');p.add_argument('--pilot-only',action='store_true');p.add_argument('--round1-only',action='store_true');p.add_argument('--run-all',action='store_true');a=p.parse_args()
-    if sum(vars(a).values())!=1:p.error('Choose exactly one mode')
+    p=argparse.ArgumentParser()
+    modes=p.add_mutually_exclusive_group(required=True)
+    for flag in ('--preflight','--feature-preflight','--pilot-only','--round1-only','--run-all'):
+        modes.add_argument(flag,action='store_true')
+    p.add_argument('--cards',type=int,nargs=3)
+    p.add_argument('--holders',type=lambda x: None if x=='none' else int(x),nargs=3,
+                   help='Current holder PID per card, or none for a fully idle card')
+    a=p.parse_args()
     (D/'scratch').mkdir(exist_ok=True)
     if not __debug__: raise RuntimeError('optimized Python disables safety checks')
     if a.feature_preflight:
@@ -293,4 +336,12 @@ if __name__=='__main__':
         if STOP.exists():raise RuntimeError('Review prior stop before manually clearing stop_requested')
         def stopped(sig,frame):STOP.touch();raise SystemExit(f'Signal {sig}')
         signal.signal(signal.SIGTERM,stopped)
-        run(CARDS,HOLDERS,a.pilot_only,a.round1_only)
+        reservations(a.cards,a.holders)
+        if not a.pilot_only:
+            receipt=json.loads((D/'pilot_verified.json').read_text())
+            if receipt['backend_sha256']!=build_hash() or len(receipt['pilots'])!=3:
+                raise RuntimeError('Run the three pilots with this binary before production')
+            for pilot in receipt['pilots']:
+                if not pilot['verification']['replay']['passed']:
+                    raise RuntimeError('Earlier fixed-depth replay required')
+        run(a.cards,a.holders,a.pilot_only,a.round1_only)

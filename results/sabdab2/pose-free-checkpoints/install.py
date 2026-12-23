@@ -71,7 +71,7 @@ def inject(src):
     anchor='    memReport("trunk: passes done");'
     s=once(s,anchor,anchor+'''
     const std::string pfOriginalOutput=out;
-    const bool pfSecond=!fixedDir.empty() && fixedDepth.depth!=10;
+    const bool pfSecond=!fixedDir.empty() && (fixedPilot || fixedDepth.depth!=10);
     for(int arm=0;arm<=(pfSecond?1:0);++arm){
       if(arm){
         CK(cudaStreamSynchronize(STREAM));

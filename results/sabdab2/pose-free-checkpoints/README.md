@@ -1,6 +1,6 @@
 # Select a trunk pass with pose-free global iPTM
 
-Review branch. No GPU switch or service changes. The CUDA patch needs a build and pilot on Alderaan before use. No speedup or accuracy result has been measured.
+Review branch. No GPU switch or service changes. Use a fresh build and verify all three pilots before production. No speedup or accuracy result has been measured.
 
 ## Comparison
 
@@ -25,7 +25,7 @@ Decode pass 10 first, then the winning pass with the same seed and five sample I
 - On the first pass of each pilot, run each skipped operation separately on a copy of its actual BF16 input using the as-yet empty winner buffer. A changed element or NaN stops the pilot and identifies the block and operation. This checks the CUDA bundle independently of the earlier PyTorch measurements. These probes never run during production scoring. Use a fresh output directory and repeat the pilot if the binary or weights change. This schedule is specific to the shipped weights.
 - Keep the full pair matrix through the last pair update. Only the PAE readout uses a compact list of directed interchain pairs. Match the native global iPTM mask by requiring two real tokens on different chains and a valid frame on the anchor only. This includes heavy–light pairs. The global length scale still uses all real tokens. There is no chain-pair averaging.
 - Build and upload the pair indices, anchor offsets and TM weights once per seed. The installer derives an indexed copy of the native LayerNorm kernel without changing the upstream header. Read selected BF16 rows directly, project and reduce in FP32 chunks, then compute anchor means and the maximum in FP64 on the GPU. Transfer one double per pass. The live trunk is read-only. At 1,500 tokens the saved BF16 pair alone takes about 1.15 GB, in addition to scratch.
-- Review the local CUDA layout, memory use, second decode and sample paths. Confirm an earlier winner is actually exercised before scaling. Compare a winning earlier decode against a separate fixed-depth replay with identical seeds on site. Check for stale diffusion caches between decodes. No speculative layer removal until score and winner parity are established.
+- Review the local CUDA layout, memory use, second decode and sample paths. In the pilot only, always decode the best pass from 1–9, even when pass 10 wins. Independently run the native backend to that earlier depth with the same seed and sample IDs. All five poses must match by atom identity, coordinate RMSD ≤0.002 Å and raw iPTM error ≤1e-6. This catches stale state between decodes. No speculative layer removal until score and winner parity are established.
 - Pilot mode compares all ten scores to a full confidence forward with both pose inputs disabled (no distance bin and no raw distance). It requires absolute error ≤1e-6 and identical winning pass. A FIFO hashes pass 10 against the existing archive. The five baseline pose RMSDs must each be ≤0.002 Å with global iPTM matching the archive at two decimals. The experiment ranks with raw scores in both arms.
 - Inspect `trajectory.csv` for trunk, scoring and winner-copy seconds. CUDA events record these intervals on the work stream. The trace is written after pass ten, and one-time input setup is included in job time only. Each `complete.json` records total job time and decode timings in execution order. Exclude pilots. The second decode is experimental control cost. For actual deployment overhead benchmark against an uninstrumented ten-pass run on the same hardware. A ratio of scoring time to trunk time is only a component estimate.
 
@@ -33,26 +33,26 @@ Decode pass 10 first, then the winning pass with the same seed and five sample I
 
 Use a fresh directory at `$F/training_ready/pose-free-checkpoints`. Copy this folder's files there. Use the validated sibling #47 scripts including the pilot FIFO support. Leave the live #47 tree and services alone. No launch or automatic GPU handoff is included. Use the site Python environment from #47.
 
-CPU-only preparation in the new directory
+### Preparation without GPU jobs
 
-```bash
-set -eu
-F="$HOME/confidence_recalibration/extra_training/SAbDab2_v0.3.0/fold_preflight"
-cd "$F/training_ready/pose-free-checkpoints"
-P="$HOME/Protenix/.venv/bin/python"
-"$P" -m unittest -v test_protocol
-cp -n ../issue47-fixed15/{pilot_hashes.json,round_schedule.csv} .
-"$P" install.py "$F/train_pose15/backend" "$PWD/backend"
-"$P" run_checkpoints.py --preflight
-"$P" run_checkpoints.py --feature-preflight
-```
+From a fresh copy in the directory above, run `"$HOME/Protenix/.venv/bin/python" prepare_site.py`. This checks the hashes of the five #47 inputs, copies only the schedule and pilot hashes, runs the CPU tests and three independent feature checks, and generates the patched backend. It refuses to overwrite an existing backend. For a synthetic 304-input integration test run `python -m unittest -v test_round1`.
 
-Build the isolated backend with the same local build recipe as #47. Verify binary provenance, free GPU memory, quota and current reservations before any GPU work. The runner inherits card and holder IDs from #47. Treat them as historical, verify or update them before running. Never run a second service on occupied cards. The #47 switch and handoff scripts target the wrong directory for this run.
+Build only the af3 target with the local CUDA toolkit and the same architecture as #47. On Alderaan the isolated build used CUDA 13.1, sm_120, two split-compile threads, low CPU priority, CUDA_VISIBLE_DEVICES empty and a private build log and marker. Verify the build stamp and dynamic libraries. Do not run the binary to test it while the cards are occupied.
 
-Only after an authorized GPU handoff, run `run_checkpoints.py --pilot-only` with the site Python. Inspect the three pilot receipts and per-pass traces. On failure investigate before manually clearing the local stop marker. Keep the same binary across all stages. Do not mix old output directories with a rebuilt binary.
+Run `verify_build.py` once after building. It checks the generated sources, binary markers and shared libraries and creates a deployment manifest. Running `continuous.py` without flags checks that manifest and exits without starting workers.
 
-After pilot review, `run_checkpoints.py --round1-only` generates the 1,520 paired seed records. Run `score_checkpoints.py --round1-only` with the same OST environment as score47. Run `report.py` for the first-round table and paired_round1.csv. To extend, use `run_checkpoints.py --run-all`, `score_checkpoints.py` and `report.py --full`. Existing bundles are checked before skipping. The score worker can run alongside generation. Run one generator and one scorer at most. Reports require complete matched data.
+### GPU handoff
 
-## Local verification
+The runner has no default cards or PIDs. After an authorized handoff, verify the current GPU UUIDs, lock ownership, memory, quota and holder processes. Supply three GPU indices and their three corresponding holder PIDs with `--cards` and `--holders`. Use `none` for an explicitly allocated, completely idle card with no holder. If a managed reservation retains the worker lock, the site helper requires a matching live handoff state in this run directory. Do not borrow a stale state file or interrupt another service.
 
-Eight CPU tests passed, including the per-block schedule and global interchain row checks. The row test uses a C++17 compiler (`CXX`, default `c++`) without linking. The original reporting code also passed a synthetic 304-input run. Source substitutions were smoke-tested on upstream ColabFold-CUDA d136a12e with a stand-in for the site's pose-only anchor. This does not validate the actual site tree, GPU kernel outputs, runtime or memory. The installer also checks the local base by replaying the original #46 patch through patch47.
+For the unattended sequence, start `continuous.py --launch --cards … --holders …` under the site’s persistent job manager only after the GPU allocation is released to this experiment. The controller has no service-switch or GPU-takeover code. It runs three pilots, verifies the archive and replay checks, runs generation and scoring for Round 1, saves its paired report and then resumes the schedule to cover the remaining inputs. It validates both report counts and the CUDA build. The sign of the DockQ difference never controls continuation. Inspect `continuous.json` and the stage logs for status. A failure writes `stop_requested`. Investigate before clearing this marker. Completed outputs are verified on resume.
+
+For manual stages instead of the controller, use these commands.
+
+1. Run `run_checkpoints.py --pilot-only` with the reservation flags. Inspect all three receipts, per-pass score differences, archive matches and independent replays. Investigate any stop marker before clearing it. Keep the same weights and binary for production.
+2. After pilot review, use `run_checkpoints.py --round1-only` with the reservation flags and `score_checkpoints.py --round1-only` in the site environment. One generator and one scorer may run concurrently. Run `report.py` to write `paired_round1.csv` and `summary_round1.json` for 304 inputs. The two timing ratios exclude diffusion and setup.
+3. After reviewing Round 1, `run_checkpoints.py --run-all` with the reservation flags resumes the frozen schedule. Use `score_checkpoints.py` and `report.py --full` for the full cohort. Score receipts bind the arm, binary, pose index and interface score file. Missing or changed data cannot be silently pooled.
+
+### Tests
+
+The offline suite includes schedule, rank, weight, replay, resumption and checksum tests. The optional synthetic integration test simulates the native scorer for all 1,520 first-round seeds and checks detection of a modified score file. None of the fixtures measures docking accuracy or GPU runtime.
