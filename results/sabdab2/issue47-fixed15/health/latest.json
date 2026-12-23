@@ -1,6 +1,6 @@
 {
-  "time": 1798025902.2458727,
-  "eastern": "6:38 AM ET, Dec 23",
+  "time": 1798027698.3303053,
+  "eastern": "7:08 AM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "active",
@@ -11,16 +11,16 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 3331,
+  "bundles_committed": 3592,
   "bundles_target": 12490,
-  "seeds_scored": 3331,
-  "round_in_progress": 4,
-  "progress_time": 1798025893.9160569,
+  "seeds_scored": 3592,
+  "round_in_progress": 5,
+  "progress_time": 1798027696.5363362,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 46.5,
-  "final_bytes": 5890309929,
+  "account_ram_gib": 47.3,
+  "final_bytes": 6361071168,
   "quota": {
     "used": "2875G",
     "limit": "3072G"
@@ -28,8 +28,8 @@
   "gpus": {
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
-      "util_pct": 88,
-      "mem_mb": 59167,
+      "util_pct": 100,
+      "mem_mb": 60945,
       "pids": [
         1840440,
         3257638
@@ -38,7 +38,7 @@
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
       "util_pct": 100,
-      "mem_mb": 57599,
+      "mem_mb": 59377,
       "pids": [
         1353048,
         1840871
@@ -47,7 +47,7 @@
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
       "util_pct": 100,
-      "mem_mb": 57407,
+      "mem_mb": 59185,
       "pids": [
         1353052,
         1841187
@@ -55,10 +55,10 @@
     }
   },
   "resources": {
-    "account_ram_bytes": 49997144064,
-    "host_available_bytes": 776081092608,
-    "quota_headroom_bytes": 212361752576,
-    "account_cpu_cores": 4.727035895717462,
-    "host_free_cores": 262.2632481543776
+    "account_ram_bytes": 50751344640,
+    "host_available_bytes": 771443097600,
+    "quota_headroom_bytes": 211827306496,
+    "account_cpu_cores": 3.8883593799987146,
+    "host_free_cores": 269.26549696327237
   }
 }
