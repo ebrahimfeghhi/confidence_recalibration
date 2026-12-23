@@ -1,0 +1,20 @@
+# RECOVER ipTM FOR POSES THAT ARE ON DISK BUT UNSCORED.
+# Cause: protenix/model/modules/confidence.py:233 offloads pae_pred to CPU above
+# PROTENIX_CONF_OFFLOAD_TOKENS (default 2000 tokens), so rediffuse_batch handed a CPU tensor to
+# RKL.iptm and sample_confidence.calculate_iptm raised on indexing it with a CUDA token mask.
+# Every structure over 2,000 tokens lost its scores: 9q5m 2354, 9dzf 2289, 9dzg 2289, 7m7i 2004.
+# Fixed by moving each per-sample PAE slice back to the device. --rescore-only then scores the
+# EXISTING poses, which is the only thing whose ipTM can be joined to the DockQ already recorded.
+# Rows land in results_extra_rescore.csv, which merge_all_results.py picks up through its
+# results_extra*.csv glob with no further edit.
+# One line per (pose batch, split). --sample-base must match the batch: 100, 105, 110.
+for OUT in training/fold/poses_extra:100 training/fold/poses_extra2:105; do
+  D=${OUT%:*}; B=${OUT#*:}
+  CUDA_VISIBLE_DEVICES=4 LAYERNORM_TYPE=openfold /home/ebrahim/Protenix/.venv/bin/python -I \
+    run_logging/rediffuse_batch.py \
+    --fold training/fold --indices training/prep/all857_indices.csv \
+    --bio-dir training/prep/job_bioassembly --mmcif-dir training/prep/job_cifs \
+    --roles training/fold/chain_roles_all.csv --pool-csv training/combined/pool.csv \
+    --rescore-only --only 9q5m,9dzf,9dzg,7m7i --sample-base "$B" \
+    --out-dir "$D" --scores-out "$D/results_extra_rescore.csv"
+done

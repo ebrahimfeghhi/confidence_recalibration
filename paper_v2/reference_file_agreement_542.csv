@@ -1,0 +1,543 @@
+structure,expected,scorer_used,state
+10fj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/10fj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/10fj.cif|/home/ebrahim/tts_abag/extra_training/train_refs/10fj.cif,different units used DIFFERENT references
+12qa,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qa.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qa.cif|/home/ebrahim/tts_abag/extra_training/train_refs/12qa.cif,different units used DIFFERENT references
+12qc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qc.cif,same file
+12qd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/12qd.cif,same file
+13bf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/13bf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/13bf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/13bf.cif,different units used DIFFERENT references
+1a3r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1a3r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1a3r.cif,same file
+1ejo,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1ejo.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1ejo.cif,same file
+1f90,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1f90.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1f90.cif,same file
+1fpt,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1fpt.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1fpt.cif,same file
+1g6v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1g6v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1g6v.cif,same file
+1i9r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1i9r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1i9r.cif,same file
+1kb9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1kb9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1kb9.cif,same file
+1mhp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1mhp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1mhp.cif,same file
+1nsn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1nsn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1nsn.cif,same file
+1qkz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1qkz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1qkz.cif,same file
+1uwx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1uwx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1uwx.cif,same file
+1v7n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1v7n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1v7n.cif,same file
+1wej,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1wej.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/1wej.cif,same file
+21en,/home/ebrahim/confidence_recalibration/extra_training/training/refs/21en.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/21en.cif|/home/ebrahim/tts_abag/extra_training/train_refs/21en.cif,different units used DIFFERENT references
+22gi,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/22gi.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/22gi.cif,same file
+29on,/home/ebrahim/confidence_recalibration/extra_training/training/refs/29on.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/29on.cif|/home/ebrahim/tts_abag/extra_training/train_refs/29on.cif,different units used DIFFERENT references
+29tj,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/29tj.cif,/home/ebrahim/tts_abag/extra_training/val_refs/29tj.cif,scorer used a different file from refs/
+2brr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2brr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2brr.cif,same file
+2bse,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2bse.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2bse.cif,same file
+2gsi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2gsi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2gsi.cif,same file
+2igf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2igf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2igf.cif,same file
+2oqj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2oqj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2oqj.cif,same file
+2osl,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2osl.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2osl.cif,same file
+2p42,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2p42.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2p42.cif,same file
+2v17,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2v17.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2v17.cif,same file
+2vyr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2vyr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2vyr.cif,same file
+2y6s,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2y6s.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/2y6s.cif,same file
+32nz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/32nz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/32nz.cif,same file
+35uj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/35uj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/35uj.cif,same file
+3b9k,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3b9k.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3b9k.cif,same file
+3bsz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3bsz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3bsz.cif,same file
+3efd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3efd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3efd.cif,same file
+3eyf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3eyf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3eyf.cif,same file
+3g5v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g5v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g5v.cif,same file
+3g5y,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g5y.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g5y.cif,same file
+3g6d,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g6d.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g6d.cif,same file
+3g6j,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g6j.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3g6j.cif,same file
+3gi8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3gi8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3gi8.cif,same file
+3h0t,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3h0t.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3h0t.cif,same file
+3hi6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3hi6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3hi6.cif,same file
+3iet,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3iet.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3iet.cif,same file
+3k74,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3k74.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3k74.cif,same file
+3ldb,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3ldb.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3ldb.cif,same file
+3liz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3liz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3liz.cif,same file
+3nh7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3nh7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3nh7.cif,same file
+3o41,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3o41.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3o41.cif,same file
+3q3g,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3q3g.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3q3g.cif,same file
+3qg6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3qg6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3qg6.cif,same file
+3rhw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3rhw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3rhw.cif,same file
+3ru8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3ru8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3ru8.cif,same file
+3u0t,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3u0t.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/3u0t.cif,same file
+4ag4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ag4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ag4.cif,same file
+4cni,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4cni.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4cni.cif,same file
+4dkf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4dkf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4dkf.cif,same file
+4g6m,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4g6m.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4g6m.cif,same file
+4g7y,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4g7y.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4g7y.cif,same file
+4hc1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hc1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hc1.cif,same file
+4hep,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hep.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hep.cif,same file
+4hwb,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hwb.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4hwb.cif,same file
+4j8r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4j8r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4j8r.cif,same file
+4lkx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4lkx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4lkx.cif,same file
+4n9g,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4n9g.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4n9g.cif,same file
+4np4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4np4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4np4.cif,same file
+4o51,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4o51.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4o51.cif,same file
+4okv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4okv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4okv.cif,same file
+4ot1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ot1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ot1.cif,same file
+4p3c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4p3c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4p3c.cif,same file
+4rdq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4rdq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4rdq.cif,same file
+4tuk,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4tuk.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4tuk.cif,same file
+4tvs,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4tvs.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4tvs.cif,same file
+4w2q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4w2q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4w2q.cif,same file
+4w6x,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4w6x.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4w6x.cif,same file
+4xhj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4xhj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4xhj.cif,same file
+4y7m,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4y7m.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4y7m.cif,same file
+4ypg,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ypg.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4ypg.cif,same file
+4yr6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4yr6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4yr6.cif,same file
+4zto,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4zto.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/4zto.cif,same file
+5bo1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5bo1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5bo1.cif,same file
+5c0n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5c0n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5c0n.cif,same file
+5dfw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5dfw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5dfw.cif,same file
+5dmj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5dmj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5dmj.cif,same file
+5e7f,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5e7f.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5e7f.cif,same file
+5e8e,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5e8e.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5e8e.cif,same file
+5ea0,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5ea0.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5ea0.cif,same file
+5epm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5epm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5epm.cif,same file
+5gir,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5gir.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5gir.cif,same file
+5h35,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5h35.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5h35.cif,same file
+5jz7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5jz7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5jz7.cif,same file
+5l0q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5l0q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5l0q.cif,same file
+5ldn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5ldn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5ldn.cif,same file
+5lsp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5lsp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5lsp.cif,same file
+5lwf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5lwf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5lwf.cif,same file
+5m94,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5m94.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5m94.cif,same file
+5mhr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mhr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mhr.cif,same file
+5mp1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mp1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mp1.cif,same file
+5mwn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mwn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5mwn.cif,same file
+5npj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5npj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5npj.cif,same file
+5uea,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5uea.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5uea.cif,same file
+5usf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5usf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5usf.cif,same file
+5vob,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5vob.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5vob.cif,same file
+5vxk,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5vxk.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5vxk.cif,same file
+5wk3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5wk3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5wk3.cif,same file
+5xcv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5xcv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/5xcv.cif,same file
+6ba5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ba5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ba5.cif,same file
+6bfs,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6bfs.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6bfs.cif,same file
+6cw3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6cw3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6cw3.cif,same file
+6dca,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6dca.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6dca.cif,same file
+6ddr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ddr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ddr.cif,same file
+6ey6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ey6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ey6.cif,same file
+6fy3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6fy3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6fy3.cif,same file
+6gv1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6gv1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6gv1.cif,same file
+6gv4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6gv4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6gv4.cif,same file
+6h02,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6h02.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6h02.cif,same file
+6h3u,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6h3u.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6h3u.cif,same file
+6hga,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6hga.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6hga.cif,same file
+6i8g,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6i8g.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6i8g.cif,same file
+6ikm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ikm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ikm.cif,same file
+6j5f,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6j5f.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6j5f.cif,same file
+6jhs,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6jhs.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6jhs.cif,same file
+6ktr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ktr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ktr.cif,same file
+6lyn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6lyn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6lyn.cif,same file
+6obd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6obd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6obd.cif,same file
+6oq7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6oq7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6oq7.cif,same file
+6otc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6otc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6otc.cif,same file
+6pi7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6pi7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6pi7.cif,same file
+6plh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6plh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6plh.cif,same file
+6qv1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6qv1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6qv1.cif,same file
+6s3d,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6s3d.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6s3d.cif,same file
+6s3t,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6s3t.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6s3t.cif,same file
+6sge,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6sge.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6sge.cif,same file
+6umg,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6umg.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6umg.cif,same file
+6vgr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vgr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vgr.cif,same file
+6vjt,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vjt.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vjt.cif,same file
+6vx4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vx4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6vx4.cif,same file
+6wmw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6wmw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6wmw.cif,same file
+6ww5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ww5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6ww5.cif,same file
+6xxv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6xxv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6xxv.cif,same file
+6z6v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6z6v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6z6v.cif,same file
+6zg3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6zg3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6zg3.cif,same file
+6zvf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6zvf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/6zvf.cif,same file
+7a4y,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7a4y.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7a4y.cif,same file
+7a6o,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7a6o.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7a6o.cif,same file
+7ahu,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ahu.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ahu.cif,same file
+7cn2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7cn2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7cn2.cif,same file
+7dm2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7dm2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7dm2.cif,same file
+7e72,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7e72.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7e72.cif,same file
+7fgr,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7fgr.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7fgr.cif,same file
+7joo,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7joo.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7joo.cif,same file
+7k75,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7k75.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7k75.cif,same file
+7k7i,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7k7i.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7k7i.cif,same file
+7kq7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7kq7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7kq7.cif,same file
+7kzz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7kzz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7kzz.cif,same file
+7ley,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ley.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ley.cif,same file
+7lki,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7lki.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7lki.cif,same file
+7n0a,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7n0a.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7n0a.cif,same file
+7nw3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7nw3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7nw3.cif,same file
+7o2z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7o2z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7o2z.cif,same file
+7p2d,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7p2d.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7p2d.cif,same file
+7pa7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7pa7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7pa7.cif,same file
+7q4q,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7q4q.cif,/home/ebrahim/tts_abag/extra_training/val_refs/7q4q.cif,scorer used a different file from refs/
+7qia,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7qia.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7qia.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7qia.cif,different units used DIFFERENT references
+7qu1,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7qu1.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/7qu1.cif,scorer used a different file from refs/
+7qu2,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7qu2.cif,/home/ebrahim/tts_abag/extra_training/val_refs/7qu2.cif,scorer used a different file from refs/
+7quh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7quh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7quh.cif,same file
+7r58,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7r58.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7r58.cif,same file
+7rly,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rly.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rly.cif,same file
+7rm0,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rm0.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rm0.cif,same file
+7rnn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rnn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rnn.cif,same file
+7rpu,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rpu.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rpu.cif,same file
+7rt9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rt9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7rt9.cif,same file
+7s13,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s13.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s13.cif,same file
+7s2r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s2r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s2r.cif,same file
+7s4g,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s4g.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7s4g.cif,same file
+7sbd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sbd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sbd.cif,same file
+7sfw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sfw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sfw.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7sfw.cif,different units used DIFFERENT references
+7shy,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7shy.cif,/home/ebrahim/tts_abag/extra_training/val_refs/7shy.cif,scorer used a different file from refs/
+7shz,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7shz.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7shz.cif,same file
+7si0,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7si0.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/7si0.cif,scorer used a different file from refs/
+7sjp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sjp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sjp.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7sjp.cif,different units used DIFFERENT references
+7sk4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk4.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7sk4.cif,different units used DIFFERENT references
+7sk7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk7.cif,same file
+7sk8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7sk8.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7sk8.cif,different units used DIFFERENT references
+7sqw,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7sqw.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/7sqw.cif,scorer used a different file from refs/
+7stf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7stf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7stf.cif,same file
+7su0,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7su0.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7su0.cif,same file
+7t0w,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t0w.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t0w.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7t0w.cif,different units used DIFFERENT references
+7t2p,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7t2p.cif,/home/ebrahim/tts_abag/extra_training/val_refs/7t2p.cif,scorer used a different file from refs/
+7t86,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t86.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t86.cif,same file
+7t8w,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t8w.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7t8w.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7t8w.cif,different units used DIFFERENT references
+7th2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7th2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7th2.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7th2.cif,different units used DIFFERENT references
+7tr4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7tr4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7tr4.cif,same file
+7tzh,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7tzh.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7tzh.cif,same file
+7u8c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7u8c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7u8c.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7u8c.cif,different units used DIFFERENT references
+7uds,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uds.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uds.cif,same file
+7ugq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ugq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7ugq.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7ugq.cif,different units used DIFFERENT references
+7uia,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uia.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uia.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7uia.cif,different units used DIFFERENT references
+7uie,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uie.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uie.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7uie.cif,different units used DIFFERENT references
+7uvf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uvf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7uvf.cif,same file
+7w71,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7w71.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7w71.cif,same file
+7wsi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7wsi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7wsi.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7wsi.cif,different units used DIFFERENT references
+7xy8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7xy8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7xy8.cif,same file
+7y3j,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7y3j.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7y3j.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7y3j.cif,different units used DIFFERENT references
+7y8j,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7y8j.cif,/home/ebrahim/tts_abag/extra_training/val_refs/7y8j.cif,scorer used a different file from refs/
+7yi6,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7yi6.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7yi6.cif,same file
+7yix,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yix.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yix.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7yix.cif,different units used DIFFERENT references
+7yru,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yru.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yru.cif,same file
+7yzj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yzj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7yzj.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7yzj.cif,different units used DIFFERENT references
+7zk1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zk1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zk1.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7zk1.cif,different units used DIFFERENT references
+7zkw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zkw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zkw.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7zkw.cif,different units used DIFFERENT references
+7zmk,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7zmk.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/7zmk.cif,scorer used a different file from refs/
+7zmm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zmm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zmm.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7zmm.cif,different units used DIFFERENT references
+7zmv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zmv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zmv.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7zmv.cif,different units used DIFFERENT references
+7zra,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/7zra.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/7zra.cif,scorer used a different file from refs/
+7zyi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zyi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/7zyi.cif|/home/ebrahim/tts_abag/extra_training/train_refs/7zyi.cif,different units used DIFFERENT references
+8ag1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ag1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ag1.cif,same file
+8apy,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8apy.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8apy.cif,scorer used a different file from refs/
+8b8i,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8b8i.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8b8i.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8b8i.cif,different units used DIFFERENT references
+8bbh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8bbh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8bbh.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8bbh.cif,different units used DIFFERENT references
+8cdd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cdd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cdd.cif,same file
+8ce4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ce4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ce4.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ce4.cif,different units used DIFFERENT references
+8ci1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ci1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ci1.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ci1.cif,different units used DIFFERENT references
+8cz5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cz5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cz5.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8cz5.cif,different units used DIFFERENT references
+8cz8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cz8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8cz8.cif,same file
+8dcn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dcn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dcn.cif,same file
+8der,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8der.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8der.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8der.cif,different units used DIFFERENT references
+8df1,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8df1.cif,/home/ebrahim/tts_abag/extra_training/val_refs/8df1.cif,scorer used a different file from refs/
+8dfg,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dfg.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dfg.cif,same file
+8dfh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dfh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dfh.cif,same file
+8dgw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dgw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dgw.cif,same file
+8ds5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ds5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ds5.cif,same file
+8ds7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ds7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ds7.cif,same file
+8dv6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dv6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dv6.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8dv6.cif,different units used DIFFERENT references
+8dwo,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dwo.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dwo.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8dwo.cif,different units used DIFFERENT references
+8dww,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dww.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dww.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8dww.cif,different units used DIFFERENT references
+8dzv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dzv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8dzv.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8dzv.cif,different units used DIFFERENT references
+8e6j,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8e6j.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8e6j.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8e6j.cif,different units used DIFFERENT references
+8e6k,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8e6k.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8e6k.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8e6k.cif,different units used DIFFERENT references
+8ebp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ebp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ebp.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ebp.cif,different units used DIFFERENT references
+8ee8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ee8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ee8.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ee8.cif,different units used DIFFERENT references
+8eed,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eed.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eed.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8eed.cif,different units used DIFFERENT references
+8eeu,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eeu.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eeu.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8eeu.cif,different units used DIFFERENT references
+8eli,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eli.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8eli.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8eli.cif,different units used DIFFERENT references
+8ez3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez3.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ez3.cif,different units used DIFFERENT references
+8ez7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez7.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ez7.cif,different units used DIFFERENT references
+8ez8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ez8.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ez8.cif,different units used DIFFERENT references
+8f7z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8f7z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8f7z.cif,same file
+8fja,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8fja.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8fja.cif,same file
+8g30,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g30.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g30.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g30.cif,different units used DIFFERENT references
+8g3n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3n.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3n.cif,different units used DIFFERENT references
+8g3p,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3p.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3p.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3p.cif,different units used DIFFERENT references
+8g3q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3q.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3q.cif,different units used DIFFERENT references
+8g3r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3r.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3r.cif,different units used DIFFERENT references
+8g3v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3v.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3v.cif,different units used DIFFERENT references
+8g3z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g3z.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8g3z.cif,different units used DIFFERENT references
+8g8n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g8n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8g8n.cif,same file
+8gat,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8gat.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8gat.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8gat.cif,different units used DIFFERENT references
+8gq1,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8gq1.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8gq1.cif,same file
+8h3c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8h3c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8h3c.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8h3c.cif,different units used DIFFERENT references
+8h63,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8h63.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8h63.cif,same file
+8h8q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8h8q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8h8q.cif,same file
+8hbj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hbj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hbj.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8hbj.cif,different units used DIFFERENT references
+8hrx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hrx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hrx.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8hrx.cif,different units used DIFFERENT references
+8hry,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hry.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hry.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8hry.cif,different units used DIFFERENT references
+8hs2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hs2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8hs2.cif,same file
+8ib1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ib1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ib1.cif,same file
+8ja5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ja5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ja5.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ja5.cif,different units used DIFFERENT references
+8jgb,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jgb.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jgb.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jgb.cif,different units used DIFFERENT references
+8jkf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jkf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jkf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jkf.cif,different units used DIFFERENT references
+8jkh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jkh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jkh.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jkh.cif,different units used DIFFERENT references
+8jn1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jn1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jn1.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jn1.cif,different units used DIFFERENT references
+8jn4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jn4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jn4.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jn4.cif,different units used DIFFERENT references
+8jqm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqm.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jqm.cif,different units used DIFFERENT references
+8jqn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqn.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jqn.cif,different units used DIFFERENT references
+8jqs,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqs.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jqs.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8jqs.cif,different units used DIFFERENT references
+8jyq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jyq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8jyq.cif,same file
+8k33,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k33.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k33.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8k33.cif,different units used DIFFERENT references
+8k3a,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k3a.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k3a.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8k3a.cif,different units used DIFFERENT references
+8k3c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k3c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8k3c.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8k3c.cif,different units used DIFFERENT references
+8og0,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8og0.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8og0.cif,same file
+8omz,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8omz.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8omz.cif|/home/ebrahim/tts_abag/extra_training/val_refs/8omz.cif,different units used DIFFERENT references
+8oxx,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8oxx.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8oxx.cif,same file
+8p12,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8p12.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8p12.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8p12.cif,different units used DIFFERENT references
+8pij,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8pij.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8pij.cif,same file
+8piz,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8piz.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8piz.cif,scorer used a different file from refs/
+8pjp,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8pjp.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8pjp.cif,scorer used a different file from refs/
+8pnu,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pnu.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pnu.cif,same file
+8pnv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pnv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pnv.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8pnv.cif,different units used DIFFERENT references
+8pww,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pww.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8pww.cif,same file
+8q7o,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8q7o.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8q7o.cif,same file
+8qz6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8qz6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8qz6.cif,same file
+8qz7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8qz7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8qz7.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8qz7.cif,different units used DIFFERENT references
+8r9y,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8r9y.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8r9y.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8r9y.cif,different units used DIFFERENT references
+8r9z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8r9z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8r9z.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8r9z.cif,different units used DIFFERENT references
+8rmo,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rmo.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rmo.cif,same file
+8rqf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rqf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rqf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8rqf.cif,different units used DIFFERENT references
+8rwb,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8rwb.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8rwb.cif,same file
+8rwf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rwf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8rwf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8rwf.cif,different units used DIFFERENT references
+8s6k,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s6k.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s6k.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8s6k.cif,different units used DIFFERENT references
+8s6v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s6v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s6v.cif,same file
+8s73,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s73.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8s73.cif,same file
+8sau,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8sau.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8sau.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8sau.cif,different units used DIFFERENT references
+8saw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8saw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8saw.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8saw.cif,different units used DIFFERENT references
+8sb2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8sb2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8sb2.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8sb2.cif,different units used DIFFERENT references
+8t03,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t03.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t03.cif,same file
+8t04,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t04.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8t04.cif|/home/ebrahim/tts_abag/extra_training/val_refs/8t04.cif,different units used DIFFERENT references
+8t05,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t05.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8t05.cif|/home/ebrahim/tts_abag/extra_training/val_refs/8t05.cif,different units used DIFFERENT references
+8t06,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t06.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8t06.cif,scorer used a different file from refs/
+8t07,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t07.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8t07.cif,same file
+8t7a,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8t7a.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8t7a.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8t7a.cif,different units used DIFFERENT references
+8tbq,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8tbq.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8tbq.cif,same file
+8tea,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tea.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tea.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tea.cif,different units used DIFFERENT references
+8tfh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tfh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tfh.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tfh.cif,different units used DIFFERENT references
+8thz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8thz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8thz.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8thz.cif,different units used DIFFERENT references
+8tnn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tnn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tnn.cif,same file
+8tnt,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tnt.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tnt.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tnt.cif,different units used DIFFERENT references
+8tq5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tq5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tq5.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tq5.cif,different units used DIFFERENT references
+8tq9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tq9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tq9.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tq9.cif,different units used DIFFERENT references
+8tui,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tui.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8tui.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8tui.cif,different units used DIFFERENT references
+8tuz,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8tuz.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8tuz.cif,same file
+8u1q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u1q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u1q.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8u1q.cif,different units used DIFFERENT references
+8u4q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u4q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u4q.cif,same file
+8u4s,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u4s.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8u4s.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8u4s.cif,different units used DIFFERENT references
+8ulf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ulf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ulf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ulf.cif,different units used DIFFERENT references
+8us8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8us8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8us8.cif,same file
+8ut2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ut2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8ut2.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8ut2.cif,different units used DIFFERENT references
+8v52,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8v52.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8v52.cif,same file
+8v8f,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8v8f.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8v8f.cif,same file
+8v91,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8v91.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8v91.cif,same file
+8v9d,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8v9d.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8v9d.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8v9d.cif,different units used DIFFERENT references
+8vgl,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vgl.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vgl.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8vgl.cif,different units used DIFFERENT references
+8vgm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vgm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vgm.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8vgm.cif,different units used DIFFERENT references
+8vr9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vr9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vr9.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8vr9.cif,different units used DIFFERENT references
+8vra,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vra.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vra.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8vra.cif,different units used DIFFERENT references
+8vwe,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vwe.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vwe.cif,same file
+8vy9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vy9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8vy9.cif,same file
+8w0y,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w0y.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w0y.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8w0y.cif,different units used DIFFERENT references
+8w2e,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w2e.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w2e.cif,same file
+8w9j,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w9j.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8w9j.cif,same file
+8weo,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8weo.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8weo.cif,same file
+8wnp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8wnp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8wnp.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8wnp.cif,different units used DIFFERENT references
+8xcd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8xcd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8xcd.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8xcd.cif,different units used DIFFERENT references
+8xqj,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8xqj.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8xqj.cif,scorer used a different file from refs/
+8xs1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8xs1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8xs1.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8xs1.cif,different units used DIFFERENT references
+8y0q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y0q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y0q.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y0q.cif,different units used DIFFERENT references
+8y0r,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y0r.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y0r.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y0r.cif,different units used DIFFERENT references
+8y31,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8y31.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8y31.cif|/home/ebrahim/tts_abag/extra_training/val_refs/8y31.cif,different units used DIFFERENT references
+8y3h,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3h.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3h.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y3h.cif,different units used DIFFERENT references
+8y3k,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3k.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3k.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y3k.cif,different units used DIFFERENT references
+8y3u,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3u.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y3u.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y3u.cif,different units used DIFFERENT references
+8y4w,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y4w.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y4w.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8y4w.cif,different units used DIFFERENT references
+8y4x,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y4x.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8y4x.cif,same file
+8ya0,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8ya0.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8ya0.cif,same file
+8yaf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yaf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yaf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8yaf.cif,different units used DIFFERENT references
+8yj8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yj8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yj8.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8yj8.cif,different units used DIFFERENT references
+8yvl,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yvl.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yvl.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8yvl.cif,different units used DIFFERENT references
+8yvm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yvm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yvm.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8yvm.cif,different units used DIFFERENT references
+8yx9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yx9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8yx9.cif,same file
+8yyz,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8yyz.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8yyz.cif,same file
+8z2v,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z2v.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z2v.cif,same file
+8z39,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z39.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z39.cif,same file
+8z3a,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z3a.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z3a.cif,same file
+8z74,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z74.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/8z74.cif,scorer used a different file from refs/
+8z7j,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z7j.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/8z7j.cif,same file
+8znz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8znz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8znz.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8znz.cif,different units used DIFFERENT references
+8zre,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zre.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zre.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8zre.cif,different units used DIFFERENT references
+8zyt,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zyt.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zyt.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8zyt.cif,different units used DIFFERENT references
+8zyx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zyx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/8zyx.cif|/home/ebrahim/tts_abag/extra_training/train_refs/8zyx.cif,different units used DIFFERENT references
+9awe,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9awe.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9awe.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9awe.cif,different units used DIFFERENT references
+9b2c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9b2c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9b2c.cif,same file
+9b6o,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9b6o.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9b6o.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9b6o.cif,different units used DIFFERENT references
+9ba0,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ba0.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ba0.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9ba0.cif,different units used DIFFERENT references
+9bbn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bbn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bbn.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9bbn.cif,different units used DIFFERENT references
+9bia,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bia.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bia.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9bia.cif,different units used DIFFERENT references
+9blx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9blx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9blx.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9blx.cif,different units used DIFFERENT references
+9bn7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bn7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bn7.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9bn7.cif,different units used DIFFERENT references
+9bns,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bns.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9bns.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9bns.cif,different units used DIFFERENT references
+9bx7,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9bx7.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9bx7.cif,same file
+9c7x,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9c7x.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9c7x.cif,scorer used a different file from refs/
+9ccs,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ccs.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ccs.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9ccs.cif,different units used DIFFERENT references
+9cct,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cct.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cct.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cct.cif,different units used DIFFERENT references
+9cfa,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cfa.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cfa.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cfa.cif,different units used DIFFERENT references
+9cfd,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9cfd.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9cfd.cif,same file
+9clp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9clp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9clp.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9clp.cif,different units used DIFFERENT references
+9cn2,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9cn2.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9cn2.cif,same file
+9cq8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cq8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cq8.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cq8.cif,different units used DIFFERENT references
+9cqa,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cqa.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cqa.cif,same file
+9cqb,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cqb.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cqb.cif,same file
+9cql,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cql.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cql.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cql.cif,different units used DIFFERENT references
+9ctu,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ctu.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ctu.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9ctu.cif,different units used DIFFERENT references
+9cye,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cye.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cye.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cye.cif,different units used DIFFERENT references
+9cyf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyf.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cyf.cif,different units used DIFFERENT references
+9cyh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyh.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cyh.cif,different units used DIFFERENT references
+9cyi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9cyi.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9cyi.cif,different units used DIFFERENT references
+9d72,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9d72.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9d72.cif,same file
+9dbo,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9dbo.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9dbo.cif,same file
+9df0,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9df0.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9df0.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9df0.cif,different units used DIFFERENT references
+9dh2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dh2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dh2.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9dh2.cif,different units used DIFFERENT references
+9djw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9djw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9djw.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9djw.cif,different units used DIFFERENT references
+9dl0,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9dl0.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9dl0.cif,same file
+9dpc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dpc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dpc.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9dpc.cif,different units used DIFFERENT references
+9dz4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dz4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9dz4.cif|/home/ebrahim/tts_abag/extra_training/train_refs/9dz4.cif,different units used DIFFERENT references
+9e3l,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e3l.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e3l.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9e3l.cif,different units used DIFFERENT references
+9e60,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e60.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e60.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9e60.cif,different units used DIFFERENT references
+9e6k,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9e6k.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9e6k.cif|/home/ebrahim/tts_abag/extra_training/val_refs/9e6k.cif,different units used DIFFERENT references
+9e7l,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e7l.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e7l.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9e7l.cif,different units used DIFFERENT references
+9e7x,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e7x.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e7x.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9e7x.cif,different units used DIFFERENT references
+9e89,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e89.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9e89.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9e89.cif,different units used DIFFERENT references
+9eg6,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9eg6.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9eg6.cif,scorer used a different file from refs/
+9egn,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9egn.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9egn.cif|/home/ebrahim/tts_abag/extra_training/val_refs/9egn.cif,different units used DIFFERENT references
+9ejz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ejz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ejz.cif,same file
+9ena,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ena.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ena.cif,same file
+9ezi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ezi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ezi.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9ezi.cif,different units used DIFFERENT references
+9ezw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ezw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ezw.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9ezw.cif,different units used DIFFERENT references
+9f1i,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9f1i.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9f1i.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9f1i.cif,different units used DIFFERENT references
+9f91,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9f91.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9f91.cif,same file
+9fg1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fg1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fg1.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9fg1.cif,different units used DIFFERENT references
+9fgy,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fgy.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9fgy.cif,scorer used a different file from refs/
+9fvb,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fvb.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9fvb.cif|/home/ebrahim/tts_abag/extra_training/val_refs/9fvb.cif,different units used DIFFERENT references
+9fvc,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fvc.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fvc.cif,same file
+9fve,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fve.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9fve.cif,scorer used a different file from refs/
+9fww,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fww.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9fww.cif,same file
+9fzc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzc.cif|/home/ebrahim/tts_abag/extra_training/training/refs/9fzc.cif,different units used DIFFERENT references
+9fzd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzd.cif,same file
+9fzq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9fzq.cif,same file
+9g13,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9g13.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9g13.cif,same file
+9ghi,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ghi.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ghi.cif,same file
+9ghj,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ghj.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ghj.cif,same file
+9gvn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9gvn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9gvn.cif,same file
+9hls,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hls.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hls.cif,same file
+9hng,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hng.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hng.cif,same file
+9ho4,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ho4.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ho4.cif,same file
+9hud,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hud.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hud.cif,same file
+9hvi,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9hvi.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9hvi.cif,same file
+9hvk,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9hvk.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9hvk.cif,same file
+9hzj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hzj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hzj.cif,same file
+9hzk,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hzk.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9hzk.cif,same file
+9i5n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9i5n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9i5n.cif,same file
+9iar,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iar.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iar.cif,same file
+9ima,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ima.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9ima.cif,scorer used a different file from refs/
+9iut,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iut.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iut.cif,same file
+9iz9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iz9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9iz9.cif,same file
+9j3n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9j3n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9j3n.cif,same file
+9j4c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9j4c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9j4c.cif,same file
+9jbq,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9jbq.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9jbq.cif,same file
+9js7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9js7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9js7.cif,same file
+9kod,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9kod.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9kod.cif,same file
+9l8z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9l8z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9l8z.cif,same file
+9lbw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lbw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lbw.cif,same file
+9lme,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9lme.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9lme.cif,scorer used a different file from refs/
+9lrh,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lrh.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lrh.cif,same file
+9lsi,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lsi.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lsi.cif,same file
+9lsj,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lsj.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9lsj.cif,same file
+9md2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md2.cif,same file
+9md3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md3.cif,same file
+9md4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md4.cif,same file
+9md5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md5.cif,same file
+9md6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9md6.cif,same file
+9me5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9me5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9me5.cif,same file
+9mfg,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mfg.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9mfg.cif|/home/ebrahim/tts_abag/extra_training/val_refs/9mfg.cif,different units used DIFFERENT references
+9mi6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mi6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mi6.cif,same file
+9mic,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mic.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mic.cif,same file
+9mmj,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mmj.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mmj.cif,same file
+9mpz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mpz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mpz.cif,same file
+9mq0,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mq0.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9mq0.cif,same file
+9msc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9msc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9msc.cif,same file
+9mz6,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mz6.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mz6.cif,same file
+9mz7,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mz7.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9mz7.cif,same file
+9npt,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9npt.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9npt.cif,same file
+9nr6,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9nr6.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9nr6.cif,scorer used a different file from refs/
+9nsd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nsd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nsd.cif,same file
+9nw4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw4.cif,same file
+9nw6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw6.cif,same file
+9nw7,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw7.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw7.cif,same file
+9nw8,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw8.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw8.cif,same file
+9nw9,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw9.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9nw9.cif,same file
+9o3d,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o3d.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o3d.cif,same file
+9o4n,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4n.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4n.cif,same file
+9o4o,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4o.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4o.cif,same file
+9o4p,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4p.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4p.cif,same file
+9o4q,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4q.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9o4q.cif,same file
+9oaq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oaq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oaq.cif,same file
+9oar,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oar.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oar.cif,same file
+9oas,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oas.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oas.cif,same file
+9ofo,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ofo.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ofo.cif,same file
+9ofp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ofp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ofp.cif,same file
+9oqd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oqd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9oqd.cif,same file
+9osx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9osx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9osx.cif,same file
+9owf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9owf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9owf.cif,same file
+9p1v,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p1v.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p1v.cif,same file
+9p4c,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p4c.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p4c.cif,same file
+9p4f,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p4f.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9p4f.cif,same file
+9pix,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pix.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pix.cif,same file
+9pkc,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkc.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkc.cif,same file
+9pkf,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkf.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkf.cif,same file
+9pkv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pkv.cif,same file
+9pwn,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pwn.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9pwn.cif,same file
+9q1l,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9q1l.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9q1l.cif,same file
+9q26,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q26.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q26.cif,same file
+9q5m,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q5m.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q5m.cif,same file
+9q69,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q69.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9q69.cif,same file
+9qqe,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qqe.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qqe.cif,same file
+9qqn,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9qqn.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9qqn.cif,same file
+9qrv,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9qrv.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9qrv.cif|/home/ebrahim/tts_abag/extra_training/val_refs/9qrv.cif,different units used DIFFERENT references
+9qt3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qt3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qt3.cif,same file
+9qto,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qto.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9qto.cif,same file
+9r19,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9r19.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9r19.cif,same file
+9rmk,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9rmk.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9rmk.cif,same file
+9rye,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9rye.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9rye.cif,scorer used a different file from refs/
+9ryf,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9ryf.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9ryf.cif,scorer used a different file from refs/
+9shd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9shd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9shd.cif,same file
+9slq,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9slq.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9slq.cif,same file
+9t5z,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9t5z.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9t5z.cif,same file
+9tuz,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9tuz.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9tuz.cif,same file
+9uax,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9uax.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9uax.cif,same file
+9ub1,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ub1.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ub1.cif,same file
+9ull,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ull.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ull.cif,same file
+9ulm,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ulm.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ulm.cif,same file
+9ulp,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ulp.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ulp.cif,same file
+9vaw,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vaw.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vaw.cif,same file
+9vb4,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vb4.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vb4.cif,same file
+9vca,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9vca.cif,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9vca.cif,same file
+9vl2,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vl2.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vl2.cif,same file
+9vso,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vso.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vso.cif,same file
+9vx3,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vx3.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9vx3.cif,same file
+9wsv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9wsv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9wsv.cif,same file
+9x5w,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x5w.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x5w.cif,same file
+9x5x,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x5x.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x5x.cif,same file
+9x61,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x61.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9x61.cif,same file
+9xzx,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9xzx.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9xzx.cif,same file
+9y7n,/home/ebrahim/confidence_recalibration/extra_training/validation/refs/9y7n.cif,/home/ebrahim/tts_abag/extra_training/val2_refs/9y7n.cif,scorer used a different file from refs/
+9yio,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yio.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yio.cif,same file
+9yq6,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yq6.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yq6.cif,same file
+9ytd,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ytd.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9ytd.cif,same file
+9yts,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yts.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yts.cif,same file
+9yxv,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yxv.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9yxv.cif,same file
+9z3b,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9z3b.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9z3b.cif,same file
+9zb5,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9zb5.cif,/home/ebrahim/confidence_recalibration/extra_training/training/refs/9zb5.cif,same file

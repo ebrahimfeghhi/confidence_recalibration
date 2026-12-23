@@ -1,0 +1,301 @@
+cohort,split,structure,interface,seed,pose,model_pair,pair_source,dockq,iptm
+Diverse DockQ,train,5xcv,5xcv_BC,500008,0,B+C,ost,0.924,0.8557
+Diverse DockQ,train,5xcv,5xcv_BC,500008,1,B+C,ost,0.942,0.853
+Diverse DockQ,train,5xcv,5xcv_BC,500008,2,B+C,ost,0.007,0.6709
+Diverse DockQ,train,5xcv,5xcv_BC,500008,3,B+C,ost,0.009,0.6978
+Diverse DockQ,train,5xcv,5xcv_BC,500008,4,B+C,ost,0.008,0.6861
+Diverse DockQ,train,5xcv,5xcv_BC,500008,100,B+C,regen,0.911,0.85544
+Diverse DockQ,train,5xcv,5xcv_BC,500008,101,B+C,regen,0.933,0.853929
+Diverse DockQ,train,5xcv,5xcv_BC,500008,102,B+C,regen,0.008,0.685746
+Diverse DockQ,train,5xcv,5xcv_BC,500008,103,B+C,regen,0.901,0.85605
+Diverse DockQ,train,5xcv,5xcv_BC,500008,104,B+C,regen,0.924,0.854978
+Diverse DockQ,train,5xcv,5xcv_BC,500008,105,B+C,regen,0.005,0.625949
+Diverse DockQ,train,5xcv,5xcv_BC,500008,106,B+C,regen,0.914,0.854298
+Diverse DockQ,train,5xcv,5xcv_BC,500008,107,B+C,regen,0.957,0.852951
+Diverse DockQ,train,5xcv,5xcv_BC,500008,108,B+C,regen,0.008,0.685786
+Diverse DockQ,train,5xcv,5xcv_BC,500008,109,B+C,regen,0.926,0.854199
+Diverse DockQ,train,2vyr,2vyr_BG,500000,0,A+C,ost,0.722,0.3601
+Diverse DockQ,train,2vyr,2vyr_BG,500000,1,A+C,ost,0.021,0.2739
+Diverse DockQ,train,2vyr,2vyr_BG,500000,2,A+C,ost,0.019,0.2721
+Diverse DockQ,train,2vyr,2vyr_BG,500000,3,A+C,ost,0.023,0.2717
+Diverse DockQ,train,2vyr,2vyr_BG,500000,4,A+C,ost,0.019,0.263
+Diverse DockQ,train,2vyr,2vyr_BG,500000,100,A+B,regen,0.028,0.79293
+Diverse DockQ,train,2vyr,2vyr_BG,500000,101,A+C,regen,0.698,0.796403
+Diverse DockQ,train,2vyr,2vyr_BG,500000,102,A+B,regen,0.028,0.792667
+Diverse DockQ,train,2vyr,2vyr_BG,500000,103,A+B,regen,0.028,0.793865
+Diverse DockQ,train,2vyr,2vyr_BG,500000,104,A+C,regen,0.043,0.794268
+Diverse DockQ,train,2vyr,2vyr_BG,500000,105,A+B,regen,0.028,0.790803
+Diverse DockQ,train,2vyr,2vyr_BG,500000,106,A+C,regen,0.97,0.796305
+Diverse DockQ,train,2vyr,2vyr_BG,500000,107,A+B,regen,0.028,0.79231
+Diverse DockQ,train,2vyr,2vyr_BG,500000,108,A+C,regen,0.696,0.795255
+Diverse DockQ,train,2vyr,2vyr_BG,500000,109,A+B,regen,0.027,0.791097
+Diverse DockQ,train,2p42,2p42_CD,500009,0,A+B,ost,0.951,0.2621
+Diverse DockQ,train,2p42,2p42_CD,500009,1,A+B,ost,0.348,0.2619
+Diverse DockQ,train,2p42,2p42_CD,500009,2,A+B,ost,0.925,0.2614
+Diverse DockQ,train,2p42,2p42_CD,500009,3,A+B,ost,0.958,0.2608
+Diverse DockQ,train,2p42,2p42_CD,500009,4,A+B,ost,0.109,0.2608
+Diverse DockQ,train,2p42,2p42_CD,500009,100,A+B,regen,0.195,0.266196
+Diverse DockQ,train,2p42,2p42_CD,500009,101,A+B,regen,0.115,0.280183
+Diverse DockQ,train,2p42,2p42_CD,500009,102,A+B,regen,0.164,0.281473
+Diverse DockQ,train,2p42,2p42_CD,500009,103,A+B,regen,0.068,0.284031
+Diverse DockQ,train,2p42,2p42_CD,500009,104,A+B,regen,0.182,0.267839
+Diverse DockQ,train,2p42,2p42_CD,500009,105,A+B,regen,0.163,0.285897
+Diverse DockQ,train,2p42,2p42_CD,500009,106,A+B,regen,0.01,0.329144
+Diverse DockQ,train,2p42,2p42_CD,500009,107,A+B,regen,0.939,0.263604
+Diverse DockQ,train,2p42,2p42_CD,500009,108,A+B,regen,0.11,0.259728
+Diverse DockQ,train,2p42,2p42_CD,500009,109,A+B,regen,0.279,0.271403
+Diverse DockQ,train,8tq5,8tq5_AE,500007,0,B+C,ost,0.888,0.3348
+Diverse DockQ,train,8tq5,8tq5_AE,500007,1,B+C,ost,0.896,0.332
+Diverse DockQ,train,8tq5,8tq5_AE,500007,2,B+C,ost,0.954,0.3334
+Diverse DockQ,train,8tq5,8tq5_AE,500007,3,B+C,ost,0.949,0.3324
+Diverse DockQ,train,8tq5,8tq5_AE,500007,4,B+C,ost,0.009,0.166
+Diverse DockQ,train,8tq5,8tq5_AE,500007,100,B+C,regen,0.943,0.335554
+Diverse DockQ,train,8tq5,8tq5_AE,500007,101,B+C,regen,0.018,0.175776
+Diverse DockQ,train,8tq5,8tq5_AE,500007,102,B+C,regen,0.897,0.333727
+Diverse DockQ,train,8tq5,8tq5_AE,500007,103,B+C,regen,0.886,0.332143
+Diverse DockQ,train,8tq5,8tq5_AE,500007,104,B+C,regen,0.854,0.334148
+Diverse DockQ,train,8tq5,8tq5_AE,500007,105,B+C,regen,0.93,0.332247
+Diverse DockQ,train,8tq5,8tq5_AE,500007,106,B+C,regen,0.92,0.333167
+Diverse DockQ,train,8tq5,8tq5_AE,500007,107,B+C,regen,0.895,0.33374
+Diverse DockQ,train,8tq5,8tq5_AE,500007,108,B+C,regen,0.015,0.188458
+Diverse DockQ,train,8tq5,8tq5_AE,500007,109,B+C,regen,0.015,0.163934
+Diverse DockQ,train,3b9k,3b9k_AD,500003,0,B+C,ost,0.032,0.3066
+Diverse DockQ,train,3b9k,3b9k_AD,500003,1,B+C,ost,0.034,0.305
+Diverse DockQ,train,3b9k,3b9k_AD,500003,2,B+C,ost,0.034,0.3011
+Diverse DockQ,train,3b9k,3b9k_AD,500003,3,B+C,ost,0.306,0.2871
+Diverse DockQ,train,3b9k,3b9k_AD,500003,4,B+C,ost,0.973,0.2668
+Diverse DockQ,train,3b9k,3b9k_AD,500003,100,B+C,regen,0.934,0.267716
+Diverse DockQ,train,3b9k,3b9k_AD,500003,101,B+C,regen,0.033,0.305788
+Diverse DockQ,train,3b9k,3b9k_AD,500003,102,B+C,regen,0.261,0.291313
+Diverse DockQ,train,3b9k,3b9k_AD,500003,103,B+C,regen,0.037,0.300451
+Diverse DockQ,train,3b9k,3b9k_AD,500003,104,B+C,regen,0.033,0.306186
+Diverse DockQ,train,3b9k,3b9k_AD,500003,105,B+C,regen,0.033,0.300851
+Diverse DockQ,train,3b9k,3b9k_AD,500003,106,B+C,regen,0.034,0.29973
+Diverse DockQ,train,3b9k,3b9k_AD,500003,107,B+C,regen,0.035,0.29814
+Diverse DockQ,train,3b9k,3b9k_AD,500003,108,B+C,regen,0.035,0.303909
+Diverse DockQ,train,3b9k,3b9k_AD,500003,109,B+C,regen,0.032,0.306274
+Diverse DockQ,train,3liz,3liz_AC,500006,0,A+C,ost,0.875,0.2225
+Diverse DockQ,train,3liz,3liz_AC,500006,1,A+C,ost,0.012,0.1755
+Diverse DockQ,train,3liz,3liz_AC,500006,2,A+C,ost,0.014,0.1689
+Diverse DockQ,train,3liz,3liz_AC,500006,3,A+C,ost,0.005,0.1683
+Diverse DockQ,train,3liz,3liz_AC,500006,4,A+C,ost,0.023,0.1531
+Diverse DockQ,train,3liz,3liz_AC,500006,100,A+C,regen,0.009,0.160421
+Diverse DockQ,train,3liz,3liz_AC,500006,101,A+C,regen,0.011,0.171705
+Diverse DockQ,train,3liz,3liz_AC,500006,102,A+C,regen,0.873,0.222198
+Diverse DockQ,train,3liz,3liz_AC,500006,103,A+C,regen,0.005,0.166986
+Diverse DockQ,train,3liz,3liz_AC,500006,104,A+C,regen,0.005,0.167069
+Diverse DockQ,train,3liz,3liz_AC,500006,105,A+C,regen,0.944,0.219991
+Diverse DockQ,train,3liz,3liz_AC,500006,106,A+C,regen,0.005,0.16635
+Diverse DockQ,train,3liz,3liz_AC,500006,107,A+C,regen,0.007,0.146466
+Diverse DockQ,train,3liz,3liz_AC,500006,108,A+C,regen,0.005,0.167096
+Diverse DockQ,train,3liz,3liz_AC,500006,109,A+C,regen,0.005,0.167281
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,0,B+C,ost,0.012,0.3502
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,1,B+C,ost,0.011,0.3428
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,2,B+C,ost,0.065,0.2797
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,3,B+C,ost,0.062,0.2763
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,4,B+C,ost,0.06,0.2678
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,100,B+C,regen,0.011,0.347732
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,101,B+C,regen,0.95,0.258554
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,102,B+C,regen,0.082,0.279897
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,103,B+C,regen,0.028,0.236555
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,104,B+C,regen,0.012,0.217207
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,105,B+C,regen,0.084,0.288531
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,106,B+C,regen,0.012,0.371521
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,107,B+C,regen,0.012,0.36491
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,108,B+C,regen,0.012,0.357363
+Diverse DockQ,val83,9jbq,9jbq_BC,400007,109,B+C,regen,0.077,0.265961
+Diverse DockQ,val83,8df1,8df1_CL,400007,0,B+C,ost,0.928,0.4088
+Diverse DockQ,val83,8df1,8df1_CL,400007,1,B+C,ost,0.918,0.408
+Diverse DockQ,val83,8df1,8df1_CL,400007,2,B+C,ost,0.877,0.4054
+Diverse DockQ,val83,8df1,8df1_CL,400007,3,B+C,ost,0.008,0.1605
+Diverse DockQ,val83,8df1,8df1_CL,400007,4,B+C,ost,0.009,0.1596
+Diverse DockQ,val83,8df1,8df1_CL,400007,100,B+C,regen,0.006,0.159394
+Diverse DockQ,val83,8df1,8df1_CL,400007,101,B+C,regen,0.881,0.405916
+Diverse DockQ,val83,8df1,8df1_CL,400007,102,B+C,regen,0.825,0.400938
+Diverse DockQ,val83,8df1,8df1_CL,400007,103,B+C,regen,0.004,0.159379
+Diverse DockQ,val83,8df1,8df1_CL,400007,104,B+C,regen,0.816,0.395071
+Diverse DockQ,val83,8df1,8df1_CL,400007,105,B+C,regen,0.933,0.408341
+Diverse DockQ,val83,8df1,8df1_CL,400007,106,B+C,regen,0.891,0.404857
+Diverse DockQ,val83,8df1,8df1_CL,400007,107,B+C,regen,0.892,0.406084
+Diverse DockQ,val83,8df1,8df1_CL,400007,108,B+C,regen,0.081,0.238554
+Diverse DockQ,val83,8df1,8df1_CL,400007,109,B+C,regen,0.868,0.406624
+Diverse DockQ,train,3ldb,3ldb_AC,500010,0,A+C,ost,0.007,0.2711
+Diverse DockQ,train,3ldb,3ldb_AC,500010,1,A+C,ost,0.836,0.2467
+Diverse DockQ,train,3ldb,3ldb_AC,500010,2,A+C,ost,0.867,0.2494
+Diverse DockQ,train,3ldb,3ldb_AC,500010,3,A+C,ost,0.867,0.247
+Diverse DockQ,train,3ldb,3ldb_AC,500010,4,A+C,ost,0.871,0.2447
+Diverse DockQ,train,3ldb,3ldb_AC,500010,100,A+C,regen,0.89,0.249264
+Diverse DockQ,train,3ldb,3ldb_AC,500010,101,A+C,regen,0.007,0.270598
+Diverse DockQ,train,3ldb,3ldb_AC,500010,102,A+C,regen,0.896,0.248808
+Diverse DockQ,train,3ldb,3ldb_AC,500010,103,A+C,regen,0.109,0.219003
+Diverse DockQ,train,3ldb,3ldb_AC,500010,104,A+C,regen,0.124,0.182095
+Diverse DockQ,train,3ldb,3ldb_AC,500010,105,A+C,regen,0.893,0.245947
+Diverse DockQ,train,3ldb,3ldb_AC,500010,106,A+C,regen,0.007,0.271888
+Diverse DockQ,train,3ldb,3ldb_AC,500010,107,A+C,regen,0.007,0.271997
+Diverse DockQ,train,3ldb,3ldb_AC,500010,108,A+C,regen,0.934,0.249766
+Diverse DockQ,train,3ldb,3ldb_AC,500010,109,A+C,regen,0.834,0.243603
+Diverse DockQ,train,3hi6,3hi6_AD,500007,0,B+C,ost,0.013,0.3621
+Diverse DockQ,train,3hi6,3hi6_AD,500007,1,B+C,ost,0.011,0.3519
+Diverse DockQ,train,3hi6,3hi6_AD,500007,2,B+C,ost,0.011,0.3491
+Diverse DockQ,train,3hi6,3hi6_AD,500007,3,B+C,ost,0.011,0.3515
+Diverse DockQ,train,3hi6,3hi6_AD,500007,4,B+C,ost,0.235,0.2446
+Diverse DockQ,train,3hi6,3hi6_AD,500007,100,B+C,regen,0.014,0.208505
+Diverse DockQ,train,3hi6,3hi6_AD,500007,101,B+C,regen,0.065,0.262154
+Diverse DockQ,train,3hi6,3hi6_AD,500007,102,B+C,regen,0.065,0.265254
+Diverse DockQ,train,3hi6,3hi6_AD,500007,103,B+C,regen,0.917,0.258666
+Diverse DockQ,train,3hi6,3hi6_AD,500007,104,B+C,regen,0.011,0.353305
+Diverse DockQ,train,3hi6,3hi6_AD,500007,105,B+C,regen,0.929,0.255063
+Diverse DockQ,train,3hi6,3hi6_AD,500007,106,B+C,regen,0.017,0.246284
+Diverse DockQ,train,3hi6,3hi6_AD,500007,107,B+C,regen,0.012,0.361289
+Diverse DockQ,train,3hi6,3hi6_AD,500007,108,B+C,regen,0.022,0.284936
+Diverse DockQ,train,3hi6,3hi6_AD,500007,109,B+C,regen,0.107,0.261017
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,0,B+D,ost,0.94,0.4745
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,1,B+D,ost,0.925,0.474
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,2,B+D,ost,0.939,0.4728
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,3,B+D,ost,0.835,0.4637
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,4,B+D,ost,0.8,0.462
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,100,B+D,regen,0.908,0.472603
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,101,B+D,regen,0.874,0.47003
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,102,B+D,regen,0.879,0.469129
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,103,B+D,regen,0.892,0.476896
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,104,B+D,regen,0.864,0.468058
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,105,B+D,regen,0.897,0.471285
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,106,B+D,regen,0.912,0.475071
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,107,B+D,regen,0.88,0.473425
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,108,B+D,regen,0.901,0.478866
+All DockQ ≥ 0.80,train,8fja,8fja_AE,500014,109,B+D,regen,0.911,0.471235
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,0,B+D,ost,0.858,0.7823
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,1,B+D,ost,0.857,0.7761
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,2,B+D,ost,0.815,0.776
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,3,B+D,ost,0.841,0.775
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,4,B+D,ost,0.811,0.7728
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,100,B+D,regen,0.822,0.774673
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,101,B+D,regen,0.804,0.7788
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,102,B+D,regen,0.846,0.776605
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,103,B+D,regen,0.803,0.775485
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,104,B+D,regen,0.875,0.77918
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,105,B+D,regen,0.827,0.773789
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,106,B+D,regen,0.857,0.777709
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,107,B+D,regen,0.844,0.777802
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,108,B+D,regen,0.859,0.778828
+All DockQ ≥ 0.80,train,7ahu,7ahu_CH,500010,109,B+D,regen,0.801,0.772304
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,0,A+C,ost,0.922,0.8839
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,1,A+C,ost,0.915,0.8861
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,2,A+C,ost,0.915,0.8861
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,3,A+C,ost,0.921,0.886
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,4,A+C,ost,0.926,0.8848
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,100,A+C,regen,0.916,0.883894
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,101,A+C,regen,0.912,0.888014
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,102,A+C,regen,0.915,0.884832
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,103,A+C,regen,0.901,0.885599
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,104,A+C,regen,0.905,0.885443
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,105,A+C,regen,0.915,0.886147
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,106,A+C,regen,0.904,0.884789
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,107,A+C,regen,0.912,0.887968
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,108,A+C,regen,0.912,0.88453
+All DockQ ≥ 0.80,train,6s3d,6s3d_CI,500011,109,A+C,regen,0.918,0.88465
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,0,A+C,ost,0.893,0.909
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,1,A+C,ost,0.89,0.9085
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,2,A+C,ost,0.887,0.9083
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,3,A+C,ost,0.892,0.9083
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,4,A+C,ost,0.884,0.9082
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,100,A+C,regen,0.89,0.90809
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,101,A+C,regen,0.885,0.908217
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,102,A+C,regen,0.889,0.90837
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,103,A+C,regen,0.876,0.907482
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,104,A+C,regen,0.888,0.907979
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,105,A+C,regen,0.891,0.907881
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,106,A+C,regen,0.899,0.90857
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,107,A+C,regen,0.896,0.908751
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,108,A+C,regen,0.902,0.908584
+All DockQ ≥ 0.80,train,8tfh,8tfh_BC,500013,109,A+C,regen,0.891,0.908307
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,0,A+C,ost,0.871,0.6815
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,1,A+C,ost,0.869,0.6738
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,2,A+C,ost,0.861,0.6738
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,3,A+C,ost,0.876,0.6807
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,4,A+C,ost,0.86,0.6718
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,100,A+C,regen,0.861,0.67408
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,101,A+C,regen,0.819,0.673789
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,102,A+C,regen,0.868,0.67874
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,103,A+C,regen,0.828,0.677442
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,104,A+C,regen,0.866,0.675689
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,105,A+C,regen,0.843,0.679251
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,106,A+C,regen,0.883,0.676364
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,107,A+C,regen,0.855,0.671388
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,108,A+C,regen,0.862,0.670654
+All DockQ ≥ 0.80,train,3nh7,3nh7_AC,500010,109,A+C,regen,0.844,0.670348
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,0,B+C,ost,0.874,0.7646
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,1,B+C,ost,0.872,0.764
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,2,B+C,ost,0.844,0.764
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,3,B+C,ost,0.865,0.7643
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,4,B+C,ost,0.872,0.7651
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,100,B+C,regen,0.831,0.76511
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,101,B+C,regen,0.861,0.763551
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,102,B+C,regen,0.835,0.76371
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,103,B+C,regen,0.86,0.764939
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,104,B+C,regen,0.896,0.765486
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,105,B+C,regen,0.863,0.763797
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,106,B+C,regen,0.868,0.764639
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,107,B+C,regen,0.848,0.763816
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,108,B+C,regen,0.891,0.765837
+All DockQ ≥ 0.80,train,8cdd,8cdd_BD,500004,109,B+C,regen,0.829,0.763171
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,0,B+C,ost,0.851,0.941
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,1,B+C,ost,0.825,0.9405
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,2,B+C,ost,0.83,0.9405
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,3,B+C,ost,0.802,0.9403
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,4,B+C,ost,0.829,0.9404
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,100,B+C,regen,0.843,0.940149
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,101,B+C,regen,0.834,0.940916
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,102,B+C,regen,0.874,0.940492
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,103,B+C,regen,0.811,0.940745
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,104,B+C,regen,0.863,0.940248
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,105,B+C,regen,0.832,0.940522
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,106,B+C,regen,0.857,0.94049
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,107,B+C,regen,0.846,0.940889
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,108,B+C,regen,0.808,0.940558
+All DockQ ≥ 0.80,val83,7shz,7shz_EI,400004,109,B+C,regen,0.834,0.940471
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,0,A+C,ost,0.835,0.7579
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,1,A+C,ost,0.844,0.7572
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,2,A+C,ost,0.821,0.7571
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,3,A+C,ost,0.844,0.7573
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,4,A+C,ost,0.827,0.7562
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,100,A+C,regen,0.827,0.755282
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,101,A+C,regen,0.818,0.757451
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,102,A+C,regen,0.839,0.756935
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,103,A+C,regen,0.824,0.753945
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,104,A+C,regen,0.834,0.756315
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,105,A+C,regen,0.839,0.757434
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,106,A+C,regen,0.834,0.755916
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,107,A+C,regen,0.852,0.758045
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,108,A+C,regen,0.834,0.758404
+All DockQ ≥ 0.80,val83,8y31,8y31_BE,400020,109,A+C,regen,0.842,0.757469
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,0,A+C,ost,0.913,0.6413
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,1,A+C,ost,0.948,0.642
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,2,A+C,ost,0.954,0.6387
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,3,A+C,ost,0.959,0.6358
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,4,A+C,ost,0.953,0.6313
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,100,A+C,regen,0.953,0.706379
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,101,A+C,regen,0.976,0.702912
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,102,A+C,regen,0.964,0.702883
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,103,A+C,regen,0.951,0.701323
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,104,A+C,regen,0.956,0.702909
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,105,A+C,regen,0.948,0.698488
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,106,A+C,regen,0.958,0.702783
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,107,A+C,regen,0.907,0.702245
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,108,A+C,regen,0.952,0.698411
+All DockQ ≥ 0.80,train,8v91,8v91_CF,500014,109,A+C,regen,0.954,0.70335
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,0,B+C,ost,0.831,0.8723
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,1,B+C,ost,0.858,0.8722
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,2,B+C,ost,0.831,0.8716
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,3,B+C,ost,0.823,0.871
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,4,B+C,ost,0.855,0.8719
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,100,B+C,regen,0.821,0.87209
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,101,B+C,regen,0.856,0.87194
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,102,B+C,regen,0.859,0.864921
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,103,B+C,regen,0.867,0.871587
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,104,B+C,regen,0.848,0.871611
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,105,B+C,regen,0.84,0.871947
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,106,B+C,regen,0.831,0.871474
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,107,B+C,regen,0.87,0.872122
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,108,B+C,regen,0.818,0.871583
+All DockQ ≥ 0.80,train,9mic,9mic_BC,500001,109,B+C,regen,0.85,0.871402

@@ -1,0 +1,8 @@
+reason,records,records_new,group_pairs_touched,examples
+no agreement,90,90,2,1
+no second score,3840,3840,150,63
+second score > 2.0,186,186,95,47
+ambiguous label merge key (group pair),42525,40183,189,62
+known mis-assigned label (7 examples),4950,2232,22,7
+group pair no longer a complete 15 x 15,15569,15569,77,41
+KEPT,182700,182700,812,452

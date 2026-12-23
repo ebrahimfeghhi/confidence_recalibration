@@ -1,0 +1,19 @@
+# POSE-BLIND ipTM over the SAbDab set: train then val83, card 4, one forward per (pdb, seed).
+# The pose reaches the confidence head only through confidence.py:281-307, so both pose linears
+# are zeroed and --verify-blind refuses to score unless two random poses give identical PAE.
+# RESUMABLE: a rerun reads --out and skips the units already in it, so it is safe to stop this
+# and relaunch with a faster pipeline without losing the scores already written.
+CUDA_VISIBLE_DEVICES=4 LAYERNORM_TYPE=openfold /home/ebrahim/Protenix/.venv/bin/python -I \
+  run_logging/poseblind_iptm.py \
+  --fold training/fold --indices training/prep/all857_indices.csv \
+  --bio-dir training/prep/job_bioassembly --mmcif-dir training/prep/job_cifs \
+  --roles training/fold/chain_roles_all.csv --pool-csv training/combined/pool.csv \
+  --out training/fold/poseblind_iptm.csv \
+  --workers 32 --feat-lookahead 6 --report-every 100
+CUDA_VISIBLE_DEVICES=4 LAYERNORM_TYPE=openfold /home/ebrahim/Protenix/.venv/bin/python -I \
+  run_logging/poseblind_iptm.py \
+  --fold validation/fold --indices validation/prep/val83_indices.csv \
+  --bio-dir validation/prep/job_bioassembly --mmcif-dir validation/prep/job_cifs \
+  --roles validation/fold/chain_roles_all83.csv --pool-csv validation/fold/pool.csv \
+  --out validation/fold/poseblind_iptm.csv \
+  --workers 32 --feat-lookahead 6 --report-every 100

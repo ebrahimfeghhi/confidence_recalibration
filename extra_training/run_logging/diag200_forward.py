@@ -1,0 +1,200 @@
+"""All epoch-10 diagnostics for one checkpoint, from ONE forward per unit.
+
+200 complexes, one fixed blueprint each, all 30 sibling poses, uncropped. Per unit this emits
+standard PAE loss per pose, the centred term over the 30 siblings with its Pearson r, R^2 and
+sd ratio, and chain-pair ipTM per interface per pose -- the last feeding the within-seed Spearman,
+mean selected DockQ and fraction acceptable, which are computed offline against the DockQ already
+on disk.
+
+PER-POSE LABELS, for both terms. The trained objective (Option A) evaluated standard PAE once per
+sibling against that sibling's own label, and the centred term was built from those same aligned
+errors; scoring every pose against one label row would make neither number comparable with the
+training curve.
+
+R^2 IS 1 - SSres/SStot of predicted against true CENTRED error, not corr^2. The scale-free version
+cannot see the under-dispersion that `sd_ratio` exists to measure, so the two metrics would
+contradict each other -- a model predicting the right pattern at a tenth the amplitude scores
+corr^2 near 1 and R^2 near 0, and the second is the honest answer.
+"""
+import argparse, collections, csv, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "phases"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--ckpt", default="", help="trained head; empty scores the shipped head")
+    ap.add_argument("--arm", required=True)
+    ap.add_argument("--out-metrics", required=True)
+    ap.add_argument("--out-iptm", required=True)
+    ap.add_argument("--labels", default="training/fold/labels30_all857")
+    ap.add_argument("--pool", default="training/fold/pool_centred_train80.csv")
+    ap.add_argument("--roles", default="training/fold/chain_roles_all.csv")
+    ap.add_argument("--roots", default="training/fold")
+    ap.add_argument("--extra-rel",
+                    default="poses_extra:100,poses_extra2:105,poses_pinned:200,poses_pinned2:205")
+    ap.add_argument("--ckpt-dir", default="/home/ebrahim/checkpoint")
+    ap.add_argument("--model-name", default="protenix-v2")
+    ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--limit-units", type=int, default=0)
+    a = ap.parse_args()
+
+    import numpy as np
+    import torch
+    import phase_j_rescore_cache as RC
+    import phase_j_build_cache as BC
+    import centred_pae as CPAE
+    import pae_eval_loss as PEL
+
+    plan = list(csv.DictReader(open(a.plan)))
+    units, ifaces, poses_of = [], collections.defaultdict(set), collections.defaultdict(set)
+    for r in plan:
+        k = (r["structure"], r["seed"])
+        if k not in poses_of:
+            units.append(k)
+        poses_of[k].add(int(r["pose"]))
+        ifaces[k].add((r["interface"], r["model_pair"]))
+    if a.limit_units:
+        units = units[:a.limit_units]
+    print(f"arm {a.arm} | units {len(units)} | poses/unit "
+          f"{sorted({len(v) for v in poses_of.values()})} | {a.device}", flush=True)
+
+    model, configs = RC.build_model(a.ckpt_dir, a.model_name, a.device)
+    if a.ckpt:
+        sd = torch.load(a.ckpt, map_location="cpu")
+        have = dict(model.named_parameters())
+        pref = [n for n, _m in model.named_modules() if n.endswith("confidence_head")]
+        head = {n for n in have if any(n == p or n.startswith(p + ".") for p in pref)}
+        extra, absent = sorted(set(sd) - set(have)), sorted(head - set(sd))
+        if extra or absent:
+            raise SystemExit(f"STOP: {a.ckpt} does not match this model's head. "
+                             f"{len(extra)} unexpected, {len(absent)} missing; head has "
+                             f"{len(head)}, checkpoint has {len(sd)}.")
+        with torch.no_grad():
+            for k, v in sd.items():
+                have[k].data.copy_(v.to(have[k].device))
+        print(f"TRAINED HEAD: {len(sd)} tensor(s) from {a.ckpt}", flush=True)
+    else:
+        print("SHIPPED HEAD (no --ckpt)", flush=True)
+
+    ctx = PEL.PaeLossCtx(configs, a.pool, a.roles, a.labels, torch, device=a.device)
+    specs = [x for x in a.extra_rel.split(",") if x.strip()]
+    centres = {"t": None}
+
+    mf = open(a.out_metrics, "w", newline="")
+    mw = csv.DictWriter(mf, fieldnames=[
+        "arm", "structure", "seed", "n_pose", "pae_loss_mean", "centred_pae",
+        "centred_corr", "centred_r2", "pred_sd", "true_sd", "sd_ratio", "valid_frac"])
+    mw.writeheader()
+    inf = open(a.out_iptm, "w", newline="")
+    iw = csv.DictWriter(inf, fieldnames=["arm", "structure", "seed", "pose",
+                                        "chain_i", "chain_j", "n_chain", "iptm"])
+    iw.writeheader()
+
+    def _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows):
+        """One forward for this unit; returns (centred_diag, per-pose losses, summaries)."""
+        if centres["t"] is None:
+            centres["t"] = CPAE.pae_bin_centres(device=xx.device)
+        # BOTH TERMS ARE BUILT INSIDE THE CLOSURE. pair_iptm_only returns the angstrom map, never
+        # the 64-bin logits, and its comment forbids changing that return shape; the closure is the
+        # only place the logits exist, so the centred term is computed there and read back off ctx.
+        ctx.centred_last = None
+        fn = ctx.unit_fn(pdb, seed, BC, pose_rows=rows, centred=(CPAE, centres["t"]))
+        summ = list(RC.pair_iptm_only(model, configs, feat, s_in, s_tr, z, xx, nc,
+                                      want_pae=False, pae_loss_fn=fn))
+        pl = summ[0].get("pae_loss_by_sample") if summ else None
+        losses = [float(v) for v in (pl or {}).values()] if pl else []
+        return ctx.centred_last, losses, summ
+
+    n_done = n_skip = n_oom = 0
+    for ui, (pdb, seed) in enumerate(units, 1):
+        tp = os.path.join(a.roots, "trunks", pdb, f"free_{seed}.npz")
+        lp = os.path.join(a.labels, pdb, f"free_{seed}.npz")
+        if not (os.path.exists(tp) and os.path.exists(lp)):
+            n_skip += 1
+            continue
+        feat, s_in, s_tr, z, x_tr, nc = RC.load_unit(tp, a.device)
+        lab = np.load(lp, allow_pickle=True)
+        sidx = [int(v) for v in np.asarray(lab["sample_index"])]
+        row_of = {s: i for i, s in enumerate(sidx)}
+        want = sorted(poses_of[(pdb, seed)])
+        bank = {}
+        if any(p >= x_tr.shape[0] for p in want):
+            bank, _l = BC.extra_pose_bank(specs, pdb, int(seed), roots=(a.roots,))
+        coords, kept, rows = [], [], []
+        for p in want:
+            if p not in row_of:
+                continue
+            # THE TRUNK IS IN sample_index ORDER, NOT SAMPLE-ID ORDER. Trunk row i holds sample
+            # sample_index[i]; sample_index[:5] is a permutation of 0-4 in 199 of these 200 units,
+            # so indexing the trunk by the sample id pairs a pose's LABEL with another pose's
+            # COORDINATES. That was 820 of 1,000 original poses, and because the centred term
+            # reduces across all 30 siblings it corrupted every unit's centred number, not just
+            # the original poses'. Verified against the prediction CIFs: sample s equals trunk row
+            # row_of[s] at max|diff| 0.00e+00, with the next-nearest row 64-111 A away.
+            r = row_of[p]
+            if r < x_tr.shape[0]:
+                coords.append(x_tr[r])
+            elif p in bank:
+                coords.append(torch.as_tensor(np.asarray(bank[p], dtype=np.float32),
+                                              device=x_tr.device, dtype=x_tr.dtype))
+            else:
+                continue
+            kept.append(p)
+            rows.append(row_of[p])
+        if len(kept) < 2:
+            n_skip += 1
+            continue
+        xx = torch.stack(coords, 0)
+        try:
+            _unit_rows = _score_unit(pdb, seed, feat, s_in, s_tr, z, xx, nc, kept, rows)
+        except torch.OutOfMemoryError:
+            # SKIPPED AND COUNTED, not fatal. The first run of this diagnostic lost 156 finished
+            # units because one oversized structure's allocation killed the process; a unit too
+            # big for the card is a gap in coverage to report, not a reason to discard the rest.
+            torch.cuda.empty_cache()
+            n_oom += 1
+            print(f"  OOM on {pdb}/{seed} ({int(xx.shape[0])} poses) -- skipped", flush=True)
+            continue
+        if _unit_rows is None:
+            n_skip += 1
+            continue
+        cd, losses, summ = _unit_rows
+        # EVERY CHAIN PAIR, NOT ONE CELL PER INTERFACE. The pair a pose belongs to is decided by
+        # OST, which re-solves the chain assignment FOR EACH POSE -- on 239 of 1,688 interfaces it
+        # lands differently across poses of the same interface. Reading one fixed cell for all 30
+        # therefore compared an ipTM for one chain pair against a DockQ for another. Dumping the
+        # whole upper triangle makes the pair selection an offline join against the DockQ file's
+        # own per-pose model_chains, and means a change of mapping never needs a GPU again.
+        for j, p in enumerate(kept):
+            if j >= len(summ):
+                continue
+            m = summ[j]["chain_pair_iptm"]
+            nch = int(m.shape[0])
+            for ci in range(nch):
+                for cj in range(ci + 1, nch):
+                    iw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, pose=p,
+                                     chain_i=ci, chain_j=cj, n_chain=nch,
+                                     iptm=repr(float(m[ci][cj]))))
+        mw.writerow(dict(arm=a.arm, structure=pdb, seed=seed, n_pose=len(kept),
+                         pae_loss_mean=(repr(sum(losses) / len(losses)) if losses else ""),
+                         centred_pae=(repr(cd["centred_pae"]) if cd else ""),
+                         centred_corr=(repr(cd["centred_corr"]) if cd else ""),
+                         centred_r2=(repr(cd["centred_r2"]) if cd else ""),
+                         pred_sd=(repr(cd["pred_sd_across_poses"]) if cd else ""),
+                         true_sd=(repr(cd["true_sd_across_poses"]) if cd else ""),
+                         sd_ratio=(repr(cd["sd_ratio"]) if cd else ""),
+                         valid_frac=(repr(cd["valid_frac"]) if cd else "")))
+        mf.flush(); inf.flush()
+        n_done += 1
+        if n_done % 20 == 0:
+            print(f"  {n_done}/{len(units)} units", flush=True)
+    mf.close(); inf.close()
+    print(f"done: {n_done} unit(s), {n_skip} skipped, {n_oom} OOM. {ctx.report()}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
