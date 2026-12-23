@@ -1,6 +1,6 @@
 {
-  "time": 1798040302.402517,
-  "eastern": "10:38 AM ET, Dec 23",
+  "time": 1798042102.446155,
+  "eastern": "11:08 AM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "active",
@@ -11,16 +11,16 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 5611,
+  "bundles_committed": 5804,
   "bundles_target": 12490,
-  "seeds_scored": 5611,
-  "round_in_progress": 18,
-  "progress_time": 1798040293.948665,
+  "seeds_scored": 5802,
+  "round_in_progress": 22,
+  "progress_time": 1798042090.8934064,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 53.4,
-  "final_bytes": 9892356119,
+  "account_ram_gib": 54.3,
+  "final_bytes": 10297154735,
   "quota": {
     "used": "2879G",
     "limit": "3072G"
@@ -29,7 +29,7 @@
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 65915,
+      "mem_mb": 64067,
       "pids": [
         1840440,
         3257638
@@ -37,8 +37,8 @@
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
-      "util_pct": 95,
-      "mem_mb": 64667,
+      "util_pct": 100,
+      "mem_mb": 69563,
       "pids": [
         1353048,
         1840871
@@ -46,8 +46,8 @@
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 81,
-      "mem_mb": 64411,
+      "util_pct": 99,
+      "mem_mb": 62563,
       "pids": [
         1353052,
         1841187
@@ -55,10 +55,10 @@
     }
   },
   "resources": {
-    "account_ram_bytes": 57370865664,
-    "host_available_bytes": 790582292480,
-    "quota_headroom_bytes": 208048549888,
-    "account_cpu_cores": 3.3602993774817684,
-    "host_free_cores": 272.7264085251553
+    "account_ram_bytes": 58648240128,
+    "host_available_bytes": 780042821632,
+    "quota_headroom_bytes": 207420477440,
+    "account_cpu_cores": 4.36580434901682,
+    "host_free_cores": 267.59043752765666
   }
 }
