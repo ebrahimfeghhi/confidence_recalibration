@@ -1,0 +1,38 @@
+{
+  "inputs": 304,
+  "seeds": 1520,
+  "matched_poses_per_arm": 7600,
+  "missing_probe_logs": [],
+  "probe_checks": 5111,
+  "official_fixed10_top1": 0.5287827617872808,
+  "official_adaptive_top1": 0.5120799465460526,
+  "reproduced_fixed10_top1": 0.5287827617872807,
+  "reproduced_adaptive_top1": 0.5120799465460527,
+  "official_fixed10_agreement": 0.5396080709557457,
+  "official_adaptive_agreement": 0.5146391387255411,
+  "reproduced_fixed10_agreement": 0.5396080709557457,
+  "reproduced_adaptive_agreement": 0.5146391387255411,
+  "adaptive_winner_matches_official": 1.0,
+  "per_input_top1_max_abs_error": 1.1102230246251565e-16,
+  "baseline_iptm_decimals": 2,
+  "adaptive_iptm_decimals": 4,
+  "initially_low_seed_destinations": {
+    "initially_low_seeds": 921,
+    "stopped_before_10": 660,
+    "stopped_at_10": 147,
+    "stopped_after_10": 114
+  },
+  "sensitivity_two_decimal": {
+    "two_decimal_fixed10": 0.5287827617872807,
+    "two_decimal_adaptive": 0.5138529591557017,
+    "two_decimal_paired_change": -0.014929802631578948,
+    "two_decimal_ci_low": -0.030285071203399135,
+    "two_decimal_ci_high": -0.0005256157483552653,
+    "official_paired_change": -0.016702815241228068,
+    "adaptive_winner_moved_by_rounding": 0.6414473684210527,
+    "fixed10_winner_unchanged_by_rounding": 1.0
+  },
+  "exact10_mean_abs_agreement_gap": 0.000647503961785781,
+  "exact10_seeds": 184,
+  "seconds": 7.054645299911499
+}
