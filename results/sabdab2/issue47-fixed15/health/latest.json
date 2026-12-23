@@ -1,6 +1,6 @@
 {
-  "time": 1798038502.4003263,
-  "eastern": "10:08 AM ET, Dec 23",
+  "time": 1798040302.402517,
+  "eastern": "10:38 AM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "active",
@@ -11,25 +11,25 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 5349,
+  "bundles_committed": 5611,
   "bundles_target": 12490,
-  "seeds_scored": 5346,
-  "round_in_progress": 14,
-  "progress_time": 1798038494.6259794,
+  "seeds_scored": 5611,
+  "round_in_progress": 18,
+  "progress_time": 1798040293.948665,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 52.4,
-  "final_bytes": 9410084492,
+  "account_ram_gib": 53.4,
+  "final_bytes": 9892356119,
   "quota": {
-    "used": "2878G",
+    "used": "2879G",
     "limit": "3072G"
   },
   "gpus": {
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 63627,
+      "mem_mb": 65915,
       "pids": [
         1840440,
         3257638
@@ -37,8 +37,8 @@
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
-      "util_pct": 100,
-      "mem_mb": 60971,
+      "util_pct": 95,
+      "mem_mb": 64667,
       "pids": [
         1353048,
         1840871
@@ -46,8 +46,8 @@
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 0,
-      "mem_mb": 56915,
+      "util_pct": 81,
+      "mem_mb": 64411,
       "pids": [
         1353052,
         1841187
@@ -55,10 +55,10 @@
     }
   },
   "resources": {
-    "account_ram_bytes": 56338321408,
-    "host_available_bytes": 792678944768,
-    "quota_headroom_bytes": 208646975488,
-    "account_cpu_cores": 6.729014711807191,
-    "host_free_cores": 265.63227321498454
+    "account_ram_bytes": 57370865664,
+    "host_available_bytes": 790582292480,
+    "quota_headroom_bytes": 208048549888,
+    "account_cpu_cores": 3.3602993774817684,
+    "host_free_cores": 272.7264085251553
   }
 }
