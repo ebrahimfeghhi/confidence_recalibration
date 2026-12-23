@@ -1,6 +1,6 @@
 {
-  "time": 1798029502.2825158,
-  "eastern": "7:38 AM ET, Dec 23",
+  "time": 1798031302.3098338,
+  "eastern": "8:08 AM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "active",
@@ -11,16 +11,16 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 3931,
+  "bundles_committed": 4283,
   "bundles_target": 12490,
-  "seeds_scored": 3931,
-  "round_in_progress": 6,
-  "progress_time": 1798029493.8656387,
+  "seeds_scored": 4280,
+  "round_in_progress": 7,
+  "progress_time": 1798031297.09442,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 48.2,
-  "final_bytes": 6918713868,
+  "account_ram_gib": 49.0,
+  "final_bytes": 7487182351,
   "quota": {
     "used": "2876G",
     "limit": "3072G"
@@ -29,7 +29,7 @@
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 61095,
+      "mem_mb": 59329,
       "pids": [
         1840440,
         3257638
@@ -37,8 +37,8 @@
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
-      "util_pct": 96,
-      "mem_mb": 59527,
+      "util_pct": 100,
+      "mem_mb": 57761,
       "pids": [
         1353048,
         1840871
@@ -46,8 +46,8 @@
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 100,
-      "mem_mb": 59335,
+      "util_pct": 96,
+      "mem_mb": 57087,
       "pids": [
         1353052,
         1841187
@@ -55,10 +55,10 @@
     }
   },
   "resources": {
-    "account_ram_bytes": 51806846976,
-    "host_available_bytes": 754774257664,
-    "quota_headroom_bytes": 211247865856,
-    "account_cpu_cores": 3.8654923747120584,
-    "host_free_cores": 270.3912612646583
+    "account_ram_bytes": 52797190144,
+    "host_available_bytes": 752389349376,
+    "quota_headroom_bytes": 210720497664,
+    "account_cpu_cores": 4.366881408617774,
+    "host_free_cores": 267.10006682522175
   }
 }
