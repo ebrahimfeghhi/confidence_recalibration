@@ -1,0 +1,12 @@
+{
+  "inputs": 304,
+  "train": 222,
+  "val": 82,
+  "seeds": 1520,
+  "final_poses_per_arm": 7600,
+  "agreement_seeds": 1520,
+  "baseline_sha256": "50f5db887387a20a54ac3627e3a74768a570acae1d9727ff3bfc0be6bda2e89a",
+  "schedule_sha256": "4baa59690ba0bb5a411748b36c8620b3750de52cad681e4f72a52f300a111377",
+  "native_failures": 0,
+  "agreement_failures": 0
+}
