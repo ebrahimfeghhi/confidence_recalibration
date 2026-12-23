@@ -1,5 +1,4 @@
 #include <fstream>
-#include <chrono>
 // Protenix V2, single GPU, eager BF16 trunk. Use only in an isolated build.
 // Reference mode removes both coordinate projections but keeps the normal head.
 __global__ void pfInit(const float* input, float* pair, const float* lr, int n, int c, size_t count) {
@@ -14,25 +13,46 @@ __global__ void pfInit(const float* input, float* pair, const float* lr, int n, 
       p.x+(a.x+b.x),p.y+(a.y+b.y),p.z+(a.z+b.z),p.w+(a.w+b.w)));
 }
 
-// One block per anchor. Match confidenceTm's global d0 and mask, not chain-pair iPTM.
-__global__ void pfRows(const float* terms,const float* mask,const int* asym,int n,double* rows) {
-  int i=blockIdx.x;
+// Rows are directed. Only the anchor needs a frame. Keep every other chain
+// (including heavy/light pairs) and the global d0 used by confidenceTm.
+template<class Emit>
+constexpr void pfVisitPairs(int n,const float* seq,const int* asym,const char* frame,Emit emit) {
+  for(int i=0;i<n;++i) {
+    if(!frame[i] || !(seq[i]>0)) continue;
+    for(int j=0;j<n;++j)
+      if(seq[j]>0 && asym[i]!=asym[j]) emit(i,j);
+  }
+}
+
+// PF_INDEXED_NORM
+
+// The no-LayerNorm variant still needs the identical row selection.
+__global__ void pfGather(const __nv_bfloat16* pair,const int* ids,float* out,size_t count,int C) {
+  const size_t k=(size_t)blockIdx.x*blockDim.x+threadIdx.x;
+  if(k<count) out[k]=__bfloat162float(pair[(size_t)ids[k/C]*C+k%C]);
+}
+
+// One CTA per anchor. TM terms are nonnegative. Their FP64 bit patterns
+// sort in numeric order, so a single atomic max per anchor suffices.
+__global__ void pfRows(const float* terms,const int* offsets,unsigned long long* top) {
+  const int i=blockIdx.x, begin=offsets[i], end=offsets[i+1];
+  if(begin==end) return;
   double s=0;
-  int k=0;
-  for(int j=threadIdx.x;j<n;j+=blockDim.x)
-    if(mask[i]>0 && mask[j]>0 && asym[i]!=asym[j]) {
-      s+=terms[(size_t)i*n+j]; ++k;
-    }
+  for(size_t j=(size_t)begin+threadIdx.x;j<(size_t)end;j+=blockDim.x) s+=terms[j];
   __shared__ double sums[128];
-  __shared__ int counts[128];
   const int tid=threadIdx.x;
-  sums[tid]=s; counts[tid]=k;
+  sums[tid]=s;
   __syncthreads();
   for(int width=64;width; width/=2) {
-    if(tid<width) { sums[tid]+=sums[tid+width]; counts[tid]+=counts[tid+width]; }
+    if(tid<width) sums[tid]+=sums[tid+width];
     __syncthreads();
   }
-  if(!tid) rows[i]=counts[0]?sums[0]/counts[0]:-1.;
+  if(!tid) {
+    const double mean=sums[0]/(end-begin);
+    // Propagate invalid values even when another row has a valid maximum.
+    const double checked=(mean>=0 && mean<=1) ? mean : 2.0;
+    atomicMax(top,(unsigned long long)__double_as_longlong(checked));
+  }
 }
 
 inline void pfCheck(bool good,const char* msg) {
@@ -99,19 +119,26 @@ inline void pfPairStack(float* pair, const float* mask, int n, int C, float* pro
 }
 
 struct PFSelection {
-  using Clock=std::chrono::steady_clock;
+  // Record phase boundaries on the same stream as the work. The host only
+  // needs to wait for the scalar score, not for trunk or winner-copy timing.
+  struct Pass {
+    cudaEvent_t start,trunkEnd,scoreEnd,copyEnd;
+    double value=-1,ref=-1;
+    bool copied=false;
+  } trace[10];
   std::string dir;
   bool pilot;
   int depth=0,referenceDepth=0;
   double best=-1,referenceBest=-1;
   float *bestPair=nullptr,*bestSingle=nullptr,*lr=nullptr;
-  std::vector<char> frames;
-  std::vector<double> rowMeans;
-  std::vector<float> tmWeights;
-  Clock::time_point last;
+  int* layout=nullptr;  // n+1 offsets, then flattened (anchor, partner) indices
+  size_t eligible=0;
+  float* weights=nullptr;
   std::ofstream log;
-  static double elapsed(Clock::time_point start){
-    return std::chrono::duration<double>(Clock::now()-start).count();
+  static double seconds(cudaEvent_t a,cudaEvent_t b){
+    float ms=0;
+    CK(cudaEventElapsedTime(&ms,a,b));
+    return ms*.001;
   }
   PFSelection(const std::string& path,bool verify,Trunk& t):dir(path),pilot(verify) {
     if(dir.empty())return;
@@ -123,31 +150,50 @@ struct PFSelection {
     int nb=0;
     while(M.has("confidence.blocks."+std::to_string(nb)+".singleChannels")) ++nb;
     pfCheck(nb==4,"unexpected confidence stack");
-    frames=tokenFrameMask(t.n);
-    rowMeans.resize(t.n);
+    const auto frames=tokenFrameMask(t.n);
     std::vector<float> seqbuf;
     const float* seq=hostSeqMask(t.seqMask,t.n,seqbuf);
+    pfCheck(t.n>0 && (size_t)t.n*t.n<=2147483647u,"pair indices overflow");
+    std::vector<int> plan(t.n+1,0);
+    plan.reserve((size_t)t.n*t.n+t.n+1);
+    pfVisitPairs(t.n,seq,M.i("batch.asymId"),frames.data(),[&](int i,int j){
+      ++plan[i+1];
+      plan.push_back(i*t.n+j);
+    });
+    for(int i=0;i<t.n;++i) plan[i+1]+=plan[i];
+    eligible=plan[t.n];
+    pfCheck(eligible>0,"no valid interchain anchors");
+    layout=dallocT<int>(plan.size());
+    CK(cudaMemcpyAsync(layout,plan.data(),plan.size()*sizeof(int),cudaMemcpyHostToDevice,STREAM));
     int real=0;
     for(int i=0;i<t.n;i++) real+=seq[i]>0;
     double d=1.24*std::cbrt(std::max(real,19)-15.0)-1.8;
+    float tmWeights[64];
     for(int b=0;b<64;b++){
       float centre=b*.5f+.25f;
-      tmWeights.push_back((float)(1./(1.+(double)centre*centre/(d*d))));
+      tmWeights[b]=(float)(1./(1.+(double)centre*centre/(d*d)));
     }
+    lr=dalloc(2*(size_t)t.n*t.C+64);
+    weights=lr+2*(size_t)t.n*t.C;
+    CK(cudaMemcpyAsync(weights,tmWeights,sizeof(tmWeights),cudaMemcpyHostToDevice,STREAM));
     log.open(dir+"/trajectory.csv");
     pfCheck(log.good(),"cannot write score trajectory");
     log.precision(17);
     log<<"pass,iptm,reference,trunk_s,score_s,copy_s\n";
-    last=Clock::now();
+    for(auto& p:trace){
+      CK(cudaEventCreate(&p.start)); CK(cudaEventCreate(&p.trunkEnd));
+      CK(cudaEventCreate(&p.scoreEnd)); CK(cudaEventCreate(&p.copyEnd));
+    }
+    CK(cudaStreamSynchronize(STREAM)); // release the two host upload buffers
+    CK(cudaEventRecord(trace[0].start,STREAM));
   }
 
-  double score(Trunk& t){
+  double score(Trunk& t,cudaEvent_t end){
     const int n=t.n,C=t.C,F=t.F;
     const size_t pairs=(size_t)n*n;
     const std::string P="confidence";
     float* pair=scratch<float>("pf.pair",pairs*C/2);
-    if(!lr){ // targetFeat is constant for all passes of this input
-      lr=dalloc(2*(size_t)n*C);
+    if(depth==0){ // targetFeat is constant for all passes of this input
       // Reuse native target feature projections. Zeroing coordinates would still inject a bin.
       const auto w=concatColumns(P+".lrTargetFeat~stack",1,{{P+".leftTargetFeatProject",F*C,false},
                                                            {P+".rightTargetFeatProject",F*C,false}});
@@ -168,43 +214,40 @@ struct PFSelection {
     pfPairStack(pair,t.pairMask,n,C,verify ? bestPair : nullptr);
     PAIR16=old;
     // Only the pair track contributes to PAE. No PDE, pLDDT, contact or chain-pair heads.
-    const size_t rows=std::max<size_t>(1,std::min<size_t>(pairs,CHUNK/C));
+    const size_t rows=std::max<size_t>(1,std::min<size_t>(eligible,CHUNK/C));
     const bool normalize=hasW("confidence.paeLogitsLnScale");
     float* x=scratch<float>("pf.readout",rows*C);
     float* logits=scratch<float>("pf.logits",rows*64);
-    float* tm=scratch<float>("pf.tm",pairs);
-    float* weights=scratch<float>("pf.weights",64);
-    CK(cudaMemcpyAsync(weights,tmWeights.data(),64*sizeof(float),cudaMemcpyHostToDevice,STREAM));
-    for(size_t r=0;r<pairs;r+=rows){
-      size_t count=std::min(rows,pairs-r);
-      // Widen BF16 inside the native normalization kernel, with FP32 output.
+    float* tm=scratch<float>("pf.tm",eligible);
+    const int* ids=layout+n+1;
+    const auto* z=reinterpret_cast<const __nv_bfloat16*>(pair);
+    const float* scale=normalize ? W("confidence.paeLogitsLnScale") : nullptr;
+    const float* offset=normalize ? W("confidence.paeLogitsLnOffset") : nullptr;
+    for(size_t r=0;r<eligible;r+=rows){
+      size_t count=std::min(rows,eligible-r);
       if(normalize)
-        layerNormPairRows<float>(pair,true,r,x,count,C,"confidence.paeLogitsLnScale","confidence.paeLogitsLnOffset");
+        pfIndexedNorm<__nv_bfloat16,float>(z,x,count,C,scale,offset,ids+r);
       else
-        ownRowsK<__nv_bfloat16><<<blocks(count*C),256,0,STREAM>>>(pair,x,r,count,C);
+        pfGather<<<blocks(count*C),256,0,STREAM>>>(z,ids+r,x,count*C,C);
       linear<float,float>(x,logits,count,C,64,"confidence.paeLogits");
       expectationK<<<blocks(count),256,0,STREAM>>>(logits,tm+r,nullptr,count,64,weights,0,1.f);
     }
-    double* means=scratch<double>("pf.means",n);
-    pfRows<<<n,128,0,STREAM>>>(tm,t.seqMask,Idev("batch.asymId"),n,means);
-    CK(cudaMemcpyAsync(rowMeans.data(),means,n*sizeof(double),cudaMemcpyDeviceToHost,STREAM));
-    CK(cudaStreamSynchronize(STREAM));
+    auto* maximum=scratch<unsigned long long>("pf.maximum",1);
+    CK(cudaMemsetAsync(maximum,0,sizeof(*maximum),STREAM));
+    pfRows<<<n,128,0,STREAM>>>(tm,layout,maximum);
     double top=-1;
-    for(int i=0;i<n;i++)if(frames[i]){
-      pfCheck(std::isfinite(rowMeans[i]),"nonfinite row");
-      top=std::max(top,rowMeans[i]);
-    }
+    CK(cudaMemcpyAsync(&top,maximum,sizeof(top),cudaMemcpyDeviceToHost,STREAM));
+    CK(cudaEventRecord(end,STREAM));
+    CK(cudaStreamSynchronize(STREAM));
     pfCheck(top>=0 && top<=1,"invalid interchain reduction");
     return familyIptm(top);
   }
   void observe(Trunk& t,int pass){
-    CK(cudaStreamSynchronize(STREAM));
-    double trunkTime=elapsed(last);
+    pfCheck(pass>=0 && pass<10,"unexpected pass");
+    auto& sample=trace[pass];
+    CK(cudaEventRecord(sample.trunkEnd,STREAM));
     const size_t pairs=(size_t)t.n*t.n;
-    auto start=Clock::now();
-    const double value=score(t);
-    double scoreTime=elapsed(start);
-    start=Clock::now();
+    const double value=sample.value=score(t,sample.scoreEnd);
     // Strict > retains the earliest checkpoint on an exact tie.
     if(value>best){
       depth=pass+1; best=value;
@@ -213,10 +256,10 @@ struct PFSelection {
         if(!bestSingle)bestSingle=dalloc((size_t)t.n*t.Cs);
         CK(cudaMemcpyAsync(bestPair,t.pair,pairs*t.C*2,cudaMemcpyDeviceToDevice,STREAM));
         CK(cudaMemcpyAsync(bestSingle,t.single,(size_t)t.n*t.Cs*4,cudaMemcpyDeviceToDevice,STREAM));
-        CK(cudaStreamSynchronize(STREAM));
+        CK(cudaEventRecord(sample.copyEnd,STREAM));
+        sample.copied=true;
       }
     }
-    double copyTime=elapsed(start);
     double ref=-1;
     if(pilot){
       const bool was=TRUNK_PAIR16;
@@ -228,14 +271,24 @@ struct PFSelection {
       if(pass==9)pfCheck(referenceDepth==depth,"different winning checkpoint");
       releaseScratch({"conf."});
     }
-    log<<pass+1<<","<<value<<","<<ref<<","<<trunkTime<<","<<scoreTime<<","<<copyTime<<"\n";
+    sample.ref=ref;
     // PILOT_FIFO
-    last=Clock::now();
+    if(pass<9) CK(cudaEventRecord(trace[pass+1].start,STREAM));
   }
   void finish(){
     if(dir.empty())return;
+    // The tenth score has synchronized the stream. Pass ten never copies.
+    for(int i=0;i<10;++i){
+      auto& p=trace[i];
+      pfCheck(p.value>=0,"incomplete pass trace");
+      log<<i+1<<","<<p.value<<","<<p.ref<<","<<seconds(p.start,p.trunkEnd)<<","
+         <<seconds(p.trunkEnd,p.scoreEnd)<<","<<(p.copied?seconds(p.scoreEnd,p.copyEnd):0.)<<"\n";
+      CK(cudaEventDestroy(p.start)); CK(cudaEventDestroy(p.trunkEnd));
+      CK(cudaEventDestroy(p.scoreEnd)); CK(cudaEventDestroy(p.copyEnd));
+    }
     log.close();pfCheck(log.good(),"failed trajectory write");
-    CK(cudaFree(lr)); lr=nullptr;
+    CK(cudaFree(layout)); layout=nullptr;
+    CK(cudaFree(lr)); lr=weights=nullptr;
     releaseScratch({"pf."});
     if(depth==10){CK(cudaFree(bestPair)); CK(cudaFree(bestSingle)); bestPair=bestSingle=nullptr;}
   }

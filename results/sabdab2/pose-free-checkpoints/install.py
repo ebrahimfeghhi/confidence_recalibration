@@ -19,8 +19,25 @@ def reference_head(s):
     h=h.replace(term,'(pfReference ? nullptr : '+term+')')
     return s[:start]+h+s[end:]
 
+def indexed_norm(pairtrack):
+    """Specialize the site's native LayerNorm, changing only the input row address."""
+    start=pairtrack.index('template <class TI, class TO, int C_CONST = 0>\n__global__ void __launch_bounds__')
+    end=pairtrack.index('template <class TI, class TO>\nvoid layerNorm(',start)
+    code=pairtrack[start:end]
+    if code.count('layerNormK<')!=6 or code.count('in, out, rows,')!=6:
+        raise ValueError('review changed LayerNorm dispatch')
+    code=once(code,'launchLayerNorm(', 'pfIndexedNorm(').replace('layerNormK','pfIndexedNormK')
+    code=once(code,'const float* __restrict__ offset) {',
+              'const float* __restrict__ offset, const int* ids) {')
+    code=once(code,'const float* offset) {','const float* offset, const int* ids) {')
+    code=once(code,'in + row * C_CONST;', 'in + (size_t)ids[row] * C_CONST;')
+    code=once(code,'in + row * C;', 'in + (size_t)ids[row] * C;')
+    if code.count(', scale, offset);')!=6:
+        raise ValueError('review changed LayerNorm arguments')
+    return code.replace(', scale, offset);', ', scale, offset, ids);')
+
 def inject(src):
-    for name in ('confidence.cuh','af3.cu','fixed47.cuh','checkpoint.cuh','trunk.cuh'):
+    for name in ('confidence.cuh','af3.cu','fixed47.cuh','checkpoint.cuh','trunk.cuh','pairtrack.cuh'):
         if (src/name).is_symlink():raise ValueError('refuse symlink '+name)
     trunk=(src/'trunk.cuh').read_text()
     if 'pairUpdates<T>(pair, pairMask, n, C, B, swap, divide, 4,' not in trunk:
@@ -37,6 +54,7 @@ def inject(src):
         if len(cases)!=1 or suffix not in cases[0]:
             raise ValueError('review changed CUDA pair update: '+op)
     header=(HERE/'checkpoint.cuh').read_text()
+    header=once(header,'// PF_INDEXED_NORM',indexed_norm((src/'pairtrack.cuh').read_text()))
     old=(src/'fixed47.cuh').read_text()
     fifo=old[old.index('    if(pilot && pass==9)'):old.index('    last=Clock::now();',old.index('    if(pilot && pass==9)'))]
     (src/'checkpoint.cuh').write_text(once(header,'    // PILOT_FIFO',fifo))

@@ -1,4 +1,6 @@
+import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +18,36 @@ class TestSelection(unittest.TestCase):
         self.assertEqual(live,[['Transition'],['TriOut','TriIn'],
                                ['TriOut','TriIn','Transition'],
                                ['TriOut','TriIn','GridRow','Transition']])
+
+    def test_global_interchain_rows(self):
+        # Compile the actual host iterator without needing CUDA or a linker.
+        h=Path(__file__).with_name('checkpoint.cuh').read_text()
+        start=h.index('template<class Emit>')
+        code=h[start:h.index('// PF_INDEXED_NORM',start)]+r"""
+constexpr bool check() {
+  // Non-contiguous IDs, unequal chains, one padding token, a frameless
+  // partner, and two residues of the first chain in nonadjacent positions.
+  constexpr int n=7;
+  constexpr float seq[n]={1,1,1,1,0,1,1};
+  constexpr int asym[n]={10,20,10,30,30,30,30};
+  constexpr char frame[n]={1,0,1,1,1,1,1};
+  int ids[n*n]={}, count=0;
+  pfVisitPairs(n,seq,asym,frame,[&](int i,int j){ ids[count++]=i*n+j; });
+  int pos=0;
+  for(int i=0;i<n;++i) {
+    for(int j=0;j<n;++j) {
+      if(!frame[i] || !seq[i] || !seq[j] || asym[i]==asym[j]) continue;
+      if(pos>=count || ids[pos++]!=i*n+j) return false;
+    }
+  }
+  int mono[n]={}, empty=0;
+  pfVisitPairs(n,seq,mono,frame,[&](int,int){ ++empty; });
+  return count==17 && pos==count && empty==0;
+}
+static_assert(check(),"global iPTM eligibility changed");
+"""
+        subprocess.run([os.environ.get('CXX','c++'),'-std=c++17','-x','c++',
+                        '-fsyntax-only','-'],input=code,text=True,check=True)
 
     def read(self, scores, refs=None):
         with tempfile.TemporaryDirectory() as td:
