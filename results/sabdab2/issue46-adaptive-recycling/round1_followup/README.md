@@ -31,7 +31,7 @@ rng seed 46 (the official bootstrap seed).
 | `followup46.py` | the whole analysis, runs in ~7 s |
 | `round1_followup.png` | the four-panel figure |
 | `followup_checks.json` | reproduction checks, coverage, sensitivity |
-| `followup_seeds.csv` | 1,520 seeds: depth, stop reason, probe history summary, both arms' agreement / selected DockQ / oracle |
+| `followup_seeds.csv` | 1,520 seeds: depth, stop reason, probe history summary, both arms' agreement / selected DockQ / oracle. `last_probe_at_stop` is False for the 2 cap stops, whose last saved probe is at pass 18 rather than at the stop |
 | `followup_inputs.csv` | 304 inputs: both 25-pose winners, top-1 and oracle, winning-seed depth and stop reason |
 | `followup_probe_checks.csv` | every saved probe check: pass, 20-step agreement, qualifying best, misses |
 | `followup_q1_committed.csv` … `followup_q4_translation.csv` | one table per question |
@@ -41,9 +41,15 @@ rng seed 46 (the official bootstrap seed).
 ## Caveats
 
 Baseline iPTM is stored at two decimals, adaptive at four. Rounding both to two decimals moves
-the adaptive 25-pose winner on 64% of inputs and leaves the pooled change at **-0.0149
-[-0.0303, -0.0005]** against the official **-0.0167**; the fixed-10 winner is unchanged by
-rounding on all 304. The contribution breakdown is descriptive: a group is defined by the
+the adaptive 25-pose winner on 64% of inputs and leaves the pooled change at **-0.0150
+[-0.0302, -0.0006]** against the official **-0.0167**; the fixed-10 winner is unchanged by
+rounding on all 304. The adaptive arm is rounded from `global_iptm_raw`, not from the stored
+four-decimal score -- rounding twice disagrees with a genuine two-decimal pipeline on 38 of
+7,600 poses. `np.round` is half-to-even and the baseline's two decimals came from the original
+pipeline's own convention, so exact `.005` boundaries are still not rounded identically in the
+two arms. The contribution breakdown is descriptive: a group is defined by the
 fixed-10 winning seed, but any of the five seeds can move the winner. Groups with fewer than 20
-inputs are flagged `sparse`. No claim is made about what would have happened beyond a pass that
+inputs are flagged `sparse` in every table, alongside `bootstrap_draws_used` (draws in which the
+group had at least one resampled input): the depth-18 and depth-20 rows in `followup_q2_diffuse.csv`
+lose 5% and 14% of draws respectively and should not be read on their own. No claim is made about what would have happened beyond a pass that
 was never run.

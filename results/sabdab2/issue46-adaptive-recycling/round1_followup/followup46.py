@@ -38,7 +38,7 @@ def cohort():
 
 
 # ------------------------------------------------- per-pose score tables ----
-def pose_table(rows, iptm_col):
+def pose_table(rows, iptm_col, extra_iptm=None):
     """rows: one row per (input, seed, sample, interface). Returns one row per pose.
 
     input-level DockQ of a pose = mean over interfaces within a reference
@@ -49,7 +49,8 @@ def pose_table(rows, iptm_col):
     """
     assert not rows.duplicated(IDS + ['instance', 'ref_chain1', 'ref_chain2']).any()
     assert set(rows.status) <= {'scored', 'no_native_contact'}, sorted(set(rows.status))
-    iptm = rows[IDS + [iptm_col]].drop_duplicates()
+    cols = [iptm_col] + ([extra_iptm] if extra_iptm else [])
+    iptm = rows[IDS + cols].drop_duplicates()
     assert not iptm.duplicated(IDS).any(), 'global iPTM varies within a pose'
     scored = rows[rows.status == 'scored']
     assert scored.groupby(IDS, sort=False).ngroups == len(iptm), 'a pose has no scored interface'
@@ -104,7 +105,10 @@ def load_adaptive(idents):
     rows = pd.concat(parts, ignore_index=True)
     rows['dockq'] = pd.to_numeric(rows.dockq, errors='raise')
     rows['global_iptm'] = pd.to_numeric(rows.global_iptm, errors='raise')
-    return pose_table(rows, 'global_iptm'), rows
+    rows['global_iptm_raw'] = pd.to_numeric(rows.global_iptm_raw, errors='raise')
+    # the stored four-decimal score is exactly the rounded raw score
+    assert np.allclose(rows.global_iptm, rows.global_iptm_raw.round(4), rtol=0, atol=0)
+    return pose_table(rows, 'global_iptm', 'global_iptm_raw'), rows
 
 
 def pick(frame, keys):
@@ -115,6 +119,9 @@ def pick(frame, keys):
 
 
 # ------------------------------------------------------------- bootstrap ----
+SPARSE_INPUTS = 20
+
+
 def cluster_bootstrap(values, inputs, universe, draws):
     """Mean of `values` under resampling whole inputs (with all their seeds)."""
     values = np.asarray(values, dtype=float)
@@ -128,18 +135,21 @@ def cluster_bootstrap(values, inputs, universe, draws):
     keep = den > 0
     assert keep.any()
     means = num[keep] / den[keep]
-    return float(np.quantile(means, .025)), float(np.quantile(means, .975))
+    return float(np.quantile(means, .025)), float(np.quantile(means, .975)), int(keep.sum())
 
 
 def summarize(frame, universe, draws, cols):
-    row = {'seeds': len(frame), 'inputs': frame.input_id.nunique()}
+    n_inputs = frame.input_id.nunique()
+    row = {'seeds': len(frame), 'inputs': n_inputs, 'sparse': n_inputs < SPARSE_INPUTS}
     for col in cols:
         if not len(frame):
             row[f'{col}_mean'] = row[f'{col}_lo'] = row[f'{col}_hi'] = float('nan')
+            row['bootstrap_draws_used'] = 0
             continue
         row[f'{col}_mean'] = float(frame[col].mean())
-        lo, hi = cluster_bootstrap(frame[col], frame.input_id, universe, draws)
+        lo, hi, used = cluster_bootstrap(frame[col], frame.input_id, universe, draws)
         row[f'{col}_lo'], row[f'{col}_hi'] = lo, hi
+        row['bootstrap_draws_used'] = used
     return row
 
 
@@ -215,6 +225,7 @@ def build(sched):
                     on=['input_id', 'seed'], how='left'))
     assert len(seeds) == 1520
 
+    seeds['last_probe_at_stop'] = seeds.last_probe_pass == seeds.passes
     seeds['d_agreement'] = seeds.adaptive_agreement - seeds.fixed10_agreement
     seeds['d_sel_dockq'] = seeds.adaptive_sel_dockq - seeds.fixed10_sel_dockq
     seeds['d_oracle_dockq'] = seeds.adaptive_oracle_dockq - seeds.fixed10_oracle_dockq
@@ -359,10 +370,11 @@ def contribution(inputs, seeds, draws):
                    contribution_to_pooled=float(g.d_top1.sum() / total),
                    frac_winner_changed=float(g.winner_changed.mean()) if len(g) else float('nan'),
                    mean_d_oracle25=float(g.d_oracle25.mean()) if len(g) else float('nan'),
-                   sparse=len(g) < 20)
+                   sparse=len(g) < SPARSE_INPUTS)
         if len(g):
-            lo, hi = cluster_bootstrap(g.d_top1, g.input_id, universe, draws)
+            lo, hi, used = cluster_bootstrap(g.d_top1, g.input_id, universe, draws)
             row['d_top1_lo'], row['d_top1_hi'] = lo, hi
+            row['bootstrap_draws_used'] = used
         else:
             row['d_top1_lo'] = row['d_top1_hi'] = float('nan')
         rows.append(row)
@@ -382,12 +394,18 @@ def contribution(inputs, seeds, draws):
 
 
 def sensitivity(fixed, adapt, inputs, draws):
-    """Repeat 25-pose selection with both arms' iPTM rounded to two decimals."""
+    """Repeat 25-pose selection with both arms' iPTM rounded to two decimals.
+
+    The adaptive arm is rounded from `global_iptm_raw`, not from the stored
+    four-decimal score: rounding twice (raw -> 4dp -> 2dp) disagrees with a
+    genuine two-decimal pipeline on 38 of 7,600 poses.
+    """
     out = {}
     tables = {}
-    for arm, table in (('fixed10', fixed), ('adaptive', adapt)):
+    for arm, table, source in (('fixed10', fixed, 'global_iptm'),
+                               ('adaptive', adapt, 'global_iptm_raw')):
         t = table.copy()
-        t['global_iptm'] = t.global_iptm.round(2)
+        t['global_iptm'] = t[source].round(2)
         tables[arm] = (pick(t, ['input_id'])[IDS + ['dockq_input']]
                        .rename(columns={'dockq_input': f'{arm}_top1_dockq',
                                         'seed': f'{arm}_win_seed', 'sample_id': f'{arm}_win_sample'}))
@@ -396,7 +414,7 @@ def sensitivity(fixed, adapt, inputs, draws):
     merged['d_top1'] = merged.adaptive_top1_dockq - merged.fixed10_top1_dockq
     ref = inputs[['input_id', 'adaptive_win_seed', 'adaptive_win_sample', 'fixed10_win_seed', 'fixed10_win_sample']]
     merged = merged.merge(ref, on='input_id', suffixes=('', '_official'), validate='one_to_one')
-    lo, hi = cluster_bootstrap(merged.d_top1, merged.input_id, inputs.input_id.tolist(), draws)
+    lo, hi, _ = cluster_bootstrap(merged.d_top1, merged.input_id, inputs.input_id.tolist(), draws)
     moved = ((merged.adaptive_win_seed != merged.adaptive_win_seed_official) |
              (merged.adaptive_win_sample != merged.adaptive_win_sample_official))
     kept = ((merged.fixed10_win_seed == merged.fixed10_win_seed_official) &

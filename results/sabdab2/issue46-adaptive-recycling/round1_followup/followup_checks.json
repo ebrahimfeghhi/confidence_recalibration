@@ -24,15 +24,15 @@
   },
   "sensitivity_two_decimal": {
     "two_decimal_fixed10": 0.5287827617872807,
-    "two_decimal_adaptive": 0.5138529591557017,
-    "two_decimal_paired_change": -0.014929802631578948,
-    "two_decimal_ci_low": -0.030285071203399135,
-    "two_decimal_ci_high": -0.0005256157483552653,
+    "two_decimal_adaptive": 0.5137904591557018,
+    "two_decimal_paired_change": -0.014992302631578948,
+    "two_decimal_ci_low": -0.030242151932565787,
+    "two_decimal_ci_high": -0.0005717721354166715,
     "official_paired_change": -0.016702815241228068,
     "adaptive_winner_moved_by_rounding": 0.6414473684210527,
     "fixed10_winner_unchanged_by_rounding": 1.0
   },
   "exact10_mean_abs_agreement_gap": 0.000647503961785781,
   "exact10_seeds": 184,
-  "seconds": 7.054645299911499
+  "seconds": 7.327118158340454
 }
