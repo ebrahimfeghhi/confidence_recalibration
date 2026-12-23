@@ -1,6 +1,6 @@
 {
-  "time": 1798031302.3098338,
-  "eastern": "8:08 AM ET, Dec 23",
+  "time": 1798033102.3348546,
+  "eastern": "8:38 AM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "active",
@@ -11,25 +11,25 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 4283,
+  "bundles_committed": 4585,
   "bundles_target": 12490,
-  "seeds_scored": 4280,
-  "round_in_progress": 7,
-  "progress_time": 1798031297.09442,
+  "seeds_scored": 4578,
+  "round_in_progress": 9,
+  "progress_time": 1798033094.0339756,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 49.0,
-  "final_bytes": 7487182351,
+  "account_ram_gib": 50.7,
+  "final_bytes": 7994997914,
   "quota": {
-    "used": "2876G",
+    "used": "2877G",
     "limit": "3072G"
   },
   "gpus": {
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 59329,
+      "mem_mb": 67359,
       "pids": [
         1840440,
         3257638
@@ -38,7 +38,7 @@
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
       "util_pct": 100,
-      "mem_mb": 57761,
+      "mem_mb": 66111,
       "pids": [
         1353048,
         1840871
@@ -46,8 +46,8 @@
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 96,
-      "mem_mb": 57087,
+      "util_pct": 100,
+      "mem_mb": 65855,
       "pids": [
         1353052,
         1841187
@@ -55,10 +55,10 @@
     }
   },
   "resources": {
-    "account_ram_bytes": 52797190144,
-    "host_available_bytes": 752389349376,
-    "quota_headroom_bytes": 210720497664,
-    "account_cpu_cores": 4.366881408617774,
-    "host_free_cores": 267.10006682522175
+    "account_ram_bytes": 54666493952,
+    "host_available_bytes": 751774052352,
+    "quota_headroom_bytes": 209740541952,
+    "account_cpu_cores": 10.827743224579532,
+    "host_free_cores": 259.4742643839286
   }
 }
