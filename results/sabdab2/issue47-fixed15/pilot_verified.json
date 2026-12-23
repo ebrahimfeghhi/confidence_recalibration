@@ -1,0 +1,225 @@
+{
+  "time": 1797996663.9633813,
+  "pilots": [
+    {
+      "build_sha256": "1989fbf4b2d4c8ac2c3bbd806b8ec3ae177bd778e22904121ac0deb6b93e1601",
+      "input_id": "msa_0ee8e4d50a8a4a5330e06800",
+      "split": "train",
+      "round": 29,
+      "cluster": "merged:4",
+      "seed": 500000,
+      "tokens": 251,
+      "depth": 10,
+      "stop_reason": "fixed_pilot",
+      "feature_s": 7.152447604574263,
+      "job_s": 2.4118281584233046,
+      "wall_s": 9.564625123515725,
+      "final_diffusion_s": 0.6849,
+      "confidence_s": 0.0907,
+      "trunk_s": 1.344614193,
+      "diagnostic_s": 0.005418438,
+      "verification": {
+        "input_id": "msa_0ee8e4d50a8a4a5330e06800",
+        "seed": 500000,
+        "tokens": 251,
+        "trunk_sha256": "7811d7e53066aeeec6e8e5b898e05f5c68f4d42c7df939051eb21ccf0becc591",
+        "coordinate_max_abs_difference": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "coordinate_rmsd": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "original_precision_matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "global_iptm": [
+          [
+            0.92,
+            0.9238,
+            0.9238259906952198
+          ],
+          [
+            0.92,
+            0.9246,
+            0.9245757685257838
+          ],
+          [
+            0.92,
+            0.924,
+            0.9240484292690571
+          ],
+          [
+            0.92,
+            0.9246,
+            0.9245953142642975
+          ],
+          [
+            0.92,
+            0.9248,
+            0.9247595745783586
+          ]
+        ],
+        "passed": true
+      }
+    },
+    {
+      "build_sha256": "1989fbf4b2d4c8ac2c3bbd806b8ec3ae177bd778e22904121ac0deb6b93e1601",
+      "input_id": "msa_664f8dc7812564ca155e598f",
+      "split": "train",
+      "round": 1,
+      "cluster": "merged:519",
+      "seed": 500000,
+      "tokens": 750,
+      "depth": 10,
+      "stop_reason": "fixed_pilot",
+      "feature_s": 17.340732074342668,
+      "job_s": 14.753630564548075,
+      "wall_s": 32.094935161061585,
+      "final_diffusion_s": 1.6284,
+      "confidence_s": 0.4516,
+      "trunk_s": 11.520609516,
+      "diagnostic_s": 0.118632045,
+      "verification": {
+        "input_id": "msa_664f8dc7812564ca155e598f",
+        "seed": 500000,
+        "tokens": 750,
+        "trunk_sha256": "f8b62b393c37595975c4f5c705a97b08a09f7385c5bcdb82ceb8e48440dec5cf",
+        "coordinate_max_abs_difference": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "coordinate_rmsd": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "original_precision_matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "global_iptm": [
+          [
+            0.51,
+            0.5072,
+            0.5072088997535131
+          ],
+          [
+            0.56,
+            0.5592,
+            0.5591587487884142
+          ],
+          [
+            0.56,
+            0.5572,
+            0.5571714729346611
+          ],
+          [
+            0.55,
+            0.5539,
+            0.5538716949381919
+          ],
+          [
+            0.56,
+            0.556,
+            0.5560152081151803
+          ]
+        ],
+        "passed": true
+      }
+    },
+    {
+      "build_sha256": "1989fbf4b2d4c8ac2c3bbd806b8ec3ae177bd778e22904121ac0deb6b93e1601",
+      "input_id": "msa_8b5e97d751642dc7ae270c34",
+      "split": "train",
+      "round": 606,
+      "cluster": "merged:2,1061",
+      "seed": 500000,
+      "tokens": 1500,
+      "depth": 10,
+      "stop_reason": "fixed_pilot",
+      "feature_s": 28.477822184562683,
+      "job_s": 60.63580778148025,
+      "wall_s": 89.11409031786025,
+      "final_diffusion_s": 3.7283000000000004,
+      "confidence_s": 2.1107,
+      "trunk_s": 51.943332257,
+      "diagnostic_s": 0.522198402,
+      "verification": {
+        "input_id": "msa_8b5e97d751642dc7ae270c34",
+        "seed": 500000,
+        "tokens": 1500,
+        "trunk_sha256": "67b0781ca3e0074aac13aba21adbda8c8a9156819474255d2402df00476a11e2",
+        "coordinate_max_abs_difference": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "coordinate_rmsd": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "original_precision_matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "global_iptm": [
+          [
+            0.27,
+            0.2724,
+            0.2724099995947517
+          ],
+          [
+            0.23,
+            0.2345,
+            0.2345419284103587
+          ],
+          [
+            0.34,
+            0.3373,
+            0.337267728044396
+          ],
+          [
+            0.36,
+            0.3577,
+            0.3577261424697606
+          ],
+          [
+            0.38,
+            0.383,
+            0.3830426058410543
+          ]
+        ],
+        "passed": true
+      }
+    }
+  ],
+  "backend_sha256": "1989fbf4b2d4c8ac2c3bbd806b8ec3ae177bd778e22904121ac0deb6b93e1601"
+}

@@ -1,0 +1,18 @@
+{
+  "sha256": {
+    "backend/cf-af3": "1989fbf4b2d4c8ac2c3bbd806b8ec3ae177bd778e22904121ac0deb6b93e1601",
+    "run47.py": "769c8130eb5afda1674bd11388c97ee6ff693e24ff2585ff07aefb1affb5474c",
+    "score47.py": "6fb8dd536944942b6cb6b285ed36c47eb994858f1b3cee928c534ebb76fa5ae8",
+    "handoff47.py": "335c22108a63305c4587e9644ea69c72a9e1515c4b723884926af6ffd15d3d3c",
+    "fixed47.cuh": "4a72bdc4832136d924170f0e62ad2c30f66ddbc384791c72bd03c8e918d0539b",
+    "patch47.py": "e9ba095ae24e5d529496afa2b0d28f97b42ff224f728ba0bb0c4ee9cf808b2c7",
+    "round_schedule.csv": "4baa59690ba0bb5a411748b36c8620b3750de52cad681e4f72a52f300a111377",
+    "pilot_hashes.json": "c42cacb8a3fc9e413b5d7e5d981a38a4a3e76712c331a3e7454d978122d66ddf",
+    "pilot47.py": "99f65c443cc518a4645ec1b17ef90d9045c8b78d6c49d5272a9147c7ca412c49",
+    "switch47.py": "3eaaeb40fc8f71f9f22b2e054923fa97b72bde42dfe8c84d83283d68a48b702b"
+  },
+  "quota_checked": false,
+  "memory_checked": false,
+  "pilot_no_tensor_files": false,
+  "baseline_verified": false
+}
