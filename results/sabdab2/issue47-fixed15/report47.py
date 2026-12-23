@@ -195,6 +195,43 @@ def sensitivity(depth15, fixed, universe, draws):
     return pd.DataFrame(out), int((m.dockq_2dp != m.dockq_4dp).sum())
 
 
+def timing(idents):
+    """Section 6.4: the marginal cost of passes 11-15, measured from #47's own
+    per-pass diagnostics rather than inferred from the #46 arm."""
+    rows = []
+    for ident in idents:
+        for seed in SEEDS:
+            key = f'{ident}-s{seed}'
+            r = json.loads((D / 'final' / key / 'complete.json').read_text())
+            d = pd.read_csv(D / 'final' / key / 'diagnostics.csv', header=None,
+                            names=['pass_no', 'trunk_s', 'diagnostic_s', 'entropy',
+                                   'distogram_change', 'interface_pairs'])
+            assert len(d) == 15 and list(d.pass_no) == list(range(1, 16)), key
+            rows.append(dict(input_id=ident, seed=seed, tokens=r['tokens'],
+                             trunk_1_10_s=float(d.trunk_s[:10].sum()),
+                             trunk_11_15_s=float(d.trunk_s[10:].sum()),
+                             trunk_total_s=float(d.trunk_s.sum()),
+                             diagnostic_s=float(d.diagnostic_s.sum()),
+                             diffusion_s=r['final_diffusion_s'],
+                             confidence_s=r['confidence_s'],
+                             job_s=r['job_s']))
+    frame = pd.DataFrame(rows)
+    # a 10-pass job would cost the first ten passes plus the same decode
+    frame['implied_10_pass_s'] = (frame.trunk_1_10_s + frame.diffusion_s + frame.confidence_s)
+    frame['implied_15_pass_s'] = (frame.trunk_total_s + frame.diffusion_s + frame.confidence_s)
+    frame['marginal_s'] = frame.trunk_11_15_s
+    frame['marginal_fraction'] = frame.marginal_s / frame.implied_15_pass_s
+    summary = dict(seeds=len(frame),
+                   mean_trunk_1_10_s=float(frame.trunk_1_10_s.mean()),
+                   mean_trunk_11_15_s=float(frame.trunk_11_15_s.mean()),
+                   mean_implied_10_pass_s=float(frame.implied_10_pass_s.mean()),
+                   mean_implied_15_pass_s=float(frame.implied_15_pass_s.mean()),
+                   mean_marginal_fraction=float(frame.marginal_fraction.mean()),
+                   mean_measured_job_s=float(frame.job_s.mean()),
+                   mean_diagnostic_overhead_s=float(frame.diagnostic_s.mean()))
+    return frame, summary
+
+
 def render(q1, q2, q3table, path):
     import matplotlib
     matplotlib.use('Agg')
@@ -273,6 +310,7 @@ def main():
     q2 = question2(agree, universe, draws)
     seeds, q3table, slopes = question3(agree, fixed, depth15, universe, draws)
     sens, flips = sensitivity(depth15, fixed, universe, draws)
+    timings, timing_summary = timing(idents)
 
     per_input.to_csv(out / f'{args.label}_per_input.csv', index=False)
     seeds.to_csv(out / f'{args.label}_per_seed.csv', index=False)
@@ -281,6 +319,7 @@ def main():
     q3table.to_csv(out / f'{args.label}_by_initial_agreement.csv', index=False)
     slopes.to_csv(out / f'{args.label}_slopes.csv', index=False)
     sens.to_csv(out / f'{args.label}_precision_sensitivity.csv', index=False)
+    timings.to_csv(out / f'{args.label}_timing.csv', index=False)
     render(q1, dict(x=agree.depth10_five, y=agree.depth15_five), q3table,
            out / f'{args.label}_figure.png')
 
@@ -289,7 +328,7 @@ def main():
                     candidates_per_arm=len(depth15), matched_scored_poses=matched,
                     bootstrap_draws=NDRAW, bootstrap_seed=BOOT_SEED,
                     master_csv=str(MASTER), two_decimal_vs_four_decimal_flips=flips,
-                    primary_ranking='global_iptm_2dp')
+                    primary_ranking='global_iptm_2dp', timing=timing_summary)
     (out / f'{args.label}_receipts.json').write_text(json.dumps(receipts, indent=2) + '\n')
     print(q1.to_string(index=False))
     print(); print(q2.to_string(index=False))
