@@ -1,6 +1,6 @@
 {
-  "time": 1798081683.9157057,
-  "eastern": "10:08 PM ET, Dec 23",
+  "time": 1798083481.6247337,
+  "eastern": "10:38 PM ET, Dec 23",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "inactive",
@@ -19,37 +19,37 @@
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 104.8,
+  "account_ram_gib": 106.8,
   "final_bytes": 15056292855,
   "quota": {
-    "used": "2928G",
+    "used": "2933G",
     "limit": "3072G"
   },
   "gpus": {
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 47053,
+      "mem_mb": 17051,
       "pids": [
-        828698,
+        1111328,
         3257638
       ]
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
       "util_pct": 100,
-      "mem_mb": 47661,
+      "mem_mb": 15979,
       "pids": [
-        828916,
+        1097909,
         1353048
       ]
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
       "util_pct": 100,
-      "mem_mb": 47309,
+      "mem_mb": 19157,
       "pids": [
-        829849,
+        1134138,
         1353052
       ]
     }
