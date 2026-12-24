@@ -1,6 +1,6 @@
 {
-  "time": 1798137502.843553,
-  "eastern": "1:38 PM ET, Dec 24",
+  "time": 1798139302.8545485,
+  "eastern": "2:08 PM ET, Dec 24",
   "services": {
     "issue47-switch.service": "inactive",
     "issue47-fixed15.service": "inactive",
@@ -29,27 +29,26 @@
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
       "util_pct": 100,
-      "mem_mb": 33044,
+      "mem_mb": 56314,
       "pids": [
         1233564,
-        1860537,
+        2078647,
         3257638
       ]
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
       "util_pct": 100,
-      "mem_mb": 36530,
+      "mem_mb": 19725,
       "pids": [
         1233565,
-        1353048,
-        1860535
+        1353048
       ]
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 100,
-      "mem_mb": 10827,
+      "util_pct": 0,
+      "mem_mb": 14866,
       "pids": [
         1233566,
         1353052
