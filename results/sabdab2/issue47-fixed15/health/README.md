@@ -1,4 +1,4 @@
-### #47 health — 5:08 PM ET, Dec 24
+### #47 health — 5:38 PM ET, Dec 24
 
 - **Services**: `issue47-switch`=inactive, `issue47-fixed15`=inactive, `issue46-adaptive`=failed, `issue41-bioemu2`=failed, `issue44-short-diffusion`=failed
 - **Switch phase**: monitoring #47
@@ -7,7 +7,7 @@
 - **#46 preserved**: 3,207/12,490 committed bundles
 - **Throughput**: 329 seeds/h; round 1 (1,520) and full run ETA below
 - **ETA**: full run 5.0 h remaining at the current rate
-- **GPUs**: card 3 100% 8497MiB pids=[1233564, 3257638]; card 4 100% 7827MiB pids=[1233565, 1353048]; card 7 100% 39440MiB pids=[1233566, 1353052, 3172719]
-- **Resources**: account RAM 90.5 GiB / 200 GB cap; quota 2959G of 3072G; #47 final/ holds 19.13 GB
+- **GPUs**: card 3 100% 5909MiB pids=[1233564, 3257638]; card 4 0% 5941MiB pids=[1233565, 1353048]; card 7 100% 6067MiB pids=[1233566, 1353052]
+- **Resources**: account RAM 89.4 GiB / 200 GB cap; quota 2959G of 3072G; #47 final/ holds 19.13 GB
 
 Automatic thirty-minute snapshot written by `health47.py`. `history.jsonl` appends every sample.
