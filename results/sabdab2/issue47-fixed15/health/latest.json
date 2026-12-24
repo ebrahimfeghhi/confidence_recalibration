@@ -1,9 +1,9 @@
 {
-  "time": 1798088881.7377067,
-  "eastern": "12:08 AM ET, Dec 24",
+  "time": 1798090685.6442583,
+  "eastern": "12:38 AM ET, Dec 24",
   "services": {
     "issue47-switch.service": "inactive",
-    "issue47-fixed15.service": "inactive",
+    "issue47-fixed15.service": "active",
     "issue46-adaptive.service": "failed",
     "issue41-bioemu2.service": "inactive",
     "issue44-short-diffusion.service": "failed"
@@ -11,51 +11,54 @@
   "switch_phase": "monitoring #47",
   "pilots_complete": 3,
   "pilot_verified": true,
-  "bundles_committed": 8553,
+  "bundles_committed": 8775,
   "bundles_target": 12490,
-  "seeds_scored": 8553,
-  "round_in_progress": 215,
-  "progress_time": 1798059418.216816,
+  "seeds_scored": 8775,
+  "round_in_progress": 238,
+  "progress_time": 1798090682.800464,
   "score_failures": {},
   "issue46_committed": 3207,
   "issue46_target": 12490,
-  "account_ram_gib": 187.5,
-  "final_bytes": 15056292855,
+  "account_ram_gib": 91.6,
+  "final_bytes": 15429434837,
   "quota": {
-    "used": "2947G",
+    "used": "2948G",
     "limit": "3072G"
   },
   "gpus": {
     "3": {
       "uuid": "GPU-49032153-2447-17e5-3c04-5e8861e7bf41",
-      "util_pct": 0,
-      "mem_mb": 1194,
+      "util_pct": 100,
+      "mem_mb": 64163,
       "pids": [
+        1070761,
         3257638
       ]
     },
     "4": {
       "uuid": "GPU-3919dad8-4c8f-a1df-7433-8945a04604b0",
-      "util_pct": 0,
-      "mem_mb": 1186,
+      "util_pct": 100,
+      "mem_mb": 64613,
       "pids": [
+        1087521,
         1353048
       ]
     },
     "7": {
       "uuid": "GPU-f53b08f3-9489-6128-10bf-5a59e7528cb0",
-      "util_pct": 0,
-      "mem_mb": 1191,
+      "util_pct": 100,
+      "mem_mb": 64133,
       "pids": [
+        1096414,
         1353052
       ]
     }
   },
   "resources": {
-    "account_ram_bytes": 67711258624,
-    "host_available_bytes": 735549927424,
-    "quota_headroom_bytes": 202531213312,
-    "account_cpu_cores": 3.8446630157497186,
-    "host_free_cores": 267.6757759505741
+    "account_ram_bytes": 98307112960,
+    "host_available_bytes": 776449126400,
+    "quota_headroom_bytes": 133384015872,
+    "account_cpu_cores": 3.400507418773967,
+    "host_free_cores": 258.14599408118636
   }
 }
