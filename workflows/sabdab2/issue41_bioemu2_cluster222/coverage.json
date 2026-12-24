@@ -1,0 +1,1788 @@
+{
+  "expected_endpoints": 299700,
+  "saved_endpoints": 240888,
+  "geometry_checked": 240888,
+  "geometry_flagged": 1165,
+  "scored_interface_poses": 282150,
+  "undefined_interface_poses": 6119,
+  "complete_interface_poses": 227020,
+  "mean_defined": 223133,
+  "groups": [
+    {
+      "input_id": "msa_5f3439a4ed6fc9402499ba72",
+      "merged_group": "merged:10",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_75cb5b9fedf807ae03e99faa",
+      "merged_group": "merged:1003",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_94e5e37d5312a2487b8de393",
+      "merged_group": "merged:1007",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e6e5119f97cb5a7b69cc68ab",
+      "merged_group": "merged:1041",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e1d77cb2424003a0c4b36dc2",
+      "merged_group": "merged:1043",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_2735676a5daae6ca509e9740",
+      "merged_group": "merged:1049",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_904bb16af05f035ff0d16000",
+      "merged_group": "merged:1073",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7149fe98e29c75eb712910b6",
+      "merged_group": "merged:1085",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_635fe68eafd9c2353b68dbb4",
+      "merged_group": "merged:1087",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cdd61337bd65dcf4ca9c5222",
+      "merged_group": "merged:1108",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f7636aa124a09f3f1a1fc2ff",
+      "merged_group": "merged:1113",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_51a851a0a3fbcc902796fd77",
+      "merged_group": "merged:1116",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b5f86c612fcacd9fadb209ef",
+      "merged_group": "merged:1126",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_0ea6f6c0b0b1ea99ec2e2d5e",
+      "merged_group": "merged:1143",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_21015e90dfe8d3df73d82de6",
+      "merged_group": "merged:1153",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ab76f8ca5f21d16aa5d776b0",
+      "merged_group": "merged:1175",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_72b05b5c582e716d451e2b0d",
+      "merged_group": "merged:1179",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_86c449f945be868e0113a24c",
+      "merged_group": "merged:1189",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_06c252bf87cee042cfdf966b",
+      "merged_group": "merged:1198",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a859ea3b3f2b6bf4afc76cf8",
+      "merged_group": "merged:1201",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e268f44ce614e1a377d80cdf",
+      "merged_group": "merged:1232",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5a5d03f756dfd47a8be09f98",
+      "merged_group": "merged:1258",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b15a5c709d9664b88453c31c",
+      "merged_group": "merged:1264",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_192d4fb68e936afdefd03a48",
+      "merged_group": "merged:1266",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ce7311f34c575a92fd9c4353",
+      "merged_group": "merged:1273",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f85f580978b2f58d1295738c",
+      "merged_group": "merged:1280",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_8fba63f8640b6f11388b1d43",
+      "merged_group": "merged:1282",
+      "saved": 48,
+      "expected": 1350,
+      "geometry_checked": 48,
+      "complete": false
+    },
+    {
+      "input_id": "msa_9d8aad53a3c4f0f233b9a00f",
+      "merged_group": "merged:1299",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_b4faae563c24fe9e5689e5e9",
+      "merged_group": "merged:130",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_8c6a087c896f0c1efe4a2783",
+      "merged_group": "merged:1308",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_4cb48fc66869d85a260ac331",
+      "merged_group": "merged:1315",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_0d3c8415d2bacf2acc2f3f2c",
+      "merged_group": "merged:1318",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_ee2a544c8fbbe4018d3a3f63",
+      "merged_group": "merged:132",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_3ddfb131e23412f6ed0747e3",
+      "merged_group": "merged:1322",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c9dcd53b7561ae04773a189f",
+      "merged_group": "merged:133",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_847c18844b9d36b5b9bf6fd0",
+      "merged_group": "merged:1368",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_d0ff8efacf1576f3e64c56c7",
+      "merged_group": "merged:1370",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_67a4996c8c57062826aa8912",
+      "merged_group": "merged:1380",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e8314f495f8539830cd43dfd",
+      "merged_group": "merged:1386",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_d1f0f1d5419a4f24250b8044",
+      "merged_group": "merged:141",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1a38b900677a79af18dbcc83",
+      "merged_group": "merged:1414",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_06bf2db7855bd8a53d63ea06",
+      "merged_group": "merged:1444",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_09dd32987ded602ca788490b",
+      "merged_group": "merged:1449",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_bbecb6c21c92ab0ffa5b550f",
+      "merged_group": "merged:1458",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7f5bd014a2264781b4e028eb",
+      "merged_group": "merged:146",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e7069af8ed3e53966809c568",
+      "merged_group": "merged:1472",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_63cc3a88082325f327178a31",
+      "merged_group": "merged:1483",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_44cfcd664007e4729a867588",
+      "merged_group": "merged:1486",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e2f097c245398e9a2d372542",
+      "merged_group": "merged:1487",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_04313b270afb88f730605c86",
+      "merged_group": "merged:1496",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cee4ad3544e1fe529a04ee47",
+      "merged_group": "merged:1510",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c81c617563cc9448cecc9fcc",
+      "merged_group": "merged:1542",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cc4e124150ca28c9ecbb2a6a",
+      "merged_group": "merged:1558",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_98f2bce42d7fdb9129d7edda",
+      "merged_group": "merged:157",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_d1811653ab52d2c5036e92ca",
+      "merged_group": "merged:1572",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_2716afd187a292728ae17b3c",
+      "merged_group": "merged:1577",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3c074bd4e18148e4c8cd718d",
+      "merged_group": "merged:1617",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c406dffe9cc2fc382837d357",
+      "merged_group": "merged:1618",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_956ed46e72cd6d1dc5bb706a",
+      "merged_group": "merged:1620",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_93a9f6c4d9e5078d9c3fa918",
+      "merged_group": "merged:1633",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_90f4464df2ef0f8ba4f8469d",
+      "merged_group": "merged:1638",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_68c12819ef30c2c9f5a870cf",
+      "merged_group": "merged:164",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ef78bd41503723e0b2a7ae94",
+      "merged_group": "merged:165,1072",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ff630fa340ca265fb50ffdae",
+      "merged_group": "merged:1658",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_22e2d08c817e01b0f492c799",
+      "merged_group": "merged:1681",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_829132f0fa7d73e35fb854ce",
+      "merged_group": "merged:1755",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1e5e6d34d465c87fdeda0472",
+      "merged_group": "merged:1759",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_5f85723b533635c13528cef6",
+      "merged_group": "merged:1769",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3e2ff26c1331e56124f75e75",
+      "merged_group": "merged:1774",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_79f7e5a9bfefbba4dd8795df",
+      "merged_group": "merged:1775",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_6b8a14d85df9292f75393bcf",
+      "merged_group": "merged:1788",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e0bc22736d7722892876313a",
+      "merged_group": "merged:1791",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_82f4a853b6850cf97b8abf38",
+      "merged_group": "merged:181",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_93d3da6aa0361c9d8f5be335",
+      "merged_group": "merged:1815",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_524147baaf60f1ae6238eb60",
+      "merged_group": "merged:1841",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_5c614121e22eb489cdb3f18d",
+      "merged_group": "merged:1868",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_847b4dd4b1682049e1ac7463",
+      "merged_group": "merged:1882",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_224f5ba386c012a3bfcb7575",
+      "merged_group": "merged:1912",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5c212e55ca9b4dbc39158b63",
+      "merged_group": "merged:1952",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f642464cf984f75db59c9327",
+      "merged_group": "merged:1998",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_c939e2be228f57b81fd2c3a1",
+      "merged_group": "merged:2,1061",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7dfa7c7afc5bbe74bd0db621",
+      "merged_group": "merged:2007",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_58f0890b7829d3f0175ab25f",
+      "merged_group": "merged:2011",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_120e9e64f7327740de76982d",
+      "merged_group": "merged:2021",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a0fb1f90abb58661cb31c77a",
+      "merged_group": "merged:2025",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_868112eae04e79d13e4aeefd",
+      "merged_group": "merged:2047",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c5cb8677cb5963376f43c95c",
+      "merged_group": "merged:2050",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f26933961d9a0e44e079a33a",
+      "merged_group": "merged:2067",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a9dcadc50b92ce417a54926a",
+      "merged_group": "merged:209",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a6ed7f74dd028e98bed5d4b6",
+      "merged_group": "merged:2095",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1fabac1993c7d5337abb798e",
+      "merged_group": "merged:2117",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_2d3486948885aca9a9632e63",
+      "merged_group": "merged:2121",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_348a35b3de135faccc3a3a90",
+      "merged_group": "merged:2124",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b9741cdbf53f928c32353786",
+      "merged_group": "merged:2129",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_676b8aee5f3774c3481b8b55",
+      "merged_group": "merged:2133",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c8cd458358bd1e1a9ddf5134",
+      "merged_group": "merged:2137",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_e2ad18998d8806171a43d6e8",
+      "merged_group": "merged:2179",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_013f4a1e84bbfb4500e8bddf",
+      "merged_group": "merged:2185",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ca1d560c6eafae7555d5d16e",
+      "merged_group": "merged:2214",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_bbca7e5bcd8e49b5d9e9da95",
+      "merged_group": "merged:2226",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1303fec49fc1386651b1d492",
+      "merged_group": "merged:2249",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3e7e7b7cb12dfc26b56f52f9",
+      "merged_group": "merged:2255",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3fcf220890e62e977299184b",
+      "merged_group": "merged:2263",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a9072c92f047a40e6fa67748",
+      "merged_group": "merged:2265",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5aee4948f86ca29e14b2f59f",
+      "merged_group": "merged:2268",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_dbc45ff7631475feddd9368b",
+      "merged_group": "merged:2274",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_569d93a56b1d148d0da485c6",
+      "merged_group": "merged:2315",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4d1b9dc1df4afd8cee7f9328",
+      "merged_group": "merged:2316",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c6578ac1064857fd7cc7b92e",
+      "merged_group": "merged:2317",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_8620ed0bc1d517377570616f",
+      "merged_group": "merged:2318",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_ceca6457d57beb0bcaaa24c8",
+      "merged_group": "merged:232",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_aad49dd17363c41de65c95fe",
+      "merged_group": "merged:2341",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3aaad16a781346a351558d16",
+      "merged_group": "merged:2353",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_6752582cb7578bcb90e5ac6e",
+      "merged_group": "merged:2373",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_113b0ee2f094ec95f02ddaa7",
+      "merged_group": "merged:238",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_aeb9b66729283c544ad9a049",
+      "merged_group": "merged:2393",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_ba1bdf405509b734594848d0",
+      "merged_group": "merged:240",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c7f5c315e71896d181b17b1d",
+      "merged_group": "merged:2416",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7aee7bd77cd70836ab6e3f67",
+      "merged_group": "merged:2432",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e570938910ab94c5c697a617",
+      "merged_group": "merged:2441",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_fdc8ff29a27b6ac3f2fd9b41",
+      "merged_group": "merged:246,318",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_45268eb8fde483595d8b4730",
+      "merged_group": "merged:2484",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_8164784afc2a565c195f656d",
+      "merged_group": "merged:249",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_6500854e9d18bc5fdf1cca4b",
+      "merged_group": "merged:2492",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_a06c43847d1c574f90db4976",
+      "merged_group": "merged:2497",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_fdc4b9cc8cde1877ced5baf8",
+      "merged_group": "merged:2554",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_a24e0c8885c79b41e4cbd9ee",
+      "merged_group": "merged:2575",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5169dbf8c737c5238b15f3c1",
+      "merged_group": "merged:2578",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ea5ccfb93ea229679711f59e",
+      "merged_group": "merged:2592",
+      "saved": 1068,
+      "expected": 1350,
+      "geometry_checked": 1068,
+      "complete": false
+    },
+    {
+      "input_id": "msa_8524e0f3479c7cbaca26cf85",
+      "merged_group": "merged:2607",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ac4f4704fc85767adb713c69",
+      "merged_group": "merged:270",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cc98761c2e4376b6f09c8241",
+      "merged_group": "merged:271",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_2126bd1fecf2cb2d9d23baad",
+      "merged_group": "merged:277",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ce16fe1e20cc2ce12c9ae640",
+      "merged_group": "merged:289",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_3b11086c32992cba00e0e7cf",
+      "merged_group": "merged:291",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4772997e8d5b826567f465a8",
+      "merged_group": "merged:307",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_125f5346caddd74fd5104aec",
+      "merged_group": "merged:308",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_385d3d3cae07a20bcf5bce1b",
+      "merged_group": "merged:313",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7711c2f5fae031ece2e9d867",
+      "merged_group": "merged:321",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_2c624228848c5e4afe4b4184",
+      "merged_group": "merged:331",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_d4707bad03d3b25b94970218",
+      "merged_group": "merged:337",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_0dfd28dd45f30c8facc870a8",
+      "merged_group": "merged:346",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_621baa7bbfadffc3ba28fc67",
+      "merged_group": "merged:358",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_68752b36fe38c6819dae7263",
+      "merged_group": "merged:370",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_4a17e4947c6f8de933a73fbd",
+      "merged_group": "merged:38",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_54b154fb56319ace1eca96bd",
+      "merged_group": "merged:384",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_006659b2a0ff5b1e6ac15029",
+      "merged_group": "merged:394",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_0cb85ea316e04bd0998d47a2",
+      "merged_group": "merged:398",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4e5f5b0ad5522db590115c44",
+      "merged_group": "merged:4",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_49a2991e1dfa52b9f7041849",
+      "merged_group": "merged:402",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5ebd6d9fa85a8ebbe491b9a0",
+      "merged_group": "merged:405",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e54467e09b673eb1b6335383",
+      "merged_group": "merged:408",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_84cec5a79a8fd2f2e4378d10",
+      "merged_group": "merged:412",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_843812d10914560c9442999a",
+      "merged_group": "merged:413",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_91edc4dcd07ad633746433da",
+      "merged_group": "merged:419",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b979a99184af41ae223fbd9a",
+      "merged_group": "merged:43",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4bf09e408783d0a140ef9693",
+      "merged_group": "merged:45",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1fd6e7a4db08dba552b51f30",
+      "merged_group": "merged:457",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_6d4fe02631baf616eb0e102f",
+      "merged_group": "merged:473",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_aa31ffd318892be9500f3ad4",
+      "merged_group": "merged:492",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ab066240a4f3fd96f0ce6c2c",
+      "merged_group": "merged:495",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_932825386cc5d74dbc64a3fd",
+      "merged_group": "merged:501",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c07e7d430fceda7a3e2b73b0",
+      "merged_group": "merged:51",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3e0a9302e42393ae767e6926",
+      "merged_group": "merged:514",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_71adc3ccb80b7650fbe1dc7d",
+      "merged_group": "merged:518",
+      "saved": 822,
+      "expected": 1350,
+      "geometry_checked": 822,
+      "complete": false
+    },
+    {
+      "input_id": "msa_18a23bd601bed6f31001b451",
+      "merged_group": "merged:519",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7dbdd8d37b246790e108bed3",
+      "merged_group": "merged:520",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_9943f02350d285ead4f96ee1",
+      "merged_group": "merged:528",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_01db08f27fc8b770d7d63227",
+      "merged_group": "merged:531",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_85279eb5a0bccf49dfee520c",
+      "merged_group": "merged:55",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5c14b1e867484289d03ce6b9",
+      "merged_group": "merged:554",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_5e2e30b483d506156da4127a",
+      "merged_group": "merged:559",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_70c7a1d45b9b18d5f94c1a52",
+      "merged_group": "merged:564",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_bfc604b8023e7b31f7fe0648",
+      "merged_group": "merged:58",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_bf52b7a7439b2d2149533836",
+      "merged_group": "merged:582",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1cbb0bb4a9dd4ec243a5f7c6",
+      "merged_group": "merged:589",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b7966458718b982c154f091d",
+      "merged_group": "merged:591",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f96e6a4a0f128736f67405ba",
+      "merged_group": "merged:599",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_8e3cc0a82035c29748199468",
+      "merged_group": "merged:6",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_6ed0adc4ab599e0baceb04c7",
+      "merged_group": "merged:602",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cf253788affa85e00f8f91d9",
+      "merged_group": "merged:61",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f325b317558323100bafa4f8",
+      "merged_group": "merged:617",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_80650b9e62cef9e497fea912",
+      "merged_group": "merged:637",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c70df404743f988be5fc21d1",
+      "merged_group": "merged:640",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_61beee34d9b30cc030fed5c9",
+      "merged_group": "merged:641",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e9e57f20a1e120d42dd3b2f7",
+      "merged_group": "merged:646",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_cd36de97e3e1fb8d767c4e04",
+      "merged_group": "merged:663",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4b1bd5645f5c15480e045827",
+      "merged_group": "merged:70",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_f071c633334fd898f856a7bb",
+      "merged_group": "merged:708",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_26fb8c6dd66fe1c5aaeb0f5d",
+      "merged_group": "merged:710",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b8543242714bf260d90ff0a4",
+      "merged_group": "merged:739",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_2e6bf35093c6a52a2632b4e3",
+      "merged_group": "merged:745",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_48b366568446a0ce67d4e80b",
+      "merged_group": "merged:747",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_0573bec3a1e4e4b2a0a36a0f",
+      "merged_group": "merged:757",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_32f26b9c88ecb59d72a6a5bf",
+      "merged_group": "merged:758",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_0fed9e7a174c746e24280a7b",
+      "merged_group": "merged:765",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_19053f59abb461f75b691e06",
+      "merged_group": "merged:775",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_4840da8c2526822ab7b8f6c8",
+      "merged_group": "merged:777",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f4a1061b00d30e5752d44ee2",
+      "merged_group": "merged:798",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3986a1d28b5f7bc5c491e33b",
+      "merged_group": "merged:823",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_513b635dee459234a7e70f3b",
+      "merged_group": "merged:827",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1f97fb92d8222d1730f2f78f",
+      "merged_group": "merged:847",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_32129769ca35be6a2975ca31",
+      "merged_group": "merged:854",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_6dbf7f7f57489ce3795ab11d",
+      "merged_group": "merged:865",
+      "saved": 0,
+      "expected": 1350,
+      "geometry_checked": 0,
+      "complete": false
+    },
+    {
+      "input_id": "msa_79fe08ce5417e313f69f4122",
+      "merged_group": "merged:869",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ccb89012d468a4b74c8e6ffd",
+      "merged_group": "merged:874",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_7c8e683dfb2020c63fb8af26",
+      "merged_group": "merged:878",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ffad8d3f289665e34216df6c",
+      "merged_group": "merged:879",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_49c9c437a4351201b766b58b",
+      "merged_group": "merged:889",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_3dacd4e7f9c8c5ca0c8380a8",
+      "merged_group": "merged:895",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_502dc5e5680fecabf9473094",
+      "merged_group": "merged:896",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_ef0a67fddd48a8ba79a5fc76",
+      "merged_group": "merged:899",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_b1f3a573400f2da4cdc609c6",
+      "merged_group": "merged:906",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_0c156ce68e62151b6e5d4a8b",
+      "merged_group": "merged:92",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_380dc03e6277d1f4014c58bb",
+      "merged_group": "merged:929",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_23e367adabae1d1046d3af5d",
+      "merged_group": "merged:940",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_f1539bf2ad8c6295784ba952",
+      "merged_group": "merged:948",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_c9192bfb4175edf4a40a28bf",
+      "merged_group": "merged:950",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_67d9e97a3a015f0e9e2230ca",
+      "merged_group": "merged:957",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_11d970136f17fcff73ba8e18",
+      "merged_group": "merged:963",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_1a49afdf1f333eddde1085cd",
+      "merged_group": "merged:99",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    },
+    {
+      "input_id": "msa_e08fc382578ecfa1155a7ecf",
+      "merged_group": "merged:997",
+      "saved": 1350,
+      "expected": 1350,
+      "geometry_checked": 1350,
+      "complete": true
+    }
+  ]
+}
