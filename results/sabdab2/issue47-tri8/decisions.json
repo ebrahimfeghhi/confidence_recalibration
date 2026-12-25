@@ -1,0 +1,5552 @@
+{
+ "msa_006659b2a0ff5b1e6ac15029-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_006659b2a0ff5b1e6ac15029-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_006659b2a0ff5b1e6ac15029-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_006659b2a0ff5b1e6ac15029-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_006659b2a0ff5b1e6ac15029-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_013f4a1e84bbfb4500e8bddf-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_013f4a1e84bbfb4500e8bddf-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 12
+ },
+ "msa_013f4a1e84bbfb4500e8bddf-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_013f4a1e84bbfb4500e8bddf-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_013f4a1e84bbfb4500e8bddf-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 13
+ },
+ "msa_04313b270afb88f730605c86-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_04313b270afb88f730605c86-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_04313b270afb88f730605c86-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_04313b270afb88f730605c86-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_04313b270afb88f730605c86-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_09b049f8f2f26bd54b876445-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_09b049f8f2f26bd54b876445-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 10
+ },
+ "msa_09b049f8f2f26bd54b876445-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_09b049f8f2f26bd54b876445-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_09b049f8f2f26bd54b876445-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_09dd32987ded602ca788490b-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_09dd32987ded602ca788490b-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_09dd32987ded602ca788490b-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_09dd32987ded602ca788490b-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_09dd32987ded602ca788490b-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0c156ce68e62151b6e5d4a8b-s500000": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_0c156ce68e62151b6e5d4a8b-s500001": {
+  "movement": 8,
+  "commitment": 11,
+  "combined": 7
+ },
+ "msa_0c156ce68e62151b6e5d4a8b-s500002": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0c156ce68e62151b6e5d4a8b-s500003": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0c156ce68e62151b6e5d4a8b-s500004": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0cb85ea316e04bd0998d47a2-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0cb85ea316e04bd0998d47a2-s500001": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_0cb85ea316e04bd0998d47a2-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_0cb85ea316e04bd0998d47a2-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0cb85ea316e04bd0998d47a2-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_0d3c8415d2bacf2acc2f3f2c-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0d3c8415d2bacf2acc2f3f2c-s500001": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0d3c8415d2bacf2acc2f3f2c-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0d3c8415d2bacf2acc2f3f2c-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0d3c8415d2bacf2acc2f3f2c-s500004": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0ea6f6c0b0b1ea99ec2e2d5e-s500000": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0ea6f6c0b0b1ea99ec2e2d5e-s500001": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_0ea6f6c0b0b1ea99ec2e2d5e-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0ea6f6c0b0b1ea99ec2e2d5e-s500003": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_0ea6f6c0b0b1ea99ec2e2d5e-s500004": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0ecbea2d563a93679eff4202-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0ecbea2d563a93679eff4202-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_0ecbea2d563a93679eff4202-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0ecbea2d563a93679eff4202-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0ecbea2d563a93679eff4202-s500004": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_0fed9e7a174c746e24280a7b-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0fed9e7a174c746e24280a7b-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_0fed9e7a174c746e24280a7b-s500002": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 12
+ },
+ "msa_0fed9e7a174c746e24280a7b-s500003": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 12
+ },
+ "msa_0fed9e7a174c746e24280a7b-s500004": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_101402624d6dd94041b8ce2f-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_101402624d6dd94041b8ce2f-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_101402624d6dd94041b8ce2f-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_101402624d6dd94041b8ce2f-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_101402624d6dd94041b8ce2f-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_125f5346caddd74fd5104aec-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_125f5346caddd74fd5104aec-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_125f5346caddd74fd5104aec-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_125f5346caddd74fd5104aec-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_125f5346caddd74fd5104aec-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_12b781140f38d2e01c17973e-s500000": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_12b781140f38d2e01c17973e-s500001": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 12
+ },
+ "msa_12b781140f38d2e01c17973e-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_12b781140f38d2e01c17973e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 12
+ },
+ "msa_12b781140f38d2e01c17973e-s500004": {
+  "movement": 11,
+  "commitment": 12,
+  "combined": 10
+ },
+ "msa_1303fec49fc1386651b1d492-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1303fec49fc1386651b1d492-s500001": {
+  "movement": 12,
+  "commitment": 9,
+  "combined": 12
+ },
+ "msa_1303fec49fc1386651b1d492-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1303fec49fc1386651b1d492-s500003": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_1303fec49fc1386651b1d492-s500004": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 15
+ },
+ "msa_17030cd3c9defc59f2d07dd1-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_17030cd3c9defc59f2d07dd1-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_17030cd3c9defc59f2d07dd1-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_17030cd3c9defc59f2d07dd1-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_17030cd3c9defc59f2d07dd1-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1795857747725ca02820b977-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1795857747725ca02820b977-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1795857747725ca02820b977-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1795857747725ca02820b977-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1795857747725ca02820b977-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1a38b900677a79af18dbcc83-s500000": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 6
+ },
+ "msa_1a38b900677a79af18dbcc83-s500001": {
+  "movement": 15,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_1a38b900677a79af18dbcc83-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1a38b900677a79af18dbcc83-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1a38b900677a79af18dbcc83-s500004": {
+  "movement": 9,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_1cbb0bb4a9dd4ec243a5f7c6-s500000": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 14
+ },
+ "msa_1cbb0bb4a9dd4ec243a5f7c6-s500001": {
+  "movement": 14,
+  "commitment": 9,
+  "combined": 12
+ },
+ "msa_1cbb0bb4a9dd4ec243a5f7c6-s500002": {
+  "movement": 12,
+  "commitment": 8,
+  "combined": 11
+ },
+ "msa_1cbb0bb4a9dd4ec243a5f7c6-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1cbb0bb4a9dd4ec243a5f7c6-s500004": {
+  "movement": 14,
+  "commitment": 10,
+  "combined": 13
+ },
+ "msa_1e5e6d34d465c87fdeda0472-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1e5e6d34d465c87fdeda0472-s500001": {
+  "movement": 9,
+  "commitment": 7,
+  "combined": 6
+ },
+ "msa_1e5e6d34d465c87fdeda0472-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_1e5e6d34d465c87fdeda0472-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_1e5e6d34d465c87fdeda0472-s500004": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f1739d45f817875194fdf69-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f1739d45f817875194fdf69-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f1739d45f817875194fdf69-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f1739d45f817875194fdf69-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f1739d45f817875194fdf69-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f71accfac8b7052efc9942b-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f71accfac8b7052efc9942b-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f71accfac8b7052efc9942b-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f71accfac8b7052efc9942b-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1f71accfac8b7052efc9942b-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1fabac1993c7d5337abb798e-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1fabac1993c7d5337abb798e-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_1fabac1993c7d5337abb798e-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_1fabac1993c7d5337abb798e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_1fabac1993c7d5337abb798e-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_1fd6e7a4db08dba552b51f30-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1fd6e7a4db08dba552b51f30-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1fd6e7a4db08dba552b51f30-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1fd6e7a4db08dba552b51f30-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_1fd6e7a4db08dba552b51f30-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_21015e90dfe8d3df73d82de6-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_21015e90dfe8d3df73d82de6-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_21015e90dfe8d3df73d82de6-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_21015e90dfe8d3df73d82de6-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_21015e90dfe8d3df73d82de6-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2126bd1fecf2cb2d9d23baad-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2126bd1fecf2cb2d9d23baad-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2126bd1fecf2cb2d9d23baad-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2126bd1fecf2cb2d9d23baad-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2126bd1fecf2cb2d9d23baad-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_22e2d08c817e01b0f492c799-s500000": {
+  "movement": 15,
+  "commitment": 13,
+  "combined": 15
+ },
+ "msa_22e2d08c817e01b0f492c799-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_22e2d08c817e01b0f492c799-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_22e2d08c817e01b0f492c799-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_22e2d08c817e01b0f492c799-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_23e6829d20ad0c59826339e5-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_23e6829d20ad0c59826339e5-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_23e6829d20ad0c59826339e5-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_23e6829d20ad0c59826339e5-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_23e6829d20ad0c59826339e5-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2536a2a4af62ba2b08386d8c-s500000": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_2536a2a4af62ba2b08386d8c-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2536a2a4af62ba2b08386d8c-s500002": {
+  "movement": 11,
+  "commitment": 8,
+  "combined": 6
+ },
+ "msa_2536a2a4af62ba2b08386d8c-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2536a2a4af62ba2b08386d8c-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_26fb8c6dd66fe1c5aaeb0f5d-s500000": {
+  "movement": 10,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_26fb8c6dd66fe1c5aaeb0f5d-s500001": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_26fb8c6dd66fe1c5aaeb0f5d-s500002": {
+  "movement": 10,
+  "commitment": 12,
+  "combined": 15
+ },
+ "msa_26fb8c6dd66fe1c5aaeb0f5d-s500003": {
+  "movement": 7,
+  "commitment": 12,
+  "combined": 14
+ },
+ "msa_26fb8c6dd66fe1c5aaeb0f5d-s500004": {
+  "movement": 8,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_282304cc57b171abd120a7c2-s500000": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_282304cc57b171abd120a7c2-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_282304cc57b171abd120a7c2-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_282304cc57b171abd120a7c2-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_282304cc57b171abd120a7c2-s500004": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_294221fa754927555b73b452-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_294221fa754927555b73b452-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_294221fa754927555b73b452-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_294221fa754927555b73b452-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_294221fa754927555b73b452-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_2d3486948885aca9a9632e63-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2d3486948885aca9a9632e63-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2d3486948885aca9a9632e63-s500002": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2d3486948885aca9a9632e63-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2d3486948885aca9a9632e63-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2ea54c31b82971279725a54c-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2ea54c31b82971279725a54c-s500001": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 6
+ },
+ "msa_2ea54c31b82971279725a54c-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2ea54c31b82971279725a54c-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2ea54c31b82971279725a54c-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_2fb0e3d0604fcc1f925f7b77-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2fb0e3d0604fcc1f925f7b77-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_2fb0e3d0604fcc1f925f7b77-s500002": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_2fb0e3d0604fcc1f925f7b77-s500003": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_2fb0e3d0604fcc1f925f7b77-s500004": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_32129769ca35be6a2975ca31-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_32129769ca35be6a2975ca31-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_32129769ca35be6a2975ca31-s500002": {
+  "movement": 13,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_32129769ca35be6a2975ca31-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_32129769ca35be6a2975ca31-s500004": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 14
+ },
+ "msa_323c0e1554f631b353c8b89e-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_323c0e1554f631b353c8b89e-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_323c0e1554f631b353c8b89e-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_323c0e1554f631b353c8b89e-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_323c0e1554f631b353c8b89e-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_32ce2a35f79bc725dd980285-s500000": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_32ce2a35f79bc725dd980285-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_32ce2a35f79bc725dd980285-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_32ce2a35f79bc725dd980285-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_32ce2a35f79bc725dd980285-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_366805a2459135de5233067d-s500000": {
+  "movement": 9,
+  "commitment": 12,
+  "combined": 12
+ },
+ "msa_366805a2459135de5233067d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_366805a2459135de5233067d-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_366805a2459135de5233067d-s500003": {
+  "movement": 13,
+  "commitment": 11,
+  "combined": 10
+ },
+ "msa_366805a2459135de5233067d-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_380dc03e6277d1f4014c58bb-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_380dc03e6277d1f4014c58bb-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_380dc03e6277d1f4014c58bb-s500002": {
+  "movement": 14,
+  "commitment": 10,
+  "combined": 13
+ },
+ "msa_380dc03e6277d1f4014c58bb-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_380dc03e6277d1f4014c58bb-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_3986a1d28b5f7bc5c491e33b-s500000": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3986a1d28b5f7bc5c491e33b-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3986a1d28b5f7bc5c491e33b-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3986a1d28b5f7bc5c491e33b-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3986a1d28b5f7bc5c491e33b-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_3a1dcb1a9736ddeb3543327d-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3a1dcb1a9736ddeb3543327d-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3a1dcb1a9736ddeb3543327d-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3a1dcb1a9736ddeb3543327d-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3a1dcb1a9736ddeb3543327d-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3aaad16a781346a351558d16-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3aaad16a781346a351558d16-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3aaad16a781346a351558d16-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3aaad16a781346a351558d16-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3aaad16a781346a351558d16-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3b3699e3b6221efc45ff01dc-s500000": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3b3699e3b6221efc45ff01dc-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3b3699e3b6221efc45ff01dc-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3b3699e3b6221efc45ff01dc-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3b3699e3b6221efc45ff01dc-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3c074bd4e18148e4c8cd718d-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_3c074bd4e18148e4c8cd718d-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_3c074bd4e18148e4c8cd718d-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3c074bd4e18148e4c8cd718d-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_3c074bd4e18148e4c8cd718d-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3ddfb131e23412f6ed0747e3-s500000": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_3ddfb131e23412f6ed0747e3-s500001": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 15
+ },
+ "msa_3ddfb131e23412f6ed0747e3-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3ddfb131e23412f6ed0747e3-s500003": {
+  "movement": 14,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_3ddfb131e23412f6ed0747e3-s500004": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3e0a9302e42393ae767e6926-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3e0a9302e42393ae767e6926-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3e0a9302e42393ae767e6926-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3e0a9302e42393ae767e6926-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3e0a9302e42393ae767e6926-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3e2ff26c1331e56124f75e75-s500000": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3e2ff26c1331e56124f75e75-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3e2ff26c1331e56124f75e75-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3e2ff26c1331e56124f75e75-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3e2ff26c1331e56124f75e75-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_3fcf220890e62e977299184b-s500000": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_3fcf220890e62e977299184b-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_3fcf220890e62e977299184b-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_3fcf220890e62e977299184b-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_3fcf220890e62e977299184b-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_41c0d8bed3bf86419db9d4d1-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_41c0d8bed3bf86419db9d4d1-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_41c0d8bed3bf86419db9d4d1-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_41c0d8bed3bf86419db9d4d1-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_41c0d8bed3bf86419db9d4d1-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_42eaff8a19fc70337c76a3de-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_42eaff8a19fc70337c76a3de-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_42eaff8a19fc70337c76a3de-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_42eaff8a19fc70337c76a3de-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_42eaff8a19fc70337c76a3de-s500004": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_44cfcd664007e4729a867588-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_44cfcd664007e4729a867588-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_44cfcd664007e4729a867588-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_44cfcd664007e4729a867588-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_44cfcd664007e4729a867588-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_45268eb8fde483595d8b4730-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_45268eb8fde483595d8b4730-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 15
+ },
+ "msa_45268eb8fde483595d8b4730-s500002": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_45268eb8fde483595d8b4730-s500003": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_45268eb8fde483595d8b4730-s500004": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_479637e53906c4bce11f7f93-s500000": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_479637e53906c4bce11f7f93-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_479637e53906c4bce11f7f93-s500002": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_479637e53906c4bce11f7f93-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_479637e53906c4bce11f7f93-s500004": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_49a2991e1dfa52b9f7041849-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_49a2991e1dfa52b9f7041849-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_49a2991e1dfa52b9f7041849-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_49a2991e1dfa52b9f7041849-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_49a2991e1dfa52b9f7041849-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_4a17e4947c6f8de933a73fbd-s500000": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 15
+ },
+ "msa_4a17e4947c6f8de933a73fbd-s500001": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 15
+ },
+ "msa_4a17e4947c6f8de933a73fbd-s500002": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 13
+ },
+ "msa_4a17e4947c6f8de933a73fbd-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4a17e4947c6f8de933a73fbd-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4d1b9dc1df4afd8cee7f9328-s500000": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4d1b9dc1df4afd8cee7f9328-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4d1b9dc1df4afd8cee7f9328-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4d1b9dc1df4afd8cee7f9328-s500003": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4d1b9dc1df4afd8cee7f9328-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4f6b98e632efe51a5369cb48-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_4f6b98e632efe51a5369cb48-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_4f6b98e632efe51a5369cb48-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4f6b98e632efe51a5369cb48-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_4f6b98e632efe51a5369cb48-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_502dc5e5680fecabf9473094-s500000": {
+  "movement": 10,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_502dc5e5680fecabf9473094-s500001": {
+  "movement": 7,
+  "commitment": 10,
+  "combined": 13
+ },
+ "msa_502dc5e5680fecabf9473094-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_502dc5e5680fecabf9473094-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_502dc5e5680fecabf9473094-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_50c2eb5495ccdbd5ef2617e1-s500000": {
+  "movement": 9,
+  "commitment": 13,
+  "combined": 6
+ },
+ "msa_50c2eb5495ccdbd5ef2617e1-s500001": {
+  "movement": 15,
+  "commitment": 10,
+  "combined": 7
+ },
+ "msa_50c2eb5495ccdbd5ef2617e1-s500002": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_50c2eb5495ccdbd5ef2617e1-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_50c2eb5495ccdbd5ef2617e1-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_513b635dee459234a7e70f3b-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_513b635dee459234a7e70f3b-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_513b635dee459234a7e70f3b-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_513b635dee459234a7e70f3b-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_513b635dee459234a7e70f3b-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5169dbf8c737c5238b15f3c1-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5169dbf8c737c5238b15f3c1-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_5169dbf8c737c5238b15f3c1-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5169dbf8c737c5238b15f3c1-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5169dbf8c737c5238b15f3c1-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_51a851a0a3fbcc902796fd77-s500000": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_51a851a0a3fbcc902796fd77-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_51a851a0a3fbcc902796fd77-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_51a851a0a3fbcc902796fd77-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_51a851a0a3fbcc902796fd77-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_52f3a1ec7d469b36c7c572a3-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_52f3a1ec7d469b36c7c572a3-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_52f3a1ec7d469b36c7c572a3-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_52f3a1ec7d469b36c7c572a3-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_52f3a1ec7d469b36c7c572a3-s500004": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 9
+ },
+ "msa_53671192c681732722644a80-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_53671192c681732722644a80-s500001": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_53671192c681732722644a80-s500002": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_53671192c681732722644a80-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_53671192c681732722644a80-s500004": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_569d93a56b1d148d0da485c6-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_569d93a56b1d148d0da485c6-s500001": {
+  "movement": 15,
+  "commitment": 13,
+  "combined": 15
+ },
+ "msa_569d93a56b1d148d0da485c6-s500002": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_569d93a56b1d148d0da485c6-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_569d93a56b1d148d0da485c6-s500004": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_577091f4bbd1a3956618682d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_577091f4bbd1a3956618682d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_577091f4bbd1a3956618682d-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_577091f4bbd1a3956618682d-s500003": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_577091f4bbd1a3956618682d-s500004": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5a7ce7a86fe1614905ef7ecc-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5a7ce7a86fe1614905ef7ecc-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5a7ce7a86fe1614905ef7ecc-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5a7ce7a86fe1614905ef7ecc-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5a7ce7a86fe1614905ef7ecc-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5aea6c3861b07316cd1bd86e-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_5aea6c3861b07316cd1bd86e-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5aea6c3861b07316cd1bd86e-s500002": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_5aea6c3861b07316cd1bd86e-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_5aea6c3861b07316cd1bd86e-s500004": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_5aee4948f86ca29e14b2f59f-s500000": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 15
+ },
+ "msa_5aee4948f86ca29e14b2f59f-s500001": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 15
+ },
+ "msa_5aee4948f86ca29e14b2f59f-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5aee4948f86ca29e14b2f59f-s500003": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 11
+ },
+ "msa_5aee4948f86ca29e14b2f59f-s500004": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 11
+ },
+ "msa_5b46a81c5d7e90774acaad61-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5b46a81c5d7e90774acaad61-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5b46a81c5d7e90774acaad61-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5b46a81c5d7e90774acaad61-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5b46a81c5d7e90774acaad61-s500004": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5c14b1e867484289d03ce6b9-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5c14b1e867484289d03ce6b9-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_5c14b1e867484289d03ce6b9-s500002": {
+  "movement": 7,
+  "commitment": 12,
+  "combined": 14
+ },
+ "msa_5c14b1e867484289d03ce6b9-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_5c14b1e867484289d03ce6b9-s500004": {
+  "movement": 11,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_5c614121e22eb489cdb3f18d-s500000": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 13
+ },
+ "msa_5c614121e22eb489cdb3f18d-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_5c614121e22eb489cdb3f18d-s500002": {
+  "movement": 12,
+  "commitment": 9,
+  "combined": 11
+ },
+ "msa_5c614121e22eb489cdb3f18d-s500003": {
+  "movement": 10,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_5c614121e22eb489cdb3f18d-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_5d595ccd8f175f6e14b2ec1e-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5d595ccd8f175f6e14b2ec1e-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5d595ccd8f175f6e14b2ec1e-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5d595ccd8f175f6e14b2ec1e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5d595ccd8f175f6e14b2ec1e-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_5e2e30b483d506156da4127a-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_5e2e30b483d506156da4127a-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_5e2e30b483d506156da4127a-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_5e2e30b483d506156da4127a-s500003": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 11
+ },
+ "msa_5e2e30b483d506156da4127a-s500004": {
+  "movement": 11,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_6131d6686cfa01b76853f032-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6131d6686cfa01b76853f032-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6131d6686cfa01b76853f032-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6131d6686cfa01b76853f032-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6131d6686cfa01b76853f032-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_616152fc7dd11c06e24cb9e9-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_616152fc7dd11c06e24cb9e9-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_616152fc7dd11c06e24cb9e9-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_616152fc7dd11c06e24cb9e9-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_616152fc7dd11c06e24cb9e9-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_621baa7bbfadffc3ba28fc67-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_621baa7bbfadffc3ba28fc67-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_621baa7bbfadffc3ba28fc67-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_621baa7bbfadffc3ba28fc67-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_621baa7bbfadffc3ba28fc67-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6358b4fa3c42aa97218794c3-s500000": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_6358b4fa3c42aa97218794c3-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 12
+ },
+ "msa_6358b4fa3c42aa97218794c3-s500002": {
+  "movement": 11,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_6358b4fa3c42aa97218794c3-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_6358b4fa3c42aa97218794c3-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_635fe68eafd9c2353b68dbb4-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_635fe68eafd9c2353b68dbb4-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_635fe68eafd9c2353b68dbb4-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_635fe68eafd9c2353b68dbb4-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_635fe68eafd9c2353b68dbb4-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_63cc3a88082325f327178a31-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_63cc3a88082325f327178a31-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_63cc3a88082325f327178a31-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_63cc3a88082325f327178a31-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_63cc3a88082325f327178a31-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_6400fe98a5edb7db7dda6822-s500000": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_6400fe98a5edb7db7dda6822-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_6400fe98a5edb7db7dda6822-s500002": {
+  "movement": 12,
+  "commitment": 9,
+  "combined": 11
+ },
+ "msa_6400fe98a5edb7db7dda6822-s500003": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6400fe98a5edb7db7dda6822-s500004": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_643b5ce6da765fe3106f757b-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_643b5ce6da765fe3106f757b-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_643b5ce6da765fe3106f757b-s500002": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_643b5ce6da765fe3106f757b-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_643b5ce6da765fe3106f757b-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_6500854e9d18bc5fdf1cca4b-s500000": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6500854e9d18bc5fdf1cca4b-s500001": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6500854e9d18bc5fdf1cca4b-s500002": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6500854e9d18bc5fdf1cca4b-s500003": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6500854e9d18bc5fdf1cca4b-s500004": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_664f8dc7812564ca155e598f-s500000": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_664f8dc7812564ca155e598f-s500001": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_664f8dc7812564ca155e598f-s500002": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_664f8dc7812564ca155e598f-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_664f8dc7812564ca155e598f-s500004": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6752582cb7578bcb90e5ac6e-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6752582cb7578bcb90e5ac6e-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6752582cb7578bcb90e5ac6e-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6752582cb7578bcb90e5ac6e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_6752582cb7578bcb90e5ac6e-s500004": {
+  "movement": 15,
+  "commitment": 13,
+  "combined": 15
+ },
+ "msa_676b8aee5f3774c3481b8b55-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_676b8aee5f3774c3481b8b55-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_676b8aee5f3774c3481b8b55-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_676b8aee5f3774c3481b8b55-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_676b8aee5f3774c3481b8b55-s500004": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_678af55ad62a4c39c0a1ea36-s500000": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_678af55ad62a4c39c0a1ea36-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_678af55ad62a4c39c0a1ea36-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_678af55ad62a4c39c0a1ea36-s500003": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_678af55ad62a4c39c0a1ea36-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_67a4996c8c57062826aa8912-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_67a4996c8c57062826aa8912-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_67a4996c8c57062826aa8912-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_67a4996c8c57062826aa8912-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_67a4996c8c57062826aa8912-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_67d9e97a3a015f0e9e2230ca-s500000": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_67d9e97a3a015f0e9e2230ca-s500001": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_67d9e97a3a015f0e9e2230ca-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_67d9e97a3a015f0e9e2230ca-s500003": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_67d9e97a3a015f0e9e2230ca-s500004": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_68c12819ef30c2c9f5a870cf-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_68c12819ef30c2c9f5a870cf-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_68c12819ef30c2c9f5a870cf-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_68c12819ef30c2c9f5a870cf-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_68c12819ef30c2c9f5a870cf-s500004": {
+  "movement": 12,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_69ecd33e1506e1b222f4d814-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_69ecd33e1506e1b222f4d814-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_69ecd33e1506e1b222f4d814-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_69ecd33e1506e1b222f4d814-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_69ecd33e1506e1b222f4d814-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_6b8a14d85df9292f75393bcf-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6b8a14d85df9292f75393bcf-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6b8a14d85df9292f75393bcf-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6b8a14d85df9292f75393bcf-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6b8a14d85df9292f75393bcf-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6d4fe02631baf616eb0e102f-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_6d4fe02631baf616eb0e102f-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_6d4fe02631baf616eb0e102f-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_6d4fe02631baf616eb0e102f-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_6d4fe02631baf616eb0e102f-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_6dcf2f0f5ab53c86a9e8cd56-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6dcf2f0f5ab53c86a9e8cd56-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6dcf2f0f5ab53c86a9e8cd56-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6dcf2f0f5ab53c86a9e8cd56-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6dcf2f0f5ab53c86a9e8cd56-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6e7af25afbd00b3c111ecb99-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6e7af25afbd00b3c111ecb99-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6e7af25afbd00b3c111ecb99-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6e7af25afbd00b3c111ecb99-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6e7af25afbd00b3c111ecb99-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6ed0adc4ab599e0baceb04c7-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6ed0adc4ab599e0baceb04c7-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6ed0adc4ab599e0baceb04c7-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6ed0adc4ab599e0baceb04c7-s500003": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_6ed0adc4ab599e0baceb04c7-s500004": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7149fe98e29c75eb712910b6-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_7149fe98e29c75eb712910b6-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_7149fe98e29c75eb712910b6-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_7149fe98e29c75eb712910b6-s500003": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_7149fe98e29c75eb712910b6-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_71adc3ccb80b7650fbe1dc7d-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_71adc3ccb80b7650fbe1dc7d-s500001": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 15
+ },
+ "msa_71adc3ccb80b7650fbe1dc7d-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_71adc3ccb80b7650fbe1dc7d-s500003": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 15
+ },
+ "msa_71adc3ccb80b7650fbe1dc7d-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_72b05b5c582e716d451e2b0d-s500000": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_72b05b5c582e716d451e2b0d-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_72b05b5c582e716d451e2b0d-s500002": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_72b05b5c582e716d451e2b0d-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_72b05b5c582e716d451e2b0d-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_745911553101c9beb354fa98-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_745911553101c9beb354fa98-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_745911553101c9beb354fa98-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_745911553101c9beb354fa98-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 12
+ },
+ "msa_745911553101c9beb354fa98-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_775749c149ff51bb219081fd-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_775749c149ff51bb219081fd-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_775749c149ff51bb219081fd-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_775749c149ff51bb219081fd-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_775749c149ff51bb219081fd-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_79f7e5a9bfefbba4dd8795df-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_79f7e5a9bfefbba4dd8795df-s500001": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_79f7e5a9bfefbba4dd8795df-s500002": {
+  "movement": 13,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_79f7e5a9bfefbba4dd8795df-s500003": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_79f7e5a9bfefbba4dd8795df-s500004": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_7aee7bd77cd70836ab6e3f67-s500000": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7aee7bd77cd70836ab6e3f67-s500001": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7aee7bd77cd70836ab6e3f67-s500002": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7aee7bd77cd70836ab6e3f67-s500003": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7aee7bd77cd70836ab6e3f67-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7b3d5669bd338fbc9545f960-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7b3d5669bd338fbc9545f960-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7b3d5669bd338fbc9545f960-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7b3d5669bd338fbc9545f960-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7b3d5669bd338fbc9545f960-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7c7d24210434afc92d005299-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7c7d24210434afc92d005299-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7c7d24210434afc92d005299-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7c7d24210434afc92d005299-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7c7d24210434afc92d005299-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7da5ea87926d14ad3ad18e1d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7da5ea87926d14ad3ad18e1d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7da5ea87926d14ad3ad18e1d-s500002": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7da5ea87926d14ad3ad18e1d-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7da5ea87926d14ad3ad18e1d-s500004": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_7dbdd8d37b246790e108bed3-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dbdd8d37b246790e108bed3-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dbdd8d37b246790e108bed3-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dbdd8d37b246790e108bed3-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dbdd8d37b246790e108bed3-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_7dfa7c7afc5bbe74bd0db621-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_7dfa7c7afc5bbe74bd0db621-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dfa7c7afc5bbe74bd0db621-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dfa7c7afc5bbe74bd0db621-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7dfa7c7afc5bbe74bd0db621-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7edfaba3964cb505d985fa03-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7edfaba3964cb505d985fa03-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7edfaba3964cb505d985fa03-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7edfaba3964cb505d985fa03-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7edfaba3964cb505d985fa03-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_7ffdc9f842cb04572350af78-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7ffdc9f842cb04572350af78-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7ffdc9f842cb04572350af78-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7ffdc9f842cb04572350af78-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_7ffdc9f842cb04572350af78-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8164784afc2a565c195f656d-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8164784afc2a565c195f656d-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8164784afc2a565c195f656d-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8164784afc2a565c195f656d-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8164784afc2a565c195f656d-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_81a5a8f88c70cb1df5628f2d-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_81a5a8f88c70cb1df5628f2d-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_81a5a8f88c70cb1df5628f2d-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_81a5a8f88c70cb1df5628f2d-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_81a5a8f88c70cb1df5628f2d-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_843812d10914560c9442999a-s500000": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_843812d10914560c9442999a-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_843812d10914560c9442999a-s500002": {
+  "movement": 13,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_843812d10914560c9442999a-s500003": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 10
+ },
+ "msa_843812d10914560c9442999a-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_847c18844b9d36b5b9bf6fd0-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_847c18844b9d36b5b9bf6fd0-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_847c18844b9d36b5b9bf6fd0-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_847c18844b9d36b5b9bf6fd0-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_847c18844b9d36b5b9bf6fd0-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_84fc3bb80bf8ae45bf19ab85-s500000": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_84fc3bb80bf8ae45bf19ab85-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_84fc3bb80bf8ae45bf19ab85-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_84fc3bb80bf8ae45bf19ab85-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_84fc3bb80bf8ae45bf19ab85-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8524e0f3479c7cbaca26cf85-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8524e0f3479c7cbaca26cf85-s500001": {
+  "movement": 10,
+  "commitment": 8,
+  "combined": 6
+ },
+ "msa_8524e0f3479c7cbaca26cf85-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8524e0f3479c7cbaca26cf85-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8524e0f3479c7cbaca26cf85-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_85279eb5a0bccf49dfee520c-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_85279eb5a0bccf49dfee520c-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_85279eb5a0bccf49dfee520c-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_85279eb5a0bccf49dfee520c-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_85279eb5a0bccf49dfee520c-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_86c449f945be868e0113a24c-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_86c449f945be868e0113a24c-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_86c449f945be868e0113a24c-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_86c449f945be868e0113a24c-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_86c449f945be868e0113a24c-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_883f742ab0a8ee287c2a211d-s500000": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 8
+ },
+ "msa_883f742ab0a8ee287c2a211d-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_883f742ab0a8ee287c2a211d-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_883f742ab0a8ee287c2a211d-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_883f742ab0a8ee287c2a211d-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8976ead14e38407a9cf5ace0-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8976ead14e38407a9cf5ace0-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8976ead14e38407a9cf5ace0-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8976ead14e38407a9cf5ace0-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8976ead14e38407a9cf5ace0-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8ac55009c28577370435e30a-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8ac55009c28577370435e30a-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8ac55009c28577370435e30a-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8ac55009c28577370435e30a-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8ac55009c28577370435e30a-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8b191bb3d99811d61e7915cb-s500000": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8b191bb3d99811d61e7915cb-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 13
+ },
+ "msa_8b191bb3d99811d61e7915cb-s500002": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8b191bb3d99811d61e7915cb-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8b191bb3d99811d61e7915cb-s500004": {
+  "movement": 13,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8be537244a16cac35941dbb9-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8be537244a16cac35941dbb9-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8be537244a16cac35941dbb9-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8be537244a16cac35941dbb9-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8be537244a16cac35941dbb9-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8c6a087c896f0c1efe4a2783-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_8c6a087c896f0c1efe4a2783-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8c6a087c896f0c1efe4a2783-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8c6a087c896f0c1efe4a2783-s500003": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8c6a087c896f0c1efe4a2783-s500004": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8df537386c0804ea2eabc1d9-s500000": {
+  "movement": 11,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_8df537386c0804ea2eabc1d9-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8df537386c0804ea2eabc1d9-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_8df537386c0804ea2eabc1d9-s500003": {
+  "movement": 11,
+  "commitment": 8,
+  "combined": 6
+ },
+ "msa_8df537386c0804ea2eabc1d9-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_8e3cc0a82035c29748199468-s500000": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8e3cc0a82035c29748199468-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8e3cc0a82035c29748199468-s500002": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 12
+ },
+ "msa_8e3cc0a82035c29748199468-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8e3cc0a82035c29748199468-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_8f5fe1176aa0b32374cacfa3-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8f5fe1176aa0b32374cacfa3-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8f5fe1176aa0b32374cacfa3-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8f5fe1176aa0b32374cacfa3-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8f5fe1176aa0b32374cacfa3-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8fba63f8640b6f11388b1d43-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8fba63f8640b6f11388b1d43-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8fba63f8640b6f11388b1d43-s500002": {
+  "movement": 12,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8fba63f8640b6f11388b1d43-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_8fba63f8640b6f11388b1d43-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_904bb16af05f035ff0d16000-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_904bb16af05f035ff0d16000-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_904bb16af05f035ff0d16000-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_904bb16af05f035ff0d16000-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_904bb16af05f035ff0d16000-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_90f4464df2ef0f8ba4f8469d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90f4464df2ef0f8ba4f8469d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90f4464df2ef0f8ba4f8469d-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90f4464df2ef0f8ba4f8469d-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90f4464df2ef0f8ba4f8469d-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90fc6a3acaee0c909607608b-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90fc6a3acaee0c909607608b-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90fc6a3acaee0c909607608b-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90fc6a3acaee0c909607608b-s500003": {
+  "movement": 14,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_90fc6a3acaee0c909607608b-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_93a9f6c4d9e5078d9c3fa918-s500000": {
+  "movement": 13,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_93a9f6c4d9e5078d9c3fa918-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 15
+ },
+ "msa_93a9f6c4d9e5078d9c3fa918-s500002": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_93a9f6c4d9e5078d9c3fa918-s500003": {
+  "movement": 7,
+  "commitment": 10,
+  "combined": 12
+ },
+ "msa_93a9f6c4d9e5078d9c3fa918-s500004": {
+  "movement": 15,
+  "commitment": 10,
+  "combined": 7
+ },
+ "msa_93d3da6aa0361c9d8f5be335-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_93d3da6aa0361c9d8f5be335-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_93d3da6aa0361c9d8f5be335-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_93d3da6aa0361c9d8f5be335-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_93d3da6aa0361c9d8f5be335-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_956ed46e72cd6d1dc5bb706a-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_956ed46e72cd6d1dc5bb706a-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_956ed46e72cd6d1dc5bb706a-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_956ed46e72cd6d1dc5bb706a-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_956ed46e72cd6d1dc5bb706a-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_99251dc976b61aa7ac928221-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_99251dc976b61aa7ac928221-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_99251dc976b61aa7ac928221-s500002": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_99251dc976b61aa7ac928221-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_99251dc976b61aa7ac928221-s500004": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_9943f02350d285ead4f96ee1-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9943f02350d285ead4f96ee1-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_9943f02350d285ead4f96ee1-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_9943f02350d285ead4f96ee1-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9943f02350d285ead4f96ee1-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_9ac8bd8560a78d2f9f68c36b-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9ac8bd8560a78d2f9f68c36b-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_9ac8bd8560a78d2f9f68c36b-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9ac8bd8560a78d2f9f68c36b-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_9ac8bd8560a78d2f9f68c36b-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9d8aad53a3c4f0f233b9a00f-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_9d8aad53a3c4f0f233b9a00f-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_9d8aad53a3c4f0f233b9a00f-s500002": {
+  "movement": 12,
+  "commitment": 8,
+  "combined": 11
+ },
+ "msa_9d8aad53a3c4f0f233b9a00f-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_9d8aad53a3c4f0f233b9a00f-s500004": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_a0fb1f90abb58661cb31c77a-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_a0fb1f90abb58661cb31c77a-s500001": {
+  "movement": 15,
+  "commitment": 10,
+  "combined": 15
+ },
+ "msa_a0fb1f90abb58661cb31c77a-s500002": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_a0fb1f90abb58661cb31c77a-s500003": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_a0fb1f90abb58661cb31c77a-s500004": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 9
+ },
+ "msa_a24e0c8885c79b41e4cbd9ee-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a24e0c8885c79b41e4cbd9ee-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a24e0c8885c79b41e4cbd9ee-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_a24e0c8885c79b41e4cbd9ee-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_a24e0c8885c79b41e4cbd9ee-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_a2e3b1aaf4e938e455b99467-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a2e3b1aaf4e938e455b99467-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a2e3b1aaf4e938e455b99467-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a2e3b1aaf4e938e455b99467-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a2e3b1aaf4e938e455b99467-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a6ed7f74dd028e98bed5d4b6-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a6ed7f74dd028e98bed5d4b6-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a6ed7f74dd028e98bed5d4b6-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a6ed7f74dd028e98bed5d4b6-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a6ed7f74dd028e98bed5d4b6-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a88fe71dccd58e715652ad3d-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_a88fe71dccd58e715652ad3d-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a88fe71dccd58e715652ad3d-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a88fe71dccd58e715652ad3d-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a88fe71dccd58e715652ad3d-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a9072c92f047a40e6fa67748-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a9072c92f047a40e6fa67748-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a9072c92f047a40e6fa67748-s500002": {
+  "movement": 14,
+  "commitment": 9,
+  "combined": 11
+ },
+ "msa_a9072c92f047a40e6fa67748-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a9072c92f047a40e6fa67748-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_a9dcadc50b92ce417a54926a-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_a9dcadc50b92ce417a54926a-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_a9dcadc50b92ce417a54926a-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_a9dcadc50b92ce417a54926a-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_a9dcadc50b92ce417a54926a-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_aa31ffd318892be9500f3ad4-s500000": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_aa31ffd318892be9500f3ad4-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_aa31ffd318892be9500f3ad4-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_aa31ffd318892be9500f3ad4-s500003": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_aa31ffd318892be9500f3ad4-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_aad49dd17363c41de65c95fe-s500000": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 13
+ },
+ "msa_aad49dd17363c41de65c95fe-s500001": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_aad49dd17363c41de65c95fe-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_aad49dd17363c41de65c95fe-s500003": {
+  "movement": 6,
+  "commitment": 8,
+  "combined": 6
+ },
+ "msa_aad49dd17363c41de65c95fe-s500004": {
+  "movement": 8,
+  "commitment": 14,
+  "combined": 7
+ },
+ "msa_ab76f8ca5f21d16aa5d776b0-s500000": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_ab76f8ca5f21d16aa5d776b0-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_ab76f8ca5f21d16aa5d776b0-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_ab76f8ca5f21d16aa5d776b0-s500003": {
+  "movement": 8,
+  "commitment": 12,
+  "combined": 6
+ },
+ "msa_ab76f8ca5f21d16aa5d776b0-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_abb92499b1aa0cb6f62c239e-s500000": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_abb92499b1aa0cb6f62c239e-s500001": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_abb92499b1aa0cb6f62c239e-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_abb92499b1aa0cb6f62c239e-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_abb92499b1aa0cb6f62c239e-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ac4f4704fc85767adb713c69-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ac4f4704fc85767adb713c69-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ac4f4704fc85767adb713c69-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ac4f4704fc85767adb713c69-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ac4f4704fc85767adb713c69-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_adac158bd6894a059417988e-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_adac158bd6894a059417988e-s500001": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_adac158bd6894a059417988e-s500002": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_adac158bd6894a059417988e-s500003": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_adac158bd6894a059417988e-s500004": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b1f3a573400f2da4cdc609c6-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_b1f3a573400f2da4cdc609c6-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b1f3a573400f2da4cdc609c6-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b1f3a573400f2da4cdc609c6-s500003": {
+  "movement": 6,
+  "commitment": 9,
+  "combined": 11
+ },
+ "msa_b1f3a573400f2da4cdc609c6-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b4faae563c24fe9e5689e5e9-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b4faae563c24fe9e5689e5e9-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b4faae563c24fe9e5689e5e9-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b4faae563c24fe9e5689e5e9-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b4faae563c24fe9e5689e5e9-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b5f86c612fcacd9fadb209ef-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_b5f86c612fcacd9fadb209ef-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_b5f86c612fcacd9fadb209ef-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_b5f86c612fcacd9fadb209ef-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b5f86c612fcacd9fadb209ef-s500004": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_b7966458718b982c154f091d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b7966458718b982c154f091d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b7966458718b982c154f091d-s500002": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 13
+ },
+ "msa_b7966458718b982c154f091d-s500003": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_b7966458718b982c154f091d-s500004": {
+  "movement": 11,
+  "commitment": 13,
+  "combined": 12
+ },
+ "msa_b8543242714bf260d90ff0a4-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_b8543242714bf260d90ff0a4-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b8543242714bf260d90ff0a4-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b8543242714bf260d90ff0a4-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b8543242714bf260d90ff0a4-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_b9741cdbf53f928c32353786-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b9741cdbf53f928c32353786-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b9741cdbf53f928c32353786-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b9741cdbf53f928c32353786-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_b9741cdbf53f928c32353786-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ba1bdf405509b734594848d0-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ba1bdf405509b734594848d0-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ba1bdf405509b734594848d0-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ba1bdf405509b734594848d0-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ba1bdf405509b734594848d0-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbca7e5bcd8e49b5d9e9da95-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbca7e5bcd8e49b5d9e9da95-s500001": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbca7e5bcd8e49b5d9e9da95-s500002": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbca7e5bcd8e49b5d9e9da95-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbca7e5bcd8e49b5d9e9da95-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbecb6c21c92ab0ffa5b550f-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_bbecb6c21c92ab0ffa5b550f-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bbecb6c21c92ab0ffa5b550f-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_bbecb6c21c92ab0ffa5b550f-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_bbecb6c21c92ab0ffa5b550f-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bd581f2f33de5401639b4866-s500000": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_bd581f2f33de5401639b4866-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_bd581f2f33de5401639b4866-s500002": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_bd581f2f33de5401639b4866-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_bd581f2f33de5401639b4866-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_be6cbcc96875a970a98e7f6c-s500000": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_be6cbcc96875a970a98e7f6c-s500001": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_be6cbcc96875a970a98e7f6c-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_be6cbcc96875a970a98e7f6c-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_be6cbcc96875a970a98e7f6c-s500004": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 11
+ },
+ "msa_bf52b7a7439b2d2149533836-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bf52b7a7439b2d2149533836-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bf52b7a7439b2d2149533836-s500002": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_bf52b7a7439b2d2149533836-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_bf52b7a7439b2d2149533836-s500004": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c406dffe9cc2fc382837d357-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c406dffe9cc2fc382837d357-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c406dffe9cc2fc382837d357-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c406dffe9cc2fc382837d357-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c406dffe9cc2fc382837d357-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c552bbc1c14e6b62cbd76a67-s500000": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_c552bbc1c14e6b62cbd76a67-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_c552bbc1c14e6b62cbd76a67-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c552bbc1c14e6b62cbd76a67-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c552bbc1c14e6b62cbd76a67-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c5de30de07cc43b4bcdce684-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c5de30de07cc43b4bcdce684-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c5de30de07cc43b4bcdce684-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c5de30de07cc43b4bcdce684-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_c5de30de07cc43b4bcdce684-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c6d28b273756ef77eeee06e9-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c6d28b273756ef77eeee06e9-s500001": {
+  "movement": 9,
+  "commitment": 7,
+  "combined": 6
+ },
+ "msa_c6d28b273756ef77eeee06e9-s500002": {
+  "movement": 8,
+  "commitment": 11,
+  "combined": 6
+ },
+ "msa_c6d28b273756ef77eeee06e9-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 8
+ },
+ "msa_c6d28b273756ef77eeee06e9-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c7f5c315e71896d181b17b1d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c7f5c315e71896d181b17b1d-s500001": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 6
+ },
+ "msa_c7f5c315e71896d181b17b1d-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c7f5c315e71896d181b17b1d-s500003": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c7f5c315e71896d181b17b1d-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_c81c617563cc9448cecc9fcc-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c81c617563cc9448cecc9fcc-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_c81c617563cc9448cecc9fcc-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c81c617563cc9448cecc9fcc-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c81c617563cc9448cecc9fcc-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c8cd458358bd1e1a9ddf5134-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c8cd458358bd1e1a9ddf5134-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c8cd458358bd1e1a9ddf5134-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c8cd458358bd1e1a9ddf5134-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c8cd458358bd1e1a9ddf5134-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c9192bfb4175edf4a40a28bf-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_c9192bfb4175edf4a40a28bf-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c9192bfb4175edf4a40a28bf-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_c9192bfb4175edf4a40a28bf-s500003": {
+  "movement": 11,
+  "commitment": 8,
+  "combined": 10
+ },
+ "msa_c9192bfb4175edf4a40a28bf-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_c9dcd53b7561ae04773a189f-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c9dcd53b7561ae04773a189f-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c9dcd53b7561ae04773a189f-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c9dcd53b7561ae04773a189f-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_c9dcd53b7561ae04773a189f-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ca1d560c6eafae7555d5d16e-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ca1d560c6eafae7555d5d16e-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ca1d560c6eafae7555d5d16e-s500002": {
+  "movement": 12,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_ca1d560c6eafae7555d5d16e-s500003": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_ca1d560c6eafae7555d5d16e-s500004": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 7
+ },
+ "msa_ccb89012d468a4b74c8e6ffd-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ccb89012d468a4b74c8e6ffd-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ccb89012d468a4b74c8e6ffd-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ccb89012d468a4b74c8e6ffd-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ccb89012d468a4b74c8e6ffd-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cd36de97e3e1fb8d767c4e04-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cd36de97e3e1fb8d767c4e04-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_cd36de97e3e1fb8d767c4e04-s500002": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_cd36de97e3e1fb8d767c4e04-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_cd36de97e3e1fb8d767c4e04-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_cdb9202fa24479653137a6d5-s500000": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_cdb9202fa24479653137a6d5-s500001": {
+  "movement": 8,
+  "commitment": 14,
+  "combined": 15
+ },
+ "msa_cdb9202fa24479653137a6d5-s500002": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_cdb9202fa24479653137a6d5-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_cdb9202fa24479653137a6d5-s500004": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 15
+ },
+ "msa_ce16fe1e20cc2ce12c9ae640-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce16fe1e20cc2ce12c9ae640-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ce16fe1e20cc2ce12c9ae640-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce16fe1e20cc2ce12c9ae640-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce16fe1e20cc2ce12c9ae640-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_ce7311f34c575a92fd9c4353-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce7311f34c575a92fd9c4353-s500001": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce7311f34c575a92fd9c4353-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce7311f34c575a92fd9c4353-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ce7311f34c575a92fd9c4353-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ceca6457d57beb0bcaaa24c8-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_ceca6457d57beb0bcaaa24c8-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ceca6457d57beb0bcaaa24c8-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ceca6457d57beb0bcaaa24c8-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ceca6457d57beb0bcaaa24c8-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cee840c49d19ecd547000a8a-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_cee840c49d19ecd547000a8a-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_cee840c49d19ecd547000a8a-s500002": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 8
+ },
+ "msa_cee840c49d19ecd547000a8a-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_cee840c49d19ecd547000a8a-s500004": {
+  "movement": 15,
+  "commitment": 8,
+  "combined": 15
+ },
+ "msa_cf253788affa85e00f8f91d9-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cf253788affa85e00f8f91d9-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cf253788affa85e00f8f91d9-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cf253788affa85e00f8f91d9-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_cf253788affa85e00f8f91d9-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0575cd97f47482ea261f094-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0575cd97f47482ea261f094-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_d0575cd97f47482ea261f094-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0575cd97f47482ea261f094-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0575cd97f47482ea261f094-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0ff8efacf1576f3e64c56c7-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0ff8efacf1576f3e64c56c7-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0ff8efacf1576f3e64c56c7-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0ff8efacf1576f3e64c56c7-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d0ff8efacf1576f3e64c56c7-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d2614ac2684e1cf30c4781a8-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_d2614ac2684e1cf30c4781a8-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_d2614ac2684e1cf30c4781a8-s500002": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_d2614ac2684e1cf30c4781a8-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d2614ac2684e1cf30c4781a8-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_d372bf35b713f0fee1d39c4d-s500000": {
+  "movement": 13,
+  "commitment": 9,
+  "combined": 12
+ },
+ "msa_d372bf35b713f0fee1d39c4d-s500001": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_d372bf35b713f0fee1d39c4d-s500002": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_d372bf35b713f0fee1d39c4d-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_d372bf35b713f0fee1d39c4d-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_d4707bad03d3b25b94970218-s500000": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d4707bad03d3b25b94970218-s500001": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d4707bad03d3b25b94970218-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d4707bad03d3b25b94970218-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d4707bad03d3b25b94970218-s500004": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d650de7ee71fc29fe03f9473-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d650de7ee71fc29fe03f9473-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d650de7ee71fc29fe03f9473-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d650de7ee71fc29fe03f9473-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d650de7ee71fc29fe03f9473-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d8c71180fb2d51ce7aef44fc-s500000": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d8c71180fb2d51ce7aef44fc-s500001": {
+  "movement": 9,
+  "commitment": 7,
+  "combined": 6
+ },
+ "msa_d8c71180fb2d51ce7aef44fc-s500002": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d8c71180fb2d51ce7aef44fc-s500003": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_d8c71180fb2d51ce7aef44fc-s500004": {
+  "movement": 11,
+  "commitment": 9,
+  "combined": 9
+ },
+ "msa_da7598200c3a17c3ded675e4-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_da7598200c3a17c3ded675e4-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_da7598200c3a17c3ded675e4-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_da7598200c3a17c3ded675e4-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_da7598200c3a17c3ded675e4-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_db24ffe6269d5fdaa4ad6a5d-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_db24ffe6269d5fdaa4ad6a5d-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_db24ffe6269d5fdaa4ad6a5d-s500002": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 15
+ },
+ "msa_db24ffe6269d5fdaa4ad6a5d-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_db24ffe6269d5fdaa4ad6a5d-s500004": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 7
+ },
+ "msa_dbc45ff7631475feddd9368b-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_dbc45ff7631475feddd9368b-s500001": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dbc45ff7631475feddd9368b-s500002": {
+  "movement": 10,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_dbc45ff7631475feddd9368b-s500003": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dbc45ff7631475feddd9368b-s500004": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_dc60466c96e45699a581a5ba-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dc60466c96e45699a581a5ba-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dc60466c96e45699a581a5ba-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dc60466c96e45699a581a5ba-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_dc60466c96e45699a581a5ba-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_df497680c92e0b29d9b49fad-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_df497680c92e0b29d9b49fad-s500001": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_df497680c92e0b29d9b49fad-s500002": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_df497680c92e0b29d9b49fad-s500003": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_df497680c92e0b29d9b49fad-s500004": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 10
+ },
+ "msa_df87563c6132abec49666b29-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_df87563c6132abec49666b29-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_df87563c6132abec49666b29-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_df87563c6132abec49666b29-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_df87563c6132abec49666b29-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e1d77cb2424003a0c4b36dc2-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e1d77cb2424003a0c4b36dc2-s500001": {
+  "movement": 13,
+  "commitment": 10,
+  "combined": 6
+ },
+ "msa_e1d77cb2424003a0c4b36dc2-s500002": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 6
+ },
+ "msa_e1d77cb2424003a0c4b36dc2-s500003": {
+  "movement": 6,
+  "commitment": 8,
+  "combined": 15
+ },
+ "msa_e1d77cb2424003a0c4b36dc2-s500004": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2ad18998d8806171a43d6e8-s500000": {
+  "movement": 6,
+  "commitment": 7,
+  "combined": 10
+ },
+ "msa_e2ad18998d8806171a43d6e8-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_e2ad18998d8806171a43d6e8-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_e2ad18998d8806171a43d6e8-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_e2ad18998d8806171a43d6e8-s500004": {
+  "movement": 12,
+  "commitment": 9,
+  "combined": 8
+ },
+ "msa_e2ae63a89adcbbb619b917b7-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_e2ae63a89adcbbb619b917b7-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_e2ae63a89adcbbb619b917b7-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2ae63a89adcbbb619b917b7-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2ae63a89adcbbb619b917b7-s500004": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 11
+ },
+ "msa_e2f097c245398e9a2d372542-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2f097c245398e9a2d372542-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2f097c245398e9a2d372542-s500002": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2f097c245398e9a2d372542-s500003": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e2f097c245398e9a2d372542-s500004": {
+  "movement": 10,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e54467e09b673eb1b6335383-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e54467e09b673eb1b6335383-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e54467e09b673eb1b6335383-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e54467e09b673eb1b6335383-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e54467e09b673eb1b6335383-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e570938910ab94c5c697a617-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_e570938910ab94c5c697a617-s500001": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_e570938910ab94c5c697a617-s500002": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e570938910ab94c5c697a617-s500003": {
+  "movement": 14,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_e570938910ab94c5c697a617-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e6e5119f97cb5a7b69cc68ab-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 12
+ },
+ "msa_e6e5119f97cb5a7b69cc68ab-s500001": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 13
+ },
+ "msa_e6e5119f97cb5a7b69cc68ab-s500002": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 7
+ },
+ "msa_e6e5119f97cb5a7b69cc68ab-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e6e5119f97cb5a7b69cc68ab-s500004": {
+  "movement": 11,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_e7069af8ed3e53966809c568-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7069af8ed3e53966809c568-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7069af8ed3e53966809c568-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7069af8ed3e53966809c568-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7069af8ed3e53966809c568-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7cac0d711b0c9488f93627d-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7cac0d711b0c9488f93627d-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7cac0d711b0c9488f93627d-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7cac0d711b0c9488f93627d-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e7cac0d711b0c9488f93627d-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e8314f495f8539830cd43dfd-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_e8314f495f8539830cd43dfd-s500001": {
+  "movement": 12,
+  "commitment": 9,
+  "combined": 12
+ },
+ "msa_e8314f495f8539830cd43dfd-s500002": {
+  "movement": 14,
+  "commitment": 12,
+  "combined": 14
+ },
+ "msa_e8314f495f8539830cd43dfd-s500003": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e8314f495f8539830cd43dfd-s500004": {
+  "movement": 14,
+  "commitment": 11,
+  "combined": 13
+ },
+ "msa_e9a412b74c3ead3413f02382-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9a412b74c3ead3413f02382-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9a412b74c3ead3413f02382-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9a412b74c3ead3413f02382-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9a412b74c3ead3413f02382-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9e57f20a1e120d42dd3b2f7-s500000": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9e57f20a1e120d42dd3b2f7-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9e57f20a1e120d42dd3b2f7-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9e57f20a1e120d42dd3b2f7-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_e9e57f20a1e120d42dd3b2f7-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ea5ccfb93ea229679711f59e-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ea5ccfb93ea229679711f59e-s500001": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 14
+ },
+ "msa_ea5ccfb93ea229679711f59e-s500002": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 14
+ },
+ "msa_ea5ccfb93ea229679711f59e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ea5ccfb93ea229679711f59e-s500004": {
+  "movement": 15,
+  "commitment": 14,
+  "combined": 13
+ },
+ "msa_ead2001dcb6882df646c7b9f-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ead2001dcb6882df646c7b9f-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ead2001dcb6882df646c7b9f-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ead2001dcb6882df646c7b9f-s500003": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ead2001dcb6882df646c7b9f-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ebb955dc88b4033c78494f9c-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ebb955dc88b4033c78494f9c-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_ebb955dc88b4033c78494f9c-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_ebb955dc88b4033c78494f9c-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ebb955dc88b4033c78494f9c-s500004": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_f071c633334fd898f856a7bb-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f071c633334fd898f856a7bb-s500001": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f071c633334fd898f856a7bb-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f071c633334fd898f856a7bb-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f071c633334fd898f856a7bb-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f1539bf2ad8c6295784ba952-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f1539bf2ad8c6295784ba952-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f1539bf2ad8c6295784ba952-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f1539bf2ad8c6295784ba952-s500003": {
+  "movement": 15,
+  "commitment": 13,
+  "combined": 14
+ },
+ "msa_f1539bf2ad8c6295784ba952-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f26933961d9a0e44e079a33a-s500000": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_f26933961d9a0e44e079a33a-s500001": {
+  "movement": 15,
+  "commitment": 10,
+  "combined": 10
+ },
+ "msa_f26933961d9a0e44e079a33a-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f26933961d9a0e44e079a33a-s500003": {
+  "movement": 8,
+  "commitment": 14,
+  "combined": 10
+ },
+ "msa_f26933961d9a0e44e079a33a-s500004": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f642464cf984f75db59c9327-s500000": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f642464cf984f75db59c9327-s500001": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f642464cf984f75db59c9327-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f642464cf984f75db59c9327-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f642464cf984f75db59c9327-s500004": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_f82e2b74224ac4b2a6f35415-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f82e2b74224ac4b2a6f35415-s500001": {
+  "movement": 11,
+  "commitment": 6,
+  "combined": 9
+ },
+ "msa_f82e2b74224ac4b2a6f35415-s500002": {
+  "movement": 15,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_f82e2b74224ac4b2a6f35415-s500003": {
+  "movement": 12,
+  "commitment": 6,
+  "combined": 10
+ },
+ "msa_f82e2b74224ac4b2a6f35415-s500004": {
+  "movement": 13,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_f85f580978b2f58d1295738c-s500000": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f85f580978b2f58d1295738c-s500001": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f85f580978b2f58d1295738c-s500002": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f85f580978b2f58d1295738c-s500003": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_f85f580978b2f58d1295738c-s500004": {
+  "movement": 8,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fade11a088a5633c365fe68c-s500000": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_fade11a088a5633c365fe68c-s500001": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_fade11a088a5633c365fe68c-s500002": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_fade11a088a5633c365fe68c-s500003": {
+  "movement": 6,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_fade11a088a5633c365fe68c-s500004": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_fbfbb912c2cc69c5ab361e6e-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fbfbb912c2cc69c5ab361e6e-s500001": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fbfbb912c2cc69c5ab361e6e-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fbfbb912c2cc69c5ab361e6e-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fbfbb912c2cc69c5ab361e6e-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fdc4b9cc8cde1877ced5baf8-s500000": {
+  "movement": 9,
+  "commitment": 15,
+  "combined": 11
+ },
+ "msa_fdc4b9cc8cde1877ced5baf8-s500001": {
+  "movement": 7,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fdc4b9cc8cde1877ced5baf8-s500002": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fdc4b9cc8cde1877ced5baf8-s500003": {
+  "movement": 6,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_fdc4b9cc8cde1877ced5baf8-s500004": {
+  "movement": 7,
+  "commitment": 8,
+  "combined": 7
+ },
+ "msa_ff630fa340ca265fb50ffdae-s500000": {
+  "movement": 8,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ff630fa340ca265fb50ffdae-s500001": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 7
+ },
+ "msa_ff630fa340ca265fb50ffdae-s500002": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ff630fa340ca265fb50ffdae-s500003": {
+  "movement": 7,
+  "commitment": 6,
+  "combined": 6
+ },
+ "msa_ff630fa340ca265fb50ffdae-s500004": {
+  "movement": 9,
+  "commitment": 6,
+  "combined": 8
+ },
+ "msa_ff76dd996e831f9668124387-s500000": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 10
+ },
+ "msa_ff76dd996e831f9668124387-s500001": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 7
+ },
+ "msa_ff76dd996e831f9668124387-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ff76dd996e831f9668124387-s500003": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ff76dd996e831f9668124387-s500004": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 15
+ },
+ "msa_ffad8d3f289665e34216df6c-s500000": {
+  "movement": 15,
+  "commitment": 7,
+  "combined": 11
+ },
+ "msa_ffad8d3f289665e34216df6c-s500001": {
+  "movement": 15,
+  "commitment": 11,
+  "combined": 11
+ },
+ "msa_ffad8d3f289665e34216df6c-s500002": {
+  "movement": 15,
+  "commitment": 15,
+  "combined": 9
+ },
+ "msa_ffad8d3f289665e34216df6c-s500003": {
+  "movement": 15,
+  "commitment": 9,
+  "combined": 8
+ },
+ "msa_ffad8d3f289665e34216df6c-s500004": {
+  "movement": 15,
+  "commitment": 12,
+  "combined": 10
+ }
+}

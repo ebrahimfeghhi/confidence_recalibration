@@ -1,0 +1,102 @@
+{
+ "rules": {
+  "movement": {
+   "movement": 0.06,
+   "contact": 0.0,
+   "ratio": 0.9969764666806685,
+   "mean_passes": 10.332432432432432,
+   "counts": [
+    227,
+    160,
+    105,
+    82,
+    51,
+    51,
+    29,
+    28,
+    29,
+    348
+   ]
+  },
+  "commitment": {
+   "movement": 0.06,
+   "contact": 0.185,
+   "ratio": 0.9999609103240352,
+   "mean_passes": 9.45135135135135,
+   "counts": [
+    614,
+    25,
+    19,
+    16,
+    14,
+    15,
+    16,
+    6,
+    14,
+    371
+   ]
+  },
+  "combined": {
+   "movement": 0.137,
+   "contact": 0.081,
+   "ratio": 0.9997167744880465,
+   "mean_passes": 9.515315315315314,
+   "counts": [
+    456,
+    119,
+    68,
+    36,
+    32,
+    20,
+    21,
+    12,
+    13,
+    333
+   ]
+  }
+ },
+ "precision": 3,
+ "unrounded": {
+  "commitment": {
+   "movement": 0.06,
+   "contact": 0.18509,
+   "ratio": 0.9999609103240352,
+   "mean_passes": 9.45135135135135,
+   "counts": [
+    614,
+    25,
+    19,
+    16,
+    14,
+    15,
+    16,
+    6,
+    14,
+    371
+   ]
+  },
+  "combined": {
+   "movement": 0.13676461,
+   "contact": 0.08120083,
+   "ratio": 1.0000679726892063,
+   "mean_passes": 9.51981981981982,
+   "counts": [
+    456,
+    119,
+    68,
+    36,
+    30,
+    21,
+    21,
+    12,
+    14,
+    333
+   ]
+  }
+ },
+ "train_seeds": 1110,
+ "fixed10_seconds": 12844.753623746,
+ "decode_seconds": 2036.7615,
+ "procedure": "Min 6, max 15. Contact >= cutoff. Movement requires both latest changes < cutoff. Combined uses movement cutoff 0.060 / f and contact cutoff f times standalone for f in (0,1]. Both fitted by matching model time alone, with cutoffs rounded to three decimals inside the search. Baseline omits diagnostic overhead. Identical decode cost in each arm.",
+ "build": "61ae526061f024985407c297e01c2963b0a4a3e8ebe18234d35775513674b1bf"
+}
